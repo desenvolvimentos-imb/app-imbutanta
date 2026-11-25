@@ -71,6 +71,8 @@ mantenedor** nesse ponto; até lá, nada real é necessário e nada deve ser ped
 
 Passo a passo (formato e checklist em [contracts/dados-locais.md](contracts/dados-locais.md)):
 
+0. **Autorização registrada (2026-11-25)**: o assistente pode ler o arquivo e as saídas reais
+   localmente, com nomes reais, para depurar o motor (não há pseudonimização); nada disso é versionado.
 1. Preparar `dados-locais/2026-11.json` com o formato do exemplo fictício
    (`scripts/louvor/exemplo-ficticio.json`). A pasta `dados-locais/` está no `.gitignore`.
 2. Rodar o modo 1 (motor em memória):

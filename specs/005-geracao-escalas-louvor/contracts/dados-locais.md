@@ -57,15 +57,18 @@ script converte para o retrato do motor ([motor-geracao.md](motor-geracao.md#ret
   "grupos": [{ "nome": "Família Exemplo", "integrantes": ["Pessoa 03", "Pessoa 04"] }],
   "dependencias": [{ "dependente": "Pessoa 05", "requerida": "Pessoa 04" }],
   "excecoesAcumulo": [{ "pessoa": "Pessoa 02", "funcoes": ["Ministro de Louvor", "Guitarra"] }],
-  "consulta": {
-    "aberta": false,
-    "datas": [
-      {
-        "data": "2026-11-08",
-        "respostas": { "Pessoa 01": "disponivel", "Pessoa 02": "indisponivel" }
-      }
-    ]
-  },
+  "consultas": [
+    {
+      "titulo": "Escala de novembro",
+      "aberta": false,
+      "datas": [
+        {
+          "data": "2026-11-08",
+          "respostas": { "Pessoa 01": "disponivel", "Pessoa 02": "indisponivel" }
+        }
+      ]
+    }
+  ],
   "escalasExistentes": [
     {
       "data": "2026-11-01",
@@ -114,8 +117,13 @@ Para o teste com novembro, em um único arquivo no formato acima:
 7. *(Opcional, para comparação)* o resultado que o processo atual (formulário + IA) produziu para o
    mesmo mês, em `dados-locais/comparacao.md`, para conferir diferenças com o motor.
 
-Nada disso precisa ser enviado a este repositório, a serviços externos ou colado em conversas além
-do necessário: o arquivo só precisa existir em `dados-locais/` na máquina de quem roda os scripts.
+Nada disso é enviado a este repositório nem a serviços externos de hospedagem: o arquivo só precisa
+existir em `dados-locais/` na máquina de quem roda os scripts. **Autorização registrada
+(2026-11-25)**: o mantenedor autorizou que o assistente de desenvolvimento **leia** esse arquivo e as
+saídas em `dados-locais/saida/` **localmente**, com os nomes reais, para depurar o motor; por isso não
+há modo de pseudonimização. Mesmo assim, nomes reais **nunca** vão para commits, PRs, issues, testes,
+seeds, logs versionados ou capturas de tela versionadas, e o assistente evita repeti-los fora do
+necessário.
 
 ## Saídas (em `dados-locais/saida/`)
 

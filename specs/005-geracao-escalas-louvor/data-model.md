@@ -44,7 +44,7 @@ funções e listas de prioridade, nunca pessoas.
 |--------|------|---------------|---------------------|
 | `elegibilidade` | `elegibilidade` | obrigatória | só "disponível"; participante ativo; aptidão principal ou secundária |
 | `composicao_vocal` | `composicao_sexo` | obrigatória | vagas Ministro de Louvor, Vocal 1, Vocal 2; 2 feminino e 1 masculino; função Vocal 3 não completa |
-| `vocal3_complementar` | `limite_participacoes` | obrigatória | função Vocal 3: não ocupa as vagas vocais principais; no máximo 1 participação por mês |
+| `vocal3_complementar` | `limite_participacoes` | obrigatória | função Vocal 3: não ocupa Ministro de Louvor, Vocal 1 nem Vocal 2 e não completa a composição vocal (outras vagas com aptidão, como Áudio, são permitidas); no máximo 1 participação por mês |
 | `uma_funcao_por_culto` | `excecao_acumulo` | obrigatória | máximo 1 vaga por pessoa por culto, salvo exceções cadastradas; conta 1 participação |
 | `dependencia_pessoas` | `dependencia_pessoas` | obrigatória | dependente só é escalado com a pessoa requerida no mesmo culto |
 | `limite_mensal` | `limite_participacoes` | preferência | 2 participações por pessoa por mês; pode ser ultrapassado para vaga principal ou 1 pessoa no Áudio |

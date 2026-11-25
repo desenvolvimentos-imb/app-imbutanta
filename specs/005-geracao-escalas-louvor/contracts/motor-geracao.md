@@ -37,7 +37,7 @@ completos ficam em `src/lib/louvor/tipos.ts`; aqui estão os campos que importam
 | `excecoesAcumulo[]` | `{ pessoaId, funcaoA, funcaoB }` |
 | `restricoesMes[]` | as do mês (nunca de outro) |
 | `escalas[]` | do mês, não canceladas: `{ id, data, situacao, vagas: [{ funcaoId, rotulo, pessoaId|null }] }` |
-| `consulta` | `{ id, datas: [{ data, respostas: { [pessoaId]: 'disponivel' \| 'indisponivel' } }] }`; ausência = sem resposta |
+| `consultas[]` | todas as consultas do ministério com datas no mês: `{ id, aberta, datas: [{ data, respostas: { [pessoaId]: 'disponivel' \| 'indisponivel' } }] }` (só as datas do mês); ausência de resposta = sem resposta. Data fora de qualquer consulta ⇒ a elegibilidade por disponibilidade **não é avaliada** nela |
 
 ## Funções
 
@@ -50,7 +50,8 @@ vocal ou de ministro sem sexo informado (aviso); datas com escala publicada (ser
 rascunho (pedirão confirmação). **Erros** impedem gerar; **avisos** deixam continuar.
 
 ### `gerar(dados, pedido)` → `ResultadoGeracao`
-`pedido` = `{ datas[], evento, horario, ministros: [{ pessoaId, data|null }] }`. Saída:
+`pedido` = `{ consultaId, datas[], evento, horario, ministros: [{ pessoaId, data|null }] }`
+(`consultaId` é a consulta escolhida pelo líder; `datas` são datas dela). Saída:
 
 - `escalas[]`: por data, as 11 vagas do modelo (`{ funcaoId, rotulo, pessoaId|null }`);
 - `limitacoes[]`: `{ data, vaga|null, regra|null, codigo, motivo, gravidade }`, em ordem de data e vaga;

@@ -79,8 +79,10 @@ Verdadeiro se o chamador é gestor e o ministério tem regras. Usada para mostra
 
 ## Leitura para o motor, relatório e conferência
 
-### `ler_dados_louvor(p_ministerio uuid, p_mes date, p_consulta uuid default null)` → jsonb
-O **retrato** do mês, numa chamada. `p_mes` é qualquer dia do mês. Conteúdo
+### `ler_dados_louvor(p_ministerio uuid, p_mes date)` → jsonb
+O **retrato** do mês, numa chamada. `p_mes` é qualquer dia do mês. A geração, o relatório e a
+conferência usam **a mesma leitura**: ela traz as respostas de **todas** as consultas do ministério
+com datas no mês, sem precisar de uma consulta escolhida. Conteúdo
 ([motor-geracao.md](motor-geracao.md#retrato-de-entrada) tem os tipos):
 
 - `ministerio`, `mes`, `hoje` (data de hoje em Brasília, para o motor não usar relógio)
@@ -89,8 +91,10 @@ O **retrato** do mês, numa chamada. `p_mes` é qualquer dia do mês. Conteúdo
 - `grupos`, `dependencias`, `excecoes`
 - `restricoes_mes` do `p_mes` (nunca de outro mês)
 - `escalas` do mês **não canceladas** do ministério, com situação e vagas (função, rótulo, pessoa)
-- `consulta` (se `p_consulta` foi dada): id, título, aberta, prazo, datas e, por data e pessoa, a
-  resposta ("disponivel", "indisponivel"; sem linha = sem resposta) **apenas de participantes ativos**
+- `consultas`: as consultas do ministério que têm datas **dentro do mês** (uma data está em no máximo
+  uma consulta, garantido pela 004), cada uma com id, título, aberta, prazo e **só as datas do mês**
+  e, por data e pessoa, a resposta ("disponivel", "indisponivel"; sem linha = sem resposta)
+  **apenas de participantes ativos**; sem consulta no mês, a lista vem vazia
 - `ultima_geracao`: ministros informados anteriormente (para pré-preencher) quando for o mesmo mês
 - `versao`: impressão digital das escalas do mês não canceladas (ids e `atualizada_em`), para o
   `salvar_geracao`
