@@ -41,10 +41,13 @@ Pontos centrais do desenho (detalhes em [research.md](research.md)):
 **Linguagem/Versão**: TypeScript 5.x em Node.js 22 LTS; SQL (Postgres 15+ do Supabase), igual à 001–004
 
 **Dependências principais**: as da 001–004 (Next.js 16, React 19, `@supabase/supabase-js`,
-`@supabase/ssr`, Tailwind CSS, Zod). **Nenhuma dependência nova**, nem extensão no banco. O motor
-usa apenas a linguagem (sem biblioteca de otimização) e Zod para validar parâmetros de regras.
+`@supabase/ssr`, Tailwind CSS, Zod). **Nenhuma dependência nova de produção**, nem extensão no banco.
+O motor usa apenas a linguagem (sem biblioteca de otimização) e Zod para validar parâmetros de
+regras. **Possível exceção, só de desenvolvimento**: `tsx`, para executar os scripts locais fora do
+Next (o `tsconfig` usa o alias `@/`, que o Node puro não resolve); a escolha é feita na tarefa T069 e,
+se confirmada, fica justificada na tabela de Complexidade e no ADR 0010.
 
-**Armazenamento**: Supabase Postgres: 3 tipos e 10 tabelas novas; ver [data-model.md](data-model.md).
+**Armazenamento**: Supabase Postgres: 4 tipos e 10 tabelas novas; ver [data-model.md](data-model.md).
 Arquivos locais (`dados-locais/`) só na máquina do mantenedor, nunca versionados.
 
 **Testes**: Vitest (motor: um cenário por regra e por conflito, teste de propriedade com semente
@@ -66,7 +69,7 @@ com dados sintéticos fictícios); telas utilizáveis em < 10 s em conexão móv
 restrito); datas no formato brasileiro e fuso America/Sao_Paulo; **nenhum dado real no repositório**
 
 **Escala/Escopo**: um ministério (Louvor) usa a geração; ~40 participantes; até ~5 datas por mês (31
-no máximo, pela 004); 6 telas novas e 2 ajustadas
+no máximo, pela 004); 7 telas novas e 2 ajustadas
 
 ### Limites gratuitos e o que acontece ao ultrapassar (constitution VI)
 
@@ -253,4 +256,5 @@ O relógio fixo vem da 003. Nesta funcionalidade, em linguagem simples:
 | Tabela genérica `regras_ministerio` com parâmetros em JSON | RF-008 exige regras como dados e a funcionalidade 6 as edita | Constantes no código contrariam a spec e obrigariam retrabalho na 6 |
 | Otimização exata por data + refinamento (em vez de guloso) | O guloso erra quando uma pessoa escassa é gasta cedo, o caso mais importante | Um guloso puro entregaria escalas piores que o processo manual |
 | Execução local sem banco (`scripts/louvor/`) | Único jeito seguro de testar com dados reais sem versioná-los nem subir contas reais | Carregar dados reais em ambiente online violaria LGPD e custo/risco; só pelo app seria lento para iterar |
+| `tsx` como dependência **só de desenvolvimento** (se confirmada na T069) | Executar o motor e os scripts locais fora do Next, resolvendo o alias `@/` do projeto, para testar com dados reais sem banco | Node puro não resolve o alias nem imports sem extensão; reescrever todo o motor com imports relativos e extensões acoplaria o código à ferramenta de execução |
 | Duas chamadas ao salvar vaga com exceção (salvar + registrar) | Mantém a regra num lugar só (o motor) | Duplicar a regra em SQL criaria duas fontes de verdade que divergem |

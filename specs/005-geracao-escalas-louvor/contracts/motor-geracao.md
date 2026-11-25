@@ -42,7 +42,7 @@ completos ficam em `src/lib/louvor/tipos.ts`; aqui estão os campos que importam
 ## Funções
 
 ### `validarPedido(dados, pedido)` → `{ erros[], avisos[] }`
-Antes de gerar (RF-011, RF-012, RF-032): datas do mesmo mês e na consulta; funções do modelo ativas
+Antes de gerar (RF-011, RF-012, RF-032): datas do mesmo mês, na consulta e **de hoje em diante**; funções do modelo ativas
 (`geracao_sem_funcoes`); quantidade de ministros diferente da de datas; ministro que não é pessoa
 ativa com aptidão em Ministro de Louvor; ministro com data em que está indisponível ou sem resposta
 (aviso, a vaga ficará aberta); consulta aberta e pessoas sem resposta (aviso); pessoas com aptidão
