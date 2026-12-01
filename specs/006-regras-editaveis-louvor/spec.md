@@ -4,7 +4,7 @@
 
 **Criada em**: 2026-12-01
 
-**Status**: Rascunho
+**Status**: Implementada e validada por testes automatizados em 2026-12-01 (validação manual em celular real e PR pendentes)
 
 **Entrada**: Descrição do usuário: "Regras editáveis do ministério de Louvor: permitir que o líder do Louvor veja, edite, crie e desative as regras que a geração automática de escalas usa, sem depender de programação, com segurança (testar antes de valer e poder voltar atrás). Também permitir exportar as regras em um arquivo e importar o arquivo de volta, para que o líder possa pedir a uma IA externa as alterações e trazer o resultado para o app. O app não chama nenhuma IA."
 

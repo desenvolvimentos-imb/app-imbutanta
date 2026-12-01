@@ -54,7 +54,7 @@ describe("montarPrompt", () => {
 
   it("nenhum nome fictício de pessoa aparece", () => {
     const completo = montarPrompt(arquivo);
-    for (const palavra of ["Marta", "Lucas", "Souza", "Andrade"]) expect(completo).not.toContain(palavra);
+    for (const palavra of ["Zélia", "Ênio", "Quintana", "Valadares"]) expect(completo).not.toContain(palavra);
   });
 
   it("sem lista de funções, a linha das funções não aparece", () => {

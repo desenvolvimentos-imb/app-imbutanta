@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { arquivoEmTexto, exportarConjunto, NOME_DO_FORMATO, VERSAO_DO_FORMATO } from "@/lib/louvor/arquivo-regras";
 import { regrasPadraoDoConjunto } from "@/lib/louvor/regras-padrao";
 
-const NOMES_FICTICIOS = ["Marta Souza", "Lucas Andrade", "Família Exemplo", "Pessoa 01"];
+const NOMES_FICTICIOS = ["Zélia Quintana", "Ênio Valadares", "Família Exemplo", "Pessoa 01"];
 
 describe("exportarConjunto", () => {
   it("tem o formato, a versão do formato e as 12 regras", () => {

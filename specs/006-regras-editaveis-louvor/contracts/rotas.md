@@ -27,6 +27,7 @@ Base: `/ministerios/[id]/louvor/regras`.
 | `/historico` | **Histórico**: versões publicadas, da mais recente à mais antiga: número, data, quem publicou, nota; a vigente marcada |
 | `/historico/[numero]` | **Uma versão**: o que mudou em relação à anterior (texto legível) e botão **Restaurar esta versão** (com confirmação quando houver edição a substituir) |
 | `/exportar` | **Exportar**: aviso sobre IA externa, de qual versão se trata, **Baixar o arquivo de regras**, **Copiar o prompt** (com a caixa do prompt visível e selecionável) |
+| `/?importada=1` | Mensagem de sucesso depois de uma importação confirmada |
 | `/importar` | **Importar**: caixa para colar e botão para escolher arquivo; **Validar**; erros por regra e campo **ou** diferenças + **Confirmar importação** |
 
 Ajustadas fora desta pasta: as telas de **geração** (resultado), **limitações** e **conferência**

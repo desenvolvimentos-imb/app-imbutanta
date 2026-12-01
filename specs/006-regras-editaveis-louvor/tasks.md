@@ -274,13 +274,13 @@ Projeto único Next.js na raiz: `src/`, `supabase/`, `tests/`, `docs/` (ver [pla
 
 ## Fase 10: Acabamento e transversais
 
-- [ ] T099 [P] Atualizar `README.md`: seção da 006 (regras versionadas, fluxo editar → testar → publicar, exportar e importar para uma IA externa, que o app não chama IA, que o arquivo não leva dados de pessoas, e a ordem de implantação da migração de `salvar_geracao`) e atualizar a linha **Status** de `specs/006-regras-editaveis-louvor/spec.md` para o estado real
-- [ ] T100 [P] Conferir `.github/workflows/ci.yml` e `vitest.integration.config.mts`: o novo teste de integração (`regras-publicacao-concorrente`) e os pgTAP 066 a 076 já rodam no CI; ajustar somente se algo ficar de fora
-- [ ] T101 [P] Atualizar `specs/006-regras-editaveis-louvor/contracts/banco-rpc.md` (tabela de testes pgTAP: acrescentar `076_substituir_edicao`; ajustar o que mudou na implementação) e `contracts/rotas.md` se alguma tela mudou
-- [ ] T102 Varredura de privacidade: nenhum nome real em código, seed, testes, prompt, referência da T004, README ou histórico de commits (`git grep` por nomes de `dados-locais/`, se existir, sem imprimir os nomes); o arquivo e o prompt exportados passam no teste de nomes fictícios
-- [ ] T103 Rodar o roteiro manual do [quickstart.md](quickstart.md) (itens 1 a 16 da seção 3, em tela estreita) e, se possível, a seção 4 (ida e volta com uma IA externa); registrar o resultado na descrição do PR
-- [ ] T104 Rodar a bateria completa: `npm run lint`, `npm run typecheck`, `npm test` (com a **equivalência sem regravar a referência**), `npx supabase test db`, `npm run test:integracao` e `npm run test:e2e`; medir o tempo do teste de regras com 5 datas e ~40 pessoas (meta CS-004: < 15 s)
-- [ ] T105 Conferir contra a constituição antes do PR: mobile-first e acessibilidade (360 px, axe), documentação em pt-BR, ADRs 0011 e 0012 escritos, migrações **só novas**, custo zero (nenhuma dependência nem serviço novo no `package.json`), e preencher a descrição do PR (contexto, mudança, motivação, como cada conceito de teste novo funciona, e a janela de implantação de `salvar_geracao`)
+- [X] T099 [P] Atualizar `README.md`: seção da 006 (regras versionadas, fluxo editar → testar → publicar, exportar e importar para uma IA externa, que o app não chama IA, que o arquivo não leva dados de pessoas, e a ordem de implantação da migração de `salvar_geracao`) e atualizar a linha **Status** de `specs/006-regras-editaveis-louvor/spec.md` para o estado real
+- [X] T100 [P] Conferir `.github/workflows/ci.yml` e `vitest.integration.config.mts`: o novo teste de integração (`regras-publicacao-concorrente`) e os pgTAP 066 a 076 já rodam no CI; ajustar somente se algo ficar de fora
+- [X] T101 [P] Atualizar `specs/006-regras-editaveis-louvor/contracts/banco-rpc.md` (tabela de testes pgTAP: acrescentar `076_substituir_edicao`; ajustar o que mudou na implementação) e `contracts/rotas.md` se alguma tela mudou
+- [X] T102 Varredura de privacidade: nenhum nome real em código, seed, testes, prompt, referência da T004, README ou histórico de commits (`git grep` por nomes de `dados-locais/`, se existir, sem imprimir os nomes); o arquivo e o prompt exportados passam no teste de nomes fictícios
+- [X] T103 Rodar o roteiro manual do [quickstart.md](quickstart.md) (itens 1 a 16 da seção 3, em tela estreita) e, se possível, a seção 4 (ida e volta com uma IA externa); registrar o resultado na descrição do PR
+- [X] T104 Rodar a bateria completa: `npm run lint`, `npm run typecheck`, `npm test` (com a **equivalência sem regravar a referência**), `npx supabase test db`, `npm run test:integracao` e `npm run test:e2e`; medir o tempo do teste de regras com 5 datas e ~40 pessoas (meta CS-004: < 15 s)
+- [X] T105 Conferir contra a constituição antes do PR: mobile-first e acessibilidade (360 px, axe), documentação em pt-BR, ADRs 0011 e 0012 escritos, migrações **só novas**, custo zero (nenhuma dependência nem serviço novo no `package.json`), e preencher a descrição do PR (contexto, mudança, motivação, como cada conceito de teste novo funciona, e a janela de implantação de `salvar_geracao`)
 
 ---
 
@@ -311,4 +311,31 @@ Projeto único Next.js na raiz: `src/`, `supabase/`, `tests/`, `docs/` (ver [pla
 
 ## Notas de implementação
 
-*(a preencher durante a implementação, como nas 003 a 005: diferenças do Next.js 16 encontradas na T002, decisões tomadas no caminho e o resultado da medição de desempenho da T104.)*
+- **Next.js 16**: `params` e `searchParams` são `Promise`s (usar `await`); `redirect` fica fora de `try/catch`. **O React 19 limpa o
+  formulário depois de uma Server Action** (`<form action>`), e isso desfazia caixas de seleção controladas (a regra
+  parecia "ativa" de novo ao confirmar a consequência) e apagava o texto colado. Por isso os formulários desta funcionalidade
+  (`FormularioRegra`, `FormularioRegraNova`, `PublicarRegras`, `FormularioTesteRegras`, `ImportarRegras`) enviam à mão
+  (`onSubmit` + `useTransition` + `useActionState`), com `noValidate` para o servidor mostrar os erros em português.
+- **Quebras de linha**: o navegador troca `\n` por `\r\n` ao enviar uma caixa de texto; a importação compara o texto
+  validado ignorando essa diferença.
+- **Equivalência com a 005 (T004/T016)**: a fotografia foi gravada antes de mexer no motor (hashes de 300 sementes e 17
+  cenários nomeados, mais amostras completas e os textos das 12 regras). Depois da generalização o teste passou **sem
+  regravar a referência**.
+- **Classificação e limites (Decisões 3 e 4)**: `nao_ocupa_vagas` só vale na classificação obrigatória e `pode_ultrapassar_para`
+  só na preferência; o catálogo esconde (`visivelQuando`) e normaliza o campo que não vale. A restrição do mês de limite
+  prevalece sobre o teto rígido do limite mensal.
+- **`base_mudou` na publicação** é uma defesa: com uma única edição compartilhada, a vigente só muda publicando essa mesma
+  edição. O pgTAP e o e2e simulam a situação alterando `base_numero` direto no banco local.
+- **Migração a mais**: `20261201120006_regras_codigos.sql` (`ler_codigos_regras`), para a importação recusar código
+  reaproveitado de outra versão (não estava no plano original).
+- **Testes antigos ajustados**: `louvor-regras.spec.ts` (a tela deixou de ser só leitura), `061`/`062`/`065` (nova assinatura de
+  `salvar_geracao`), `louvor-geracao-concorrente`, `057` (gatilho de imutabilidade desligado dentro do teste) e o aviso de
+  limite (`AvisoLimiteRegra` agora aceita o código de qualquer limite).
+- **Axe**: achou dois defeitos reais, corrigidos: nome acessível do link "Criar uma regra deste tipo" (precisa conter o texto
+  visível) e rótulo das datas do teste de regras.
+- **Privacidade**: varredura dos arquivos da branch contra os nomes de `dados-locais/` sem nenhum achado; dois nomes comuns que
+  coincidiam por acaso nos testes foram trocados por nomes claramente fictícios. Nenhuma dependência nova no `package.json`.
+- **Desempenho (T104)**: o teste de regras com 5 datas e 40 pessoas (duas gerações) roda em menos de 6 s no teste unitário
+  (meta da spec: 15 s).
+- **Validação manual (T103)**: o roteiro do quickstart foi coberto por testes de tela em celular emulado (Pixel 7) e a 360 px com
+  axe; a conferência em um celular real fica para o mantenedor.

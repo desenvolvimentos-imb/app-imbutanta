@@ -70,6 +70,10 @@ Lista das versões **publicadas**, da mais recente para a mais antiga:
 A **anterior** é a de número imediatamente menor (para mostrar "o que mudou"; o app calcula as
 diferenças com `diferencas.ts`). Erro `versao_inexistente`.
 
+### `ler_codigos_regras(p_ministerio uuid)` → jsonb
+Lista de todo código de regra já usado em **qualquer** versão do ministério (publicada ou em edição). A importação a usa para
+recusar um código novo que repita um antigo. Não gestor: `null`. *(Migração `20261201120006_regras_codigos.sql`.)*
+
 ### `ler_dados_louvor(p_ministerio uuid, p_mes date)` → jsonb  *(substituída)*
 O retrato da 005, com `regras` lidas **da vigente** e o campo novo
 `versao_regras: { id, numero, publicada_em }`. O teste de regras usa **este mesmo retrato** e troca só

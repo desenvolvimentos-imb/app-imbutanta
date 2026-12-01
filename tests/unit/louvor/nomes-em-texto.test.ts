@@ -2,13 +2,13 @@
 import { describe, expect, it } from "vitest";
 import { citaNomeDePessoa } from "@/lib/louvor/nomes-em-texto";
 
-const NOMES = ["Marta Souza Lima", "Lucas Andrade", "Pessoa 07"];
+const NOMES = ["Zélia Quintana Prado", "Ênio Valadares", "Pessoa 07"];
 
 describe("citaNomeDePessoa", () => {
   it("acha a palavra de nome de participante, sem considerar acento nem caixa", () => {
-    expect(citaNomeDePessoa("Evita sobrecarregar a MARTA", NOMES)).toBe("marta");
-    expect(citaNomeDePessoa("pedido do lucas para o mês", NOMES)).toBe("lucas");
-    expect(citaNomeDePessoa("Família Sôuza", ["Ana Souza"])).toBe("souza");
+    expect(citaNomeDePessoa("Evita sobrecarregar a ZÉLIA", NOMES)).toBe("zelia");
+    expect(citaNomeDePessoa("pedido do enio para o mês", NOMES)).toBe("enio");
+    expect(citaNomeDePessoa("Família Quintâna", ["Dora Quintana"])).toBe("quintana");
   });
 
   it("não acusa texto sem nomes, nem palavras do próprio vocabulário das regras", () => {
@@ -18,14 +18,14 @@ describe("citaNomeDePessoa", () => {
   });
 
   it("só conta palavra inteira de 4 ou mais letras", () => {
-    expect(citaNomeDePessoa("marta", ["Ana Marta"])).toBe("marta");
-    expect(citaNomeDePessoa("martas e martelo", ["Marta Lima"])).toBeNull(); // palavra inteira
+    expect(citaNomeDePessoa("zelia", ["Ana Zélia"])).toBe("zelia");
+    expect(citaNomeDePessoa("zelias e martelo", ["Zélia Lima"])).toBeNull(); // palavra inteira
     expect(citaNomeDePessoa("ana vai", ["Ana Lima"])).toBeNull(); // 3 letras
     expect(citaNomeDePessoa("de da do", ["De Da Do"])).toBeNull();
   });
 
   it("ignora o vocabulário permitido (nomes de função) mesmo que alguém tenha esse nome", () => {
-    expect(citaNomeDePessoa("A função Audio fica", ["Áudio Silva"], ["Áudio"])).toBeNull();
-    expect(citaNomeDePessoa("A função Audio fica com Silva", ["Áudio Silva"], ["Áudio"])).toBe("silva");
+    expect(citaNomeDePessoa("A função Audio fica", ["Áudio Tavares"], ["Áudio"])).toBeNull();
+    expect(citaNomeDePessoa("A função Audio fica com Tavares", ["Áudio Tavares"], ["Áudio"])).toBe("tavares");
   });
 });

@@ -8,7 +8,7 @@ import { regrasPadraoDoConjunto } from "@/lib/louvor/regras-padrao";
 const FUNCOES = ["Áudio", "Ministro de Louvor", "Vocal", "Vocal 3", "Teclado", "Bateria", "Baixo", "Guitarra", "Violão"].map((nome) => ({ nome, ativa: true }));
 const base = regrasPadraoDoConjunto();
 const CONTEXTO: ContextoDeImportacao = {
-  funcoes: FUNCOES, nomesDePessoas: ["Marta Souza", "Lucas Andrade"], base, vigente: base, codigosJaUsados: base.map((r) => r.codigo),
+  funcoes: FUNCOES, nomesDePessoas: ["Zélia Quintana", "Ênio Valadares"], base, vigente: base, codigosJaUsados: base.map((r) => r.codigo),
 };
 
 const arquivoPadrao = (): ArquivoDeRegras => exportarConjunto(base);
@@ -119,7 +119,7 @@ describe("validarArquivo", () => {
   });
 
   it("11. nome de participante na observação", () => {
-    expect(mensagens(comAlteracao((a) => { regraDe(a, "limite_mensal").observacao = "Pedido da Marta."; return a; })))
+    expect(mensagens(comAlteracao((a) => { regraDe(a, "limite_mensal").observacao = "Pedido da Zélia."; return a; })))
       .toContain("Regra “limite_mensal”, campo “Observação”: cita o nome de um participante. Remova-o: as regras não podem trazer nomes de pessoas.");
   });
 
@@ -134,7 +134,7 @@ describe("validarArquivo", () => {
     const r = validarArquivo(comAlteracao((a) => {
       regraDe(a, "limite_mensal").parametros.preferido = -1;
       regraDe(a, "vocal3_complementar").parametros.funcao = "Contrabaixo";
-      regraDe(a, "limite_mensal").observacao = "Marta";
+      regraDe(a, "limite_mensal").observacao = "Zélia";
       return a;
     }), CONTEXTO);
     expect(r.ok).toBe(false);

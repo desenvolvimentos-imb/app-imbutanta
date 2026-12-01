@@ -6,7 +6,7 @@ import { CODIGOS_ESSENCIAIS_PADRAO, regrasPadraoDoConjunto } from "@/lib/louvor/
 import type { RegraDoConjunto } from "@/lib/louvor/tipos";
 
 const FUNCOES = ["Áudio", "Ministro de Louvor", "Vocal", "Vocal 3", "Teclado", "Bateria", "Baixo", "Guitarra", "Violão"].map((nome) => ({ nome, ativa: true }));
-const CONTEXTO: ContextoDeValidacao = { funcoes: FUNCOES, nomesDePessoas: ["Marta Souza", "Lucas Andrade"] };
+const CONTEXTO: ContextoDeValidacao = { funcoes: FUNCOES, nomesDePessoas: ["Zélia Quintana", "Ênio Valadares"] };
 
 const conjunto = () => regrasPadraoDoConjunto();
 const trocar = (codigo: string, mudanca: Partial<RegraDoConjunto> | ((r: RegraDoConjunto) => RegraDoConjunto)): RegraDoConjunto[] =>
@@ -99,7 +99,7 @@ describe("validarConjunto", () => {
   });
 
   it("observação com nome de participante, ou grande demais", () => {
-    expect(mensagens(trocar("limite_mensal", { observacao: "Pedido da Marta" })))
+    expect(mensagens(trocar("limite_mensal", { observacao: "Pedido da Zélia" })))
       .toContain("Regra “limite_mensal”, campo “Observação”: cita o nome de um participante. Remova-o: as regras não podem trazer nomes de pessoas.");
     expect(mensagens(trocar("limite_mensal", { observacao: "x".repeat(501) }))[0]).toMatch(/mais de 500 caracteres/);
     expect(validarConjunto(trocar("limite_mensal", { observacao: "Evita sobrecarregar quem já serviu duas vezes." }), CONTEXTO)).toEqual([]);

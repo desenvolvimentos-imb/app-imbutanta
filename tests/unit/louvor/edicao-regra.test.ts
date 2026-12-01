@@ -6,7 +6,7 @@ import { regrasPadraoDoConjunto } from "@/lib/louvor/regras-padrao";
 import type { RegraDoConjunto } from "@/lib/louvor/tipos";
 
 const FUNCOES = ["Áudio", "Ministro de Louvor", "Vocal", "Vocal 3", "Teclado", "Bateria", "Baixo", "Guitarra", "Violão"].map((nome) => ({ nome, ativa: true }));
-const contexto = (conjunto = regrasPadraoDoConjunto()): ContextoDeEdicao => ({ funcoes: FUNCOES, nomesDePessoas: ["Marta Souza"], conjunto });
+const contexto = (conjunto = regrasPadraoDoConjunto()): ContextoDeEdicao => ({ funcoes: FUNCOES, nomesDePessoas: ["Zélia Quintana"], conjunto });
 const regra = (codigo: string) => regrasPadraoDoConjunto().find((r) => r.codigo === codigo)!;
 const entradaDe = (r: RegraDoConjunto, mudanca: Partial<EntradaDeRegra> = {}): EntradaDeRegra =>
   ({ classificacao: r.classificacao, parametros: { ...r.parametros }, ativa: r.ativa, observacao: r.observacao, ...mudanca });
@@ -43,7 +43,7 @@ describe("prepararSalvamento", () => {
       expect(semEssencial.erros[0].mensagem).toMatch(/essencial e não pode ser desativada/);
     }
     const lim = regra("limite_mensal");
-    const nome = prepararSalvamento(lim, entradaDe(lim, { observacao: "Pedido da Marta" }), contexto());
+    const nome = prepararSalvamento(lim, entradaDe(lim, { observacao: "Pedido da Zélia" }), contexto());
     expect(nome.ok).toBe(false);
     if (!nome.ok) expect(nome.erros[0].mensagem).toMatch(/cita o nome de um participante/);
   });
