@@ -8,6 +8,7 @@ import { BotaoEnviar } from "@/components/Botao";
 import { DestaqueVaga } from "@/components/DestaqueVaga";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { SeloDisponibilidade } from "@/components/SeloDisponibilidade";
+import { SeloExcecaoDoLider } from "@/components/SeloExcecaoDoLider";
 import type { SituacaoNaData } from "@/lib/disponibilidade/consultas";
 import type { Candidato, FuncaoMinisterio, VagaDaEscala } from "@/lib/escalas/consultas";
 import type { EstadoVaga } from "@/lib/escalas/estado";
@@ -24,6 +25,8 @@ type Props = {
    * Vazio quando a data não está em nenhuma consulta: então nada é mostrado (RF-030).
    */
   disponibilidade?: Record<string, SituacaoNaData>;
+  /** Pessoas (nesta escala) cuja ultrapassagem de limite o líder aceitou (005): mostra o selo "Exceção do líder". */
+  excecoesDoLider?: string[];
 };
 
 const TEXTO_DISPONIBILIDADE: Record<SituacaoNaData, string> = {
@@ -104,7 +107,7 @@ function FormularioVaga({ ministerioId, escalaId, vaga, funcoes, candidatos, dis
   );
 }
 
-export function EditorVagas({ ministerioId, escalaId, vagas, funcoes, candidatos, disponibilidade = {} }: Props) {
+export function EditorVagas({ ministerioId, escalaId, vagas, funcoes, candidatos, disponibilidade = {}, excecoesDoLider = [] }: Props) {
   return (
     <div className="flex flex-col gap-6">
       {vagas.length === 0 && <p className="rounded-lg bg-slate-100 p-4 text-lg">Esta escala ainda não tem vagas. Adicione a primeira abaixo.</p>}
@@ -115,6 +118,7 @@ export function EditorVagas({ ministerioId, escalaId, vagas, funcoes, candidatos
               <h3 className="text-lg font-semibold">{v.funcao}{v.rotulo && <span className="font-normal"> · {v.rotulo}</span>}</h3>
               <DestaqueVaga tipo={v.precisa_atencao} />
             </div>
+            {v.pessoa && excecoesDoLider.includes(v.pessoa.id) && <p><SeloExcecaoDoLider /></p>}
             {v.pessoa && disponibilidade[v.pessoa.id] && disponibilidade[v.pessoa.id] !== "disponivel" && (
               <p className="flex flex-wrap items-center gap-2 text-base">
                 Disponibilidade nesta data: <SeloDisponibilidade situacao={disponibilidade[v.pessoa.id]} />

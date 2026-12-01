@@ -113,3 +113,20 @@ describe("rotas de disponibilidade (004): sem regra de rota nova; a barreira por
     expect(destinoPara("acesso_removido", "membro", rotas[2], false)).toBe("/acesso-removido");
   });
 });
+
+describe("rotas do Louvor (005): sem regra de rota nova; a barreira é do banco", () => {
+  const id = "0b9f3b56-6a2e-4c33-9d3a-1c2f4b5a6d7e";
+  const rotas = ["", "/cadastros", "/gerar", "/limitacoes", "/relatorio", "/conferencia", "/regras"].map(
+    (p) => `/ministerios/${id}/louvor${p}`,
+  );
+  it("qualquer pessoa aprovada chega às telas (o banco decide o que ela vê; quem não pode recebe 404)", () => {
+    for (const rota of rotas) {
+      expect(destinoPara("aprovado", "membro", rota, false), rota).toBeNull();
+      expect(destinoPara("aprovado", "administrador", rota, false), rota).toBeNull();
+    }
+  });
+  it("quem não está aprovado continua preso à tela da sua situação", () => {
+    expect(destinoPara("pendente", "membro", rotas[0], false)).toBe("/aguardando-aprovacao");
+    expect(destinoPara("recusado", "membro", rotas[2], false)).toBe("/cadastro-recusado");
+  });
+});

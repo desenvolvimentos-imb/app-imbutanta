@@ -1,0 +1,51 @@
+// T061: desempenho (meta da spec: gerar em segundos). Cenário sintético FICTÍCIO de 5 datas e 40
+// pessoas, com famílias, dependências e acúmulos; o gerador precisa terminar em menos de 2 segundos,
+// sem estourar o limite de passos, e continuar sem violar regra obrigatória.
+import { describe, expect, it } from "vitest";
+import { gerar } from "@/lib/louvor/gerar";
+import { verificar } from "@/lib/louvor/verificar";
+import type { EscalaDoMes } from "@/lib/louvor/tipos";
+import { criarCenario, criarSorteio, FUNCOES_DO_MODELO, type PessoaFabrica } from "./fabrica";
+
+function cenarioGrande() {
+  const sorteio = criarSorteio(2026);
+  const instrumentos = ["Teclado", "Bateria", "Baixo", "Guitarra", "Violão"];
+  const datas = ["2026-11-01", "2026-11-08", "2026-11-15", "2026-11-22", "2026-11-29"];
+  const pessoas: PessoaFabrica[] = [];
+  for (let i = 1; i <= 40; i++) {
+    const aptidoes: string[] = [];
+    if (i % 3 !== 0) aptidoes.push("Vocal");
+    if (i % 7 === 0) aptidoes.push("Ministro de Louvor");
+    if (i % 5 === 0) aptidoes.push("Áudio");
+    if (i % 11 === 0) aptidoes.push("Vocal 3");
+    aptidoes.push(instrumentos[i % instrumentos.length]);
+    if (i % 4 === 0) aptidoes.push(instrumentos[(i + 2) % instrumentos.length]);
+    const disponivel = datas.filter(() => sorteio.chance(0.7));
+    pessoas.push({
+      nome: `Pessoa ${String(i).padStart(2, "0")}`, sexo: i % 2 === 0 ? "feminino" : "masculino", aptidoes, disponivel,
+    });
+  }
+  const nome = (i: number) => `Pessoa ${String(i).padStart(2, "0")}`;
+  return criarCenario({
+    pessoas, datas, funcoes: FUNCOES_DO_MODELO,
+    grupos: [{ nome: "Família A", integrantes: [nome(2), nome(3)] }, { nome: "Família B", integrantes: [nome(8), nome(9), nome(10)] },
+             { nome: "Família C", integrantes: [nome(20), nome(21)] }],
+    dependencias: [[nome(9), nome(8)], [nome(21), nome(20)]],
+    excecoesAcumulo: [[nome(14), "Ministro de Louvor", "Violão"], [nome(28), "Ministro de Louvor", "Guitarra"]],
+    hoje: "2026-10-30",
+  });
+}
+
+describe("desempenho do gerador", () => {
+  it("5 datas e 40 pessoas em menos de 2 segundos, sem violar regra obrigatória", () => {
+    const c = cenarioGrande();
+    const inicio = performance.now();
+    const resultado = gerar(c.dados, c.pedido);
+    const ms = performance.now() - inicio;
+    expect(ms, `levou ${Math.round(ms)} ms`).toBeLessThan(2000);
+    expect(resultado.escalas).toHaveLength(5);
+
+    const geradas: EscalaDoMes[] = resultado.escalas.map((e, i) => ({ id: `g${i}`, data: e.data, situacao: "rascunho", vagas: e.vagas }));
+    expect(verificar({ ...c.dados, escalas: geradas }).violacoes).toEqual([]);
+  });
+});

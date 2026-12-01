@@ -45,3 +45,18 @@ describe("lerAvisos", () => {
     expect(textoDoAviso(avisos[1])).toBe("Esta pessoa ainda não respondeu sobre esta data.");
   });
 });
+
+describe("aviso de limite obrigatório do Louvor (005)", () => {
+  it("lê e escreve em português, citando a pessoa e a exceção feita pelo líder", () => {
+    const [vocal3, acumulo] = lerAvisos([
+      { tipo: "limite_regra", regra: "vocal3_complementar", pessoaId: "p1", pessoa: "Pessoa 01" },
+      { tipo: "limite_regra", regra: "uma_funcao_por_culto", pessoaId: "p2", pessoa: "Pessoa 02" },
+      { tipo: "limite_regra", regra: "inventada", pessoaId: "p3", pessoa: "Pessoa 03" },
+      { tipo: "limite_regra", regra: "vocal3_complementar", pessoa: "sem id" },
+    ]);
+    expect(textoDoAviso(vocal3)).toMatch(/Pessoa 01 tem Vocal 3 como função e já foi escalada neste mês/);
+    expect(textoDoAviso(vocal3)).toMatch(/exceção feita por você/);
+    expect(textoDoAviso(acumulo)).toMatch(/Pessoa 02 ficaria com duas vagas neste culto/);
+    expect(lerAvisos([{ tipo: "limite_regra", regra: "inventada", pessoaId: "p3", pessoa: "x" }])).toEqual([]);
+  });
+});

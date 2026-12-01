@@ -120,4 +120,22 @@ describe("traduzirErro", () => {
   it("data repetida cita o título da consulta que já tem a data", () => {
     expect(traduzirErro({ message: "data_duplicada", details: "Escala de dezembro" })).toContain("Escala de dezembro");
   });
+
+  it("geração do Louvor: cada código novo tem mensagem em português, sem texto técnico", () => {
+    const codigos = [
+      "geracao_sem_regras", "geracao_sem_funcoes", "geracao_mes_invalido", "geracao_dados_desatualizados",
+      "sexo_invalido", "grupo_invalido", "pessoa_em_outro_grupo", "dependencia_invalida", "dependencia_mutua",
+      "excecao_invalida", "restricao_invalida", "regra_desconhecida",
+    ];
+    for (const c of codigos) {
+      const m = traduzirErro({ message: c });
+      expect(m, c).not.toBe(c);
+      expect(m, c).toMatch(/[.]$/);
+      expect(m, c).not.toMatch(/Algo deu errado/);
+    }
+  });
+  it("citam as funções que faltam e o grupo em que a pessoa já está", () => {
+    expect(traduzirErro({ message: "geracao_sem_funcoes", details: "Áudio, Baixo" })).toContain("Áudio, Baixo");
+    expect(traduzirErro({ message: "pessoa_em_outro_grupo", details: "Família Exemplo" })).toContain("Família Exemplo");
+  });
 });

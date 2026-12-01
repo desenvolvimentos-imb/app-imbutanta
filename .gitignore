@@ -52,3 +52,8 @@ next-env.d.ts
 supabase/.branches
 supabase/.temp
 supabase/.env
+
+# DADOS REAIS DO LOUVOR (feature 005): nomes, famílias, dependências, respostas e as saídas geradas
+# a partir deles. Ficam só na máquina do mantenedor. NUNCA versionar: o repositório é público
+# (ADR 0004). Um teste (tests/unit/louvor/gitignore.test.ts) falha se esta linha for removida.
+/dados-locais/

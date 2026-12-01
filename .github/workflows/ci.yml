@@ -44,6 +44,9 @@ jobs:
       - name: Testes de banco (pgTAP)
         run: supabase test db
 
+      - name: Testes de integração (concorrência e regras padrão = banco)
+        run: npm run test:integracao
+
       - name: Preparar variáveis do app para os testes ponta a ponta
         run: |
           {

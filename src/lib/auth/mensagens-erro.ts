@@ -66,6 +66,19 @@ const POR_CODIGO: Record<string, string> = {
   data_duplicada: "Essa data já está em outra consulta deste ministério.",
   data_encerrada: "Esta data já passou e não aceita mais respostas.",
   resposta_invalida: "Resposta inválida. Atualize a tela e tente de novo.",
+  // Geração de escalas do Louvor (funcionalidade 005)
+  geracao_sem_regras: "Este ministério não usa a geração automática de escalas.",
+  geracao_sem_funcoes: "Cadastre as funções que faltam para gerar as escalas.",
+  geracao_mes_invalido: "Escolha datas do mesmo mês, de hoje em diante e que estejam na consulta.",
+  geracao_dados_desatualizados: "As escalas do mês mudaram enquanto você gerava. Gere de novo.",
+  sexo_invalido: "Informe masculino ou feminino para um participante do ministério.",
+  grupo_invalido: "O grupo precisa de um nome e de pelo menos duas pessoas.",
+  pessoa_em_outro_grupo: "Essa pessoa já está em outro grupo.",
+  dependencia_invalida: "Escolha duas pessoas diferentes do ministério.",
+  dependencia_mutua: "A outra pessoa já depende desta. Remova essa dependência antes.",
+  excecao_invalida: "A pessoa precisa ser apta nas duas funções.",
+  restricao_invalida: "Confira a restrição: tipo, função, datas do mês e limites.",
+  regra_desconhecida: "Esta regra não permite exceção.",
 };
 
 export function traduzirErro(erro: ErroLike | Error): string {
@@ -80,6 +93,14 @@ export function traduzirErro(erro: ErroLike | Error): string {
   // O banco informa em `details` o título da consulta que já tem a data: citar na mensagem.
   if (e.message === "data_duplicada" && e.details) {
     return `Essa data já está na consulta “${e.details}” deste ministério.`;
+  }
+  // O banco informa em `details` as funções que faltam para gerar: citar na mensagem.
+  if (e.message === "geracao_sem_funcoes" && e.details) {
+    return `Cadastre as funções que faltam para gerar: ${e.details}.`;
+  }
+  // O banco informa em `details` o nome do grupo em que a pessoa já está.
+  if (e.message === "pessoa_em_outro_grupo" && e.details) {
+    return `Essa pessoa já está no grupo “${e.details}”.`;
   }
   if (e.code && POR_CODIGO[e.code]) return POR_CODIGO[e.code];
   // Funções SQL levantam exceção com message igual ao código.

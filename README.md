@@ -40,6 +40,34 @@ ela está indisponível ou sem resposta. Detalhes em
 [`specs/004-disponibilidade-participantes`](specs/004-disponibilidade-participantes/spec.md) e na
 [ADR 0008](docs/decisions/0008-disponibilidade-prazo-e-ausencia.md).
 
+## Geração automática de escalas do Louvor
+
+Para o ministério chamado **Louvor**, o líder (ou o administrador) ganha o atalho *Louvor: escalas
+automáticas*. Ele cadastra o **sexo** dos participantes, **grupos familiares**, **dependências** e
+**exceções de acúmulo**, escolhe uma consulta de disponibilidade e as datas, informa (se quiser) os
+ministros e as restrições do mês, e o app gera **escalas em rascunho** aplicando as regras do
+ministério, sem inteligência artificial e sempre com o mesmo resultado para os mesmos dados. Depois
+mostra as **limitações** (vagas em aberto e o motivo), o **relatório de participações** do mês e a
+**conferência**, que sempre usa as escalas atuais e só diz "sem pendências" quando nenhuma regra
+obrigatória foi descumprida. As regras são dados do ministério, lidas na tela *Regras do Louvor*
+(a edição fica para uma funcionalidade futura). Só líder e administrador veem tudo isso.
+Detalhes em [`specs/005-geracao-escalas-louvor`](specs/005-geracao-escalas-louvor/spec.md) e nas
+ADRs [0009](docs/decisions/0009-motor-de-geracao-fora-do-banco.md) e
+[0010](docs/decisions/0010-dados-reais-so-locais.md).
+
+### Testar com dados de um mês, sem expor ninguém
+
+O repositório é público, então **dados reais nunca vão para o Git**. Para ver o gerador rodando:
+
+```bash
+npm run louvor:local -- scripts/louvor/exemplo-ficticio.json          # em memória; saídas em dados-locais/saida/
+npm run louvor:carregar-local -- scripts/louvor/exemplo-ficticio.json # leva o arquivo ao Supabase LOCAL (precisa de supabase start)
+```
+
+Com dados reais, use um arquivo em `dados-locais/` (pasta ignorada pelo Git e protegida por teste).
+O exemplo fictício tem o formato esperado; o contrato está em
+[`contracts/dados-locais.md`](specs/005-geracao-escalas-louvor/contracts/dados-locais.md).
+
 ## Tecnologias
 
 - Next.js 16 (App Router) + TypeScript + Tailwind CSS, hospedado na Vercel
@@ -75,7 +103,7 @@ npm run lint         # estilo do código
 npm run typecheck    # tipos TypeScript
 npm test             # testes unitários (Vitest)
 npm run test:db      # testes das regras do banco (pgTAP)
-npm run test:integracao # concorrência (escalas e disponibilidade) com duas sessões reais (exige supabase start)
+npm run test:integracao # concorrência (escalas, disponibilidade e geração do Louvor) com duas sessões reais (exige supabase start)
 npm run test:e2e     # testes ponta a ponta (Playwright, celular emulado)
 ```
 
