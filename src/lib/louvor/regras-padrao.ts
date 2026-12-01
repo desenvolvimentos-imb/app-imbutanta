@@ -4,9 +4,17 @@
 // (tests/integration/louvor-regras-padrao.test.ts) confere que as duas fontes são IGUAIS; se mudar
 // uma, mude a outra por uma NOVA migração (nunca editando a aplicada).
 // Nenhum nome de pessoa aqui: só números, nomes de funções e listas de prioridade.
-import type { Regra } from "./tipos";
+import type { Regra, RegraDoConjunto } from "./tipos";
 
 export type RegraPadrao = Regra & { ordem: number };
+
+/**
+ * Códigos das regras essenciais do Louvor (a geração não funciona sem elas; ver `tipos-regra.ts`).
+ * O banco marca as mesmas cinco como `essencial` na versão 1 (migração da 006).
+ */
+export const CODIGOS_ESSENCIAIS_PADRAO: readonly string[] = [
+  "elegibilidade", "composicao_vocal", "uma_funcao_por_culto", "dependencia_pessoas", "ordem_de_conflito",
+];
 
 export const REGRAS_PADRAO_LOUVOR: readonly RegraPadrao[] = [
   {
@@ -68,4 +76,11 @@ export const REGRAS_PADRAO_LOUVOR: readonly RegraPadrao[] = [
 /** As regras como o motor as recebe (sem o campo `ordem` de exibição). */
 export function regrasPadraoParaMotor(): Regra[] {
   return REGRAS_PADRAO_LOUVOR.map(({ codigo, tipo, classificacao, parametros }) => ({ codigo, tipo, classificacao, parametros }));
+}
+
+/** As regras padrão como um conjunto completo (como a versão 1 do banco): ativas, com essenciais e sem observação. */
+export function regrasPadraoDoConjunto(): RegraDoConjunto[] {
+  return REGRAS_PADRAO_LOUVOR.map((r) => ({
+    ...r, ativa: true, essencial: CODIGOS_ESSENCIAIS_PADRAO.includes(r.codigo), observacao: null, revisao: 1,
+  }));
 }

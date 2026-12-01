@@ -34,6 +34,19 @@ export type Regra = {
 // obrigatória = teto rígido; preferência = busca o limite e pode ultrapassá-lo com justificativa.
 // Nos demais tipos a classificação é fixa e definida pelo próprio tipo.
 
+/**
+ * Uma regra como o líder a vê no conjunto (versão vigente, em edição ou publicada, ou arquivo importado):
+ * a regra do motor mais ordem de exibição, se está ativa, se é essencial e a observação do líder.
+ */
+export type RegraDoConjunto = Regra & {
+  ordem: number;
+  ativa: boolean;
+  essencial: boolean;
+  observacao: string | null;
+  /** Contador do banco para detectar edição simultânea da mesma regra (0 em regras ainda não gravadas). */
+  revisao: number;
+};
+
 // ===== Retrato do mês (entrada) =====
 
 /** `ativa` ausente vale como ativa. Funções desativadas ficam no retrato só para os nomes de vagas antigas. */

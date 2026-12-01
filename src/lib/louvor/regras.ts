@@ -7,6 +7,10 @@
 import { z } from "zod";
 import { normalizarNome } from "./modelo-escala";
 import type { Regra, TipoRegra } from "./tipos";
+import {
+  esquemaAcumulo, esquemaComposicao, esquemaLimiteFuncao, esquemaLimitePessoa, esquemaPorTipo, esquemaPrioridade,
+  TERMOS_DA_ORDEM, type TermoDaOrdem,
+} from "./tipos-regra";
 
 /** Erro de regra mal formada ou obrigatória ausente: nada é gerado. */
 export class ErroRegra extends Error {
@@ -16,90 +20,9 @@ export class ErroRegra extends Error {
   }
 }
 
-// ===== Esquemas dos parâmetros por tipo =====
-
-const texto = z.string().min(1);
-const inteiro = z.number().int().min(0).max(31);
-
-const esquemaElegibilidade = z.strictObject({
-  somente_resposta: z.literal("disponivel"),
-  exigir_participante_ativo: z.literal(true),
-  exigir_aptidao: z.literal(true),
-});
-
-const esquemaComposicao = z.strictObject({
-  vagas: z.array(texto).min(2),
-  feminino: inteiro,
-  masculino: inteiro,
-  funcao_excluida: texto,
-});
-
-const OPCOES_DE_ULTRAPASSAR = z.enum(["vaga_principal", "audio_minimo"]);
-
-// Os dois últimos parâmetros são da 006. Os PADRÕES reproduzem o comportamento da 005 (o único limite
-// por função era o do Vocal 3, com a vaga opcional), então as regras já gravadas continuam válidas.
-const esquemaLimiteFuncao = z.strictObject({
-  escopo: z.literal("funcao"),
-  funcao: texto,
-  maximo_por_mes: inteiro,
-  nao_ocupa_vagas: z.array(texto),
-  completa_composicao: z.literal(false),
-  /** Vaga da função em aberto não é limitação (era o caso do Vocal 3). */
-  vaga_opcional: z.boolean().default(true),
-  /** Só vale quando a regra é PREFERÊNCIA: em que vagas o limite pode ser ultrapassado. */
-  pode_ultrapassar_para: z.array(OPCOES_DE_ULTRAPASSAR).default([]),
-});
-
-const esquemaLimitePessoa = z.strictObject({
-  escopo: z.literal("pessoa"),
-  preferido: inteiro,
-  pode_ultrapassar_para: z.array(OPCOES_DE_ULTRAPASSAR),
-});
-
-const esquemaAcumulo = z.strictObject({
-  maximo_vagas_por_culto: z.number().int().min(1).max(3),
-  conta_uma_participacao: z.literal(true),
-});
-
-const esquemaDependencia = z.strictObject({ mesmo_culto: z.literal(true) });
-const esquemaAfinidade = z.strictObject({ mesmo_culto: z.literal(true) });
-
-/** Termos do custo, em ordem de prioridade (as obrigatórias vêm antes de tudo, sempre). */
-export const TERMOS_DA_ORDEM = [
-  "vagas_principais",
-  "audio_minimo",
-  "limite_e_equilibrio",
-  "audio_segunda_vaga",
-  "afinidade_familiar",
-] as const;
-export type TermoDaOrdem = (typeof TERMOS_DA_ORDEM)[number];
-
-const esquemaPrioridade = z.discriminatedUnion("variante", [
-  z.strictObject({ variante: z.literal("equilibrio"), funcao_sem_igualar: texto }),
-  z.strictObject({
-    variante: z.literal("audio"),
-    funcao: texto,
-    desejado: z.number().int().min(1).max(5),
-    minimo: z.number().int().min(0).max(5),
-    nao_ultrapassar_limite_para_segunda: z.boolean(),
-  }),
-  z.strictObject({ variante: z.literal("instrumento_antes_audio"), funcao_audio: texto }),
-  z.strictObject({ variante: z.literal("dependente_no_audio"), funcao: texto }),
-  z.strictObject({
-    variante: z.literal("ordem_de_conflito"),
-    ordem: z.tuple([z.literal("obrigatorias")]).rest(z.enum(TERMOS_DA_ORDEM)),
-  }),
-]);
-
-const esquemaPorTipo: Record<TipoRegra, z.ZodType> = {
-  elegibilidade: esquemaElegibilidade,
-  composicao_sexo: esquemaComposicao,
-  limite_participacoes: z.union([esquemaLimiteFuncao, esquemaLimitePessoa]),
-  excecao_acumulo: esquemaAcumulo,
-  dependencia_pessoas: esquemaDependencia,
-  afinidade_familiar: esquemaAfinidade,
-  prioridade_preenchimento: esquemaPrioridade,
-};
+// Os esquemas dos parâmetros de cada tipo e o texto em português vivem no catálogo (`tipos-regra.ts`):
+// é o único lugar que descreve os tipos. Aqui ficam a leitura da regra e os parâmetros que o motor usa.
+export { TERMOS_DA_ORDEM, type TermoDaOrdem } from "./tipos-regra";
 
 const esquemaRegra = z.object({
   codigo: z.string().min(2),
@@ -247,10 +170,7 @@ export function interpretarRegras(regras: Regra[]): ParametrosMotor {
   };
 }
 
-// ===== Texto em português =====
-
-const EXTENSO_FEMININO = ["zero", "uma", "duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
-const EXTENSO_MASCULINO = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
+// ===== Regras que o líder pode aceitar como exceção =====
 
 /**
  * Códigos de regra cujo descumprimento o líder pode ACEITAR ao editar à mão (vira "exceção do líder",
@@ -263,69 +183,5 @@ export function codigosAceitaveis(regras: Regra[]): Set<string> {
   return codigos;
 }
 
-/** "2" vira "duas" (ou "dois"); acima de dez, os próprios dígitos. */
-function extenso(n: number, genero: "f" | "m"): string {
-  const lista = genero === "f" ? EXTENSO_FEMININO : EXTENSO_MASCULINO;
-  return lista[n] ?? String(n);
-}
-
-const NOME_DO_TERMO: Record<TermoDaOrdem, string> = {
-  vagas_principais: "o preenchimento das vagas principais",
-  audio_minimo: "ao menos uma pessoa no Áudio",
-  limite_e_equilibrio: "o limite de participações e o equilíbrio",
-  audio_segunda_vaga: "a segunda vaga de Áudio",
-  afinidade_familiar: "a afinidade familiar",
-};
-
-function listaEmTexto(itens: string[]): string {
-  if (itens.length <= 1) return itens.join("");
-  return `${itens.slice(0, -1).join(", ")} e ${itens[itens.length - 1]}`;
-}
-
-/** Texto da tela "Regras do Louvor", a partir do tipo e dos parâmetros (nunca gravado no banco). */
-export function descreverRegra(regra: Regra): string {
-  const p = esquemaPorTipo[regra.tipo].parse(regra.parametros) as Record<string, unknown>;
-  switch (regra.tipo) {
-    case "elegibilidade":
-      return "Só é escalada a pessoa que marcou “disponível” na data, que é participante ativa do ministério e que tem aptidão (principal ou secundária) para a função da vaga. “Sem resposta” e “indisponível” não tornam ninguém elegível.";
-    case "composicao_sexo": {
-      const c = p as z.infer<typeof esquemaComposicao>;
-      return `${listaEmTexto(c.vagas)} formam sempre ${extenso(c.feminino, "m")} ${c.feminino === 1 ? "vocal feminino" : "vocais femininos"} e ${extenso(c.masculino, "m")} ${c.masculino === 1 ? "masculino" : "masculinos"}. Quem tem ${c.funcao_excluida} como função não completa essa composição. Se não for possível, a composição não é apresentada como válida e a limitação é registrada.`;
-    }
-    case "limite_participacoes": {
-      if (p.escopo === "funcao") {
-        const l = p as z.infer<typeof esquemaLimiteFuncao>;
-        return `Quem tem ${l.funcao} como função não ocupa ${listaEmTexto(l.nao_ocupa_vagas)} e é escalada no máximo ${extenso(l.maximo_por_mes, "f")} ${l.maximo_por_mes === 1 ? "vez" : "vezes"} por mês. O preenchimento dessa vaga é opcional: vaga vazia não é limitação.`;
-      }
-      const l = p as z.infer<typeof esquemaLimitePessoa>;
-      const para = l.pode_ultrapassar_para.map((x) =>
-        x === "vaga_principal" ? "preencher vagas principais" : "garantir ao menos uma pessoa no Áudio");
-      return `O limite é de ${extenso(l.preferido, "f")} participações por pessoa no mês. Pode ser ultrapassado ${para.length ? `para ${listaEmTexto(para)}` : "somente com justificativa"}; toda participação acima do limite é justificada no relatório.`;
-    }
-    case "excecao_acumulo": {
-      const a = p as z.infer<typeof esquemaAcumulo>;
-      return `Cada pessoa ocupa no máximo ${extenso(a.maximo_vagas_por_culto, "f")} ${a.maximo_vagas_por_culto === 1 ? "vaga" : "vagas"} por culto, salvo as exceções de acúmulo cadastradas; quando a exceção é usada, a pessoa conta uma única participação.`;
-    }
-    case "dependencia_pessoas":
-      return "A pessoa dependente só é escalada quando a pessoa da qual ela depende também estiver escalada no mesmo culto.";
-    case "afinidade_familiar":
-      return "Escalar juntos, no mesmo culto, os integrantes de um grupo familiar quando estiverem disponíveis na mesma data e houver funções compatíveis para todos. É permitido separá-los quando só um estiver disponível, quando não houver função adequada para outro ou quando a aplicação prejudicar o equilíbrio de participações; o motivo é sempre registrado.";
-    case "prioridade_preenchimento": {
-      const pr = p as z.infer<typeof esquemaPrioridade>;
-      switch (pr.variante) {
-        case "equilibrio":
-          return `Entre as pessoas aptas e disponíveis para uma função, tem prioridade quem tem menos participações no mês. As pessoas de ${pr.funcao_sem_igualar} não têm as participações aumentadas para se igualar às dos demais.`;
-        case "audio":
-          return `Buscar ${extenso(pr.desejado, "f")} pessoas no ${pr.funcao}. Admite-se apenas ${extenso(pr.minimo, "f")}, com a limitação registrada; se não houver nenhuma pessoa possível, o problema é apresentado ao líder para decisão.${pr.nao_ultrapassar_limite_para_segunda ? " Quando já houver uma pessoa, ninguém passa do limite de participações apenas para preencher a segunda vaga." : ""}`;
-        case "instrumento_antes_audio":
-          return `Se uma pessoa é disputada entre um instrumento e o ${pr.funcao_audio}, ela vai para o instrumento.`;
-        case "dependente_no_audio":
-          return `Quando a pessoa da qual outra depende estiver escalada e a dependente estiver disponível, a preferência é escalar a dependente no ${pr.funcao}, respeitando o equilíbrio. A primeira pode ser escalada sem a dependente quando esta estiver indisponível, quando não houver vaga no ${pr.funcao} ou por equilíbrio, e o motivo é registrado.`;
-        case "ordem_de_conflito": {
-          const termos = pr.ordem.slice(1).map((t) => NOME_DO_TERMO[t as TermoDaOrdem]);
-          return `Quando as regras entram em conflito, vale esta ordem: primeiro as regras obrigatórias, depois ${listaEmTexto(termos)} (nessa sequência).`;
-        }
-      }
-    }
-  }
-}
+// O texto em português de cada regra é gerado pelo catálogo.
+export { descreverRegra } from "./tipos-regra";
