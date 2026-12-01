@@ -5,7 +5,7 @@ import { PainelLouvor, type AtalhoDoPainel } from "@/components/PainelLouvor";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { SeloSituacaoMes } from "@/components/SeloSituacaoMes";
 import { montarConferencia } from "@/lib/louvor/conferencia";
-import { ErroDadosLouvor, lerDadosLouvor, listarDadosApoio, ministerioTemGeracao } from "@/lib/louvor/dados";
+import { ErroDadosLouvor, lerConjuntoRegras, lerDadosLouvor, listarDadosApoio, ministerioTemGeracao } from "@/lib/louvor/dados";
 import { primeiroDiaDoMes } from "@/lib/louvor/mes";
 import { normalizarNome } from "@/lib/louvor/modelo-escala";
 import { obterMinisterio } from "@/lib/ministerios/consultas";
@@ -43,6 +43,7 @@ export default async function PaginaPainelLouvor({ params }: { params: Promise<{
     if (!(e instanceof ErroDadosLouvor)) throw e;
   }
 
+  const conjunto = await lerConjuntoRegras(ministerio.id);
   const base = `/ministerios/${ministerio.id}/louvor`;
   const atalhos: AtalhoDoPainel[] = [
     ...(ministerio.ativo
@@ -51,7 +52,10 @@ export default async function PaginaPainelLouvor({ params }: { params: Promise<{
     { href: `${base}/conferencia`, titulo: "Conferência do mês", descricao: "Regras descumpridas e preferências flexibilizadas, a partir das escalas atuais" },
     { href: `${base}/limitacoes`, titulo: "Limitações da última geração", descricao: "O que não foi possível preencher, por data, e por quê" },
     { href: `${base}/relatorio`, titulo: "Relatório de participações", descricao: "Todos os participantes do mês, com observações" },
-    { href: `${base}/regras`, titulo: "Regras do Louvor", descricao: "As regras que o gerador segue, em texto (somente leitura)" },
+    {
+      href: `${base}/regras`, titulo: "Regras do Louvor", selo: conjunto?.edicao ? "Em edição" : undefined,
+      descricao: "As regras que o gerador segue: veja, edite, teste e publique",
+    },
     { href: `${base}/cadastros`, titulo: "Cadastros de apoio", descricao: "Sexo, grupos familiares, dependências e exceções de acúmulo" },
   ];
 

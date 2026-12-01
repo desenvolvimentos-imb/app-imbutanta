@@ -6,6 +6,7 @@ import { classesBotao } from "./estilos-botao";
 export function AcoesDaEdicaoLinks({ base }: { base: string }) {
   const itens: { href: string; texto: string }[] = [
     { href: "/testar", texto: "Testar as regras" },
+    { href: "/publicar", texto: "Publicar as regras" },
   ];
   return itens.length === 0 ? null : (
     <nav aria-label="O que fazer com a edição" className="flex flex-col gap-2">

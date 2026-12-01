@@ -9,10 +9,12 @@ import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import { validarConjunto } from "@/lib/louvor/conjunto-regras";
 import {
-  contextoDeValidacao, criarEdicaoNoBanco, descartarEdicaoNoBanco, lerConjuntoRegras, lerDadosLouvor, salvarRegraNoBanco,
+  contextoDeValidacao, criarEdicaoNoBanco, descartarEdicaoNoBanco, lerConjuntoRegras, lerDadosLouvor, publicarEdicaoNoBanco,
+  restaurarVersaoNoBanco, salvarRegraNoBanco,
 } from "@/lib/louvor/dados";
 import { prepararSalvamento } from "@/lib/louvor/edicao-regra";
-import type { EstadoRegra, EstadoTeste, LadoDoTesteParaTela } from "@/lib/louvor/estado";
+import { compararConjuntos, haMudancas } from "@/lib/louvor/diferencas";
+import type { EstadoPublicar, EstadoRegra, EstadoRestaurar, EstadoTeste, LadoDoTesteParaTela } from "@/lib/louvor/estado";
 import type { ResultadoComRelatorio } from "@/lib/louvor/comparar-resultados";
 import { dataIsoValida, primeiroDiaDoMes } from "@/lib/louvor/mes";
 import { testarRegras } from "@/lib/louvor/teste-regras";
@@ -145,4 +147,47 @@ export async function executarTeste(_anterior: EstadoTeste, formData: FormData):
       vigente: ladoParaTela(vigente, retrato.dados), edicao: ladoParaTela(edicao, retrato.dados), diferencas,
     },
   };
+}
+
+// ===== Publicar, histórico e restaurar (US4) =====
+
+/**
+ * Publica a versão em edição. Valida de novo (uma versão com erros não publica), avisa quando não há
+ * alterações e quando "a base mudou" (a vigente mudou depois que a edição começou), e só então chama o banco,
+ * informando a revisão que acabou de validar: se a edição mudou nesse meio tempo, o banco recusa.
+ */
+export async function publicarEdicao(_anterior: EstadoPublicar, formData: FormData): Promise<EstadoPublicar> {
+  const ministerio = validarId(formData.get("ministerio"));
+  if (!ministerio.ok) return { erro: "Ministério não encontrado." };
+  const nota = texto(formData, "nota").trim();
+  if (nota.length > 300) return { erro: traduzirErro({ message: "nota_invalida" }) };
+
+  const [conjunto, contexto] = await Promise.all([lerConjuntoRegras(ministerio.valor), contextoDeValidacao(ministerio.valor)]);
+  if (!conjunto || !contexto) return { erro: "Ministério não encontrado." };
+  if (!conjunto.edicao) return { erro: traduzirErro({ message: "edicao_inexistente" }) };
+
+  const erros = validarConjunto(conjunto.edicao.regras, contexto);
+  if (erros.length > 0) return { erros: erros.map((e) => ({ mensagem: e.mensagem })) };
+  const diferencas = compararConjuntos(conjunto.vigente.regras, conjunto.edicao.regras);
+  if (!haMudancas(diferencas) && formData.get("confirmarSemAlteracoes") !== "1") return { semAlteracoes: true };
+
+  const { dados, erro } = await publicarEdicaoNoBanco(ministerio.valor, conjunto.edicao.revisao, nota === "" ? null : nota, formData.get("confirmarBase") === "1");
+  if (erro) return { erro: traduzirErro(erro) };
+  if (dados && !dados.publicada) {
+    return { baseMudou: { baseNumero: dados.base_numero, vigenteNumero: dados.vigente_numero, diferencas } };
+  }
+  atualizar(ministerio.valor);
+  redirect(`${base(ministerio.valor)}/historico?publicada=${dados && dados.publicada ? dados.numero : ""}`);
+}
+
+/** Restaura uma versão antiga: cria (ou, com confirmação, substitui) a versão em edição igual a ela. */
+export async function restaurarVersao(_anterior: EstadoRestaurar, formData: FormData): Promise<EstadoRestaurar> {
+  const ministerio = validarId(formData.get("ministerio"));
+  const numero = Number(texto(formData, "numero"));
+  if (!ministerio.ok || !Number.isInteger(numero) || numero < 1) return { erro: "Versão não encontrada." };
+  const { dados, erro } = await restaurarVersaoNoBanco(ministerio.valor, numero, formData.get("confirmou") === "1");
+  if (erro) return { erro: traduzirErro(erro) };
+  if (dados && !dados.substituida) return { pedirConfirmacao: true };
+  atualizar(ministerio.valor);
+  redirect(base(ministerio.valor));
 }

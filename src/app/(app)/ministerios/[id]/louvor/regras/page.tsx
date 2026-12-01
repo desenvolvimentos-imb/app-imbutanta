@@ -52,6 +52,7 @@ export default async function PaginaRegras({ params }: { params: Promise<{ id: s
           {vigente.nota ? `Nota: ${vigente.nota}` : ""}
         </p>
         <p className="text-sm text-slate-700">A geração, o relatório e a conferência usam esta versão.</p>
+        <Link href={`${base}/historico`} className="inline-flex min-h-11 w-fit items-center text-base font-medium text-blue-900 underline">Ver o histórico das versões</Link>
       </section>
 
       {edicao && resumo ? (

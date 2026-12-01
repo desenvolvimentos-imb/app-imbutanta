@@ -17,6 +17,8 @@ export type ResultadoParaTela = {
   flexibilizacoes: string[];
   /** Quem ficou com zero participações no mês (inclusive as escalas já existentes). */
   semParticipacao: string[];
+  /** Versão das regras com que esta geração foi feita (RF-025). */
+  versaoRegras: { numero: number; publicadaEm: string };
 };
 
 export type EstadoGeracao = {
@@ -70,4 +72,22 @@ export type EstadoTeste = {
   /** Erros em português (das regras em edição ou do pedido do teste). */
   erros?: { mensagem: string }[];
   resultado?: TesteParaTela;
+};
+
+// ===== Publicação e restauração das regras (006) =====
+
+export type EstadoPublicar = {
+  erro?: string;
+  /** Erros de validação: a versão com erros não é publicada. */
+  erros?: { mensagem: string }[];
+  /** A edição é igual à vigente: pede confirmação antes de criar uma versão sem mudanças. */
+  semAlteracoes?: boolean;
+  /** A vigente mudou depois que a edição começou: mostra as diferenças e pede "Publicar mesmo assim". */
+  baseMudou?: { baseNumero: number | null; vigenteNumero: number; diferencas: import("./diferencas").DiferencaDeRegra[] };
+};
+
+export type EstadoRestaurar = {
+  erro?: string;
+  /** Já existe uma versão em edição: ela será substituída, e a tela pede confirmação. */
+  pedirConfirmacao?: boolean;
 };

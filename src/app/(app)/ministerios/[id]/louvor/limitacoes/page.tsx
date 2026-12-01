@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SeloVersaoRegras } from "@/components/SeloVersaoRegras";
 import { TabelaLimitacoes } from "@/components/TabelaLimitacoes";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { lerUltimaGeracao, ministerioTemGeracao } from "@/lib/louvor/dados";
@@ -33,6 +34,7 @@ export default async function PaginaLimitacoes({ params }: { params: Promise<{ i
             {new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(new Date(geracao.gerada_em))}
             {geracao.gerada_por_nome ? ` por ${geracao.gerada_por_nome}` : ""} ({rotuloDoMes(geracao.mes)}). Fica aqui até a próxima geração.
           </p>
+          {geracao.versao_regras && <SeloVersaoRegras numero={geracao.versao_regras.numero} publicadaEm={geracao.versao_regras.publicada_em} />}
           <TabelaLimitacoes limitacoes={geracao.limitacoes} />
         </>
       )}

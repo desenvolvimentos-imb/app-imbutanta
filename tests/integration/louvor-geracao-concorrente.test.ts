@@ -75,14 +75,14 @@ describe("concorrência: duas gerações do mesmo mês", () => {
       await admin.from("datas_consulta").insert({ consulta_id: consulta!.id, ministerio_id: ministerio, data });
 
       const { data: retrato } = await clienteLider.rpc("ler_dados_louvor", { p_ministerio: ministerio, p_mes: data });
-      const versao = (retrato as { versao: string }).versao;
+      const { versao, versao_regras: versaoRegras } = retrato as { versao: string; versao_regras: { id: string } };
       const resultado = (rotulo: string) => ({
         mes: data.slice(0, 7) + "-01", evento: "Culto", horario: "19:00", ministros: [],
         escalas: [{ data, vagas: [{ funcao_id: funcao, rotulo, perfil_id: pessoa }] }],
         limitacoes: [], resumo: {},
       });
       const gerar = (cliente: SupabaseClient, rotulo: string) => cliente.rpc("salvar_geracao", {
-        p_ministerio: ministerio, p_consulta: consulta!.id, p_resultado: resultado(rotulo), p_versao: versao, p_substituir: true,
+        p_ministerio: ministerio, p_consulta: consulta!.id, p_resultado: resultado(rotulo), p_versao: versao, p_versao_regras: versaoRegras.id, p_substituir: true,
       });
 
       const [a, b] = await Promise.all([gerar(clienteLider, "Do líder"), gerar(clienteAdmin, "Do administrador")]);

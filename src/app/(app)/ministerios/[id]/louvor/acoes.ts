@@ -223,7 +223,7 @@ export async function gerarEscalas(_anterior: EstadoGeracao, formData: FormData)
     }
     const resultado = gerar(dados, pedido);
     const salvo = await salvarGeracao(
-      ministerio.valor, valores.consulta, montarResultadoParaSalvar(resultado, pedido, mes), retrato.versao, confirmou);
+      ministerio.valor, valores.consulta, montarResultadoParaSalvar(resultado, pedido, mes), retrato.versao, retrato.versaoRegras.id, confirmou);
     if (salvo.erro) return { etapa: "conferir", ...base, erro: traduzirErro(salvo.erro) };
     const resposta = salvo.resposta;
     if (!resposta || !resposta.salva) {
@@ -255,6 +255,7 @@ export async function gerarEscalas(_anterior: EstadoGeracao, formData: FormData)
       datasPuladas: [...new Set([...resultado.resumo.datasPuladas, ...resposta.datas_puladas])].sort(),
       flexibilizacoes: resultado.flexibilizacoes.map((f) => textoDaFlexibilizacao(f, (id) => nomes.get(id) ?? id)),
       semParticipacao: dados.pessoas.filter((p) => !comParticipacao.has(p.id)).map((p) => p.nome),
+      versaoRegras: { numero: retrato.versaoRegras.numero, publicadaEm: retrato.versaoRegras.publicadaEm },
     };
     revalidatePath(`/ministerios/${ministerio.valor}/louvor`);
     revalidatePath(`/ministerios/${ministerio.valor}/escalas`);

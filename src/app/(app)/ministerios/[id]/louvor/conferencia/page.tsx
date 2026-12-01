@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ListaConferencia } from "@/components/ListaConferencia";
 import { classesBotao } from "@/components/estilos-botao";
+import { SeloVersaoRegras } from "@/components/SeloVersaoRegras";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { ErroDadosLouvor, lerDadosLouvor, ministerioTemGeracao } from "@/lib/louvor/dados";
 import { montarConferencia } from "@/lib/louvor/conferencia";
@@ -28,11 +29,13 @@ export default async function PaginaConferencia({
 
   const mes = /^\d{4}-\d{2}$/.test(mesPedido ?? "") ? `${mesPedido}-01` : primeiroDiaDoMes(hojeEmSaoPaulo());
   let conferencia = null;
+  let versaoRegras: { numero: number; publicadaEm: string } | null = null;
   let erro = "";
   try {
     const retrato = await lerDadosLouvor(ministerio.id, mes);
     if (!retrato) notFound();
     conferencia = montarConferencia(retrato.dados);
+    versaoRegras = { numero: retrato.versaoRegras.numero, publicadaEm: retrato.versaoRegras.publicadaEm };
   } catch (e) {
     if (e instanceof ErroDadosLouvor) erro = e.message;
     else throw e;
@@ -50,6 +53,7 @@ export default async function PaginaConferencia({
         <button type="submit" className={classesBotao("secundario")}>Ver o mês</button>
       </form>
       <h2 className="text-xl font-semibold">{rotuloDoMes(mes)}</h2>
+      {versaoRegras && <SeloVersaoRegras numero={versaoRegras.numero} publicadaEm={versaoRegras.publicadaEm} />}
       {erro ? <p role="alert" className="rounded-lg border border-red-800 bg-red-50 p-3 text-base text-red-900">{erro}</p>
         : conferencia && <ListaConferencia conferencia={conferencia} rotuloDoMes={rotuloDoMes(mes)} />}
     </>
