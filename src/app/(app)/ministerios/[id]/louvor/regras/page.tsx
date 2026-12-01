@@ -1,26 +1,37 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { TextoRegra } from "@/components/TextoRegra";
-import { exigirAcesso } from "@/lib/auth/sessao";
-import { listarRegras, ministerioTemGeracao } from "@/lib/louvor/dados";
-import { lerRegras } from "@/lib/louvor/regras";
-import { obterMinisterio } from "@/lib/ministerios/consultas";
+import { AcoesDaEdicaoLinks } from "@/components/AcoesDaEdicaoLinks";
+import { ComecarEdicao, DescartarEdicao } from "@/components/AcoesDaEdicao";
+import { ConjuntoDeRegras } from "@/components/ConjuntoDeRegras";
+import { SeloVersaoRegras } from "@/components/SeloVersaoRegras";
+import { contextoDeValidacao } from "@/lib/louvor/dados";
+import { compararConjuntos, contarDiferencas } from "@/lib/louvor/diferencas";
+import { validarConjunto } from "@/lib/louvor/conjunto-regras";
+import { dataHoraBrasileira } from "@/lib/louvor/formato";
+import { carregarRegras } from "./acesso";
 
 export const metadata: Metadata = { title: "Regras do Louvor" };
 
-// Regras do Louvor: SOMENTE LEITURA, em português (a edição é uma funcionalidade futura). Só gestor de
-// ministério com regras; os demais recebem "não encontrado".
+// Regras do Louvor (006): mostra a versão VIGENTE e a versão EM EDIÇÃO, se houver. A geração, o relatório e a
+// conferência usam só a vigente; a edição é uma cópia de trabalho que só vale quando for publicada. Só gestor
+// de ministério com regras; os demais recebem "não encontrado".
 export default async function PaginaRegras({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await exigirAcesso(`/ministerios/${id}/louvor/regras`);
-  const ministerio = await obterMinisterio(id);
-  if (!ministerio || !(await ministerioTemGeracao(ministerio.id))) notFound();
-  const brutas = await listarRegras(ministerio.id);
-  if (!brutas) notFound();
-  const regras = lerRegras(brutas);
-  const obrigatorias = regras.filter((r) => r.classificacao === "obrigatoria");
-  const preferencias = regras.filter((r) => r.classificacao === "preferencia");
+  const { ministerio, conjunto } = await carregarRegras(id, `/ministerios/${id}/louvor/regras`);
+  const { vigente, edicao } = conjunto;
+  const base = `/ministerios/${ministerio.id}/louvor/regras`;
+
+  // Resumo da edição: quantas regras mudaram e se há erros (calculado pelo catálogo, no servidor).
+  let resumo: { alteradas: number; erros: number } | null = null;
+  if (edicao) {
+    const contexto = await contextoDeValidacao(ministerio.id);
+    const mudancas = contarDiferencas(compararConjuntos(vigente.regras, edicao.regras));
+    resumo = {
+      alteradas: mudancas.criada + mudancas.alterada + mudancas.ativada + mudancas.desativada,
+      erros: contexto ? validarConjunto(edicao.regras, contexto).length : 0,
+    };
+  }
+  const regras = edicao?.regras ?? vigente.regras;
 
   return (
     <>
@@ -33,15 +44,49 @@ export default async function PaginaRegras({ params }: { params: Promise<{ id: s
         <strong>preferências</strong> são buscadas, mas podem ceder, e toda flexibilização é justificada no relatório.
       </p>
 
-      <section aria-labelledby="titulo-obrigatorias" className="flex flex-col gap-3">
-        <h2 id="titulo-obrigatorias" className="text-xl font-semibold">Obrigatórias</h2>
-        <ul className="flex flex-col gap-3">{obrigatorias.map((r) => <TextoRegra key={r.codigo} regra={r} />)}</ul>
+      <section aria-labelledby="titulo-vigente" className="flex flex-col gap-2 rounded-lg border border-slate-500 p-4">
+        <h2 id="titulo-vigente" className="text-lg font-semibold">Versão vigente</h2>
+        <SeloVersaoRegras numero={vigente.numero} publicadaEm={vigente.publicadaEm} />
+        <p className="text-base">
+          {vigente.publicadaPorNome ? `Publicada por ${vigente.publicadaPorNome}. ` : ""}
+          {vigente.nota ? `Nota: ${vigente.nota}` : ""}
+        </p>
+        <p className="text-sm text-slate-700">A geração, o relatório e a conferência usam esta versão.</p>
       </section>
 
-      <section aria-labelledby="titulo-preferencias" className="flex flex-col gap-3">
-        <h2 id="titulo-preferencias" className="text-xl font-semibold">Preferências</h2>
-        <ul className="flex flex-col gap-3">{preferencias.map((r) => <TextoRegra key={r.codigo} regra={r} />)}</ul>
-      </section>
+      {edicao && resumo ? (
+        <section aria-labelledby="titulo-edicao" className="flex flex-col gap-3 rounded-lg border border-blue-900 bg-blue-50 p-4">
+          <h2 id="titulo-edicao" className="text-lg font-semibold">Versão em edição</h2>
+          <p className="text-base">
+            Começada em {dataHoraBrasileira(edicao.criadaEm)}{edicao.criadaPorNome ? ` por ${edicao.criadaPorNome}` : ""}, a partir da versão{" "}
+            {edicao.baseNumero ?? vigente.numero}. Só vale quando for publicada.
+          </p>
+          <p className="flex flex-wrap gap-2 text-sm font-semibold">
+            <span className="rounded border border-slate-700 bg-white px-2 py-0.5">
+              {resumo.alteradas === 0 ? "Nenhuma regra alterada" : `${resumo.alteradas} ${resumo.alteradas === 1 ? "regra alterada" : "regras alteradas"}`}
+            </span>
+            <span className={`rounded border px-2 py-0.5 ${resumo.erros > 0 ? "border-red-800 bg-red-50 text-red-950" : "border-green-900 bg-green-50 text-green-950"}`}>
+              <span aria-hidden="true">{resumo.erros > 0 ? "⚠ " : "✓ "}</span>
+              {resumo.erros > 0 ? `Com erros (${resumo.erros})` : "Sem erros"}
+            </span>
+          </p>
+          <AcoesDaEdicaoLinks base={base} />
+          <DescartarEdicao ministerioId={ministerio.id} />
+        </section>
+      ) : (
+        <section aria-labelledby="titulo-sem-edicao" className="flex flex-col gap-3 rounded-lg border border-slate-500 p-4">
+          <h2 id="titulo-sem-edicao" className="text-lg font-semibold">Nada em edição</h2>
+          <p className="text-base">
+            Para mudar uma regra, comece uma edição: ela nasce como uma cópia da versão vigente e só vale quando você publicar.
+          </p>
+          {ministerio.ativo ? <ComecarEdicao ministerioId={ministerio.id} /> : (
+            <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">Ministério desativado: não é possível editar as regras.</p>
+          )}
+        </section>
+      )}
+
+      <p className="text-base font-medium">{edicao ? "Regras da versão em edição" : "Regras da versão vigente"}</p>
+      <ConjuntoDeRegras regras={regras} hrefEditar={edicao ? (codigo) => `${base}/editar/${codigo}` : undefined} />
 
       <section aria-labelledby="titulo-por-geracao" className="flex flex-col gap-2">
         <h2 id="titulo-por-geracao" className="text-xl font-semibold">Definidas a cada geração</h2>

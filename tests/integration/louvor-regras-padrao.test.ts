@@ -51,7 +51,7 @@ describe("regras padrão: código = banco", () => {
     expect(error).toBeNull();
     const doBanco = [...(data ?? [])].sort((a, b) => a.codigo.localeCompare(b.codigo));
     const doCodigo = [...REGRAS_PADRAO_LOUVOR].sort((a, b) => a.codigo.localeCompare(b.codigo));
-    expect(doBanco.map(({ essencial, ...resto }) => resto)).toEqual(
+    expect(doBanco.map((r) => ({ codigo: r.codigo, tipo: r.tipo, classificacao: r.classificacao, parametros: r.parametros, ordem: r.ordem, ativa: r.ativa, observacao: r.observacao }))).toEqual(
       doCodigo.map((r) => ({ codigo: r.codigo, tipo: r.tipo, classificacao: r.classificacao, parametros: r.parametros, ordem: r.ordem, ativa: true, observacao: null })),
     );
     expect(doBanco.filter((r) => r.essencial).map((r) => r.codigo)).toEqual(ESSENCIAIS);

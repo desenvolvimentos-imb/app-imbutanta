@@ -34,3 +34,16 @@ export type EstadoGeracao = {
   };
   resultado?: ResultadoParaTela;
 };
+
+/** Estado devolvido pelas ações das regras (useActionState): erros por campo, confirmação de consequência. */
+export type EstadoRegra = {
+  /** Mensagem geral. */
+  erro?: string;
+  info?: string;
+  /** Erros de validação, em português, cada um com o campo (rótulo) quando houver. */
+  errosDeRegra?: { campo: string | null; mensagem: string }[];
+  /** Consequência de desativar/afrouxar uma obrigatória: a tela pede "Entendi, alterar". */
+  confirmacao?: string;
+  /** Assinatura dos campos enviados quando a confirmação foi pedida: a tela só a mostra enquanto os campos não mudam. */
+  assinatura?: string;
+};

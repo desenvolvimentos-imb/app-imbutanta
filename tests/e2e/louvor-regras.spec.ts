@@ -1,12 +1,13 @@
-// T115 (História 7 da 005): a tela "Regras do Louvor" é só de leitura, em português, com as regras
-// obrigatórias e as preferências; participante comum não acessa. Só pessoas fictícias.
+// T115 (História 7 da 005) e T047 (006): a tela "Regras do Louvor" mostra, em português, as regras obrigatórias
+// e as preferências da versão vigente; SEM edição aberta não há como editar nada (só "Começar a editar");
+// participante comum não acessa. Só pessoas fictícias.
 import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { criarLouvorDeTeste } from "./ajuda/louvor";
 
 const ID_MARTA = "11111111-1111-1111-1111-111111111103"; // membro@teste.local (seed)
 
-test("o líder lê as regras em português, sem nenhuma opção de editar", async ({ page }) => {
+test("o líder lê as regras em português; sem edição aberta, nenhuma regra tem link de editar", async ({ page }) => {
   const c = await criarLouvorDeTeste(2);
   await entrarCom(page, "lider@teste.local");
   await page.goto(`/ministerios/${c.ministerioId}/louvor`);
@@ -22,9 +23,12 @@ test("o líder lê as regras em português, sem nenhuma opção de editar", asyn
   await expect(page.getByText(/Só é escalada a pessoa que marcou “disponível”/)).toBeVisible();
   // Os ministros do mês e as restrições do mês são explicados à parte
   await expect(page.getByRole("heading", { name: "Definidas a cada geração" })).toBeVisible();
-  // Nenhuma opção de editar, adicionar ou remover
-  await expect(page.locator("main").getByRole("button")).toHaveCount(0);
-  await expect(page.locator("main").getByRole("link", { name: /editar|adicionar|remover/i })).toHaveCount(0);
+  // A versão vigente aparece, e a única ação é começar uma edição (a vigente nunca é editada direto)
+  await expect(page.getByRole("heading", { name: "Versão vigente" })).toBeVisible();
+  await expect(page.getByText(/Regras: versão 1, de /)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Começar a editar" })).toBeVisible();
+  await expect(page.locator("main").getByRole("button")).toHaveCount(1);
+  await expect(page.locator("main").getByRole("link", { name: /Editar regra|remover/i })).toHaveCount(0);
 });
 
 test("participante comum não acessa as regras", async ({ page }) => {

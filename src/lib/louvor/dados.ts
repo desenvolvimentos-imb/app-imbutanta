@@ -4,8 +4,9 @@
 // Toda leitura é dinâmica (sem cache de página).
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { lerRegras } from "./regras";
+import type { ContextoDeValidacao } from "./conjunto-regras";
 import type {
-  DadosLouvor, EscalaDoMes, RespostaDisponibilidade, RestricaoMes, ResultadoGeracao, Pedido,
+  DadosLouvor, EscalaDoMes, RegraDoConjunto, RespostaDisponibilidade, RestricaoMes, ResultadoGeracao, Pedido,
 } from "./tipos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -78,6 +79,86 @@ export type RegraDoBanco = {
 export async function listarRegras(ministerioId: string): Promise<RegraDoBanco[] | null> {
   if (!idValido(ministerioId)) return null;
   return await chamar<RegraDoBanco[] | null>("listar_regras", { p_ministerio: ministerioId });
+}
+
+// ===== Versões das regras (006) =====
+
+export type VersaoPublicada = {
+  id: string;
+  numero: number;
+  publicadaEm: string;
+  publicadaPorNome: string | null;
+  nota: string | null;
+  regras: RegraDoConjunto[];
+};
+
+export type VersaoEmEdicao = {
+  id: string;
+  /** Número da vigente quando a edição nasceu (para o aviso de "a base mudou"). */
+  baseNumero: number | null;
+  /** Contador da versão: a publicação confirma que validou esta revisão. */
+  revisao: number;
+  criadaEm: string;
+  criadaPorNome: string | null;
+  regras: RegraDoConjunto[];
+};
+
+export type ConjuntoDeRegras = { vigente: VersaoPublicada; edicao: VersaoEmEdicao | null };
+
+type RegraBruta = Omit<RegraDoConjunto, "observacao"> & { observacao: string | null };
+
+type ConjuntoBruto = {
+  vigente: { id: string; numero: number; publicada_em: string; publicada_por_nome: string | null; nota: string | null; regras: RegraBruta[] };
+  edicao: { id: string; base_numero: number | null; revisao: number; criada_em: string; criada_por_nome: string | null; regras: RegraBruta[] } | null;
+};
+
+/** `null` quando quem chama não é gestor do ministério (a tela mostra "não encontrado"). */
+export async function lerConjuntoRegras(ministerioId: string): Promise<ConjuntoDeRegras | null> {
+  if (!idValido(ministerioId)) return null;
+  const bruto = await chamar<ConjuntoBruto | null>("ler_conjunto_regras", { p_ministerio: ministerioId });
+  if (!bruto) return null;
+  return {
+    vigente: {
+      id: bruto.vigente.id, numero: bruto.vigente.numero, publicadaEm: bruto.vigente.publicada_em,
+      publicadaPorNome: bruto.vigente.publicada_por_nome, nota: bruto.vigente.nota, regras: bruto.vigente.regras,
+    },
+    edicao: bruto.edicao && {
+      id: bruto.edicao.id, baseNumero: bruto.edicao.base_numero, revisao: bruto.edicao.revisao,
+      criadaEm: bruto.edicao.criada_em, criadaPorNome: bruto.edicao.criada_por_nome, regras: bruto.edicao.regras,
+    },
+  };
+}
+
+/** Erro cru de uma função de escrita das regras, para a ação traduzir com `traduzirErro`. */
+export type ErroCru = { message: string; details?: string } | null;
+
+async function escrever<T>(nome: string, argumentos: Record<string, unknown>): Promise<{ dados: T | null; erro: ErroCru }> {
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc(nome, argumentos);
+  return { dados: (data as T) ?? null, erro: error ? { message: error.message, details: error.details } : null };
+}
+
+export const criarEdicaoNoBanco = (ministerioId: string) =>
+  escrever<{ criada: boolean; id: string; revisao: number }>("criar_edicao", { p_ministerio: ministerioId });
+
+export const descartarEdicaoNoBanco = (ministerioId: string) => escrever<null>("descartar_edicao", { p_ministerio: ministerioId });
+
+export const salvarRegraNoBanco = (
+  ministerioId: string, regra: RegraDoConjunto, revisaoDaRegra: number,
+) => escrever<{ revisao_regra: number; revisao_versao: number }>("salvar_regra_edicao", {
+  p_ministerio: ministerioId, p_codigo: regra.codigo, p_classificacao: regra.classificacao, p_parametros: regra.parametros,
+  p_ativa: regra.ativa, p_observacao: regra.observacao, p_revisao_regra: revisaoDaRegra,
+});
+
+/**
+ * O que a validação das regras precisa saber do ministério: as funções (ativas valem) e os nomes dos
+ * participantes (para recusar nomes nas observações). `null` quando quem chama não é gestor.
+ */
+export async function contextoDeValidacao(ministerioId: string): Promise<ContextoDeValidacao | null> {
+  const dados = await listarDadosApoio(ministerioId);
+  if (!dados) return null;
+  // `listarDadosApoio` devolve só as funções ativas; as desativadas não servem a regra nenhuma.
+  return { funcoes: dados.funcoes.map((f) => ({ nome: f.nome, ativa: true })), nomesDePessoas: dados.participantes.map((p) => p.nome) };
 }
 
 // ===== Retrato do mês (entrada do motor) =====

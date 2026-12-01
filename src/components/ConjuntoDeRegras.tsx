@@ -1,0 +1,26 @@
+// As regras de uma versão, em cartões separados em obrigatórias e preferências (RF-003). Com `hrefEditar`,
+// cada cartão mostra o link "Editar" (só na versão em edição).
+import type { RegraDoConjunto } from "@/lib/louvor/tipos";
+import { TextoRegra } from "./TextoRegra";
+
+type Props = { regras: RegraDoConjunto[]; hrefEditar?: (codigo: string) => string };
+
+export function ConjuntoDeRegras({ regras, hrefEditar }: Props) {
+  const ordenadas = [...regras].sort((a, b) => a.ordem - b.ordem || (a.codigo < b.codigo ? -1 : 1));
+  const obrigatorias = ordenadas.filter((r) => r.classificacao === "obrigatoria");
+  const preferencias = ordenadas.filter((r) => r.classificacao === "preferencia");
+  const grupo = (titulo: string, id: string, lista: RegraDoConjunto[]) => (
+    <section aria-labelledby={id} className="flex flex-col gap-3">
+      <h2 id={id} className="text-xl font-semibold">{titulo}</h2>
+      <ul className="flex flex-col gap-3">
+        {lista.map((r) => <TextoRegra key={r.codigo} regra={r} hrefEditar={hrefEditar?.(r.codigo)} />)}
+      </ul>
+    </section>
+  );
+  return (
+    <>
+      {grupo("Obrigatórias", "titulo-obrigatorias", obrigatorias)}
+      {grupo("Preferências", "titulo-preferencias", preferencias)}
+    </>
+  );
+}
