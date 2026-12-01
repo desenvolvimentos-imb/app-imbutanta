@@ -7,6 +7,7 @@ import { regrasPadraoParaMotor } from "@/lib/louvor/regras-padrao";
 import { verificar } from "@/lib/louvor/verificar";
 import type { EscalaDoMes } from "@/lib/louvor/tipos";
 import { criarCenario, criarSorteio, FUNCOES_DO_MODELO, type PessoaFabrica } from "./fabrica";
+import { testarRegras } from "@/lib/louvor/teste-regras";
 import { alterarRegra, comLimitePorFuncao } from "./regras-variantes";
 
 function cenarioGrande(regras?: ReturnType<typeof regrasPadraoParaMotor>) {
@@ -66,5 +67,15 @@ describe("desempenho do gerador", () => {
       const geradas: EscalaDoMes[] = resultado.escalas.map((e, i) => ({ id: `g${i}`, data: e.data, situacao: "rascunho", vagas: e.vagas }));
       expect(verificar({ ...c.dados, escalas: geradas }).violacoes).toEqual([]);
     }
+  });
+
+  it("T050 (006): testar as regras (duas gerações) com 5 datas e 40 pessoas em menos de 6 segundos", () => {
+    const c = cenarioGrande();
+    const regrasEmEdicao = alterarRegra(regrasPadraoParaMotor(), "limite_mensal", { classificacao: "obrigatoria" });
+    const inicio = performance.now();
+    const r = testarRegras(c.dados, regrasEmEdicao, { consultaId: "consulta-1", datas: c.pedido.datas });
+    const ms = performance.now() - inicio;
+    expect(r.ok).toBe(true);
+    expect(ms, `levou ${Math.round(ms)} ms`).toBeLessThan(6000);
   });
 });

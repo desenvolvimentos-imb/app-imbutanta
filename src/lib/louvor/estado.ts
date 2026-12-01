@@ -1,5 +1,6 @@
 // Estado devolvido pela ação de gerar escalas (useActionState). Tudo serializável: a ação roda no
 // servidor e o formulário (componente de cliente) só mostra o que recebeu.
+import type { DiferencasDoTeste } from "./comparar-resultados";
 import type { ProblemaDoPedido } from "./tipos";
 
 export type VagaDoResultado = { rotulo: string; nome: string | null };
@@ -46,4 +47,27 @@ export type EstadoRegra = {
   confirmacao?: string;
   /** Assinatura dos campos enviados quando a confirmação foi pedida: a tela só a mostra enquanto os campos não mudam. */
   assinatura?: string;
+};
+
+// ===== Teste de regras (006) =====
+
+export type LadoDoTesteParaTela = {
+  escalas: { data: string; vagas: VagaDoResultado[] }[];
+  limitacoes: LimitacaoDoResultado[];
+  relatorio: { nome: string; participacoes: number; observacoes: string }[];
+};
+
+/** O resultado do teste já com nomes de pessoas (nunca identificadores), pronto para a tela. */
+export type TesteParaTela = {
+  versaoVigente: number;
+  vigente: LadoDoTesteParaTela;
+  edicao: LadoDoTesteParaTela;
+  diferencas: DiferencasDoTeste;
+};
+
+export type EstadoTeste = {
+  erro?: string;
+  /** Erros em português (das regras em edição ou do pedido do teste). */
+  erros?: { mensagem: string }[];
+  resultado?: TesteParaTela;
 };

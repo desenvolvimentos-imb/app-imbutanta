@@ -7,13 +7,17 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
+import { validarConjunto } from "@/lib/louvor/conjunto-regras";
 import {
-  contextoDeValidacao, criarEdicaoNoBanco, descartarEdicaoNoBanco, lerConjuntoRegras, salvarRegraNoBanco,
+  contextoDeValidacao, criarEdicaoNoBanco, descartarEdicaoNoBanco, lerConjuntoRegras, lerDadosLouvor, salvarRegraNoBanco,
 } from "@/lib/louvor/dados";
 import { prepararSalvamento } from "@/lib/louvor/edicao-regra";
-import type { EstadoRegra } from "@/lib/louvor/estado";
+import type { EstadoRegra, EstadoTeste, LadoDoTesteParaTela } from "@/lib/louvor/estado";
+import type { ResultadoComRelatorio } from "@/lib/louvor/comparar-resultados";
+import { dataIsoValida, primeiroDiaDoMes } from "@/lib/louvor/mes";
+import { testarRegras } from "@/lib/louvor/teste-regras";
 import { validarId } from "@/lib/louvor/validacao";
-import type { ClassificacaoRegra } from "@/lib/louvor/tipos";
+import type { ClassificacaoRegra, DadosLouvor } from "@/lib/louvor/tipos";
 
 const base = (ministerioId: string) => `/ministerios/${ministerioId}/louvor/regras`;
 const texto = (formData: FormData, campo: string) => String(formData.get(campo) ?? "");
@@ -93,4 +97,52 @@ export async function salvarRegra(_anterior: EstadoRegra, formData: FormData): P
   if (erro) return { erro: traduzirErro(erro) };
   atualizar(ministerio.valor);
   redirect(base(ministerio.valor));
+}
+
+// ===== Testar as regras em edição (US3) =====
+
+/** Um lado do teste com nomes no lugar de identificadores. */
+function ladoParaTela(lado: ResultadoComRelatorio, dados: DadosLouvor): LadoDoTesteParaTela {
+  const nomes = new Map(dados.pessoas.map((p) => [p.id, p.nome]));
+  return {
+    escalas: lado.escalas.map((e) => ({
+      data: e.data, vagas: e.vagas.map((v) => ({ rotulo: v.rotulo, nome: v.pessoaId === null ? null : (nomes.get(v.pessoaId) ?? null) })),
+    })),
+    limitacoes: lado.limitacoes.map((l) => ({ data: l.data, vaga: l.vaga, motivo: l.motivo, gravidade: l.gravidade })),
+    relatorio: lado.relatorio.map((l) => ({ nome: l.nome, participacoes: l.participacoes, observacoes: l.observacoes })),
+  };
+}
+
+/**
+ * Roda a geração com as regras em edição e com as vigentes, SEM gravar nada: só chama leituras
+ * (`ler_dados_louvor`, `ler_conjunto_regras`). O resultado vive só na resposta; some ao sair da tela.
+ */
+export async function executarTeste(_anterior: EstadoTeste, formData: FormData): Promise<EstadoTeste> {
+  const ministerio = validarId(formData.get("ministerio"));
+  const consulta = validarId(formData.get("consulta"));
+  const datas = [...new Set(formData.getAll("datas").map(String))].filter(dataIsoValida).sort();
+  if (!ministerio.ok || !consulta.ok) return { erro: "Consulta não encontrada." };
+  if (datas.length === 0) return { erro: "Escolha ao menos uma data para testar." };
+
+  const [conjunto, contexto] = await Promise.all([lerConjuntoRegras(ministerio.valor), contextoDeValidacao(ministerio.valor)]);
+  if (!conjunto || !contexto) return { erro: "Ministério não encontrado." };
+  if (!conjunto.edicao) return { erro: "Não há versão em edição. Comece uma edição para poder testar." };
+  // Uma versão com erros não é testada (nem publicada): o líder corrige antes.
+  const erros = validarConjunto(conjunto.edicao.regras, contexto);
+  if (erros.length > 0) return { erros: erros.map((e) => ({ mensagem: e.mensagem })) };
+
+  const retrato = await lerDadosLouvor(ministerio.valor, primeiroDiaDoMes(datas[0]));
+  if (!retrato) return { erro: "Ministério não encontrado." };
+  const regrasEmEdicao = conjunto.edicao.regras.filter((r) => r.ativa)
+    .map(({ codigo, tipo, classificacao, parametros }) => ({ codigo, tipo, classificacao, parametros }));
+  const resposta = testarRegras(retrato.dados, regrasEmEdicao, { consultaId: consulta.valor, datas });
+  if (!resposta.ok) return { erros: resposta.erros.map((e) => ({ mensagem: e.mensagem })) };
+
+  const { vigente, edicao, diferencas } = resposta.resultado;
+  return {
+    resultado: {
+      versaoVigente: retrato.versaoRegras.numero,
+      vigente: ladoParaTela(vigente, retrato.dados), edicao: ladoParaTela(edicao, retrato.dados), diferencas,
+    },
+  };
 }
