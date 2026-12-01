@@ -92,9 +92,15 @@ export function montarRelatorio(dados: DadosLouvor): LinhaRelatorio[] {
       const n = participacoes.get(p.id) ?? 0;
       const obs: string[] = [];
 
-      if (n === 0) obs.push(ctx.ehVocal3(p.id) ? `Vocal 3: não escalada. ${explicarAusencia(dados, p.id)}` : explicarAusencia(dados, p.id));
-      else if (ctx.ehVocal3(p.id)) {
-        obs.push(`Vocal 3: escalada ${n === 1 ? "uma vez" : `${n} vezes`} no mês${n > ctx.params.vocal3!.maximoPorMes ? ` (o limite é ${ctx.params.vocal3!.maximoPorMes} por mês)` : " (o limite é uma por mês)"}.`);
+      // Quem tem a função de um limite por função (Vocal 3 e os que o líder criar) ganha uma observação por limite.
+      const limites = ctx.limitesDaFuncaoDaPessoa(p.id);
+      if (n === 0) {
+        const prefixo = limites.length > 0 ? `${limites.map((l) => l.funcao).join(" e ")}: não escalada. ` : "";
+        obs.push(`${prefixo}${explicarAusencia(dados, p.id)}`);
+      } else {
+        for (const l of limites) {
+          obs.push(`${l.funcao}: escalada ${n === 1 ? "uma vez" : `${n} vezes`} no mês${n > l.maximoPorMes ? ` (o limite é ${l.maximoPorMes} por mês)` : ` (o limite é ${l.maximoPorMes === 1 ? "uma" : l.maximoPorMes} por mês)`}.`);
+        }
       }
 
       for (const f of verificacao.flexibilizacoes) {

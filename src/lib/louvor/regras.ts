@@ -5,6 +5,7 @@
 //   2. a leitura dos parâmetros já tipados que o motor usa (nenhuma constante fica no gerador);
 //   3. o texto em português de cada regra, para a tela "Regras do Louvor".
 import { z } from "zod";
+import { normalizarNome } from "./modelo-escala";
 import type { Regra, TipoRegra } from "./tipos";
 
 /** Erro de regra mal formada ou obrigatória ausente: nada é gerado. */
@@ -33,18 +34,26 @@ const esquemaComposicao = z.strictObject({
   funcao_excluida: texto,
 });
 
+const OPCOES_DE_ULTRAPASSAR = z.enum(["vaga_principal", "audio_minimo"]);
+
+// Os dois últimos parâmetros são da 006. Os PADRÕES reproduzem o comportamento da 005 (o único limite
+// por função era o do Vocal 3, com a vaga opcional), então as regras já gravadas continuam válidas.
 const esquemaLimiteFuncao = z.strictObject({
   escopo: z.literal("funcao"),
   funcao: texto,
   maximo_por_mes: inteiro,
   nao_ocupa_vagas: z.array(texto),
   completa_composicao: z.literal(false),
+  /** Vaga da função em aberto não é limitação (era o caso do Vocal 3). */
+  vaga_opcional: z.boolean().default(true),
+  /** Só vale quando a regra é PREFERÊNCIA: em que vagas o limite pode ser ultrapassado. */
+  pode_ultrapassar_para: z.array(OPCOES_DE_ULTRAPASSAR).default([]),
 });
 
 const esquemaLimitePessoa = z.strictObject({
   escopo: z.literal("pessoa"),
   preferido: inteiro,
-  pode_ultrapassar_para: z.array(z.enum(["vaga_principal", "audio_minimo"])),
+  pode_ultrapassar_para: z.array(OPCOES_DE_ULTRAPASSAR),
 });
 
 const esquemaAcumulo = z.strictObject({
@@ -120,14 +129,34 @@ export function lerRegras(brutas: unknown[]): Regra[] {
 
 // ===== Parâmetros tipados que o motor usa =====
 
+/**
+ * Limite de participações por mês de quem tem uma função (ex.: Vocal 3). Pode haver VÁRIOS (006).
+ * `rigido` = a regra é obrigatória: o limite nunca é ultrapassado e `naoOcupaVagas` vale. Em
+ * preferência, o limite pode ser ultrapassado nas vagas de `podeUltrapassarPara` (com justificativa)
+ * e `naoOcupaVagas` é ignorado (só faz sentido como obrigação).
+ */
+export type LimiteDaFuncao = {
+  codigo: string;
+  funcao: string;
+  maximoPorMes: number;
+  naoOcupaVagas: string[];
+  vagaOpcional: boolean;
+  rigido: boolean;
+  podeUltrapassarPara: string[];
+};
+
 export type ParametrosMotor = {
   /** Regras obrigatórias (sempre presentes). */
   composicao: { vagas: string[]; feminino: number; masculino: number; funcaoExcluida: string };
   umaFuncaoPorCulto: { maximoVagas: number };
-  /** Vocal 3: quem tem a função não ocupa as vagas listadas e participa no máximo N vezes por mês. */
-  vocal3: { funcao: string; maximoPorMes: number; naoOcupaVagas: string[] } | null;
+  /** Limites por função (Vocal 3 e as que o líder criar), na ordem em que as regras foram dadas. */
+  limitesPorFuncao: LimiteDaFuncao[];
+  /**
+   * Limite mensal por pessoa; `null` = regra ausente/inativa. `rigido` (regra obrigatória): teto que
+   * nunca é ultrapassado, exceto por pessoa com restrição do mês de limite, que segue a restrição.
+   */
+  limiteMensal: { codigo: string; preferido: number; rigido: boolean; podeUltrapassarPara: string[] } | null;
   /** Preferências: `null` = regra ausente/inativa, o motor não a considera. */
-  limiteMensal: { preferido: number; podeUltrapassarPara: string[] } | null;
   equilibrio: { funcaoSemIgualar: string } | null;
   audio: {
     funcao: string; desejado: number; minimo: number; naoUltrapassarLimiteParaSegunda: boolean;
@@ -161,10 +190,25 @@ export function interpretarRegras(regras: Regra[]): ParametrosMotor {
   const composicao = exigir<z.infer<typeof esquemaComposicao>>("composicao_sexo", "composição vocal");
   const acumulo = exigir<z.infer<typeof esquemaAcumulo>>("excecao_acumulo", "uma função por culto");
 
-  const limites = achar("limite_participacoes").map((r) => esquemaPorTipo.limite_participacoes.parse(r.parametros) as
-    z.infer<typeof esquemaLimiteFuncao> | z.infer<typeof esquemaLimitePessoa>);
-  const limiteFuncao = limites.find((l) => l.escopo === "funcao") as z.infer<typeof esquemaLimiteFuncao> | undefined;
-  const limitePessoa = limites.find((l) => l.escopo === "pessoa") as z.infer<typeof esquemaLimitePessoa> | undefined;
+  const limites = achar("limite_participacoes").map((r) => ({
+    regra: r,
+    p: esquemaPorTipo.limite_participacoes.parse(r.parametros) as z.infer<typeof esquemaLimiteFuncao> | z.infer<typeof esquemaLimitePessoa>,
+  }));
+  const limitesPorFuncao: LimiteDaFuncao[] = [];
+  for (const { regra, p } of limites) {
+    if (p.escopo !== "funcao") continue;
+    const rigido = regra.classificacao === "obrigatoria";
+    if (limitesPorFuncao.some((l) => normalizarNome(l.funcao) === normalizarNome(p.funcao))) {
+      throw new ErroRegra(`Mais de uma regra de limite de participações para a função “${p.funcao}”. Mantenha só uma.`);
+    }
+    limitesPorFuncao.push({
+      codigo: regra.codigo, funcao: p.funcao, maximoPorMes: p.maximo_por_mes,
+      naoOcupaVagas: rigido ? p.nao_ocupa_vagas : [], vagaOpcional: p.vaga_opcional, rigido,
+      podeUltrapassarPara: rigido ? [] : p.pode_ultrapassar_para,
+    });
+  }
+  const limitePessoa = limites.find((l) => l.p.escopo === "pessoa") as
+    { regra: Regra; p: z.infer<typeof esquemaLimitePessoa> } | undefined;
 
   const prioridades = achar("prioridade_preenchimento").map((r) => esquemaPrioridade.parse(r.parametros));
   const variante = <V extends string>(v: V) =>
@@ -182,11 +226,12 @@ export function interpretarRegras(regras: Regra[]): ParametrosMotor {
       funcaoExcluida: composicao.funcao_excluida,
     },
     umaFuncaoPorCulto: { maximoVagas: acumulo.maximo_vagas_por_culto },
-    vocal3: limiteFuncao
-      ? { funcao: limiteFuncao.funcao, maximoPorMes: limiteFuncao.maximo_por_mes, naoOcupaVagas: limiteFuncao.nao_ocupa_vagas }
-      : null,
+    limitesPorFuncao,
     limiteMensal: limitePessoa
-      ? { preferido: limitePessoa.preferido, podeUltrapassarPara: limitePessoa.pode_ultrapassar_para }
+      ? {
+          codigo: limitePessoa.regra.codigo, preferido: limitePessoa.p.preferido,
+          rigido: limitePessoa.regra.classificacao === "obrigatoria", podeUltrapassarPara: limitePessoa.p.pode_ultrapassar_para,
+        }
       : null,
     equilibrio: equilibrio ? { funcaoSemIgualar: equilibrio.funcao_sem_igualar } : null,
     audio: audio
@@ -206,6 +251,17 @@ export function interpretarRegras(regras: Regra[]): ParametrosMotor {
 
 const EXTENSO_FEMININO = ["zero", "uma", "duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
 const EXTENSO_MASCULINO = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
+
+/**
+ * Códigos de regra cujo descumprimento o líder pode ACEITAR ao editar à mão (vira "exceção do líder",
+ * RF-041): "uma função por culto" e todo limite de participações OBRIGATÓRIO (por função ou por
+ * pessoa). Calculado das regras, não de uma lista fixa, porque o líder pode criar limites novos (006).
+ */
+export function codigosAceitaveis(regras: Regra[]): Set<string> {
+  const codigos = new Set<string>(["uma_funcao_por_culto"]);
+  for (const r of regras) if (r.tipo === "limite_participacoes" && r.classificacao === "obrigatoria") codigos.add(r.codigo);
+  return codigos;
+}
 
 /** "2" vira "duas" (ou "dois"); acima de dez, os próprios dígitos. */
 function extenso(n: number, genero: "f" | "m"): string {

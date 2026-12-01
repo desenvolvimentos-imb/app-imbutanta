@@ -3,7 +3,7 @@
 // estruturadas; só aqui elas viram frase. Regra de ouro (RF-037): quem não respondeu NUNCA é
 // descrito como indisponível.
 import { dataCurta } from "./mes";
-import type { Flexibilizacao, Violacao } from "./tipos";
+import type { Flexibilizacao, Regra, Violacao } from "./tipos";
 
 /** "A", "A e B", "A, B e C"; com mais de três, "A, B, C e mais N". */
 export function listarNomes(nomes: string[]): string {
@@ -15,13 +15,16 @@ export function listarNomes(nomes: string[]): string {
 
 const plural = (n: number, singular: string, pluralTexto: string) => (n === 1 ? singular : pluralTexto);
 
+/** "uma vez", "2 vezes" (o texto de 1 é o da 005). */
+const vezes = (n: number) => (n === 1 ? "uma vez" : `${n} vezes`);
+
 // ===== Motivo de uma vaga em aberto =====
 
 export type CausaDeBloqueio =
   | { codigo: "restricao_mes"; nomes: string[] }
-  | { codigo: "vocal3_vaga"; nomes: string[] }
+  | { codigo: "vocal3_vaga"; nomes: string[]; funcao?: string }
   | { codigo: "sem_sexo"; nomes: string[] }
-  | { codigo: "vocal3_limite"; nomes: string[] }
+  | { codigo: "vocal3_limite"; nomes: string[]; funcao?: string; maximo?: number }
   | { codigo: "limite_maximo"; nomes: string[] }
   | { codigo: "limite_preferido"; nomes: string[] }
   | { codigo: "dependencia"; nomes: string[]; requeridas: string[] }
@@ -40,11 +43,11 @@ function textoDoBloqueio(c: CausaDeBloqueio): string {
     case "restricao_mes":
       return `a restrição do mês impede ${listarNomes(c.nomes)}`;
     case "vocal3_vaga":
-      return `${listarNomes(c.nomes)} ${plural(c.nomes.length, "tem", "têm")} Vocal 3 como função e não ${plural(c.nomes.length, "ocupa", "ocupam")} esta vaga`;
+      return `${listarNomes(c.nomes)} ${plural(c.nomes.length, "tem", "têm")} ${c.funcao ?? "Vocal 3"} como função e não ${plural(c.nomes.length, "ocupa", "ocupam")} esta vaga`;
     case "sem_sexo":
       return `${listarNomes(c.nomes)} ${plural(c.nomes.length, "está", "estão")} sem sexo informado`;
     case "vocal3_limite":
-      return `${listarNomes(c.nomes)} ${plural(c.nomes.length, "já foi escalada", "já foram escaladas")} neste mês (Vocal 3: no máximo uma vez)`;
+      return `${listarNomes(c.nomes)} ${plural(c.nomes.length, "já foi escalada", "já foram escaladas")} neste mês (${c.funcao ?? "Vocal 3"}: no máximo ${vezes(c.maximo ?? 1)})`;
     case "limite_maximo":
       return `${listarNomes(c.nomes)} ${plural(c.nomes.length, "já atingiu", "já atingiram")} o limite máximo de participações`;
     case "limite_preferido":
@@ -121,7 +124,8 @@ export function textoDaFlexibilizacao(f: Flexibilizacao, nomeDe: (pessoaId: stri
         : d.motivo === "audio_minimo"
           ? "necessária para garantir ao menos uma pessoa no Áudio"
           : "sem justificativa pelas regras; confira a escala";
-      return `${nome}: ${d.participacao}ª participação no mês (o limite é ${d.limite})${quando}, ${motivo}.`;
+      const daFuncao = d.funcao ? ` de ${String(d.funcao)}` : "";
+      return `${nome}: ${d.participacao}ª participação no mês (o limite${daFuncao} é ${d.limite})${quando}, ${motivo}.`;
     }
     case "familia_separada": {
       const motivo = MOTIVO_DA_AUSENCIA_NO_GRUPO[String(d.motivo)] ?? MOTIVO_DA_AUSENCIA_NO_GRUPO.outro;
@@ -142,10 +146,24 @@ export function textoDaFlexibilizacao(f: Flexibilizacao, nomeDe: (pessoaId: stri
 // ===== Violações das regras obrigatórias (conferência do mês) =====
 
 /** Frase de uma regra obrigatória descumprida, com a pessoa, a data e o motivo. */
-export function textoDaViolacao(v: Violacao, nomeDe: (pessoaId: string) => string): string {
+export function textoDaViolacao(
+  v: Violacao, nomeDe: (pessoaId: string) => string, regras: Regra[] = [],
+): string {
   const nome = v.pessoaId ? nomeDe(v.pessoaId) : "";
   const quando = dataCurta(v.data);
   const d = v.dados;
+  // Limites de participações: o código é o da REGRA (pode ser criada pelo líder), então a frase se
+  // escolhe pelo motivo e a função/máximo vêm da regra. Sem a regra (chamada antiga), vale o Vocal 3 da 005.
+  if (d.motivo === "vaga_vocal_principal" || d.motivo === "segunda_participacao") {
+    const parametros = regras.find((r) => r.codigo === v.codigo)?.parametros ?? {};
+    const funcao = typeof parametros.funcao === "string" ? parametros.funcao : "Vocal 3";
+    const maximo = typeof parametros.maximo_por_mes === "number" ? parametros.maximo_por_mes : 1;
+    if (d.motivo === "vaga_vocal_principal") return `${nome} tem ${funcao} como função e ocupa ${d.vaga} em ${quando}.`;
+    return `${nome} (${funcao}) está na ${d.participacao}ª participação do mês em ${quando}; o limite é de ${maximo === 1 ? "uma" : maximo} por mês.`;
+  }
+  if (d.motivo === "acima_do_limite_rigido") {
+    return `${nome} está na ${d.participacao}ª participação do mês em ${quando}, e o limite obrigatório é de ${d.limite} por mês.`;
+  }
   switch (v.codigo) {
     case "elegibilidade":
       if (d.motivo === "indisponivel") return `${nome} marcou indisponível em ${quando}, mas está escalada(o) (${d.vaga}).`;
@@ -157,9 +175,6 @@ export function textoDaViolacao(v: Violacao, nomeDe: (pessoaId: string) => strin
         return `Composição vocal incompleta em ${quando} (${d.feminino} ${Number(d.feminino) === 1 ? "feminino" : "femininos"} e ${d.masculino} ${Number(d.masculino) === 1 ? "masculino" : "masculinos"}): o ministro e os dois vocais precisam ser dois femininos e um masculino.`;
       }
       return `Composição vocal fora de dois vocais femininos e um masculino em ${quando} (${d.feminino} ${Number(d.feminino) === 1 ? "feminino" : "femininos"} e ${d.masculino} ${Number(d.masculino) === 1 ? "masculino" : "masculinos"}).`;
-    case "vocal3_complementar":
-      if (d.motivo === "vaga_vocal_principal") return `${nome} tem Vocal 3 como função e ocupa ${d.vaga} em ${quando}.`;
-      return `${nome} (Vocal 3) está na ${d.participacao}ª participação do mês em ${quando}; o limite é de uma por mês.`;
     case "uma_funcao_por_culto": {
       const funcoes = Array.isArray(d.funcoes) ? d.funcoes.join(" e ") : "";
       return `${nome} ocupa ${d.vagas} vagas no culto de ${quando} (${funcoes}) sem exceção de acúmulo cadastrada.`;
@@ -170,5 +185,7 @@ export function textoDaViolacao(v: Violacao, nomeDe: (pessoaId: string) => strin
       if (d.motivo === "funcao_proibida") return `${nome} não pode exercer ${d.funcao} neste mês, mas está nessa função em ${quando}.`;
       if (d.motivo === "funcao_fora_das_datas") return `${nome} só pode exercer ${d.funcao} em datas específicas, e ${quando} não é uma delas.`;
       return `${nome} passou do limite máximo de ${d.maximo} participações no mês (${d.participacao}ª, em ${quando}).`;
+    default:
+      return `${nome ? `${nome}: ` : ""}regra “${v.codigo}” descumprida em ${quando}.`;
   }
 }

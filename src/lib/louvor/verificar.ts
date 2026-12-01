@@ -11,6 +11,12 @@ const ORDEM_DOS_CODIGOS: CodigoViolacao[] = [
   "elegibilidade", "composicao_vocal", "vocal3_complementar", "uma_funcao_por_culto", "dependencia_pessoas", "restricao_mes",
 ];
 
+/** Posição do código na ordenação; os limites criados pelo líder (códigos livres) vêm depois dos fixos. */
+const posicaoDoCodigo = (c: CodigoViolacao) => {
+  const i = ORDEM_DOS_CODIGOS.indexOf(c);
+  return i === -1 ? ORDEM_DOS_CODIGOS.length : i;
+};
+
 type Participacao = { data: string; escalaId: string };
 
 /** Escalas ordenadas por data e id (estável, independente da ordem de entrada). */
@@ -76,12 +82,15 @@ function conferirEscala(ctx: Contexto, e: EscalaDoMes): Violacao[] {
     saida.push(violacaoDaEscala("composicao_vocal", e, null, { motivo: "composicao_diferente", feminino, masculino }));
   }
 
-  // Vocal 3: não ocupa as vagas vocais principais (a participação mensal é conferida adiante).
-  if (params.vocal3) {
-    const funcoesProibidas = new Set(params.vocal3.naoOcupaVagas.map((r) => normalizarNome(ctx.funcaoPoliticaPorRotulo(r) ?? r)));
+  // Limites por função (Vocal 3 e os que o líder criar): quem tem a função não ocupa as vagas listadas
+  // (a participação mensal é conferida adiante). Só em regra obrigatória: `naoOcupa` vem vazio em preferência.
+  for (const l of ctx.params.limitesPorFuncao) {
+    if (l.naoOcupaVagas.length === 0) continue;
+    const funcoesProibidas = new Set(l.naoOcupaVagas.map((r) => normalizarNome(ctx.funcaoPoliticaPorRotulo(r) ?? r)));
     for (const v of ativas) {
-      if (ctx.ehVocal3(v.pessoaId!) && funcoesProibidas.has(normalizarNome(nomeDaFuncao(v.funcaoId)))) {
-        saida.push(violacaoDaEscala("vocal3_complementar", e, v.pessoaId, { motivo: "vaga_vocal_principal", vaga: v.rotulo }));
+      const dela = ctx.limitesDaFuncaoDaPessoa(v.pessoaId!).some((x) => x.codigo === l.codigo);
+      if (dela && funcoesProibidas.has(normalizarNome(nomeDaFuncao(v.funcaoId)))) {
+        saida.push(violacaoDaEscala(l.codigo, e, v.pessoaId, { motivo: "vaga_vocal_principal", vaga: v.rotulo }));
       }
     }
   }
@@ -123,15 +132,26 @@ function conferirEscala(ctx: Contexto, e: EscalaDoMes): Violacao[] {
   return saida;
 }
 
-/** Violações que dependem de contar participações no mês (Vocal 3 e limite máximo da restrição). */
+/**
+ * Violações que dependem de contar participações no mês: limites OBRIGATÓRIOS por função (Vocal 3 e
+ * os criados pelo líder), teto rígido do limite mensal e limite máximo da restrição do mês.
+ */
 function conferirContagens(ctx: Contexto, porPessoa: Map<string, Participacao[]>): Violacao[] {
   const saida: Violacao[] = [];
   for (const [id, lista] of porPessoa) {
     if (!ctx.pessoaPorId.has(id)) continue;
-    if (ctx.params.vocal3 && ctx.ehVocal3(id)) {
-      lista.slice(ctx.params.vocal3.maximoPorMes).forEach((p, i) => {
-        saida.push({ codigo: "vocal3_complementar", data: p.data, pessoaId: id,
-          dados: { escalaId: p.escalaId, motivo: "segunda_participacao", participacao: ctx.params.vocal3!.maximoPorMes + i + 1 } });
+    for (const l of ctx.limitesDaFuncaoDaPessoa(id)) {
+      if (!l.rigido) continue;
+      lista.slice(l.maximoPorMes).forEach((p, i) => {
+        saida.push({ codigo: l.codigo, data: p.data, pessoaId: id,
+          dados: { escalaId: p.escalaId, motivo: "segunda_participacao", participacao: l.maximoPorMes + i + 1 } });
+      });
+    }
+    const rigido = ctx.limiteRigido(id);
+    if (rigido !== null && ctx.params.limiteMensal) {
+      lista.slice(rigido).forEach((p, i) => {
+        saida.push({ codigo: ctx.params.limiteMensal!.codigo, data: p.data, pessoaId: id,
+          dados: { escalaId: p.escalaId, motivo: "acima_do_limite_rigido", participacao: rigido + i + 1, limite: rigido } });
       });
     }
     const maximo = ctx.limiteMaximo(id);
@@ -161,21 +181,37 @@ function flexibilizacoesDasEscalas(ctx: Contexto, escalas: EscalaDoMes[], porPes
   const escalaPorId = new Map(escalas.map((e) => [e.id, e]));
 
   // 1. Participações acima do limite preferido, justificadas pela vaga que a pessoa ocupou.
+  const justificativa = (p: Participacao, id: string) => {
+    const e = escalaPorId.get(p.escalaId)!;
+    const vagas = e.vagas.filter((v) => v.pessoaId === id);
+    let motivo = "outra";
+    if (vagas.some((v) => !ehAudio(v.funcaoId) && ctx.vagaEhPrincipal(v.rotulo, nomeDaFuncao(v.funcaoId)))) motivo = "vaga_principal";
+    // Áudio 1 é a vaga que garante "ao menos uma pessoa no Áudio"; Áudio 2 não justifica passar do limite.
+    else if (vagas.some((v) => ehAudio(v.funcaoId) && ctx.vagaEhPrincipal(v.rotulo, nomeDaFuncao(v.funcaoId)))) motivo = "audio_minimo";
+    return { motivo, vaga: vagas[0]?.rotulo ?? "" };
+  };
   for (const [id, lista] of porPessoa) {
     const limite = ctx.limitePreferido(id);
     if (limite === null || !ctx.pessoaPorId.has(id)) continue;
     lista.slice(limite).forEach((p, i) => {
-      const e = escalaPorId.get(p.escalaId)!;
-      const vagas = e.vagas.filter((v) => v.pessoaId === id);
-      let motivo = "outra";
-      if (vagas.some((v) => !ehAudio(v.funcaoId) && ctx.vagaEhPrincipal(v.rotulo, nomeDaFuncao(v.funcaoId)))) motivo = "vaga_principal";
-      // Áudio 1 é a vaga que garante "ao menos uma pessoa no Áudio"; Áudio 2 não justifica passar do limite.
-      else if (vagas.some((v) => ehAudio(v.funcaoId) && ctx.vagaEhPrincipal(v.rotulo, nomeDaFuncao(v.funcaoId)))) motivo = "audio_minimo";
       saida.push({
         codigo: "acima_do_limite", data: p.data, pessoaId: id,
-        dados: { escalaId: p.escalaId, participacao: limite + i + 1, limite, motivo, vaga: vagas[0]?.rotulo ?? "" },
+        dados: { escalaId: p.escalaId, participacao: limite + i + 1, limite, ...justificativa(p, id) },
       });
     });
+  }
+  // 1b. Limite por função em PREFERÊNCIA ultrapassado (o obrigatório é violação, não flexibilização).
+  for (const [id, lista] of porPessoa) {
+    if (!ctx.pessoaPorId.has(id)) continue;
+    for (const l of ctx.limitesDaFuncaoDaPessoa(id)) {
+      if (l.rigido) continue;
+      lista.slice(l.maximoPorMes).forEach((p, i) => {
+        saida.push({
+          codigo: "acima_do_limite", data: p.data, pessoaId: id,
+          dados: { escalaId: p.escalaId, participacao: l.maximoPorMes + i + 1, limite: l.maximoPorMes, ...justificativa(p, id), funcao: l.funcao },
+        });
+      });
+    }
   }
 
   for (const e of escalas) {
@@ -276,7 +312,7 @@ export function verificar(dados: DadosLouvor): Verificacao {
   ];
   violacoes.sort((a, b) => {
     if (a.data !== b.data) return a.data < b.data ? -1 : 1;
-    const ca = ORDEM_DOS_CODIGOS.indexOf(a.codigo) - ORDEM_DOS_CODIGOS.indexOf(b.codigo);
+    const ca = posicaoDoCodigo(a.codigo) - posicaoDoCodigo(b.codigo);
     if (ca !== 0) return ca;
     const ka = a.pessoaId ? ctx.chave(a.pessoaId) : "";
     const kb = b.pessoaId ? ctx.chave(b.pessoaId) : "";

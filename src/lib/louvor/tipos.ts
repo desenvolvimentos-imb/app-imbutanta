@@ -30,6 +30,10 @@ export type Regra = {
   parametros: Record<string, unknown>;
 };
 
+// A CLASSIFICAÇÃO só é lida pelo motor nos limites de participações (006, research.md decisão 3):
+// obrigatória = teto rígido; preferência = busca o limite e pode ultrapassá-lo com justificativa.
+// Nos demais tipos a classificação é fixa e definida pelo próprio tipo.
+
 // ===== Retrato do mês (entrada) =====
 
 /** `ativa` ausente vale como ativa. Funções desativadas ficam no retrato só para os nomes de vagas antigas. */
@@ -162,13 +166,19 @@ export type ResultadoGeracao = {
 
 // ===== Verificação, relatório e conferência =====
 
+/**
+ * Código da regra descumprida. Os limites de participações (por função e por pessoa) usam o CÓDIGO DA
+ * REGRA, que pode ser qualquer um (o líder cria regras de limite por função; 006), por isso o tipo
+ * aceita texto livre além dos códigos fixos das demais regras.
+ */
 export type CodigoViolacao =
   | "elegibilidade"
   | "composicao_vocal"
   | "vocal3_complementar"
   | "uma_funcao_por_culto"
   | "dependencia_pessoas"
-  | "restricao_mes";
+  | "restricao_mes"
+  | (string & {});
 
 export type Violacao = {
   codigo: CodigoViolacao;
