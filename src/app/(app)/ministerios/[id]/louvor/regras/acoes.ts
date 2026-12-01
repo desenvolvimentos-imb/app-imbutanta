@@ -9,12 +9,13 @@ import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import { validarConjunto } from "@/lib/louvor/conjunto-regras";
 import {
-  contextoDeValidacao, criarEdicaoNoBanco, criarRegraNoBanco, descartarEdicaoNoBanco, lerConjuntoRegras, lerDadosLouvor, publicarEdicaoNoBanco,
-  restaurarVersaoNoBanco, salvarRegraNoBanco,
+  contextoDeValidacao, criarEdicaoNoBanco, criarRegraNoBanco, descartarEdicaoNoBanco, lerCodigosDeRegras, lerConjuntoRegras, lerDadosLouvor,
+  publicarEdicaoNoBanco, restaurarVersaoNoBanco, salvarRegraNoBanco, substituirEdicaoNoBanco,
 } from "@/lib/louvor/dados";
+import { validarArquivo } from "@/lib/louvor/arquivo-regras";
 import { prepararCriacao, prepararSalvamento } from "@/lib/louvor/edicao-regra";
 import { compararConjuntos, haMudancas } from "@/lib/louvor/diferencas";
-import type { EstadoPublicar, EstadoRegra, EstadoRestaurar, EstadoTeste, LadoDoTesteParaTela } from "@/lib/louvor/estado";
+import type { EstadoImportar, EstadoPublicar, EstadoRegra, EstadoRestaurar, EstadoTeste, LadoDoTesteParaTela } from "@/lib/louvor/estado";
 import type { ResultadoComRelatorio } from "@/lib/louvor/comparar-resultados";
 import { dataIsoValida, primeiroDiaDoMes } from "@/lib/louvor/mes";
 import { testarRegras } from "@/lib/louvor/teste-regras";
@@ -216,3 +217,40 @@ export async function restaurarVersao(_anterior: EstadoRestaurar, formData: Form
   atualizar(ministerio.valor);
   redirect(base(ministerio.valor));
 }
+
+// ===== Importar o arquivo devolvido pela IA (US6) =====
+
+/**
+ * Valida o arquivo de regras colado ou lido e, sem confirmação, mostra as diferenças em texto legível. Com
+ * confirmação, substitui a versão em edição (e só ela: a vigente nunca é tocada). O texto é SEMPRE revalidado
+ * aqui: não se confia no que a tela mostrou.
+ */
+export async function importarRegras(_anterior: EstadoImportar, formData: FormData): Promise<EstadoImportar> {
+  const ministerio = validarId(formData.get("ministerio"));
+  if (!ministerio.ok) return { erro: "Ministério não encontrado." };
+  const texto = texto_(formData);
+  const [conjunto, contexto, codigos] = await Promise.all([
+    lerConjuntoRegras(ministerio.valor), contextoDeValidacao(ministerio.valor), lerCodigosDeRegras(ministerio.valor),
+  ]);
+  if (!conjunto || !contexto || !codigos) return { erro: "Ministério não encontrado." };
+
+  const base = conjunto.edicao ? conjunto.edicao.regras : conjunto.vigente.regras;
+  const validacao = validarArquivo(texto, { ...contexto, base, vigente: conjunto.vigente.regras, codigosJaUsados: codigos });
+  if (!validacao.ok) return { erros: validacao.erros.map((e) => ({ mensagem: e.mensagem })), texto };
+
+  const diferencas = compararConjuntos(base, validacao.regras);
+  const edicaoTemAlteracoes = !!conjunto.edicao && haMudancas(compararConjuntos(conjunto.vigente.regras, conjunto.edicao.regras));
+  if (formData.get("confirmar") !== "1") {
+    return { diferencas, origemDaComparacao: conjunto.edicao ? "edicao" : "vigente", substituiEdicao: edicaoTemAlteracoes, texto };
+  }
+
+  // O líder viu as diferenças (e o aviso de substituição, se houve edição com alterações) e confirmou.
+  const { dados, erro } = await substituirEdicaoNoBanco(ministerio.valor, validacao.regras, true);
+  if (erro) return { erro: traduzirErro(erro), texto };
+  if (dados && !dados.substituida) return { erro: "Não foi possível importar agora. Tente de novo.", texto };
+  atualizar(ministerio.valor);
+  redirect(`${base_(ministerio.valor)}?importada=1`);
+}
+
+const texto_ = (formData: FormData) => String(formData.get("texto") ?? "");
+const base_ = (ministerioId: string) => `/ministerios/${ministerioId}/louvor/regras`;

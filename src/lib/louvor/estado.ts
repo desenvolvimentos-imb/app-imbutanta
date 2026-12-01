@@ -86,6 +86,19 @@ export type EstadoPublicar = {
   baseMudou?: { baseNumero: number | null; vigenteNumero: number; diferencas: import("./diferencas").DiferencaDeRegra[] };
 };
 
+export type EstadoImportar = {
+  erro?: string;
+  /** Problemas do arquivo, em português, cada um com a regra e o campo: nada é importado. */
+  erros?: { mensagem: string }[];
+  /** Arquivo válido: as diferenças em relação à edição (ou à vigente), a confirmar. */
+  diferencas?: import("./diferencas").DiferencaDeRegra[];
+  origemDaComparacao?: "edicao" | "vigente";
+  /** Já existe uma edição com alterações: importar a substituiria (a tela avisa antes de confirmar). */
+  substituiEdicao?: boolean;
+  /** O texto que foi validado: a tela só mostra o resultado enquanto o texto não muda. */
+  texto?: string;
+};
+
 export type EstadoRestaurar = {
   erro?: string;
   /** Já existe uma versão em edição: ela será substituída, e a tela pede confirmação. */

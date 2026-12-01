@@ -172,6 +172,12 @@ export const substituirEdicaoNoBanco = (ministerioId: string, regras: RegraDoCon
     })),
   });
 
+/** Todo código de regra já usado em qualquer versão do ministério; `null` quando quem chama não é gestor. */
+export async function lerCodigosDeRegras(ministerioId: string): Promise<string[] | null> {
+  if (!idValido(ministerioId)) return null;
+  return await chamar<string[] | null>("ler_codigos_regras", { p_ministerio: ministerioId });
+}
+
 export type ResumoDeVersao = { numero: number; publicadaEm: string; publicadaPorNome: string | null; nota: string | null };
 
 /** Versões publicadas, da mais recente para a mais antiga; `null` quando quem chama não é gestor. */

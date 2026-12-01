@@ -15,8 +15,11 @@ export const metadata: Metadata = { title: "Regras do Louvor" };
 // Regras do Louvor (006): mostra a versão VIGENTE e a versão EM EDIÇÃO, se houver. A geração, o relatório e a
 // conferência usam só a vigente; a edição é uma cópia de trabalho que só vale quando for publicada. Só gestor
 // de ministério com regras; os demais recebem "não encontrado".
-export default async function PaginaRegras({ params }: { params: Promise<{ id: string }> }) {
+export default async function PaginaRegras({
+  params, searchParams,
+}: { params: Promise<{ id: string }>; searchParams: Promise<{ importada?: string }> }) {
   const { id } = await params;
+  const { importada } = await searchParams;
   const { ministerio, conjunto } = await carregarRegras(id, `/ministerios/${id}/louvor/regras`);
   const { vigente, edicao } = conjunto;
   const base = `/ministerios/${ministerio.id}/louvor/regras`;
@@ -44,6 +47,12 @@ export default async function PaginaRegras({ params }: { params: Promise<{ id: s
         <strong>preferências</strong> são buscadas, mas podem ceder, e toda flexibilização é justificada no relatório.
       </p>
 
+      {importada === "1" && (
+        <p role="status" className="rounded-lg border border-green-900 bg-green-50 p-3 text-base text-green-950">
+          <span aria-hidden="true">✓ </span>Importado para a versão em edição. A versão vigente não mudou. Teste e publique quando estiver pronto.
+        </p>
+      )}
+
       <section aria-labelledby="titulo-vigente" className="flex flex-col gap-2 rounded-lg border border-slate-500 p-4">
         <h2 id="titulo-vigente" className="text-lg font-semibold">Versão vigente</h2>
         <SeloVersaoRegras numero={vigente.numero} publicadaEm={vigente.publicadaEm} />
@@ -53,6 +62,8 @@ export default async function PaginaRegras({ params }: { params: Promise<{ id: s
         </p>
         <p className="text-sm text-slate-700">A geração, o relatório e a conferência usam esta versão.</p>
         <Link href={`${base}/historico`} className="inline-flex min-h-11 w-fit items-center text-base font-medium text-blue-900 underline">Ver o histórico das versões</Link>
+        {!edicao && <Link href={`${base}/exportar`} className="inline-flex min-h-11 w-fit items-center text-base font-medium text-blue-900 underline">Exportar as regras para uma IA</Link>}
+        {!edicao && ministerio.ativo && <Link href={`${base}/importar`} className="inline-flex min-h-11 w-fit items-center text-base font-medium text-blue-900 underline">Importar regras de uma IA</Link>}
       </section>
 
       {edicao && resumo ? (
