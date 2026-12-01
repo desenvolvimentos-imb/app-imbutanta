@@ -1,0 +1,332 @@
+{
+  "mes": "2026-11",
+  "hoje": "2026-11-01",
+  "pessoas": [
+    {
+      "nome": "Pessoa 01",
+      "sexo": "feminino",
+      "aptidoes": [
+        {
+          "funcao": "Ministro de Louvor",
+          "tipo": "principal"
+        },
+        {
+          "funcao": "Vocal",
+          "tipo": "principal"
+        }
+      ]
+    },
+    {
+      "nome": "Pessoa 02",
+      "sexo": "feminino",
+      "aptidoes": [
+        {
+          "funcao": "Vocal",
+          "tipo": "principal"
+        },
+        {
+          "funcao": "Ministro de Louvor",
+          "tipo": "secundaria"
+        }
+      ]
+    },
+    {
+      "nome": "Pessoa 03",
+      "sexo": "feminino",
+      "aptidoes": [
+        {
+          "funcao": "Vocal",
+          "tipo": "principal"
+        }
+      ]
+    },
+    {
+      "nome": "Pessoa 04",
+      "sexo": "masculino",
+      "aptidoes": [
+        {
+          "funcao": "Ministro de Louvor",
+          "tipo": "principal"
+        },
+        {
+          "funcao": "Vocal",
+          "tipo": "principal"
+        },
+        {
+          "funcao": "Guitarra",
+          "tipo": "principal"
+        }
+      ]
+    },
+    {
+      "nome": "Pessoa 05",
+      "sexo": "masculino",
+      "aptidoes": [
+        {
+          "funcao": "Vocal",
+          "tipo": "principal"
+        },
+        {
+          "funcao": "Violão",
+          "tipo": "principal"
+        }
+      ]
+    },
+    {
+      "nome": "Pessoa 06",
+      "sexo": "feminino",
+      "aptidoes": [
+        {
+          "funcao": "Vocal 3",
+          "tipo": "principal"
+        }
+      ]
+    },
+    {
+      "nome": "Pessoa 07",
+      "sexo": "masculino",
+      "aptidoes": [
+        {
+          "funcao": "Teclado",
+          "tipo": "principal"
+        }
+      ]
+    },
+    {
+      "nome": "Pessoa 08",
+      "sexo": "feminino",
+      "aptidoes": [
+        {
+          "funcao": "Teclado",
+          "tipo": "principal"
+        },
+        {
+          "funcao": "Vocal",
+          "tipo": "secundaria"
+        }
+      ]
+    },
+    {
+      "nome": "Pessoa 09",
+      "sexo": "masculino",
+      "aptidoes": [
+        {
+          "funcao": "Bateria",
+          "tipo": "principal"
+        }
+      ]
+    },
+    {
+      "nome": "Pessoa 10",
+      "sexo": "masculino",
+      "aptidoes": [
+        {
+          "funcao": "Baixo",
+          "tipo": "principal"
+        }
+      ]
+    },
+    {
+      "nome": "Pessoa 11",
+      "sexo": "masculino",
+      "aptidoes": [
+        {
+          "funcao": "Guitarra",
+          "tipo": "principal"
+        },
+        {
+          "funcao": "Violão",
+          "tipo": "principal"
+        }
+      ]
+    },
+    {
+      "nome": "Pessoa 12",
+      "sexo": "feminino",
+      "aptidoes": [
+        {
+          "funcao": "Áudio",
+          "tipo": "principal"
+        }
+      ]
+    },
+    {
+      "nome": "Pessoa 13",
+      "sexo": "masculino",
+      "aptidoes": [
+        {
+          "funcao": "Áudio",
+          "tipo": "principal"
+        },
+        {
+          "funcao": "Baixo",
+          "tipo": "secundaria"
+        }
+      ]
+    },
+    {
+      "nome": "Pessoa 14",
+      "sexo": "feminino",
+      "aptidoes": [
+        {
+          "funcao": "Vocal",
+          "tipo": "principal"
+        },
+        {
+          "funcao": "Cajon",
+          "tipo": "principal"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "nome": "Família Exemplo",
+      "integrantes": [
+        "Pessoa 12",
+        "Pessoa 13"
+      ]
+    }
+  ],
+  "dependencias": [
+    {
+      "dependente": "Pessoa 13",
+      "requerida": "Pessoa 12"
+    }
+  ],
+  "excecoesAcumulo": [
+    {
+      "pessoa": "Pessoa 04",
+      "funcoes": [
+        "Ministro de Louvor",
+        "Guitarra"
+      ]
+    }
+  ],
+  "consultas": [
+    {
+      "titulo": "Escala de novembro (exemplo)",
+      "aberta": false,
+      "datas": [
+        {
+          "data": "2026-11-08",
+          "respostas": {
+            "Pessoa 01": "disponivel",
+            "Pessoa 02": "disponivel",
+            "Pessoa 03": "disponivel",
+            "Pessoa 04": "disponivel",
+            "Pessoa 05": "indisponivel",
+            "Pessoa 06": "disponivel",
+            "Pessoa 07": "disponivel",
+            "Pessoa 08": "disponivel",
+            "Pessoa 09": "disponivel",
+            "Pessoa 11": "disponivel",
+            "Pessoa 12": "disponivel",
+            "Pessoa 13": "disponivel"
+          }
+        },
+        {
+          "data": "2026-11-15",
+          "respostas": {
+            "Pessoa 01": "disponivel",
+            "Pessoa 02": "disponivel",
+            "Pessoa 03": "indisponivel",
+            "Pessoa 04": "disponivel",
+            "Pessoa 05": "disponivel",
+            "Pessoa 06": "disponivel",
+            "Pessoa 07": "disponivel",
+            "Pessoa 08": "disponivel",
+            "Pessoa 09": "indisponivel",
+            "Pessoa 11": "disponivel",
+            "Pessoa 12": "disponivel",
+            "Pessoa 13": "indisponivel"
+          }
+        },
+        {
+          "data": "2026-11-22",
+          "respostas": {
+            "Pessoa 01": "disponivel",
+            "Pessoa 02": "indisponivel",
+            "Pessoa 03": "disponivel",
+            "Pessoa 04": "disponivel",
+            "Pessoa 05": "disponivel",
+            "Pessoa 06": "disponivel",
+            "Pessoa 07": "indisponivel",
+            "Pessoa 08": "disponivel",
+            "Pessoa 09": "disponivel",
+            "Pessoa 11": "disponivel",
+            "Pessoa 12": "disponivel",
+            "Pessoa 13": "disponivel"
+          }
+        },
+        {
+          "data": "2026-11-29",
+          "respostas": {
+            "Pessoa 01": "disponivel",
+            "Pessoa 02": "disponivel",
+            "Pessoa 03": "disponivel",
+            "Pessoa 04": "indisponivel",
+            "Pessoa 05": "disponivel",
+            "Pessoa 06": "disponivel",
+            "Pessoa 07": "disponivel",
+            "Pessoa 08": "disponivel",
+            "Pessoa 09": "disponivel",
+            "Pessoa 11": "indisponivel",
+            "Pessoa 12": "disponivel",
+            "Pessoa 13": "disponivel"
+          }
+        }
+      ]
+    }
+  ],
+  "escalasExistentes": [
+    {
+      "data": "2026-11-01",
+      "situacao": "publicada",
+      "vagas": [
+        {
+          "funcao": "Teclado",
+          "rotulo": "Teclado",
+          "pessoa": "Pessoa 07"
+        },
+        {
+          "funcao": "Bateria",
+          "rotulo": "Bateria",
+          "pessoa": "Pessoa 09"
+        }
+      ]
+    }
+  ],
+  "restricoesMes": [
+    {
+      "tipo": "funcao_proibida",
+      "pessoa": "Pessoa 02",
+      "funcao": "Ministro de Louvor"
+    },
+    {
+      "tipo": "funcao_em_datas",
+      "pessoa": "Pessoa 04",
+      "funcao": "Ministro de Louvor",
+      "datas": [
+        "2026-11-29"
+      ]
+    },
+    {
+      "tipo": "limite_participacoes",
+      "pessoa": "Pessoa 05",
+      "limitePreferido": 2,
+      "limiteMaximo": 3
+    }
+  ],
+  "pedido": {
+    "datas": [
+      "2026-11-08",
+      "2026-11-15",
+      "2026-11-22",
+      "2026-11-29"
+    ],
+    "evento": "Culto",
+    "horario": "19:00",
+    "ministros": []
+  }
+}

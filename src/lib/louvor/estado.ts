@@ -1,0 +1,36 @@
+// Estado devolvido pela ação de gerar escalas (useActionState). Tudo serializável: a ação roda no
+// servidor e o formulário (componente de cliente) só mostra o que recebeu.
+import type { ProblemaDoPedido } from "./tipos";
+
+export type VagaDoResultado = { rotulo: string; nome: string | null };
+
+export type EscalaDoResultado = { data: string; escalaId: string | null; vagas: VagaDoResultado[] };
+
+export type LimitacaoDoResultado = { data: string; vaga: string | null; motivo: string; gravidade: "limitacao" | "decisao_do_lider" };
+
+export type ResultadoParaTela = {
+  escalas: EscalaDoResultado[];
+  limitacoes: LimitacaoDoResultado[];
+  datasPuladas: string[];
+  /** Preferências que cederam, já em texto (acima do limite, família separada, Áudio incompleto...). */
+  flexibilizacoes: string[];
+  /** Quem ficou com zero participações no mês (inclusive as escalas já existentes). */
+  semParticipacao: string[];
+};
+
+export type EstadoGeracao = {
+  /** "conferir": passo 5 (avisos e confirmação); "resultado": geração concluída. */
+  etapa?: "conferir" | "resultado";
+  erro?: string;
+  erros?: ProblemaDoPedido[];
+  avisos?: ProblemaDoPedido[];
+  datasComRascunho?: string[];
+  datasPublicadas?: string[];
+  /** Valores digitados, para o formulário não se apagar (React 19 limpa os campos depois da ação). */
+  valores?: {
+    consulta: string; datas: string[]; evento: string; horario: string;
+    /** Textos JSON dos campos escondidos (ministros e restrições), para o formulário reabrir igual. */
+    ministros?: string; restricoes?: string;
+  };
+  resultado?: ResultadoParaTela;
+};
