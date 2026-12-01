@@ -59,7 +59,7 @@ export default async function PaginaNovaRegra({
             <p className="text-base text-slate-800">{t.explicacao}</p>
             {t.disponivel ? (
               <Link href={`${base}/nova?tipo=${encodeURIComponent(t.chave)}`} className="inline-flex min-h-11 w-fit items-center text-base font-medium text-blue-900 underline"
-                    aria-label={`Criar regra: ${t.titulo}`}>
+                    aria-label={`Criar uma regra deste tipo: ${t.titulo}`}>
                 Criar uma regra deste tipo
               </Link>
             ) : (

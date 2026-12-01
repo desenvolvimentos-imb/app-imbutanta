@@ -4,6 +4,7 @@
 // desmarcaria as datas escolhidas.
 import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { executarTeste } from "@/app/(app)/ministerios/[id]/louvor/regras/acoes";
+import { formatarDataConsulta } from "@/lib/disponibilidade/datas";
 import type { EstadoTeste } from "@/lib/louvor/estado";
 import { BotaoEnviar } from "./Botao";
 import { ListaErrosRegras } from "./ListaErrosRegras";
@@ -42,7 +43,10 @@ export function FormularioTesteRegras({ ministerioId, consulta, datas }: Props) 
           {futuras.map((d) => (
             <label key={d.data} className="flex min-h-11 items-center gap-3 text-base">
               <input type="checkbox" className="size-5" checked={escolhidas.includes(d.data)} onChange={(e) => alternar(d.data, e.target.checked)} />
-              {d.rotulo}
+              <span>
+                {formatarDataConsulta(d.data)}
+                {d.rotulo && <span className="text-slate-700"> ({d.rotulo})</span>}
+              </span>
             </label>
           ))}
         </fieldset>

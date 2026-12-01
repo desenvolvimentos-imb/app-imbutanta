@@ -17,8 +17,8 @@ test("a lista de tipos mostra só o limite por função como disponível; os dem
   await entrarCom(page, "lider@teste.local");
   await abrirNovaRegra(page, c.ministerioId);
   await expect(page.getByText(/exige\s+desenvolvimento do aplicativo e não pode ser criado por aqui/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Criar regra: Limite de participações por função" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Criar regra:/ })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "Criar uma regra deste tipo: Limite de participações por função" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Criar uma regra deste tipo:/ })).toHaveCount(1);
   await expect(page.getByText("Já existe uma regra deste tipo: edite a existente.")).toHaveCount(11);
 });
 
@@ -32,7 +32,7 @@ test("criar o limite por função para o Áudio: código gerado, texto em portug
   await entrarCom(page, "lider@teste.local");
   await abrirNovaRegra(page, c.ministerioId);
 
-  await page.getByRole("link", { name: "Criar regra: Limite de participações por função" }).click();
+  await page.getByRole("link", { name: "Criar uma regra deste tipo: Limite de participações por função" }).click();
   await expect(page.getByRole("heading", { name: /Nova regra: Limite de participações por função/ })).toBeVisible();
   // O formulário sugere uma função que ainda não tem limite (a do Vocal 3 já tem)
   await page.getByLabel("Função", { exact: true }).selectOption("Áudio");
@@ -61,7 +61,7 @@ test("campo obrigatório vazio e função que já tem limite são recusados, em 
   const c = await criarLouvorDeTeste(2);
   await entrarCom(page, "lider@teste.local");
   await abrirNovaRegra(page, c.ministerioId);
-  await page.getByRole("link", { name: "Criar regra: Limite de participações por função" }).click();
+  await page.getByRole("link", { name: "Criar uma regra deste tipo: Limite de participações por função" }).click();
 
   await page.getByLabel("Máximo de participações por mês").fill("");
   await page.getByRole("button", { name: "Criar regra" }).click();

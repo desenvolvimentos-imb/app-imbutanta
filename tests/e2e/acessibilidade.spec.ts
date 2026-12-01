@@ -177,3 +177,69 @@ test("telas do Louvor (líder), em 360 px", async ({ page }) => {
     await verificar(page, `${rota} (com geração)`);
   }
 });
+
+// Funcionalidade 006 (regras editáveis do Louvor): telas novas em 360 px, com dados fictícios.
+test("telas das regras do Louvor (líder), em 360 px", async ({ page }) => {
+  test.setTimeout(150_000);
+  const { criarConsultaDeTeste, criarLouvorDeTeste, darAptidoes, domingosDoProximoMes } = await import("./ajuda/louvor");
+  const c = await criarLouvorDeTeste(3);
+  const [a, b, d] = c.pessoas;
+  await c.admin.from("sexos_participantes").insert([
+    { ministerio_id: c.ministerioId, perfil_id: a.id, sexo: "feminino" },
+    { ministerio_id: c.ministerioId, perfil_id: b.id, sexo: "feminino" },
+    { ministerio_id: c.ministerioId, perfil_id: d.id, sexo: "masculino" },
+  ]);
+  await darAptidoes(c.admin, a.id, [c.funcaoId("Vocal"), c.funcaoId("Áudio")]);
+  await darAptidoes(c.admin, b.id, [c.funcaoId("Vocal")]);
+  await darAptidoes(c.admin, d.id, [c.funcaoId("Bateria")]);
+  const domingos = domingosDoProximoMes().slice(0, 2);
+  const consulta = await criarConsultaDeTeste(c.admin, c.ministerioId, `Consulta ${c.sufixo}`, domingos, { [a.id]: "DD", [b.id]: "DD", [d.id]: "DD" });
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await entrarCom(page, "lider@teste.local");
+  const base = `/ministerios/${c.ministerioId}/louvor/regras`;
+  await page.goto(base);
+  await verificar(page, "regras (sem edição)");
+  await page.getByRole("button", { name: "Começar a editar" }).click();
+  await expect(page.getByRole("heading", { name: "Versão em edição" })).toBeVisible();
+  // Uma alteração para que a publicação e as diferenças tenham o que mostrar
+  await page.goto(`${base}/editar/limite_mensal`);
+  await page.getByLabel("Limite de participações por pessoa no mês").fill("3");
+  await page.getByRole("button", { name: "Salvar regra" }).click();
+  await expect(page.getByText("1 regra alterada")).toBeVisible();
+
+  for (const rota of [base, `${base}/editar/limite_mensal`, `${base}/editar/ordem_de_conflito`, `${base}/editar/elegibilidade`, `${base}/editar/vocal3_complementar`,
+    `${base}/nova`, `${base}/nova?tipo=limite_participacoes%2Ffuncao`, `${base}/testar`, `${base}/testar?consulta=${consulta.consultaId}`,
+    `${base}/publicar`, `${base}/historico`, `${base}/historico/1`, `${base}/exportar`, `${base}/importar`]) {
+    await page.goto(rota);
+    await verificar(page, rota);
+  }
+
+  // Resultado do teste e validação da importação (telas com conteúdo gerado)
+  await page.goto(`${base}/testar?consulta=${consulta.consultaId}`);
+  await expect(page.getByRole("checkbox").first()).toBeVisible();
+  for (const caixa of await page.getByRole("checkbox").all()) await caixa.check();
+  await page.getByRole("button", { name: "Testar as regras" }).click();
+  await expect(page.getByText(/Este teste não criou escalas nem mudou nada/)).toBeVisible();
+  await verificar(page, "testar (resultado)");
+
+  await page.goto(`${base}/importar`);
+  await page.getByLabel("Cole aqui o arquivo de regras devolvido pela IA").fill("{\"formato\": \"outro\"}");
+  await page.getByRole("button", { name: "Validar" }).click();
+  await expect(page.getByText("O arquivo tem problemas e não foi importado:")).toBeVisible();
+  await verificar(page, "importar (erros)");
+
+  // Erro de validação no formulário de regra
+  await page.goto(`${base}/editar/limite_mensal`);
+  await page.getByLabel("Limite de participações por pessoa no mês").fill("-1");
+  await page.getByRole("button", { name: "Salvar regra" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Corrija estes pontos" })).toBeVisible();
+  await verificar(page, "editar regra (com erro)");
+
+  // Aviso de consequência
+  await page.goto(`${base}/editar/vocal3_complementar`);
+  await page.getByLabel(/Regra ativa/).uncheck();
+  await page.getByRole("button", { name: "Salvar regra" }).click();
+  await expect(page.getByText("Esta mudança afrouxa uma regra obrigatória")).toBeVisible();
+  await verificar(page, "editar regra (aviso de consequência)");
+});
