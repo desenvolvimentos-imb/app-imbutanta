@@ -3,6 +3,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(15);
 
+-- 006: as regras agora pertencem a uma VERSÃO e as publicadas são imutáveis por gatilho. Este teste muda
+-- regras direto na tabela só para simular situações, então desliga o gatilho nesta transação (revertida).
+alter table public.regras_ministerio disable trigger regras_versao_publicada_imutavel;
+
 -- 5701 líder do Louvor de teste (B), 5702 participante comum, 5703 administrador,
 -- 5704 líder de um ministério sem regras (C)
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data, aud, role)

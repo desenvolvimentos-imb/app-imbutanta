@@ -79,6 +79,19 @@ const POR_CODIGO: Record<string, string> = {
   excecao_invalida: "A pessoa precisa ser apta nas duas funções.",
   restricao_invalida: "Confira a restrição: tipo, função, datas do mês e limites.",
   regra_desconhecida: "Esta regra não permite exceção.",
+  // Regras editáveis do Louvor (funcionalidade 006)
+  edicao_inexistente: "Não há versão em edição. Comece uma edição primeiro.",
+  regra_inexistente: "Essa regra não existe mais na versão em edição.",
+  regra_alterada: "Esta regra foi alterada por outra pessoa. Recarregue a página antes de salvar.",
+  regra_invalida: "A regra tem um formato inválido. Confira os campos e tente de novo.",
+  regra_essencial: "Esta regra é essencial para a geração e não pode ser desativada.",
+  codigo_invalido: "Não foi possível criar a regra. Tente de novo.",
+  conjunto_cheio: "O conjunto tem regras demais (máximo 60).",
+  versao_editada: "A versão em edição mudou. Confira os erros e tente publicar de novo.",
+  versao_inexistente: "Essa versão não existe.",
+  versao_publicada: "Versões publicadas não podem ser alteradas.",
+  nota_invalida: "A nota pode ter no máximo 300 caracteres.",
+  regras_desatualizadas: "As regras mudaram enquanto você gerava. Gere de novo.",
 };
 
 export function traduzirErro(erro: ErroLike | Error): string {

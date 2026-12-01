@@ -102,12 +102,19 @@ type RetratoBruto = {
   excecoes_do_lider: { escala_id: string; pessoa_id: string; regra: string }[];
   ultima_geracao: { mes: string; ministros: { perfil_id: string; data: string | null }[]; evento: string; horario: string } | null;
   versao: string;
+  /** Versão vigente das regras que veio no retrato (a geração a registra). */
+  versao_regras: { id: string; numero: number; publicada_em: string };
 };
+
+/** Versão das regras (vigente) com que um retrato foi lido. */
+export type VersaoDasRegras = { id: string; numero: number; publicadaEm: string };
 
 export type RetratoLouvor = {
   dados: DadosLouvor;
   /** Impressão digital das escalas do mês: volta no `salvarGeracao` para detectar retrato velho. */
   versao: string;
+  /** Versão vigente das regras usada para ler o retrato: volta no `salvarGeracao` (006). */
+  versaoRegras: VersaoDasRegras;
   ministerio: { id: string; nome: string; ativo: boolean };
   /** Ministros informados na última geração do MESMO mês (para pré-preencher), senão null. */
   ultimaGeracao: { evento: string; horario: string; ministros: { pessoaId: string; data: string | null }[] } | null;
@@ -126,6 +133,7 @@ export function traduzirRetrato(bruto: RetratoBruto): RetratoLouvor {
   }));
   return {
     versao: bruto.versao,
+    versaoRegras: { id: bruto.versao_regras.id, numero: bruto.versao_regras.numero, publicadaEm: bruto.versao_regras.publicada_em },
     ministerio: bruto.ministerio,
     ultimaGeracao: bruto.ultima_geracao
       ? {
