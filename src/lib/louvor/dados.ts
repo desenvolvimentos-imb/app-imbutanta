@@ -141,6 +141,14 @@ async function escrever<T>(nome: string, argumentos: Record<string, unknown>): P
 export const criarEdicaoNoBanco = (ministerioId: string) =>
   escrever<{ criada: boolean; id: string; revisao: number }>("criar_edicao", { p_ministerio: ministerioId });
 
+/** Cria a regra na edição; o banco gera o código (`<prefixo>_N`, nunca reutilizado). */
+export const criarRegraNoBanco = (
+  ministerioId: string, tipo: string, prefixoDeCodigo: string, classificacao: string, parametros: Record<string, unknown>, observacao: string | null,
+) => escrever<{ codigo: string; revisao_regra: number }>("criar_regra_edicao", {
+  p_ministerio: ministerioId, p_tipo: tipo, p_prefixo_codigo: prefixoDeCodigo, p_classificacao: classificacao,
+  p_parametros: parametros, p_observacao: observacao,
+});
+
 /** Publicação: devolve `{publicada: true, numero}` ou `{publicada: false, base_mudou: true, ...}` (sem publicar). */
 export type RespostaPublicar =
   | { publicada: true; numero: number }

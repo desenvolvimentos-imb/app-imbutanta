@@ -9,10 +9,10 @@ import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import { validarConjunto } from "@/lib/louvor/conjunto-regras";
 import {
-  contextoDeValidacao, criarEdicaoNoBanco, descartarEdicaoNoBanco, lerConjuntoRegras, lerDadosLouvor, publicarEdicaoNoBanco,
+  contextoDeValidacao, criarEdicaoNoBanco, criarRegraNoBanco, descartarEdicaoNoBanco, lerConjuntoRegras, lerDadosLouvor, publicarEdicaoNoBanco,
   restaurarVersaoNoBanco, salvarRegraNoBanco,
 } from "@/lib/louvor/dados";
-import { prepararSalvamento } from "@/lib/louvor/edicao-regra";
+import { prepararCriacao, prepararSalvamento } from "@/lib/louvor/edicao-regra";
 import { compararConjuntos, haMudancas } from "@/lib/louvor/diferencas";
 import type { EstadoPublicar, EstadoRegra, EstadoRestaurar, EstadoTeste, LadoDoTesteParaTela } from "@/lib/louvor/estado";
 import type { ResultadoComRelatorio } from "@/lib/louvor/comparar-resultados";
@@ -96,6 +96,31 @@ export async function salvarRegra(_anterior: EstadoRegra, formData: FormData): P
   if (preparo.confirmacaoNecessaria) return { confirmacao: preparo.confirmacaoNecessaria, assinatura: texto(formData, "assinatura") };
 
   const { erro } = await salvarRegraNoBanco(ministerio.valor, preparo.regra, revisao);
+  if (erro) return { erro: traduzirErro(erro) };
+  atualizar(ministerio.valor);
+  redirect(base(ministerio.valor));
+}
+
+/** Cria uma regra NOVA (hoje, só limite de participações por função). Tipo desconhecido é recusado, com explicação. */
+export async function criarRegra(_anterior: EstadoRegra, formData: FormData): Promise<EstadoRegra> {
+  const ministerio = validarId(formData.get("ministerio"));
+  const classificacao = texto(formData, "classificacao");
+  const parametros = lerParametros(texto(formData, "parametros"));
+  if (!ministerio.ok || !parametros || (classificacao !== "obrigatoria" && classificacao !== "preferencia")) {
+    return { erro: "Não foi possível criar a regra. Recarregue a página e tente de novo." };
+  }
+  const [conjunto, contexto] = await Promise.all([lerConjuntoRegras(ministerio.valor), contextoDeValidacao(ministerio.valor)]);
+  if (!conjunto || !contexto) return { erro: "Ministério não encontrado." };
+  if (!conjunto.edicao) return { erro: traduzirErro({ message: "edicao_inexistente" }) };
+
+  const preparo = prepararCriacao(
+    { chave: texto(formData, "chave"), classificacao: classificacao as ClassificacaoRegra, parametros, observacao: texto(formData, "observacao") },
+    { ...contexto, conjunto: conjunto.edicao.regras },
+  );
+  if (!preparo.ok) return { errosDeRegra: preparo.erros.map((e) => ({ campo: e.campo, mensagem: e.mensagem })) };
+
+  const { erro } = await criarRegraNoBanco(
+    ministerio.valor, preparo.regra.tipo, preparo.prefixoDeCodigo, preparo.regra.classificacao, preparo.regra.parametros, preparo.regra.observacao);
   if (erro) return { erro: traduzirErro(erro) };
   atualizar(ministerio.valor);
   redirect(base(ministerio.valor));

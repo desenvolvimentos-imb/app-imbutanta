@@ -194,16 +194,16 @@ Projeto único Next.js na raiz: `src/`, `supabase/`, `tests/`, `docs/` (ver [pla
 
 ### Testes (escrever e ver falhando)
 
-- [ ] T073 [P] [US2] Escrever `supabase/tests/070_criar_regra_edicao.test.sql`: código `prefixo_N` com o menor N nunca usado em **nenhuma versão** do ministério (inclusive regra desativada e de versão antiga); `ordem` = maior + 1; `conjunto_cheio` com 60; `regra_invalida`; `edicao_inexistente`; versão publicada intocada; só gestor
-- [ ] T074 [P] [US2] Acrescentar a `tests/unit/louvor/edicao-regra.test.ts` os casos de `tiposParaNovaRegra(conjunto)` (só "limite por função" disponível; os demais indisponíveis com a mensagem "já existe, edite a existente"; uma chave que ficou **sem regra ativa** volta a estar disponível) e `prepararCriacao` (campos obrigatórios ausentes, função inexistente, função que já tem limite ativo, tipo desconhecido recusado com a explicação de que exige desenvolvimento)
-- [ ] T075 [P] [US2] Escrever `tests/e2e/regras-nova.spec.ts`: criar o limite por função para outra função (ex.: Áudio, máximo 2); código gerado e texto em português; a lista de tipos mostra os demais como "já existe"; campo obrigatório vazio recusado; **testar** mostra o efeito da regra nova; tentar criar tipo desconhecido (por acesso direto à ação) é recusado com a explicação
+- [X] T073 [P] [US2] Escrever `supabase/tests/070_criar_regra_edicao.test.sql`: código `prefixo_N` com o menor N nunca usado em **nenhuma versão** do ministério (inclusive regra desativada e de versão antiga); `ordem` = maior + 1; `conjunto_cheio` com 60; `regra_invalida`; `edicao_inexistente`; versão publicada intocada; só gestor
+- [X] T074 [P] [US2] Acrescentar a `tests/unit/louvor/edicao-regra.test.ts` os casos de `tiposParaNovaRegra(conjunto)` (só "limite por função" disponível; os demais indisponíveis com a mensagem "já existe, edite a existente"; uma chave que ficou **sem regra ativa** volta a estar disponível) e `prepararCriacao` (campos obrigatórios ausentes, função inexistente, função que já tem limite ativo, tipo desconhecido recusado com a explicação de que exige desenvolvimento)
+- [X] T075 [P] [US2] Escrever `tests/e2e/regras-nova.spec.ts`: criar o limite por função para outra função (ex.: Áudio, máximo 2); código gerado e texto em português; a lista de tipos mostra os demais como "já existe"; campo obrigatório vazio recusado; **testar** mostra o efeito da regra nova; tentar criar tipo desconhecido (por acesso direto à ação) é recusado com a explicação
 
 ### Implementação
 
-- [ ] T076 [US2] Conferir que `criar_regra_edicao` (já criada na migração `20261201120003_regras_edicao.sql`, T038) satisfaz [banco-rpc.md](contracts/banco-rpc.md) e fazer T073 passar; se T073 achar uma falha, **corrigir por uma migração nova** (nunca editar a 0003 depois de aplicada em ambiente online)
-- [ ] T077 [US2] Acrescentar a `src/lib/louvor/edicao-regra.ts` `tiposParaNovaRegra` e `prepararCriacao`; fazer T074 passar
-- [ ] T078 [US2] Acrescentar a `src/lib/louvor/dados.ts` `criarRegraEdicao` e a `regras/acoes.ts` a ação `criarRegra` (revalida tudo, recusa tipo desconhecido com a mensagem de que um tipo novo exige desenvolvimento)
-- [ ] T079 [US2] Criar `src/app/(app)/ministerios/[id]/louvor/regras/nova/page.tsx` (lista de tipos com título e explicação do catálogo, indisponíveis com o motivo; ao escolher, `FormularioRegra` do tipo) e ligar o botão **Nova regra** na tela principal (T045); fazer T075 passar; verificar a 360 px
+- [X] T076 [US2] Conferir que `criar_regra_edicao` (já criada na migração `20261201120003_regras_edicao.sql`, T038) satisfaz [banco-rpc.md](contracts/banco-rpc.md) e fazer T073 passar; se T073 achar uma falha, **corrigir por uma migração nova** (nunca editar a 0003 depois de aplicada em ambiente online)
+- [X] T077 [US2] Acrescentar a `src/lib/louvor/edicao-regra.ts` `tiposParaNovaRegra` e `prepararCriacao`; fazer T074 passar
+- [X] T078 [US2] Acrescentar a `src/lib/louvor/dados.ts` `criarRegraEdicao` e a `regras/acoes.ts` a ação `criarRegra` (revalida tudo, recusa tipo desconhecido com a mensagem de que um tipo novo exige desenvolvimento)
+- [X] T079 [US2] Criar `src/app/(app)/ministerios/[id]/louvor/regras/nova/page.tsx` (lista de tipos com título e explicação do catálogo, indisponíveis com o motivo; ao escolher, `FormularioRegra` do tipo) e ligar o botão **Nova regra** na tela principal (T045); fazer T075 passar; verificar a 360 px
 
 **Ponto de verificação da US2**: regra nova criada, testada e publicável; tipos sem suporte recusados com explicação.
 

@@ -5,6 +5,7 @@ import { classesBotao } from "./estilos-botao";
 
 export function AcoesDaEdicaoLinks({ base }: { base: string }) {
   const itens: { href: string; texto: string }[] = [
+    { href: "/nova", texto: "Nova regra" },
     { href: "/testar", texto: "Testar as regras" },
     { href: "/publicar", texto: "Publicar as regras" },
   ];
