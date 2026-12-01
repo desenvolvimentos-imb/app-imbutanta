@@ -4,7 +4,7 @@
 
 **Criada em**: 2026-11-25
 
-**Status**: Rascunho
+**Status**: Implementada e validada por testes automatizados e com dados locais em 2026-11-30 (validação manual em celular e PR pendentes)
 
 **Entrada**: Descrição do usuário: "Geração automática de escalas do ministério de Louvor: gerar, por programação e sem inteligência artificial, uma sugestão de escala para as datas de uma consulta de disponibilidade, aplicando as regras do ministério, e mostrar o que não foi possível preencher e por quê. A sugestão vira escalas em rascunho, revisadas e ajustadas pelo líder. Substitui o processo atual (formulário externo, documentos de regras e uma IA)."
 

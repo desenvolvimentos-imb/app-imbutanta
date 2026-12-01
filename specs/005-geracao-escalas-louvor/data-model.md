@@ -224,3 +224,18 @@ violação como "exceção do líder" se existir uma linha para ela; se a viola�
 Dados de apoio: dezenas de linhas. Regras: ~12 por ministério. Restrições do mês: poucas por mês e
 sem expiração. Uma geração e suas limitações por ministério. Exclusão de conta apaga sexo,
 vínculos, restrições e exceções da pessoa; escalas dela ficam "em aberto" (003).
+
+## Migrações desta funcionalidade (numeração real)
+
+Todas novas; nenhuma migração anterior foi editada.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `20261125120001_louvor_tipos_e_tabelas.sql` | 4 tipos enumerados e as 10 tabelas, mais `normalizar_nome_grupo` e `datas_todas_no_mes` |
+| `20261125120002_louvor_acesso.sql` | RLS sem políticas, revogações, `exigir_ministerio_com_regras`, `versao_das_escalas_do_mes` |
+| `20261125120003_louvor_regras_padrao.sql` | `semear_regras_louvor` (12 regras) e gatilho do ministério "Louvor" |
+| `20261125120004_louvor_cadastros_apoio.sql` | sexo, grupos familiares, dependências e exceções de acúmulo |
+| `20261125120005_louvor_leitura_mes.sql` | `ler_dados_louvor` (retrato do mês) e `ler_ultima_geracao` |
+| `20261125120006_louvor_salvar_geracao.sql` | `salvar_geracao` (atômica, com trava, versão e confirmação) |
+| `20261125120007_louvor_restricoes_mes.sql` | restrições válidas só para o mês |
+| `20261125120008_louvor_excecoes_lider.sql` | `registrar_excecao_lider` e `avisos_da_vaga` |
