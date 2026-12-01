@@ -24,6 +24,9 @@ function comResultado(dados: DadosLouvor, datasDoPedido: string[], resultado: Re
   return { ...dados, escalas: [...mantidas, ...geradas] };
 }
 
+// São 300 cenários por teste: leva ~2 s na máquina local e mais no CI, acima dos 5 s padrão do Vitest.
+const TEMPO_MAXIMO = 60_000;
+
 describe("propriedade: o gerador nunca viola regra obrigatória", () => {
   it(`vale para ${CENARIOS} cenários fictícios de semente fixa`, () => {
     const falhas: string[] = [];
@@ -47,7 +50,7 @@ describe("propriedade: o gerador nunca viola regra obrigatória", () => {
       if (falhas.length >= 5) break;
     }
     expect(falhas).toEqual([]);
-  });
+  }, TEMPO_MAXIMO);
 });
 
 describe("propriedade: preferências sempre justificadas", () => {
@@ -79,5 +82,5 @@ describe("propriedade: preferências sempre justificadas", () => {
       if (falhas.length >= 5) break;
     }
     expect(falhas).toEqual([]);
-  });
+  }, TEMPO_MAXIMO);
 });
