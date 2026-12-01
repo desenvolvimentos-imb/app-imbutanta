@@ -70,7 +70,7 @@ select is((select count(*) from public.funcoes_ministerio), 0::bigint, 'quem nã
 reset role;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000002201", "role": "authenticated"}', true);
 set local role authenticated;
-select is((select count(*) from public.funcoes_ministerio where nome like 'Vocal %'), 2::bigint, 'administrador vê as funções de todos os ministérios');
+select is((select count(*) from public.funcoes_ministerio where nome in ('Vocal A', 'Vocal B')), 2::bigint, 'administrador vê as funções de todos os ministérios');
 reset role;
 
 select * from finish();

@@ -11,6 +11,7 @@
 --   recusado@teste.local   cadastro recusado
 --
 -- Ministérios de teste: "Louvor" e "Recepção" (ativos) e "Teatro" (desativado, com histórico).
+-- Louvor fictício da funcionalidade 005: Pessoa 01 a 14 (louvor01@teste.local ... louvor14@teste.local).
 
 -- O administrador entra pelo mesmo caminho do dono do projeto em produção:
 -- email na lista de iniciais + email confirmado.
@@ -139,3 +140,125 @@ insert into public.respostas_disponibilidade (data_id, perfil_id, resposta, pree
   ('77777777-7777-7777-7777-777777777706', '11111111-1111-1111-1111-111111111102', 'indisponivel', null);
 insert into public.observacoes_disponibilidade (consulta_id, perfil_id, texto) values
   ('66666666-6666-6666-6666-666666666601', '11111111-1111-1111-1111-111111111103', 'Posso estar nesse dia se for preciso, mas prefiro não.');
+
+-- ===== Geração automática de escalas do Louvor (specs/005-geracao-escalas-louvor) =====
+-- LOUVOR FICTÍCIO para testes e demonstração (repositório público: NENHUM dado real aqui).
+-- Pessoa 01 a Pessoa 14, contas louvor01@teste.local a louvor14@teste.local (senha Senha1234, só local).
+-- As regras do Louvor já foram cadastradas pelo gatilho da migração (o ministério se chama "Louvor").
+--
+--   Pessoa 01 (F)  Ministro de Louvor e Vocal          Pessoa 08 (F)  Teclado e Vocal (secundária)
+--   Pessoa 02 (F)  Vocal e Ministro (secundária)       Pessoa 09 (M)  Bateria
+--   Pessoa 03 (F)  Vocal                               Pessoa 10 (M)  Baixo (não respondeu a consulta)
+--   Pessoa 04 (M)  Ministro, Vocal e Guitarra          Pessoa 11 (M)  Guitarra e Violão
+--                  (exceção de acúmulo: Ministro + Guitarra)
+--   Pessoa 05 (M)  Vocal e Violão                      Pessoa 12 (F)  Áudio   } "Família Exemplo"
+--   Pessoa 06 (F)  só Vocal 3                          Pessoa 13 (M)  Áudio e Baixo (secundária); só é
+--   Pessoa 07 (M)  Teclado                                            escalado com a Pessoa 12
+--   Pessoa 14 (F)  Vocal (não respondeu a consulta)
+-- Lucas (Bateria, líder) e Marta (Vocal e Violão) também fazem parte do Louvor; ambos têm sexo informado.
+
+select pg_temp.criar_usuario(('11111111-1111-1111-1111-1111111112' || lpad(n::text, 2, '0'))::uuid,
+                             'louvor' || lpad(n::text, 2, '0') || '@teste.local',
+                             'Pessoa ' || lpad(n::text, 2, '0'))
+  from generate_series(1, 14) as n;
+
+update public.perfis set situacao = 'aprovado', papel = 'membro'
+ where id::text like '11111111-1111-1111-1111-1111111112%';
+
+insert into public.participacoes_ministerio (ministerio_id, perfil_id, papel)
+select '22222222-2222-2222-2222-222222222201', ('11111111-1111-1111-1111-1111111112' || lpad(n::text, 2, '0'))::uuid, 'participante'
+  from generate_series(1, 14) as n;
+
+-- Funções do modelo do Louvor que faltavam (Vocal, Violão e Bateria já existem) e o Cajon, que o
+-- gerador ignora por não fazer parte do modelo de escala.
+insert into public.funcoes_ministerio (id, ministerio_id, nome) values
+  ('33333333-3333-3333-3333-333333333305', '22222222-2222-2222-2222-222222222201', 'Áudio'),
+  ('33333333-3333-3333-3333-333333333306', '22222222-2222-2222-2222-222222222201', 'Ministro de Louvor'),
+  ('33333333-3333-3333-3333-333333333307', '22222222-2222-2222-2222-222222222201', 'Vocal 3'),
+  ('33333333-3333-3333-3333-333333333308', '22222222-2222-2222-2222-222222222201', 'Teclado'),
+  ('33333333-3333-3333-3333-333333333309', '22222222-2222-2222-2222-222222222201', 'Baixo'),
+  ('33333333-3333-3333-3333-333333333310', '22222222-2222-2222-2222-222222222201', 'Guitarra'),
+  ('33333333-3333-3333-3333-333333333311', '22222222-2222-2222-2222-222222222201', 'Cajon');
+
+-- Aptidões: (pessoa, função, tipo). Funções: 01 Vocal, 02 Violão, 03 Bateria, 05 Áudio,
+-- 06 Ministro de Louvor, 07 Vocal 3, 08 Teclado, 09 Baixo, 10 Guitarra.
+insert into public.aptidoes (funcao_id, perfil_id, tipo)
+select ('33333333-3333-3333-3333-3333333333' || a.funcao)::uuid,
+       ('11111111-1111-1111-1111-1111111112' || a.pessoa)::uuid, a.tipo::public.tipo_aptidao
+  from (values
+    ('01', '06', 'principal'), ('01', '01', 'principal'),
+    ('02', '01', 'principal'), ('02', '06', 'secundaria'),
+    ('03', '01', 'principal'),
+    ('04', '06', 'principal'), ('04', '01', 'principal'), ('04', '10', 'principal'),
+    ('05', '01', 'principal'), ('05', '02', 'principal'),
+    ('06', '07', 'principal'),
+    ('07', '08', 'principal'),
+    ('08', '08', 'principal'), ('08', '01', 'secundaria'),
+    ('09', '03', 'principal'),
+    ('10', '09', 'principal'),
+    ('11', '10', 'principal'), ('11', '02', 'principal'),
+    ('12', '05', 'principal'),
+    ('13', '05', 'principal'), ('13', '09', 'secundaria'),
+    ('14', '01', 'principal')
+  ) as a(pessoa, funcao, tipo);
+
+-- Sexo (só para a composição vocal; visível apenas a líderes e administradores, por função).
+insert into public.sexos_participantes (ministerio_id, perfil_id, sexo)
+select '22222222-2222-2222-2222-222222222201', ('11111111-1111-1111-1111-1111111112' || s.pessoa)::uuid, s.sexo::public.sexo_pessoa
+  from (values
+    ('01', 'feminino'), ('02', 'feminino'), ('03', 'feminino'), ('04', 'masculino'), ('05', 'masculino'),
+    ('06', 'feminino'), ('07', 'masculino'), ('08', 'feminino'), ('09', 'masculino'), ('10', 'masculino'),
+    ('11', 'masculino'), ('12', 'feminino'), ('13', 'masculino'), ('14', 'feminino')
+  ) as s(pessoa, sexo);
+insert into public.sexos_participantes (ministerio_id, perfil_id, sexo) values
+  ('22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111102', 'masculino'),
+  ('22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111103', 'feminino');
+
+-- Família Exemplo (Pessoa 12 e 13), dependência (a 13 só é escalada com a 12) e a exceção de acúmulo
+-- da Pessoa 04 (Ministro de Louvor + Guitarra, usando só um instrumento por culto).
+insert into public.grupos_familiares (id, ministerio_id, nome) values
+  ('88888888-8888-8888-8888-888888888801', '22222222-2222-2222-2222-222222222201', 'Família Exemplo');
+insert into public.integrantes_grupo (grupo_id, ministerio_id, perfil_id) values
+  ('88888888-8888-8888-8888-888888888801', '22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111212'),
+  ('88888888-8888-8888-8888-888888888801', '22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111213');
+insert into public.dependencias_pessoas (ministerio_id, dependente_id, requerida_id) values
+  ('22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111213', '11111111-1111-1111-1111-111111111212');
+insert into public.excecoes_acumulo (ministerio_id, perfil_id, funcao_a, funcao_b) values
+  ('22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111204',
+   least('33333333-3333-3333-3333-333333333306'::uuid, '33333333-3333-3333-3333-333333333310'::uuid),
+   greatest('33333333-3333-3333-3333-333333333306'::uuid, '33333333-3333-3333-3333-333333333310'::uuid));
+
+-- Consulta do PRÓXIMO MÊS com os 4 primeiros domingos (datas sempre futuras, todas no mesmo mês),
+-- para demonstrar a geração. Respostas variadas: D = disponível, I = indisponível; as Pessoas 10 e
+-- 14 não responderam. Na 2ª data ninguém apto ao Baixo está disponível (a Pessoa 13 é secundária e
+-- indisponível), então a vaga de Baixo vira limitação.
+insert into public.consultas_disponibilidade (id, ministerio_id, titulo, mensagem, prazo, fechada, criada_por) values
+  ('66666666-6666-6666-6666-666666666603', '22222222-2222-2222-2222-222222222201', 'Escala do próximo mês (exemplo)',
+   'Dados fictícios para demonstrar a geração automática.', null, false, '11111111-1111-1111-1111-111111111102');
+insert into public.datas_consulta (id, consulta_id, ministerio_id, data, rotulo)
+select ('77777777-7777-7777-7777-7777777777A' || (n + 1))::uuid, '66666666-6666-6666-6666-666666666603',
+       '22222222-2222-2222-2222-222222222201',
+       primeiro + ((7 - extract(dow from primeiro)::int) % 7) + n * 7, ''
+  from (select (date_trunc('month', current_date) + interval '1 month')::date as primeiro) m,
+       generate_series(0, 3) as n;
+insert into public.respostas_disponibilidade (data_id, perfil_id, resposta)
+select d.id, p.perfil, case substr(p.padrao, d.n::int, 1) when 'D' then 'disponivel'::public.resposta_disponibilidade
+                                                          else 'indisponivel'::public.resposta_disponibilidade end
+  from (values
+    ('11111111-1111-1111-1111-111111111102'::uuid, 'DDID'),
+    ('11111111-1111-1111-1111-111111111103'::uuid, 'IDDD'),
+    ('11111111-1111-1111-1111-111111111201'::uuid, 'DDDD'),
+    ('11111111-1111-1111-1111-111111111202'::uuid, 'DDID'),
+    ('11111111-1111-1111-1111-111111111203'::uuid, 'DIDD'),
+    ('11111111-1111-1111-1111-111111111204'::uuid, 'DDDI'),
+    ('11111111-1111-1111-1111-111111111205'::uuid, 'IDDD'),
+    ('11111111-1111-1111-1111-111111111206'::uuid, 'DDDD'),
+    ('11111111-1111-1111-1111-111111111207'::uuid, 'DDID'),
+    ('11111111-1111-1111-1111-111111111208'::uuid, 'DDDD'),
+    ('11111111-1111-1111-1111-111111111209'::uuid, 'DIDD'),
+    ('11111111-1111-1111-1111-111111111211'::uuid, 'DDDI'),
+    ('11111111-1111-1111-1111-111111111212'::uuid, 'DDDD'),
+    ('11111111-1111-1111-1111-111111111213'::uuid, 'DIDD')
+  ) as p(perfil, padrao)
+  join (select id, row_number() over (order by data) as n
+          from public.datas_consulta where consulta_id = '66666666-6666-6666-6666-666666666603') d on true;
