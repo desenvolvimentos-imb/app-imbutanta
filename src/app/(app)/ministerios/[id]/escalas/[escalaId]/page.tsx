@@ -17,6 +17,9 @@ import {
   lerEscala, listarCandidatasTroca, listarCandidatos, listarFuncoes, listarPedidosDaEscala,
 } from "@/lib/escalas/consultas";
 import { formatarDataHora } from "@/lib/escalas/datas";
+import { montarConferencia } from "@/lib/louvor/conferencia";
+import { lerDadosLouvor, ministerioTemGeracao } from "@/lib/louvor/dados";
+import { primeiroDiaDoMes } from "@/lib/louvor/mes";
 import { cancelarEscala, editarEscala } from "../acoes";
 
 export const metadata: Metadata = { title: "Escala" };
@@ -43,6 +46,21 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
   // Só o gestor vê a disponibilidade das pessoas na data da escala (004, RF-028 a RF-030). Fica vazio
   // quando a data não pertence a nenhuma consulta do ministério: então nada é mostrado.
   const disponibilidade = gestor ? Object.fromEntries(await disponibilidadeDaEscala(escalaId)) : {};
+
+  // Louvor (005): pessoas desta escala cuja ultrapassagem de limite o líder aceitou e que continua valendo.
+  let excecoesDoLider: string[] = [];
+  if (gestor && (await ministerioTemGeracao(id))) {
+    try {
+      const retrato = await lerDadosLouvor(id, primeiroDiaDoMes(escala.data));
+      if (retrato) {
+        excecoesDoLider = montarConferencia(retrato.dados).violacoes
+          .filter((v) => v.excecaoDoLider && v.violacao.dados.escalaId === escalaId && v.violacao.pessoaId)
+          .map((v) => v.violacao.pessoaId!);
+      }
+    } catch {
+      excecoesDoLider = []; // sem o retrato do Louvor a tela de escala segue como na 003
+    }
+  }
 
   const [funcoes, candidatos] = editavel
     ? await Promise.all([listarFuncoes(id, true), listarCandidatos(escalaId)])
@@ -138,9 +156,9 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
       <section aria-labelledby="titulo-vagas" className="flex flex-col gap-4">
         <h2 id="titulo-vagas" className="text-lg font-semibold">Vagas</h2>
         {editavel ? (
-          <EditorVagas ministerioId={id} escalaId={escala.id} vagas={detalhe.vagas} funcoes={funcoes} candidatos={candidatos} disponibilidade={disponibilidade} />
+          <EditorVagas ministerioId={id} escalaId={escala.id} vagas={detalhe.vagas} funcoes={funcoes} candidatos={candidatos} disponibilidade={disponibilidade} excecoesDoLider={excecoesDoLider} />
         ) : (
-          <ListaVagas vagas={detalhe.vagas} disponibilidade={disponibilidade} />
+          <ListaVagas vagas={detalhe.vagas} disponibilidade={disponibilidade} excecoesDoLider={excecoesDoLider} />
         )}
       </section>
 

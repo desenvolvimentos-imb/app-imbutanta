@@ -2,12 +2,17 @@
 // O gestor recebe também a resposta, o motivo da recusa e o destaque (FR-022, FR-023).
 import { DestaqueVaga } from "@/components/DestaqueVaga";
 import { SeloDisponibilidade } from "@/components/SeloDisponibilidade";
+import { SeloExcecaoDoLider } from "@/components/SeloExcecaoDoLider";
 import type { SituacaoNaData } from "@/lib/disponibilidade/consultas";
 import type { VagaDaEscala } from "@/lib/escalas/consultas";
 
 const ROTULO_RESPOSTA = { pendente: "Pendente", confirmado: "Confirmado", recusado: "Recusado" } as const;
 
-export function ListaVagas({ vagas, disponibilidade = {} }: { vagas: VagaDaEscala[]; disponibilidade?: Record<string, SituacaoNaData> }) {
+export function ListaVagas({ vagas, disponibilidade = {}, excecoesDoLider = [] }: {
+  vagas: VagaDaEscala[]; disponibilidade?: Record<string, SituacaoNaData>;
+  /** Pessoas (nesta escala) cuja ultrapassagem de limite o líder aceitou; só o gestor recebe. */
+  excecoesDoLider?: string[];
+}) {
   if (vagas.length === 0) {
     return <p className="rounded-lg bg-slate-100 p-4 text-lg">Esta escala ainda não tem vagas.</p>;
   }
@@ -27,6 +32,7 @@ export function ListaVagas({ vagas, disponibilidade = {} }: { vagas: VagaDaEscal
               <>
                 {v.pessoa.nome}
                 {v.minha && <span className="font-medium"> (você)</span>}
+                {excecoesDoLider.includes(v.pessoa.id) && <SeloExcecaoDoLider />}
               </>
             ) : (
               <span className="font-medium">Em aberto</span>

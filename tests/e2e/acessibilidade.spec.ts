@@ -131,3 +131,49 @@ test("telas de disponibilidade (membro), em 360 px", async ({ page }) => {
     await verificar(page, rota);
   }
 });
+
+// Funcionalidade 005 (geração de escalas do Louvor): telas novas em 360 px, com dados fictícios.
+test("telas do Louvor (líder), em 360 px", async ({ page }) => {
+  test.setTimeout(90_000);
+  const { criarConsultaDeTeste, criarLouvorDeTeste, darAptidoes, domingosDoProximoMes } = await import("./ajuda/louvor");
+  const c = await criarLouvorDeTeste(4);
+  const [a, b, d] = c.pessoas;
+  await c.admin.from("sexos_participantes").insert([
+    { ministerio_id: c.ministerioId, perfil_id: a.id, sexo: "feminino" },
+    { ministerio_id: c.ministerioId, perfil_id: b.id, sexo: "feminino" },
+    { ministerio_id: c.ministerioId, perfil_id: d.id, sexo: "masculino" },
+  ]);
+  await darAptidoes(c.admin, a.id, [c.funcaoId("Ministro de Louvor"), c.funcaoId("Vocal")]);
+  await darAptidoes(c.admin, b.id, [c.funcaoId("Vocal")]);
+  await darAptidoes(c.admin, d.id, [c.funcaoId("Vocal"), c.funcaoId("Bateria")]);
+  const domingos = domingosDoProximoMes().slice(0, 2);
+  const consulta = await criarConsultaDeTeste(c.admin, c.ministerioId, `Consulta ${c.sufixo}`, domingos, {
+    [a.id]: "DD", [b.id]: "DD", [d.id]: "DD",
+  });
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await entrarCom(page, "lider@teste.local");
+  const base = `/ministerios/${c.ministerioId}/louvor`;
+  for (const rota of [base, `${base}/cadastros`, `${base}/regras`, `${base}/relatorio`, `${base}/conferencia`, `${base}/limitacoes`]) {
+    await page.goto(rota);
+    await verificar(page, rota);
+  }
+
+  // Gerar: passo 1, passo 2, conferir e resultado
+  await page.goto(`${base}/gerar`);
+  await verificar(page, "gerar (passo 1)");
+  await page.goto(`${base}/gerar?consulta=${consulta.consultaId}`);
+  await verificar(page, "gerar (passo 2)");
+  await page.getByRole("button", { name: "Conferir antes de gerar" }).click();
+  await expect(page.getByRole("heading", { name: /Conferir antes de gerar/ })).toBeVisible();
+  await verificar(page, "gerar (conferir)");
+  await page.getByRole("button", { name: "Gerar escalas" }).click();
+  await expect(page.getByText(/escalas? criadas? em rascunho/)).toBeVisible();
+  await verificar(page, "gerar (resultado)");
+
+  // Telas que dependem de geração feita
+  for (const rota of [`${base}/limitacoes`, `${base}/relatorio`, `${base}/conferencia`]) {
+    await page.goto(rota);
+    await verificar(page, `${rota} (com geração)`);
+  }
+});

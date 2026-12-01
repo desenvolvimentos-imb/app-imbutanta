@@ -14,7 +14,19 @@ export type AvisoSemAptidao = { tipo: "sem_aptidao"; funcao: string };
 /** A data da escala está numa consulta de disponibilidade do ministério (004) e a pessoa não confirmou. */
 export type AvisoSemDisponibilidade = { tipo: "sem_disponibilidade"; resposta: "indisponivel" | "sem_resposta" };
 
-export type Aviso = AvisoOutroMinisterio | AvisoSemAptidao | AvisoSemDisponibilidade;
+/**
+ * A edição ultrapassa um limite OBRIGATÓRIO do Louvor (005, RF-041): segunda participação de pessoa de
+ * Vocal 3 no mês, ou duas vagas no mesmo culto sem exceção de acúmulo. O aviso é calculado no app (motor
+ * do Louvor) e, se o líder continuar, vira "exceção feita pelo líder".
+ */
+export type AvisoLimiteRegra = {
+  tipo: "limite_regra";
+  regra: "vocal3_complementar" | "uma_funcao_por_culto";
+  pessoaId: string;
+  pessoa: string;
+};
+
+export type Aviso = AvisoOutroMinisterio | AvisoSemAptidao | AvisoSemDisponibilidade | AvisoLimiteRegra;
 
 /** Frase exigida pela especificação para o conflito entre ministérios. */
 export const TEXTO_OUTRO_MINISTERIO = "participante já escalado em outro ministério neste mesmo dia";
@@ -28,6 +40,11 @@ export function textoDoAviso(aviso: Aviso): string {
     return aviso.resposta === "indisponivel"
       ? "Esta pessoa marcou que está indisponível nesta data."
       : "Esta pessoa ainda não respondeu sobre esta data.";
+  }
+  if (aviso.tipo === "limite_regra") {
+    return aviso.regra === "vocal3_complementar"
+      ? `${aviso.pessoa} tem Vocal 3 como função e já foi escalada neste mês; o limite obrigatório é de uma vez por mês. Se continuar, isso fica registrado como exceção feita por você.`
+      : `${aviso.pessoa} ficaria com duas vagas neste culto sem exceção de acúmulo cadastrada; o limite obrigatório é de uma vaga por culto. Se continuar, isso fica registrado como exceção feita por você.`;
   }
   return `Esta pessoa não está apta para a função ${aviso.funcao}.`;
 }
@@ -45,6 +62,11 @@ export function lerAvisos(bruto: unknown): Aviso[] {
       avisos.push({ tipo: "sem_aptidao", funcao: a.funcao });
     } else if (a.tipo === "sem_disponibilidade" && (a.resposta === "indisponivel" || a.resposta === "sem_resposta")) {
       avisos.push({ tipo: "sem_disponibilidade", resposta: a.resposta });
+    } else if (
+      a.tipo === "limite_regra" && (a.regra === "vocal3_complementar" || a.regra === "uma_funcao_por_culto")
+      && typeof a.pessoaId === "string" && typeof a.pessoa === "string"
+    ) {
+      avisos.push({ tipo: "limite_regra", regra: a.regra, pessoaId: a.pessoaId, pessoa: a.pessoa });
     }
   }
   return avisos;

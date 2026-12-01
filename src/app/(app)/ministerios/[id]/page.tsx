@@ -5,6 +5,7 @@ import { AcaoComConfirmacao } from "@/components/AcaoComConfirmacao";
 import { BotaoPedirEntrada } from "@/components/AcoesPedido";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarConsultasMinisterio } from "@/lib/disponibilidade/consultas";
+import { ministerioTemGeracao } from "@/lib/louvor/dados";
 import { contarEscalasComVagasAbertas, contarEscalasFuturas } from "@/lib/escalas/consultas";
 import { classesBotao } from "@/components/estilos-botao";
 import { BuscaPessoa } from "@/components/BuscaPessoa";
@@ -60,6 +61,7 @@ export default async function PaginaMinisterio({
   const [minhasParticipacoes, meusPedidos] = await Promise.all([listarMinhasParticipacoes(), listarMeusPedidos()]);
   const participa = minhasParticipacoes.some((p) => p.ministerio_id === ministerio.id);
   const vagasAbertas = podeGerir ? await contarEscalasComVagasAbertas(ministerio.id) : 0;
+  const temGeracao = podeGerir ? await ministerioTemGeracao(ministerio.id) : false;
   const consultasAbertas = podeGerir ? (await listarConsultasMinisterio(ministerio.id)).filter((c) => c.aberta).length : 0;
   // Antes de o administrador confirmar a desativação, o app diz quantas escalas futuras serão canceladas.
   const escalasFuturas = ehAdmin && ministerio.ativo ? await contarEscalasFuturas(ministerio.id) : 0;
@@ -116,6 +118,11 @@ export default async function PaginaMinisterio({
           <Link href={`/ministerios/${ministerio.id}/disponibilidade`} className={classesBotao("secundario")}>
             Disponibilidade
           </Link>
+          {temGeracao && (
+            <Link href={`/ministerios/${ministerio.id}/louvor`} className={classesBotao("secundario")}>
+              Louvor: escalas automáticas
+            </Link>
+          )}
         </section>
       )}
 
