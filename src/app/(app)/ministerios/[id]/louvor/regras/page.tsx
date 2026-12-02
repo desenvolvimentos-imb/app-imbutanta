@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AcoesDaEdicaoLinks } from "@/components/AcoesDaEdicaoLinks";
 import { ComecarEdicao, DescartarEdicao } from "@/components/AcoesDaEdicao";
 import { ConjuntoDeRegras } from "@/components/ConjuntoDeRegras";
+import { classesBotao } from "@/components/estilos-botao";
 import { SeloVersaoRegras } from "@/components/SeloVersaoRegras";
 import { contextoDeValidacao } from "@/lib/louvor/dados";
 import { compararConjuntos, contarDiferencas } from "@/lib/louvor/diferencas";
@@ -25,16 +26,33 @@ export default async function PaginaRegras({
   const base = `/ministerios/${ministerio.id}/louvor/regras`;
 
   // Resumo da edição: quantas regras mudaram e se há erros (calculado pelo catálogo, no servidor).
-  let resumo: { alteradas: number; erros: number } | null = null;
+  let resumo: { alteradas: number; erros: number; mudadas: { codigo: string; titulo: string; situacao: string }[] } | null = null;
   if (edicao) {
     const contexto = await contextoDeValidacao(ministerio.id);
-    const mudancas = contarDiferencas(compararConjuntos(vigente.regras, edicao.regras));
+    const diferencas = compararConjuntos(vigente.regras, edicao.regras);
+    const mudancas = contarDiferencas(diferencas);
     resumo = {
+      mudadas: diferencas.filter((d) => d.situacao !== "inalterada"),
       alteradas: mudancas.criada + mudancas.alterada + mudancas.ativada + mudancas.desativada,
       erros: contexto ? validarConjunto(edicao.regras, contexto).length : 0,
     };
   }
   const regras = edicao?.regras ?? vigente.regras;
+
+  const secaoVigente = (
+      <section aria-labelledby="titulo-vigente" className="flex flex-col gap-2 rounded-lg border border-slate-500 p-4">
+        <h2 id="titulo-vigente" className="text-lg font-semibold">Versão vigente</h2>
+        <SeloVersaoRegras numero={vigente.numero} publicadaEm={vigente.publicadaEm} />
+        <p className="text-base">
+          {vigente.publicadaPorNome ? `Publicada por ${vigente.publicadaPorNome}. ` : ""}
+          {vigente.nota ? `Nota: ${vigente.nota}` : ""}
+        </p>
+        <p className="text-sm text-slate-700">A geração, o relatório e a conferência usam esta versão.</p>
+        <Link href={`${base}/historico`} className="inline-flex min-h-11 w-fit items-center text-base font-medium text-blue-900 underline">Ver o histórico das versões</Link>
+        {!edicao && <Link href={`${base}/exportar`} className="inline-flex min-h-11 w-fit items-center text-base font-medium text-blue-900 underline">Exportar as regras para uma IA</Link>}
+        {!edicao && ministerio.ativo && <Link href={`${base}/importar`} className="inline-flex min-h-11 w-fit items-center text-base font-medium text-blue-900 underline">Importar regras de uma IA</Link>}
+      </section>
+  );
 
   return (
     <>
@@ -53,18 +71,7 @@ export default async function PaginaRegras({
         </p>
       )}
 
-      <section aria-labelledby="titulo-vigente" className="flex flex-col gap-2 rounded-lg border border-slate-500 p-4">
-        <h2 id="titulo-vigente" className="text-lg font-semibold">Versão vigente</h2>
-        <SeloVersaoRegras numero={vigente.numero} publicadaEm={vigente.publicadaEm} />
-        <p className="text-base">
-          {vigente.publicadaPorNome ? `Publicada por ${vigente.publicadaPorNome}. ` : ""}
-          {vigente.nota ? `Nota: ${vigente.nota}` : ""}
-        </p>
-        <p className="text-sm text-slate-700">A geração, o relatório e a conferência usam esta versão.</p>
-        <Link href={`${base}/historico`} className="inline-flex min-h-11 w-fit items-center text-base font-medium text-blue-900 underline">Ver o histórico das versões</Link>
-        {!edicao && <Link href={`${base}/exportar`} className="inline-flex min-h-11 w-fit items-center text-base font-medium text-blue-900 underline">Exportar as regras para uma IA</Link>}
-        {!edicao && ministerio.ativo && <Link href={`${base}/importar`} className="inline-flex min-h-11 w-fit items-center text-base font-medium text-blue-900 underline">Importar regras de uma IA</Link>}
-      </section>
+      {!edicao && secaoVigente}
 
       {edicao && resumo ? (
         <section aria-labelledby="titulo-edicao" className="flex flex-col gap-3 rounded-lg border border-blue-900 bg-blue-50 p-4">
@@ -82,6 +89,21 @@ export default async function PaginaRegras({
               {resumo.erros > 0 ? `Com erros (${resumo.erros})` : "Sem erros"}
             </span>
           </p>
+          <a href="#regras-da-edicao" className={classesBotao("primario")}>Continuar editando</a>
+          {resumo.mudadas.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <h3 className="text-base font-semibold">O que já mudou nesta edição</h3>
+              <ul className="flex flex-col">
+                {resumo.mudadas.map((m) => (
+                  <li key={m.codigo} className="flex flex-wrap items-center justify-between gap-2 text-base">
+                    <span>{m.titulo}</span>
+                    <Link href={`${base}/editar/${m.codigo}`} className="inline-flex min-h-11 items-center font-medium text-blue-900 underline"
+                          aria-label={`Editar regra: ${m.titulo}`}>Editar</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <AcoesDaEdicaoLinks base={base} />
           <DescartarEdicao ministerioId={ministerio.id} />
         </section>
@@ -97,7 +119,9 @@ export default async function PaginaRegras({
         </section>
       )}
 
-      <p className="text-base font-medium">{edicao ? "Regras da versão em edição" : "Regras da versão vigente"}</p>
+      {edicao && secaoVigente}
+
+      <p id="regras-da-edicao" className="scroll-mt-4 text-base font-medium">{edicao ? "Regras da versão em edição" : "Regras da versão vigente"}</p>
       <ConjuntoDeRegras regras={regras} hrefEditar={edicao ? (codigo) => `${base}/editar/${codigo}` : undefined} />
 
       <section aria-labelledby="titulo-por-geracao" className="flex flex-col gap-2">
