@@ -95,6 +95,28 @@ Detalhes em [`specs/006-regras-editaveis-louvor`](specs/006-regras-editaveis-lou
 > aplicação da migração (merge em `develop` ou `main`) e o deploy do app novo, gerar escalas falha com
 > uma mensagem de erro, sem dado parcial; basta esperar o deploy terminar.
 
+## Informativos da igreja e dos ministérios
+
+O administrador (informativos gerais e de qualquer ministério) e o líder (os do ministério que lidera)
+criam, editam, publicam, arquivam e excluem **informativos**: título, texto com formatação simples
+(negrito, listas e links), imagem opcional com descrição, **validade** (depois dela o informativo vai
+sozinho para *Arquivados*), **fixado** (no máximo 3 publicados por escopo: o geral e cada ministério) e,
+só no geral e só para o administrador, **público** (apenas registrado: a página pública é futura). O
+informativo nasce como rascunho e pode ser visualizado como os leitores o verão. Todo membro com conta
+aprovada lê, em *Informativos*, os gerais e os dos ministérios de que participa; quem sai de um ministério
+deixa de ver os dele na hora. Desativar um ministério arquiva os informativos publicados dele (reativar
+não os republica). A tela inicial mostra até cinco, com o acesso à lista completa e à seção *Arquivados*.
+
+**Acesso por linha**: a regra de quem pode ler cada informativo está no banco (RLS e uma função única) e é
+provada por uma **matriz de 13 papéis** (administrador, líder do ministério, líder de outro ministério,
+participante, membro de fora, ex-participante, conta pendente, entre outros) em três camadas: pgTAP
+(`supabase/tests/077` a `091`), integração pela API pública (`tests/integration/informativos-*`) e telas.
+A matriz está em
+[`specs/007-informativos-igreja-ministerios/contracts/matriz-permissoes.md`](specs/007-informativos-igreja-ministerios/contracts/matriz-permissoes.md).
+Detalhes em [`specs/007-informativos-igreja-ministerios`](specs/007-informativos-igreja-ministerios/spec.md)
+e nas ADRs [0013](docs/decisions/0013-informativos-acesso-por-linha.md) e
+[0014](docs/decisions/0014-informativos-imagem-e-texto.md).
+
 ## Tecnologias
 
 - Next.js 16 (App Router) + TypeScript + Tailwind CSS, hospedado na Vercel
@@ -130,7 +152,7 @@ npm run lint         # estilo do código
 npm run typecheck    # tipos TypeScript
 npm test             # testes unitários (Vitest)
 npm run test:db      # testes das regras do banco (pgTAP)
-npm run test:integracao # concorrência (escalas, disponibilidade e geração do Louvor) com duas sessões reais (exige supabase start)
+npm run test:integracao # concorrência (escalas, disponibilidade, geração do Louvor e fixados) e a matriz de permissões dos informativos pela API, com sessões reais (exige supabase start)
 npm run test:e2e     # testes ponta a ponta (Playwright, celular emulado)
 ```
 

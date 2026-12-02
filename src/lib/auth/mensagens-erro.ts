@@ -92,6 +92,16 @@ const POR_CODIGO: Record<string, string> = {
   versao_publicada: "Versões publicadas não podem ser alteradas.",
   nota_invalida: "A nota pode ter no máximo 300 caracteres.",
   regras_desatualizadas: "As regras mudaram enquanto você gerava. Gere de novo.",
+  // Informativos (funcionalidade 007). `nao_encontrado` e `transicao_invalida` já existem acima, com
+  // texto de outro assunto: nas telas de informativos valem os de `lib/informativos/erros.ts`.
+  titulo_invalido: "Informe um título de até 120 caracteres.",
+  texto_invalido: "Informe o texto (até 10.000 caracteres), sem códigos ou links não permitidos.",
+  validade_passada: "A validade não pode ser anterior a hoje.",
+  validade_vencida: "A validade já passou. Informe uma nova validade ou remova a validade para publicar.",
+  publico_so_geral: "Só informativos gerais podem ser marcados como públicos.",
+  limite_fixados: "Já há 3 informativos fixados neste escopo. Desafixe outro antes.",
+  imagem_invalida: "Não foi possível usar esta imagem. Tente outra.",
+  descricao_obrigatoria: "Escreva uma descrição curta da imagem, para quem usa leitor de tela.",
 };
 
 export function traduzirErro(erro: ErroLike | Error): string {

@@ -30,6 +30,9 @@ const REGRAS_DE_ROTA: RegraDeRota[] = [
   { base: "/aprovacoes", permite: ADMINISTRADOR_OU_LIDER },
   { base: "/usuarios", permite: ADMINISTRADOR },
   { base: "/ministerios/novo", permite: ADMINISTRADOR },
+  // Informativos: ler vale para toda pessoa aprovada (a barreira é do banco); gerenciar, só para quem
+  // administra ou lidera algum ministério (o banco recusa o resto do mesmo jeito).
+  { base: "/informativos/gerenciar", permite: ADMINISTRADOR_OU_LIDER },
 ];
 
 const corresponde = (rota: string, base: string) => rota === base || rota.startsWith(`${base}/`);
@@ -69,6 +72,7 @@ export function atalhosPorPapel(papel: Papel, lidera: boolean): Atalho[] {
   const atalhos: Atalho[] = [];
   if (ADMINISTRADOR_OU_LIDER(papel, lidera)) {
     atalhos.push({ href: "/aprovacoes", rotulo: "Pedidos e aprovações", curto: "Aprovações" });
+    atalhos.push({ href: "/informativos/gerenciar", rotulo: "Gerenciar informativos", curto: "Informativos" });
   }
   if (ADMINISTRADOR(papel)) {
     atalhos.push({ href: "/usuarios", rotulo: "Gerenciar usuários", curto: "Usuários" });
