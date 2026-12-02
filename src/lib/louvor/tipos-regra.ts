@@ -378,15 +378,15 @@ export const CATALOGO: readonly DescritorDeRegra[] = [
     descrever: (p, classificacao) => {
       const preferido = num(p.preferido, 2);
       if (classificacao === "obrigatoria") {
-        return `O limite é de ${extenso(preferido, "f")} participações por pessoa no mês e é obrigatório: a geração nunca o ultrapassa e, se ninguém estiver dentro do limite, a vaga fica em aberto. A restrição de limite feita para uma pessoa em um mês prevalece sobre esta regra.`;
+        return `O limite é de ${extenso(preferido, "f")} ${preferido === 1 ? "participação" : "participações"} por pessoa no mês e é obrigatório: a geração nunca o ultrapassa e, se ninguém estiver dentro do limite, a vaga fica em aberto. A restrição de limite feita para uma pessoa em um mês prevalece sobre esta regra.`;
       }
       const para = lista(p.pode_ultrapassar_para).map((x) => TEXTO_ULTRAPASSAR[x] ?? x);
-      return `O limite é de ${extenso(preferido, "f")} participações por pessoa no mês. Pode ser ultrapassado ${para.length ? `para ${listaEmTexto(para)}` : "somente com justificativa"}; toda participação acima do limite é justificada no relatório.`;
+      return `O limite é de ${extenso(preferido, "f")} ${preferido === 1 ? "participação" : "participações"} por pessoa no mês. Pode ser ultrapassado ${para.length ? `para ${listaEmTexto(para)}` : "somente com justificativa"}; toda participação acima do limite é justificada no relatório.`;
     },
     afrouxa: afrouxamento(
       {
         desativar: (a) => `Com esta mudança, a geração poderá escalar a mesma pessoa mais de ${extenso(num(a.parametros.preferido, 2), "f")} vezes no mês, sem nenhum limite.`,
-        preferencia: (a) => `Com esta mudança, a geração poderá passar do limite de ${extenso(num(a.parametros.preferido, 2), "f")} participações por pessoa quando precisar preencher vagas.`,
+        preferencia: (a) => `Com esta mudança, a geração poderá passar do limite de ${extenso(num(a.parametros.preferido, 2), "f")} ${num(a.parametros.preferido, 2) === 1 ? "participação" : "participações"} por pessoa quando precisar preencher vagas.`,
       },
       (antes, depois) => (num(depois.parametros.preferido) > num(antes.parametros.preferido)
         ? `Com esta mudança, cada pessoa poderá ser escalada até ${extenso(num(depois.parametros.preferido), "f")} vezes no mês.` : null),
