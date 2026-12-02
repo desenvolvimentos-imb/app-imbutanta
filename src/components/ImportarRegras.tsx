@@ -10,10 +10,10 @@ import { BotaoEnviar } from "./Botao";
 import { ListaDiferencas } from "./ListaDiferencas";
 import { ListaErrosRegras } from "./ListaErrosRegras";
 
-export function ImportarRegras({ ministerioId }: { ministerioId: string }) {
+export function ImportarRegras({ ministerioId, textoInicial = "" }: { ministerioId: string; textoInicial?: string }) {
   const [estado, acao] = useActionState<EstadoImportar, FormData>(importarRegras, {});
   const [trabalhando, iniciar] = useTransition();
-  const [texto, setTexto] = useState("");
+  const [texto, setTexto] = useState(textoInicial);
   const [erroDoArquivo, setErroDoArquivo] = useState("");
 
   const enviar = (evento: FormEvent<HTMLFormElement>) => {
@@ -38,6 +38,12 @@ export function ImportarRegras({ ministerioId }: { ministerioId: string }) {
         <label htmlFor="texto" className="text-base font-medium">Cole aqui o arquivo de regras devolvido pela IA</label>
         <textarea id="texto" name="texto" rows={10} value={texto} onChange={(e) => setTexto(e.target.value)} spellCheck={false}
                   className="rounded-lg border border-slate-500 bg-white p-3 font-mono text-sm focus:outline-3 focus:outline-offset-2 focus:outline-blue-700" />
+        {textoInicial !== "" && (
+          <p className="text-sm text-slate-900">
+            A caixa já traz as regras da versão em edição, em JSON. Altere o texto, clique em <strong>Validar</strong> e, se estiver tudo certo,
+            em <strong>Confirmar importação</strong>. Se preferir outro arquivo, apague e cole o novo.
+          </p>
+        )}
         <p className="text-sm text-slate-700">Pode colar o texto inteiro da resposta da IA se ele vier dentro de um bloco de código. Máximo de 100 KB.</p>
       </div>
       <div className="flex flex-col gap-1">

@@ -96,6 +96,25 @@ test("com edição que tem alterações, avisa que ela será substituída", asyn
   await expect(page.getByText(/O limite é de cinco participações por pessoa no mês/)).toBeVisible();
 });
 
+test("com edição aberta, a caixa de importar já traz o JSON da edição para continuar ajustando", async ({ page }) => {
+  const c = await criarLouvorDeTeste(2);
+  await entrarCom(page, "lider@teste.local");
+  await page.goto(`/ministerios/${c.ministerioId}/louvor/regras`);
+  await page.getByRole("button", { name: "Começar a editar" }).click();
+  await page.getByRole("link", { name: /Editar regra: Limite de participações por pessoa/ }).click();
+  await page.getByLabel("Limite de participações por pessoa no mês").fill("3");
+  await page.getByRole("button", { name: "Salvar regra" }).click();
+  await expect(page.getByText("1 regra alterada")).toBeVisible();
+
+  await page.getByRole("link", { name: "Editar o JSON / importar de uma IA" }).click();
+  const caixa = page.getByLabel("Cole aqui o arquivo de regras devolvido pela IA");
+  await expect(caixa).toHaveValue(/"formato": "regras-escala-louvor"/);
+  const arquivo = JSON.parse(await caixa.inputValue());
+  expect(arquivo.regras.find((r: { codigo: string }) => r.codigo === "limite_mensal").parametros.preferido).toBe(3);
+  await page.getByRole("button", { name: "Validar" }).click();
+  await expect(page.getByText("Sem diferenças: o arquivo é igual às regras atuais.")).toBeVisible();
+});
+
 test("arquivos com problemas não importam nada e apontam regra e campo em português", async ({ page }) => {
   const c = await criarLouvorDeTeste(2);
   const base = await arquivoDaVersao1(c.ministerioId);

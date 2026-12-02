@@ -9,7 +9,7 @@ export function AcoesDaEdicaoLinks({ base }: { base: string }) {
     { href: "/testar", texto: "Testar as regras" },
     { href: "/publicar", texto: "Publicar as regras" },
     { href: "/exportar", texto: "Exportar para uma IA" },
-    { href: "/importar", texto: "Importar de uma IA" },
+    { href: "/importar", texto: "Editar o JSON / importar de uma IA" },
   ];
   return itens.length === 0 ? null : (
     <nav aria-label="O que fazer com a edição" className="flex flex-col gap-2">
