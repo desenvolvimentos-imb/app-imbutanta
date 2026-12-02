@@ -2,6 +2,7 @@
 // (RF-007, RF-034): nunca mostrar erro técnico cru e nunca revelar se um email existe.
 import { describe, expect, it, vi } from "vitest";
 import { traduzirErro } from "@/lib/auth/mensagens-erro";
+import { traduzirErroInformativo } from "@/lib/informativos/erros";
 
 describe("traduzirErro", () => {
   it("credenciais inválidas: mensagem genérica, sem dizer qual campo errou", () => {
@@ -137,5 +138,24 @@ describe("traduzirErro", () => {
   it("citam as funções que faltam e o grupo em que a pessoa já está", () => {
     expect(traduzirErro({ message: "geracao_sem_funcoes", details: "Áudio, Baixo" })).toContain("Áudio, Baixo");
     expect(traduzirErro({ message: "pessoa_em_outro_grupo", details: "Família Exemplo" })).toContain("Família Exemplo");
+  });
+
+  it("informativos: cada código novo tem mensagem em português, sem texto técnico", () => {
+    const codigos = [
+      "titulo_invalido", "texto_invalido", "validade_passada", "validade_vencida", "publico_so_geral",
+      "limite_fixados", "imagem_invalida", "descricao_obrigatoria",
+    ];
+    for (const c of codigos) {
+      const m = traduzirErro({ message: c });
+      expect(m, c).not.toBe(c);
+      expect(m, c).toMatch(/[.]$/);
+      expect(m, c).not.toMatch(/Algo deu errado/);
+    }
+  });
+  it("informativos: nao_encontrado e transicao_invalida falam de informativo, não de pessoa ou conta", () => {
+    expect(traduzirErroInformativo({ message: "nao_encontrado" })).toBe("Informativo não encontrado.");
+    expect(traduzirErroInformativo({ message: "transicao_invalida" })).toMatch(/situação atual do informativo/);
+    expect(traduzirErroInformativo({ message: "limite_fixados" })).toBe(traduzirErro({ message: "limite_fixados" }));
+    expect(traduzirErroInformativo({ message: "sem_permissao" })).toBe(traduzirErro({ message: "sem_permissao" }));
   });
 });

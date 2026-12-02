@@ -4,6 +4,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
+import { criarInformativoDireto, haDias, limparInformativos } from "./ajuda/informativos";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -242,4 +243,61 @@ test("telas das regras do Louvor (líder), em 360 px", async ({ page }) => {
   await page.getByRole("button", { name: "Salvar regra" }).click();
   await expect(page.getByText("Esta mudança afrouxa uma regra obrigatória")).toBeVisible();
   await verificar(page, "editar regra (aviso de consequência)");
+});
+
+// Funcionalidade 007 (informativos): leitura, arquivados, gestão, formulário, visualização e os diálogos, em
+// celular e em computador. Cada tela tem UM h1. A massa é criada aqui (não depende do seed).
+test("telas de informativos (leitura e gestão), em celular e em computador", async ({ page }) => {
+  await limparInformativos();
+  const sufixo = `${Date.now()}`.slice(-6);
+  const geral = await criarInformativoDireto({
+    ministerioId: null, fixado: true, comImagem: true, titulo: `Culto especial ${sufixo}`, publicadoEm: haDias(2),
+    texto: "Venha **participar**.\n\n- Café da tarde\n- Atividade para as crianças\n\nVeja https://exemplo.org/culto.",
+  });
+  await criarInformativoDireto({ ministerioId: LOUVOR, titulo: `Ensaio extra ${sufixo}`, publicadoEm: haDias(1) });
+  const rascunho = await criarInformativoDireto({ ministerioId: LOUVOR, situacao: "rascunho", titulo: `Rascunho ${sufixo}` });
+  await criarInformativoDireto({ ministerioId: null, situacao: "arquivado", publicadoEm: haDias(30), titulo: `Antigo ${sufixo}` });
+
+  const comUmH1 = async (rota: string) => {
+    await page.goto(rota);
+    await expect(page.locator("h1"), `h1 em ${rota}`).toHaveCount(1);
+    await verificar(page, rota);
+  };
+
+  // Leitor (membro do seed): lista, arquivados e leitura
+  await entrarCom(page, "membro@teste.local");
+  for (const rota of ["/inicio", "/informativos", "/informativos/arquivados", `/informativos/${geral}`]) await comUmH1(rota);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const rota of ["/informativos", `/informativos/${geral}`]) await comUmH1(rota);
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.context().clearCookies();
+
+  // Líder do Louvor: gestão, formulário, edição, visualização
+  await entrarCom(page, "lider@teste.local");
+  for (const rota of [
+    "/informativos/gerenciar",
+    "/informativos/gerenciar?situacao=rascunho",
+    "/informativos/gerenciar/novo",
+    `/informativos/gerenciar/${rascunho}`,
+    `/informativos/gerenciar/${rascunho}/visualizar`,
+  ]) await comUmH1(rota);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const rota of ["/informativos/gerenciar", `/informativos/gerenciar/${rascunho}`]) await comUmH1(rota);
+  await page.setViewportSize({ width: 412, height: 915 });
+
+  // Erros do formulário e a barra do editor
+  await page.goto("/informativos/gerenciar/novo");
+  await page.getByRole("button", { name: "Salvar rascunho" }).click();
+  await expect(page.getByText("Informe o título do informativo.").first()).toBeVisible();
+  await verificar(page, "novo informativo (com erros)");
+  await page.context().clearCookies();
+
+  // Administrador: opção "público" e o diálogo de confirmação
+  await entrarCom(page, "admin@teste.local");
+  await page.goto("/informativos/gerenciar/novo");
+  await page.getByLabel("Para quem é").selectOption("geral");
+  await page.getByLabel("Público (poderá ser visto sem login no futuro)").click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancelar" })).toBeFocused();
+  await verificar(page, "diálogo de público");
 });

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SecaoInformativosInicio } from "@/components/SecaoInformativosInicio";
 import { ATALHOS_MINISTERIOS, atalhosPorPapel } from "@/lib/auth/permissoes";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { contarConsultasPendentes } from "@/lib/disponibilidade/consultas";
@@ -9,10 +10,10 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Início" };
 
-const RESERVADOS = ["Informativos", "Estudos"];
+const RESERVADOS = ["Estudos"];
 
-// Tela inicial: muda conforme o papel (RF-023). Informativos e estudos chegam em funcionalidades
-// futuras; por enquanto ficam como espaços reservados.
+// Tela inicial: muda conforme o papel (RF-023). Os estudos chegam em uma funcionalidade futura;
+// por enquanto ficam como espaço reservado.
 export default async function PaginaInicio() {
   const perfil = await exigirAcesso("/inicio");
   const atalhos = atalhosPorPapel(perfil.papel, perfil.lidera);
@@ -38,6 +39,8 @@ export default async function PaginaInicio() {
   return (
     <>
       <h1 className="text-2xl font-bold">Olá, {perfil.nome}!</h1>
+
+      <SecaoInformativosInicio />
 
       <section aria-labelledby="titulo-escalas" className="flex flex-col gap-3">
         <h2 id="titulo-escalas" className="text-lg font-semibold">

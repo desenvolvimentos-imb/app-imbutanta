@@ -12,6 +12,8 @@
 --
 -- Ministérios de teste: "Louvor" e "Recepção" (ativos) e "Teatro" (desativado, com histórico).
 -- Louvor fictício da funcionalidade 005: Pessoa 01 a 14 (louvor01@teste.local ... louvor14@teste.local).
+-- Informativos fictícios da funcionalidade 007 (no fim do arquivo): um geral publicado e fixado, um geral
+-- publicado comum, um do Louvor publicado, um rascunho do Louvor e um arquivado da Recepção.
 
 -- O administrador entra pelo mesmo caminho do dono do projeto em produção:
 -- email na lista de iniciais + email confirmado.
@@ -262,3 +264,35 @@ select d.id, p.perfil, case substr(p.padrao, d.n::int, 1) when 'D' then 'disponi
   ) as p(perfil, padrao)
   join (select id, row_number() over (order by data) as n
           from public.datas_consulta where consulta_id = '66666666-6666-6666-6666-666666666603') d on true;
+
+-- ===== Informativos (specs/007-informativos-igreja-ministerios) =====
+-- Conteúdo FICTÍCIO (repositório público, ADR 0010). Datas relativas a agora, para o "Novo" (≤ 7 dias) e
+-- a ordem da lista fazerem sentido em qualquer dia. O ministério é achado pelo nome.
+insert into public.informativos (id, ministerio_id, titulo, texto, situacao, fixado, publicado_em, criado_por)
+select v.id::uuid,
+       (select m.id from public.ministerios m where m.nome = v.ministerio),
+       v.titulo, v.texto, v.situacao::public.situacao_informativo, v.fixado,
+       case when v.situacao = 'rascunho' then null else now() - v.ha end,
+       '11111111-1111-1111-1111-111111111101'
+  from (values
+    ('88888888-8888-8888-8888-888888888801', null,
+     'Culto de domingo às 19h',
+     E'Venha **participar** do culto de domingo, às 19h.\n\nTraga um amigo e fique para o café depois:\n\n- Café da tarde no salão\n- Atividade para as crianças\n\nMais informações em https://exemplo.org/culto.',
+     'publicado', true, interval '2 days'),
+    ('88888888-8888-8888-8888-888888888802', null,
+     'Campanha do agasalho',
+     E'Estamos recebendo **agasalhos** em bom estado na secretaria até o fim do mês.',
+     'publicado', false, interval '9 days'),
+    ('88888888-8888-8888-8888-888888888803', 'Louvor',
+     'Ensaio extra do Louvor',
+     E'Teremos um ensaio extra na quinta-feira, às 20h.\n\n1. Chegar com 15 minutos de antecedência\n2. Trazer a partitura impressa',
+     'publicado', false, interval '1 day'),
+    ('88888888-8888-8888-8888-888888888804', 'Louvor',
+     'Repertório do próximo mês (rascunho)',
+     E'Rascunho: ainda vamos definir o repertório do próximo mês.',
+     'rascunho', false, interval '0 days'),
+    ('88888888-8888-8888-8888-888888888805', 'Recepção',
+     'Escala de boas-vindas do mês passado',
+     E'Obrigado a todos que serviram na recepção no mês passado.',
+     'arquivado', false, interval '40 days')
+  ) as v (id, ministerio, titulo, texto, situacao, fixado, ha);
