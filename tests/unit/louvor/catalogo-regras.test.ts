@@ -65,6 +65,17 @@ describe("catálogo de tipos de regra", () => {
     for (const r of REGRAS_PADRAO_LOUVOR) expect(descreverRegra(r), r.codigo).toBe(referencia[r.codigo]);
   });
 
+  it("com limite um, o texto diz 'uma participação' (singular), em obrigatória, em preferência e na consequência", () => {
+    const um = comParametros(doConjunto("limite_mensal"), { preferido: 1 });
+    expect(descreverRegra(um)).toContain("uma participação por pessoa");
+    expect(descreverRegra(um)).not.toMatch(/uma participações/);
+    const obrigatoria = com(um, { classificacao: "obrigatoria" });
+    expect(descreverRegra(obrigatoria)).toContain("uma participação por pessoa no mês e é obrigatório");
+    const consequencia = descritorOuNulo(obrigatoria)!.afrouxa(obrigatoria, com(obrigatoria, { classificacao: "preferencia" }));
+    expect(consequencia).toContain("uma participação por pessoa");
+    expect(consequencia).not.toMatch(/uma participações/);
+  });
+
   it("o texto muda junto com os parâmetros e com a classificação", () => {
     expect(descreverRegra(comParametros(doConjunto("limite_mensal"), { preferido: 3 }))).toContain("três participações");
     expect(descreverRegra(com(doConjunto("limite_mensal"), { classificacao: "obrigatoria" }))).toMatch(/é obrigatório: a geração nunca o ultrapassa/);

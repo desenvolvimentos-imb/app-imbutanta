@@ -34,6 +34,11 @@ ser introduzido pela IA, e o app **não** pode chamar nenhuma IA (custo zero, se
    extra quando uma edição com alterações será substituída). Regra do conjunto ausente do arquivo vira **desativada**
    (nunca some); regra essencial ausente ou desativada recusa o arquivo; código novo precisa ser inédito em qualquer
    versão (`ler_codigos_regras`).
+8. **A caixa de importar traz o JSON da edição** (ajuste depois da validação manual): com uma versão em edição aberta, a
+   tela de importar já vem com as regras da edição em JSON, para o líder continuar ajustando o texto e revalidar. O
+   texto colado em uma importação anterior **não é guardado** (decisão 5); o que aparece é gerado de novo a partir das
+   regras da edição, então a formatação e a ordem podem diferir do que a IA devolveu, mas o conteúdo é o mesmo.
+   Validar sem mexer resulta em "sem diferenças" (comparado com a edição).
 
 ## Consequências
 

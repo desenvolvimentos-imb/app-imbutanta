@@ -73,7 +73,7 @@ Entre como o **líder do Louvor** fictício (conta do seed; senha `Senha1234`, s
 
 1. Exporte o prompt, cole numa IA de sua escolha e escreva no espaço marcado, por exemplo: "Deixe o
    limite mensal de participações em três e desative a afinidade familiar."
-2. Cole a resposta em **Importar**. O arquivo deve ser aceito (se a IA devolveu dentro de uma cerca
+2. Cole a resposta em **Importar** (com edição aberta, apague antes o JSON que já vem na caixa). O arquivo deve ser aceito (se a IA devolveu dentro de uma cerca
    ```` ```json ````, o app a remove) e as diferenças devem mostrar exatamente esses dois pontos.
 3. **Teste**, depois **publique** (ou descarte a edição).
 

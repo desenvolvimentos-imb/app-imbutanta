@@ -42,6 +42,32 @@ test("sem edição a tela explica e oferece começar; com edição a vigente con
   await expect(page.getByRole("link", { name: /Editar regra: Limite de participações por pessoa/ })).toBeVisible();
 });
 
+test("com edição aberta: 'Continuar editando', a lista do que já mudou com 'Editar' e a edição antes da vigente", async ({ page }) => {
+  const c = await criarLouvorDeTeste(2);
+  await entrarCom(page, "lider@teste.local");
+  await comecarEdicao(page, c.ministerioId);
+  await expect(page.getByRole("link", { name: "Continuar editando" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "O que já mudou nesta edição" })).toHaveCount(0); // nada alterado ainda
+
+  await editar(page, /Editar regra: Limite de participações por pessoa/);
+  await page.getByLabel("Limite de participações por pessoa no mês").fill("1");
+  await expect(page.getByText(/O limite é de uma participação por pessoa no mês/).first()).toBeVisible(); // singular
+  await page.getByRole("button", { name: "Salvar regra" }).click();
+
+  await expect(page.getByRole("heading", { name: "O que já mudou nesta edição" })).toBeVisible();
+  // A regra alterada tem atalho direto, perto do topo, e o atalho leva ao formulário dela.
+  const atalho = page.locator("#titulo-edicao").locator("..").getByRole("link", { name: /Editar regra: Limite de participações por pessoa/ });
+  await expect(atalho).toBeVisible();
+  // A edição vem antes da vigente na página.
+  const ordem = await page.evaluate(() => {
+    const posicao = (id: string) => document.getElementById(id)!.compareDocumentPosition(document.getElementById("titulo-vigente")!);
+    return posicao("titulo-edicao") & Node.DOCUMENT_POSITION_FOLLOWING;
+  });
+  expect(ordem).toBeTruthy();
+  await atalho.click();
+  await expect(page.getByLabel("Limite de participações por pessoa no mês")).toHaveValue("1");
+});
+
 test("alterar o limite mensal para três: a edição diz 'três', a vigente continua 'duas'", async ({ page }) => {
   const c = await criarLouvorDeTeste(2);
   await entrarCom(page, "lider@teste.local");

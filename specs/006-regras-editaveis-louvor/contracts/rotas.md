@@ -19,7 +19,7 @@ Base: `/ministerios/[id]/louvor/regras`.
 
 | Rota | Função |
 |------|--------|
-| `/` (ajustada) | **Regras do Louvor**: faixa da **versão vigente** ("Versão 3, publicada em 28/11/2026 por … · nota …") e, se houver, da **versão em edição** ("Em edição, começada em … a partir da versão 3", com selo "com erros" ou "sem erros"). Mostra as regras da edição (ou da vigente, se não houver edição) em cartões, **obrigatórias** e **preferências**, cada um com texto em português, selos (ativa/desativada, essencial) e observação. Ações: **Começar a editar** / **Continuar editando**, **Testar**, **Publicar**, **Histórico**, **Exportar**, **Importar** (as que dependem da edição só aparecem com edição) |
+| `/` (ajustada) | **Regras do Louvor**: faixa da **versão vigente** ("Versão 3, publicada em 28/11/2026 por … · nota …") e, se houver, da **versão em edição** ("Em edição, começada em … a partir da versão 3", com selo "com erros" ou "sem erros"). Mostra as regras da edição (ou da vigente, se não houver edição) em cartões, **obrigatórias** e **preferências**, cada um com texto em português, selos (ativa/desativada, essencial) e observação. Com edição, a faixa da edição vem **antes** da vigente, com o botão **Continuar editando** (leva às regras da edição) e a lista **O que já mudou nesta edição**, com um link **Editar** por regra alterada. Ações: **Começar a editar** / **Continuar editando**, **Testar**, **Publicar**, **Histórico**, **Exportar**, **Editar o JSON / importar de uma IA** (as que dependem da edição só aparecem com edição) |
 | `/editar/[codigo]` | **Formulário da regra** (só com edição): campos do tipo com rótulo e ajuda; classificação (só se o tipo permitir as duas; senão, texto "Sempre obrigatória/preferência" com o porquê); ativar/desativar (desabilitado nas essenciais, com o motivo); observação opcional; **descartar alterações**. Confirmação de consequência ao afrouxar uma obrigatória |
 | `/nova` | **Nova regra**: lista dos tipos disponíveis (hoje, só "Limite de participações por função"; os demais mostram "já existe, edite a existente") com explicação; ao escolher, o formulário do tipo |
 | `/testar` | **Testar as regras em edição**: escolher consulta e datas do mesmo mês; resultado com a **comparação** (ver abaixo) |
@@ -28,7 +28,7 @@ Base: `/ministerios/[id]/louvor/regras`.
 | `/historico/[numero]` | **Uma versão**: o que mudou em relação à anterior (texto legível) e botão **Restaurar esta versão** (com confirmação quando houver edição a substituir) |
 | `/exportar` | **Exportar**: aviso sobre IA externa, de qual versão se trata, **Baixar o arquivo de regras**, **Copiar o prompt** (com a caixa do prompt visível e selecionável) |
 | `/?importada=1` | Mensagem de sucesso depois de uma importação confirmada |
-| `/importar` | **Importar**: caixa para colar e botão para escolher arquivo; **Validar**; erros por regra e campo **ou** diferenças + **Confirmar importação** |
+| `/importar` | **Importar**: caixa para colar (com edição aberta, **já vem com o JSON da edição**, para continuar ajustando e revalidar) e botão para escolher arquivo; **Validar**; erros por regra e campo **ou** diferenças + **Confirmar importação** |
 
 Ajustadas fora desta pasta: as telas de **geração** (resultado), **limitações** e **conferência**
 mostram a faixa `Regras: versão N, de <data>` (RF-025); o **painel** do Louvor mantém o atalho
@@ -100,7 +100,7 @@ mostram a faixa `Regras: versão N, de <data>` (RF-025); o **painel** do Louvor 
 
 ## Importação
 
-1. Caixa "Cole aqui o arquivo de regras devolvido pela IA" + **Escolher arquivo** (lê no navegador).
+1. Caixa "Cole aqui o arquivo de regras devolvido pela IA" + **Escolher arquivo** (lê no navegador). Com uma versão em edição, a caixa já vem preenchida com o JSON da edição (gerado das regras, não do último texto colado, que não é guardado); validar sem mexer dá "Sem diferenças".
 2. **Validar**: erros agrupados por regra, cada um com o campo; nada é importado.
 3. Arquivo válido: tela de **diferenças** (criadas, alteradas, ativadas/desativadas, inalteradas; sem
    JSON), com a origem da comparação ("em relação à versão em edição" ou "em relação à vigente"), e o

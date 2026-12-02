@@ -339,3 +339,12 @@ Projeto único Next.js na raiz: `src/`, `supabase/`, `tests/`, `docs/` (ver [pla
   (meta da spec: 15 s).
 - **Validação manual (T103)**: o roteiro do quickstart foi coberto por testes de tela em celular emulado (Pixel 7) e a 360 px com
   axe; a conferência em um celular real fica para o mantenedor.
+
+## Fase 11: Convergência
+
+Lacunas encontradas na revisão do código contra a spec, o plano, as tarefas e a constituição (depois da validação manual do mantenedor, que levou a três ajustes de tela: singular de "participação", atalho para continuar a edição e JSON da edição na tela de importar).
+
+- [X] T106 [US1] Acrescentar teste de tela (`tests/e2e/regras-editar.spec.ts`) para o que a T045 pedia e só foi entregue depois da validação manual: com edição aberta, a tela principal mostra **Continuar editando**, a lista "O que já mudou nesta edição" com um link **Editar** por regra alterada, e a versão em edição aparece antes da vigente per T045 / RF-003 / Constitution IV (partial)
+- [X] T107 [US1] Acrescentar teste unitário em `tests/unit/louvor/catalogo-regras.test.ts` que reproduz o bug do plural ("uma participações"): `descreverRegra` do limite por pessoa com limite 1 (obrigatória e preferência) e a consequência de `afrouxa` dizem "uma participação"; com 2 ou mais seguem no plural per RF-013 / Constitution IV (partial)
+- [X] T108 [P] [US6] Atualizar `contracts/rotas.md` (rota `/`: botão Continuar editando, lista de regras alteradas e ordem edição antes da vigente; rota `/importar`: com edição aberta a caixa já vem com o JSON da edição, e o link passa a se chamar "Editar o JSON / importar de uma IA") e `docs/decisions/0012-arquivo-de-regras-para-ia-externa.md` (o JSON da edição pode ser ajustado na caixa e revalidado, sem guardar o texto colado) per Constitution VII (partial)
+- [X] T109 [P] Decidir o destino de `specs/006-regras-editaveis-louvor/guia-de-teste.md` (hoje fora do git): atualizar os nomes dos botões (Continuar editando, Editar o JSON / importar de uma IA, JSON já preenchido na caixa de importar) e incluí-lo no repositório, ou apagá-lo e manter só o roteiro do `quickstart.md` per T103 / Constitution VII (partial)
