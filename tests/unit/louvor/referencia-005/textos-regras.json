@@ -1,0 +1,14 @@
+{
+ "elegibilidade": "Só é escalada a pessoa que marcou “disponível” na data, que é participante ativa do ministério e que tem aptidão (principal ou secundária) para a função da vaga. “Sem resposta” e “indisponível” não tornam ninguém elegível.",
+ "composicao_vocal": "Ministro de Louvor, Vocal 1 e Vocal 2 formam sempre dois vocais femininos e um masculino. Quem tem Vocal 3 como função não completa essa composição. Se não for possível, a composição não é apresentada como válida e a limitação é registrada.",
+ "vocal3_complementar": "Quem tem Vocal 3 como função não ocupa Ministro de Louvor, Vocal 1 e Vocal 2 e é escalada no máximo uma vez por mês. O preenchimento dessa vaga é opcional: vaga vazia não é limitação.",
+ "uma_funcao_por_culto": "Cada pessoa ocupa no máximo uma vaga por culto, salvo as exceções de acúmulo cadastradas; quando a exceção é usada, a pessoa conta uma única participação.",
+ "dependencia_pessoas": "A pessoa dependente só é escalada quando a pessoa da qual ela depende também estiver escalada no mesmo culto.",
+ "limite_mensal": "O limite é de duas participações por pessoa no mês. Pode ser ultrapassado para preencher vagas principais e garantir ao menos uma pessoa no Áudio; toda participação acima do limite é justificada no relatório.",
+ "equilibrio": "Entre as pessoas aptas e disponíveis para uma função, tem prioridade quem tem menos participações no mês. As pessoas de Vocal 3 não têm as participações aumentadas para se igualar às dos demais.",
+ "audio_duas_pessoas": "Buscar duas pessoas no Áudio. Admite-se apenas uma, com a limitação registrada; se não houver nenhuma pessoa possível, o problema é apresentado ao líder para decisão. Quando já houver uma pessoa, ninguém passa do limite de participações apenas para preencher a segunda vaga.",
+ "instrumento_antes_audio": "Se uma pessoa é disputada entre um instrumento e o Áudio, ela vai para o instrumento.",
+ "dependente_no_audio": "Quando a pessoa da qual outra depende estiver escalada e a dependente estiver disponível, a preferência é escalar a dependente no Áudio, respeitando o equilíbrio. A primeira pode ser escalada sem a dependente quando esta estiver indisponível, quando não houver vaga no Áudio ou por equilíbrio, e o motivo é registrado.",
+ "afinidade_familiar": "Escalar juntos, no mesmo culto, os integrantes de um grupo familiar quando estiverem disponíveis na mesma data e houver funções compatíveis para todos. É permitido separá-los quando só um estiver disponível, quando não houver função adequada para outro ou quando a aplicação prejudicar o equilíbrio de participações; o motivo é sempre registrado.",
+ "ordem_de_conflito": "Quando as regras entram em conflito, vale esta ordem: primeiro as regras obrigatórias, depois o preenchimento das vagas principais, ao menos uma pessoa no Áudio, o limite de participações e o equilíbrio, a segunda vaga de Áudio e a afinidade familiar (nessa sequência)."
+}

@@ -4,8 +4,9 @@
 // Toda leitura é dinâmica (sem cache de página).
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { lerRegras } from "./regras";
+import type { ContextoDeValidacao } from "./conjunto-regras";
 import type {
-  DadosLouvor, EscalaDoMes, RespostaDisponibilidade, RestricaoMes, ResultadoGeracao, Pedido,
+  DadosLouvor, EscalaDoMes, RegraDoConjunto, RespostaDisponibilidade, RestricaoMes, ResultadoGeracao, Pedido,
 } from "./tipos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -80,6 +81,149 @@ export async function listarRegras(ministerioId: string): Promise<RegraDoBanco[]
   return await chamar<RegraDoBanco[] | null>("listar_regras", { p_ministerio: ministerioId });
 }
 
+// ===== Versões das regras (006) =====
+
+export type VersaoPublicada = {
+  id: string;
+  numero: number;
+  publicadaEm: string;
+  publicadaPorNome: string | null;
+  nota: string | null;
+  regras: RegraDoConjunto[];
+};
+
+export type VersaoEmEdicao = {
+  id: string;
+  /** Número da vigente quando a edição nasceu (para o aviso de "a base mudou"). */
+  baseNumero: number | null;
+  /** Contador da versão: a publicação confirma que validou esta revisão. */
+  revisao: number;
+  criadaEm: string;
+  criadaPorNome: string | null;
+  regras: RegraDoConjunto[];
+};
+
+export type ConjuntoDeRegras = { vigente: VersaoPublicada; edicao: VersaoEmEdicao | null };
+
+type RegraBruta = Omit<RegraDoConjunto, "observacao"> & { observacao: string | null };
+
+type ConjuntoBruto = {
+  vigente: { id: string; numero: number; publicada_em: string; publicada_por_nome: string | null; nota: string | null; regras: RegraBruta[] };
+  edicao: { id: string; base_numero: number | null; revisao: number; criada_em: string; criada_por_nome: string | null; regras: RegraBruta[] } | null;
+};
+
+/** `null` quando quem chama não é gestor do ministério (a tela mostra "não encontrado"). */
+export async function lerConjuntoRegras(ministerioId: string): Promise<ConjuntoDeRegras | null> {
+  if (!idValido(ministerioId)) return null;
+  const bruto = await chamar<ConjuntoBruto | null>("ler_conjunto_regras", { p_ministerio: ministerioId });
+  if (!bruto) return null;
+  return {
+    vigente: {
+      id: bruto.vigente.id, numero: bruto.vigente.numero, publicadaEm: bruto.vigente.publicada_em,
+      publicadaPorNome: bruto.vigente.publicada_por_nome, nota: bruto.vigente.nota, regras: bruto.vigente.regras,
+    },
+    edicao: bruto.edicao && {
+      id: bruto.edicao.id, baseNumero: bruto.edicao.base_numero, revisao: bruto.edicao.revisao,
+      criadaEm: bruto.edicao.criada_em, criadaPorNome: bruto.edicao.criada_por_nome, regras: bruto.edicao.regras,
+    },
+  };
+}
+
+/** Erro cru de uma função de escrita das regras, para a ação traduzir com `traduzirErro`. */
+export type ErroCru = { message: string; details?: string } | null;
+
+async function escrever<T>(nome: string, argumentos: Record<string, unknown>): Promise<{ dados: T | null; erro: ErroCru }> {
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc(nome, argumentos);
+  return { dados: (data as T) ?? null, erro: error ? { message: error.message, details: error.details } : null };
+}
+
+export const criarEdicaoNoBanco = (ministerioId: string) =>
+  escrever<{ criada: boolean; id: string; revisao: number }>("criar_edicao", { p_ministerio: ministerioId });
+
+/** Cria a regra na edição; o banco gera o código (`<prefixo>_N`, nunca reutilizado). */
+export const criarRegraNoBanco = (
+  ministerioId: string, tipo: string, prefixoDeCodigo: string, classificacao: string, parametros: Record<string, unknown>, observacao: string | null,
+) => escrever<{ codigo: string; revisao_regra: number }>("criar_regra_edicao", {
+  p_ministerio: ministerioId, p_tipo: tipo, p_prefixo_codigo: prefixoDeCodigo, p_classificacao: classificacao,
+  p_parametros: parametros, p_observacao: observacao,
+});
+
+/** Publicação: devolve `{publicada: true, numero}` ou `{publicada: false, base_mudou: true, ...}` (sem publicar). */
+export type RespostaPublicar =
+  | { publicada: true; numero: number }
+  | { publicada: false; base_mudou: true; base_numero: number | null; vigente_numero: number };
+
+export const publicarEdicaoNoBanco = (ministerioId: string, revisaoValidada: number, nota: string | null, confirmarBaseMudada: boolean) =>
+  escrever<RespostaPublicar>("publicar_edicao", {
+    p_ministerio: ministerioId, p_revisao_validada: revisaoValidada, p_nota: nota, p_confirmar_base_mudada: confirmarBaseMudada,
+  });
+
+export type RespostaSubstituir = { substituida: true; revisao: number } | { substituida: false; confirmacao_necessaria: true };
+
+export const restaurarVersaoNoBanco = (ministerioId: string, numero: number, confirmarSubstituir: boolean) =>
+  escrever<RespostaSubstituir>("restaurar_versao", { p_ministerio: ministerioId, p_numero: numero, p_confirmar_substituir: confirmarSubstituir });
+
+export const substituirEdicaoNoBanco = (ministerioId: string, regras: RegraDoConjunto[], confirmarSubstituir: boolean) =>
+  escrever<RespostaSubstituir>("substituir_edicao", {
+    p_ministerio: ministerioId, p_confirmar_substituir: confirmarSubstituir,
+    p_regras: regras.map((r) => ({
+      codigo: r.codigo, tipo: r.tipo, classificacao: r.classificacao, parametros: r.parametros, ordem: r.ordem, ativa: r.ativa, observacao: r.observacao,
+    })),
+  });
+
+/** Todo código de regra já usado em qualquer versão do ministério; `null` quando quem chama não é gestor. */
+export async function lerCodigosDeRegras(ministerioId: string): Promise<string[] | null> {
+  if (!idValido(ministerioId)) return null;
+  return await chamar<string[] | null>("ler_codigos_regras", { p_ministerio: ministerioId });
+}
+
+export type ResumoDeVersao = { numero: number; publicadaEm: string; publicadaPorNome: string | null; nota: string | null };
+
+/** Versões publicadas, da mais recente para a mais antiga; `null` quando quem chama não é gestor. */
+export async function lerHistoricoRegras(ministerioId: string): Promise<ResumoDeVersao[] | null> {
+  if (!idValido(ministerioId)) return null;
+  const bruto = await chamar<{ numero: number; publicada_em: string; publicada_por_nome: string | null; nota: string | null }[] | null>(
+    "ler_historico_regras", { p_ministerio: ministerioId });
+  return bruto && bruto.map((v) => ({ numero: v.numero, publicadaEm: v.publicada_em, publicadaPorNome: v.publicada_por_nome, nota: v.nota }));
+}
+
+/** Uma versão publicada com as regras e a anterior (para "o que mudou"); `null` se não for gestor ou não existir. */
+export async function lerVersaoRegras(ministerioId: string, numero: number): Promise<{ versao: VersaoPublicada; anterior: VersaoPublicada | null } | null> {
+  if (!idValido(ministerioId) || !Number.isInteger(numero)) return null;
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("ler_versao_regras", { p_ministerio: ministerioId, p_numero: numero });
+  if (error) {
+    if (error.message === "versao_inexistente") return null;
+    console.error("[louvor] falha em ler_versao_regras", error.message);
+    throw new ErroDadosLouvor();
+  }
+  type Bruta = { numero: number; publicada_em: string; publicada_por_nome: string | null; nota: string | null; regras: RegraDoConjunto[] };
+  const traduzir = (v: Bruta): VersaoPublicada => ({ id: "", numero: v.numero, publicadaEm: v.publicada_em, publicadaPorNome: v.publicada_por_nome, nota: v.nota, regras: v.regras });
+  const bruto = data as { versao: Bruta; anterior: Bruta | null } | null;
+  return bruto && { versao: traduzir(bruto.versao), anterior: bruto.anterior && traduzir(bruto.anterior) };
+}
+
+export const descartarEdicaoNoBanco = (ministerioId: string) => escrever<null>("descartar_edicao", { p_ministerio: ministerioId });
+
+export const salvarRegraNoBanco = (
+  ministerioId: string, regra: RegraDoConjunto, revisaoDaRegra: number,
+) => escrever<{ revisao_regra: number; revisao_versao: number }>("salvar_regra_edicao", {
+  p_ministerio: ministerioId, p_codigo: regra.codigo, p_classificacao: regra.classificacao, p_parametros: regra.parametros,
+  p_ativa: regra.ativa, p_observacao: regra.observacao, p_revisao_regra: revisaoDaRegra,
+});
+
+/**
+ * O que a validação das regras precisa saber do ministério: as funções (ativas valem) e os nomes dos
+ * participantes (para recusar nomes nas observações). `null` quando quem chama não é gestor.
+ */
+export async function contextoDeValidacao(ministerioId: string): Promise<ContextoDeValidacao | null> {
+  const dados = await listarDadosApoio(ministerioId);
+  if (!dados) return null;
+  // `listarDadosApoio` devolve só as funções ativas; as desativadas não servem a regra nenhuma.
+  return { funcoes: dados.funcoes.map((f) => ({ nome: f.nome, ativa: true })), nomesDePessoas: dados.participantes.map((p) => p.nome) };
+}
+
 // ===== Retrato do mês (entrada do motor) =====
 
 
@@ -102,12 +246,19 @@ type RetratoBruto = {
   excecoes_do_lider: { escala_id: string; pessoa_id: string; regra: string }[];
   ultima_geracao: { mes: string; ministros: { perfil_id: string; data: string | null }[]; evento: string; horario: string } | null;
   versao: string;
+  /** Versão vigente das regras que veio no retrato (a geração a registra). */
+  versao_regras: { id: string; numero: number; publicada_em: string };
 };
+
+/** Versão das regras (vigente) com que um retrato foi lido. */
+export type VersaoDasRegras = { id: string; numero: number; publicadaEm: string };
 
 export type RetratoLouvor = {
   dados: DadosLouvor;
   /** Impressão digital das escalas do mês: volta no `salvarGeracao` para detectar retrato velho. */
   versao: string;
+  /** Versão vigente das regras usada para ler o retrato: volta no `salvarGeracao` (006). */
+  versaoRegras: VersaoDasRegras;
   ministerio: { id: string; nome: string; ativo: boolean };
   /** Ministros informados na última geração do MESMO mês (para pré-preencher), senão null. */
   ultimaGeracao: { evento: string; horario: string; ministros: { pessoaId: string; data: string | null }[] } | null;
@@ -126,6 +277,7 @@ export function traduzirRetrato(bruto: RetratoBruto): RetratoLouvor {
   }));
   return {
     versao: bruto.versao,
+    versaoRegras: { id: bruto.versao_regras.id, numero: bruto.versao_regras.numero, publicadaEm: bruto.versao_regras.publicada_em },
     ministerio: bruto.ministerio,
     ultimaGeracao: bruto.ultima_geracao
       ? {
@@ -167,6 +319,8 @@ export type LimitacaoGravada = {
 
 export type UltimaGeracao = {
   mes: string; datas: string[]; evento: string; horario: string; gerada_em: string; gerada_por_nome: string | null;
+  /** Com qual versão das regras a geração foi feita (nula em geração anterior à 006). */
+  versao_regras: { numero: number; publicada_em: string } | null;
   resumo: Record<string, unknown>; limitacoes: LimitacaoGravada[];
 };
 
@@ -200,11 +354,11 @@ export function montarResultadoParaSalvar(resultado: ResultadoGeracao, pedido: P
 /** Erro cru do Supabase, para a ação traduzir com `traduzirErro`. */
 export async function salvarGeracao(
   ministerioId: string, consultaId: string, resultadoParaSalvar: ReturnType<typeof montarResultadoParaSalvar>,
-  versao: string, substituir: boolean,
+  versao: string, versaoRegras: string, substituir: boolean,
 ): Promise<{ resposta: RespostaSalvarGeracao | null; erro: { message: string; details?: string } | null }> {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.rpc("salvar_geracao", {
-    p_ministerio: ministerioId, p_consulta: consultaId, p_resultado: resultadoParaSalvar, p_versao: versao, p_substituir: substituir,
+    p_ministerio: ministerioId, p_consulta: consultaId, p_resultado: resultadoParaSalvar, p_versao: versao, p_versao_regras: versaoRegras, p_substituir: substituir,
   });
   if (error) return { resposta: null, erro: { message: error.message, details: error.details } };
   return { resposta: data as RespostaSalvarGeracao, erro: null };

@@ -21,9 +21,15 @@ export type AvisoSemDisponibilidade = { tipo: "sem_disponibilidade"; resposta: "
  */
 export type AvisoLimiteRegra = {
   tipo: "limite_regra";
-  regra: "vocal3_complementar" | "uma_funcao_por_culto";
+  /** Código da regra (006: pode ser um limite criado pelo líder, não só os dois da 005). */
+  regra: string;
   pessoaId: string;
   pessoa: string;
+  /** Limite por função: a função e o máximo por mês (o Vocal 3 da 005 é "Vocal 3" e 1). */
+  funcao?: string;
+  maximo?: number;
+  /** Limite mensal por pessoa (rígido): o teto de participações no mês. */
+  limite?: number;
 };
 
 export type Aviso = AvisoOutroMinisterio | AvisoSemAptidao | AvisoSemDisponibilidade | AvisoLimiteRegra;
@@ -42,9 +48,16 @@ export function textoDoAviso(aviso: Aviso): string {
       : "Esta pessoa ainda não respondeu sobre esta data.";
   }
   if (aviso.tipo === "limite_regra") {
-    return aviso.regra === "vocal3_complementar"
-      ? `${aviso.pessoa} tem Vocal 3 como função e já foi escalada neste mês; o limite obrigatório é de uma vez por mês. Se continuar, isso fica registrado como exceção feita por você.`
-      : `${aviso.pessoa} ficaria com duas vagas neste culto sem exceção de acúmulo cadastrada; o limite obrigatório é de uma vaga por culto. Se continuar, isso fica registrado como exceção feita por você.`;
+    const registro = "Se continuar, isso fica registrado como exceção feita por você.";
+    if (aviso.regra === "uma_funcao_por_culto") {
+      return `${aviso.pessoa} ficaria com duas vagas neste culto sem exceção de acúmulo cadastrada; o limite obrigatório é de uma vaga por culto. ${registro}`;
+    }
+    if (aviso.limite !== undefined) {
+      return `${aviso.pessoa} passaria do limite obrigatório de ${aviso.limite} participações por mês. ${registro}`;
+    }
+    const funcao = aviso.funcao ?? "Vocal 3";
+    const maximo = aviso.maximo ?? 1;
+    return `${aviso.pessoa} tem ${funcao} como função e já foi escalada neste mês; o limite obrigatório é de ${maximo === 1 ? "uma vez" : `${maximo} vezes`} por mês. ${registro}`;
   }
   return `Esta pessoa não está apta para a função ${aviso.funcao}.`;
 }
@@ -63,10 +76,15 @@ export function lerAvisos(bruto: unknown): Aviso[] {
     } else if (a.tipo === "sem_disponibilidade" && (a.resposta === "indisponivel" || a.resposta === "sem_resposta")) {
       avisos.push({ tipo: "sem_disponibilidade", resposta: a.resposta });
     } else if (
-      a.tipo === "limite_regra" && (a.regra === "vocal3_complementar" || a.regra === "uma_funcao_por_culto")
+      a.tipo === "limite_regra" && typeof a.regra === "string" && /^[a-z][a-z0-9_]{1,59}$/.test(a.regra)
       && typeof a.pessoaId === "string" && typeof a.pessoa === "string"
     ) {
-      avisos.push({ tipo: "limite_regra", regra: a.regra, pessoaId: a.pessoaId, pessoa: a.pessoa });
+      avisos.push({
+        tipo: "limite_regra", regra: a.regra, pessoaId: a.pessoaId, pessoa: a.pessoa,
+        ...(typeof a.funcao === "string" ? { funcao: a.funcao } : {}),
+        ...(typeof a.maximo === "number" ? { maximo: a.maximo } : {}),
+        ...(typeof a.limite === "number" ? { limite: a.limite } : {}),
+      });
     }
   }
   return avisos;

@@ -4,13 +4,11 @@
 // violações foram aceitas pelo líder ao ser avisado, a situação é "com exceções do líder". Registro de
 // exceção sem violação correspondente é ignorado (corrigir a ultrapassagem faz o item sumir).
 import { criarContexto } from "./contexto";
+import { codigosAceitaveis } from "./regras";
 import { dataCurta } from "./mes";
 import { textoDaFlexibilizacao, textoDaViolacao } from "./textos";
-import type { DadosLouvor, ExcecaoDoLider, Flexibilizacao, SituacaoDoMes, Verificacao, Violacao } from "./tipos";
+import type { DadosLouvor, ExcecaoDoLider, Flexibilizacao, Regra, SituacaoDoMes, Verificacao, Violacao } from "./tipos";
 import { verificar } from "./verificar";
-
-/** Só estas violações podem ser aceitas pelo líder como exceção (RF-041). */
-const REGRAS_ACEITAVEIS = new Set(["vocal3_complementar", "uma_funcao_por_culto"]);
 
 export type ItemDeViolacao = { violacao: Violacao; texto: string; excecaoDoLider: boolean };
 export type ItemDeFlexibilizacao = { flexibilizacao: Flexibilizacao; texto: string };
@@ -24,29 +22,33 @@ export type Conferencia = {
 };
 
 /** Esta violação foi aceita pelo líder? (o registro é da mesma escala, pessoa e regra) */
-function foiAceita(v: Violacao, excecoes: ExcecaoDoLider[]): boolean {
-  if (!REGRAS_ACEITAVEIS.has(v.codigo) || v.pessoaId === null) return false;
+function foiAceita(v: Violacao, excecoes: ExcecaoDoLider[], aceitaveis: Set<string>): boolean {
+  // Só o descumprimento de limite obrigatório (por função ou por pessoa) e de "uma função por culto"
+  // pode ser aceito pelo líder como exceção (RF-041); o conjunto vem das regras (006).
+  if (!aceitaveis.has(v.codigo) || v.pessoaId === null) return false;
   return excecoes.some((x) => x.escalaId === v.dados.escalaId && x.pessoaId === v.pessoaId && x.regra === v.codigo);
 }
 
-export function situacaoDoMes(verificacao: Verificacao, excecoes: ExcecaoDoLider[]): SituacaoDoMes {
+export function situacaoDoMes(verificacao: Verificacao, excecoes: ExcecaoDoLider[], regras: Regra[]): SituacaoDoMes {
+  const aceitaveis = codigosAceitaveis(regras);
   // Composição vocal incompleta nunca é aceitável como exceção do líder: a regra não é flexibilizada.
   if (verificacao.composicoesIncompletas.length > 0) return "com_pendencias";
   if (verificacao.violacoes.length === 0) return "sem_pendencias";
-  return verificacao.violacoes.every((v) => foiAceita(v, excecoes)) ? "com_excecoes_do_lider" : "com_pendencias";
+  return verificacao.violacoes.every((v) => foiAceita(v, excecoes, aceitaveis)) ? "com_excecoes_do_lider" : "com_pendencias";
 }
 
 export function montarConferencia(dados: DadosLouvor): Conferencia {
   const ctx = criarContexto(dados);
   const verificacao = verificar(dados);
   const nomeDe = (id: string) => ctx.nome(id);
+  const aceitaveis = codigosAceitaveis(dados.regras);
   return {
-    situacao: situacaoDoMes(verificacao, dados.excecoesDoLider),
+    situacao: situacaoDoMes(verificacao, dados.excecoesDoLider, dados.regras),
     violacoes: [...verificacao.violacoes, ...verificacao.composicoesIncompletas]
       .sort((a, b) => (a.data === b.data ? 0 : a.data < b.data ? -1 : 1))
       .map((violacao) => {
-        const excecaoDoLider = foiAceita(violacao, dados.excecoesDoLider);
-        const texto = textoDaViolacao(violacao, nomeDe);
+        const excecaoDoLider = foiAceita(violacao, dados.excecoesDoLider, aceitaveis);
+        const texto = textoDaViolacao(violacao, nomeDe, dados.regras);
         return { violacao, excecaoDoLider, texto: excecaoDoLider ? `${texto} (exceção feita pelo líder)` : texto };
       }),
     flexibilizacoes: verificacao.flexibilizacoes.map((flexibilizacao) => ({ flexibilizacao, texto: textoDaFlexibilizacao(flexibilizacao, nomeDe) })),

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { classesBotao } from "@/components/estilos-botao";
 
-export type AtalhoDoPainel = { href: string; titulo: string; descricao: string; destaque?: boolean };
+export type AtalhoDoPainel = { href: string; titulo: string; descricao: string; destaque?: boolean; selo?: string };
 
 export function PainelLouvor({ atalhos, semSexo }: { atalhos: AtalhoDoPainel[]; semSexo: number }) {
   return (
@@ -19,7 +19,10 @@ export function PainelLouvor({ atalhos, semSexo }: { atalhos: AtalhoDoPainel[]; 
         {atalhos.map((a) => (
           <li key={a.href}>
             <Link href={a.href} className={`${classesBotao(a.destaque ? "primario" : "secundario")} !h-auto flex-col items-start !py-3`}>
-              <span>{a.titulo}</span>
+              <span className="flex flex-wrap items-center gap-2">
+                {a.titulo}
+                {a.selo && <span className="rounded border border-blue-900 bg-blue-50 px-2 py-0.5 text-sm font-semibold text-blue-950"><span aria-hidden="true">✎ </span>{a.selo}</span>}
+              </span>
               <span className="text-sm font-normal opacity-90">{a.descricao}</span>
             </Link>
           </li>

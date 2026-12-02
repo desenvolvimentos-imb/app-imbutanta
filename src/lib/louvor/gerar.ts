@@ -44,7 +44,7 @@ type Slot = VagaResolvida & {
   ehComposicao: boolean;
   /** Vaga principal que não é de Áudio (conta no termo "vagas principais"). */
   principalNaoAudio: boolean;
-  /** É a vaga opcional de Vocal 3: vazia não é limitação. */
+  /** É a vaga opcional de uma função com limite por função (ex.: Vocal 3): vazia não é limitação. */
   opcional: boolean;
   /** É a vaga do ministro (a lista de ministros do mês a fixa por data). */
   ehMinistro: boolean;
@@ -125,7 +125,7 @@ function prepararVagas(ctx: Contexto): Slot[] {
   const { params } = ctx;
   const funcaoAudio = params.audio ? normalizarNome(params.audio.funcao) : null;
   const rotulosDaComposicao = new Set(params.composicao.vagas.map(normalizarNome));
-  const funcaoOpcional = params.vocal3 ? normalizarNome(params.vocal3.funcao) : null;
+  const funcoesOpcionais = new Set(params.limitesPorFuncao.filter((l) => l.vagaOpcional).map((l) => normalizarNome(l.funcao)));
   let audioIdx = 0;
   return vagas.map((v, idx) => {
     const funcaoNorm = normalizarNome(v.funcao);
@@ -135,7 +135,7 @@ function prepararVagas(ctx: Contexto): Slot[] {
       audioIdx: ehAudio ? audioIdx++ : -1,
       ehComposicao: rotulosDaComposicao.has(normalizarNome(v.rotulo)),
       principalNaoAudio: v.principal && !ehAudio,
-      opcional: funcaoOpcional !== null && funcaoNorm === funcaoOpcional && !v.principal,
+      opcional: funcoesOpcionais.has(funcaoNorm) && !v.principal,
       ehMinistro: normalizarNome(v.rotulo) === normalizarNome(ROTULO_MINISTRO),
     };
   });
@@ -151,22 +151,31 @@ type Entrada = {
   ministroFixo: string | null;
 };
 
+/** Um limite que admite ultrapassagem (`lista` = onde pode) pode ser ultrapassado para ocupar esta vaga? */
+function podeUltrapassarComLista(ctx: Contexto, s: Slot, lista: string[]): boolean {
+  if (s.ehAudio) {
+    const minimo = ctx.params.audio?.minimo ?? 1;
+    return s.audioIdx < minimo && lista.includes("audio_minimo");
+  }
+  return s.principal && lista.includes("vaga_principal");
+}
+
 /** O limite preferido pode ser ultrapassado para ocupar esta vaga? */
 function podeUltrapassarNaVaga(ctx: Contexto, s: Slot): boolean {
   const lim = ctx.params.limiteMensal;
   if (!lim) return true;
-  if (s.ehAudio) {
-    const minimo = ctx.params.audio?.minimo ?? 1;
-    return s.audioIdx < minimo && lim.podeUltrapassarPara.includes("audio_minimo");
-  }
-  return s.principal && lim.podeUltrapassarPara.includes("vaga_principal");
+  return podeUltrapassarComLista(ctx, s, lim.podeUltrapassarPara);
+}
+
+/** Passar de `participacao` participações fura o limite PREFERIDO (da pessoa ou de uma função em preferência)? */
+function acimaDoLimitePreferido(ctx: Contexto, pessoaId: string, participacao: number): boolean {
+  const lim = ctx.limitePreferido(pessoaId);
+  return (lim !== null && participacao > lim) || ctx.acimaDoLimiteDeFuncaoEmPreferencia(pessoaId, participacao);
 }
 
 /** Pessoas que podem ocupar a vaga nesta data, respeitando todas as regras obrigatórias individuais. */
 function candidatosDaVaga(e: Entrada, s: Slot): string[] {
   const { ctx, data } = e;
-  const { params } = ctx;
-  const vocal3Proibidas = params.vocal3 ? new Set(params.vocal3.naoOcupaVagas.map(normalizarNome)) : null;
   const permiteUltrapassar = podeUltrapassarNaVaga(ctx, s);
   const saida: string[] = [];
   for (const p of ctx.dados.pessoas) {
@@ -177,13 +186,16 @@ function candidatosDaVaga(e: Entrada, s: Slot): string[] {
     if (ctx.funcaoProibida(p.id, s.funcaoId)) continue;
     const permitidas = ctx.datasPermitidas(p.id, s.funcaoId);
     if (permitidas && !permitidas.has(data)) continue;
-    const eV3 = ctx.ehVocal3(p.id);
-    if (eV3 && vocal3Proibidas?.has(normalizarNome(s.rotulo))) continue;
+    const limitesDaPessoa = ctx.limitesDaFuncaoDaPessoa(p.id);
+    if (limitesDaPessoa.some((l) => l.naoOcupa.has(normalizarNome(s.rotulo)))) continue;
     if (s.ehComposicao && p.sexo === null) continue;
     const outros = e.outros(p.id);
-    if (eV3 && params.vocal3 && outros >= params.vocal3.maximoPorMes) continue;
+    // Limite por função: obrigatório é teto rígido; em preferência só cede nas vagas permitidas.
+    if (limitesDaPessoa.some((l) => outros >= l.maximoPorMes && (l.rigido || !podeUltrapassarComLista(ctx, s, l.podeUltrapassarPara)))) continue;
     const maximo = ctx.limiteMaximo(p.id);
     if (maximo !== null && outros + 1 > maximo) continue;
+    const rigido = ctx.limiteRigido(p.id);
+    if (rigido !== null && outros + 1 > rigido) continue;
     const preferido = ctx.limitePreferido(p.id);
     if (!permiteUltrapassar && preferido !== null && outros + 1 > preferido) continue;
     saida.push(p.id);
@@ -242,7 +254,6 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
   const candidatosAudio = new Set(slots.filter((s) => s.ehAudio).flatMap((s) => candidatos[s.idx]));
 
   // ----- custo de uma atribuição completa -----
-  const limite = (p: string) => ctx.limitePreferido(p);
   const disponivelNaData = (p: string) => {
     const s = ctx.situacao(p, data);
     return s === "disponivel" || s === "nao_avaliada";
@@ -266,8 +277,7 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
     const naSegundaVagaDeAudio = new Set<string>();
     for (const s of slots) if (segundaVagaDeAudio(s) && atrib[s.idx] !== null) naSegundaVagaDeAudio.add(atrib[s.idx]!);
     for (const [p, qtd] of porPessoa) {
-      const lim = limite(p);
-      if (lim !== null && e.outros(p) + 1 > lim) over++;
+      if (acimaDoLimitePreferido(ctx, p, e.outros(p) + 1)) over++;
       acum += qtd - 1;
       if (!naSegundaVagaDeAudio.has(p)) bal += peso(p);
     }
@@ -396,13 +406,12 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
       atribuicao[s.idx] = p;
       if (jaUsada) usadas.get(p)!.push(s.idx);
       else usadas.set(p, [s.idx]);
-      const lim = limite(p);
       corpo(
         k + 1,
         fem + (s.ehComposicao && sexoDe(p) === "feminino" ? 1 : 0),
         masc + (s.ehComposicao && sexoDe(p) === "masculino" ? 1 : 0),
         vazias,
-        over + (!jaUsada && lim !== null && e.outros(p) + 1 > lim ? 1 : 0),
+        over + (!jaUsada && acimaDoLimitePreferido(ctx, p, e.outros(p) + 1) ? 1 : 0),
         acum + (jaUsada ? 1 : 0),
         bal + (jaUsada || segundaVagaDeAudio(s) ? 0 : peso(p)),
       );
@@ -433,7 +442,7 @@ function causaDaVaga(e: Entrada, s: Slot, atrib: Atribuicao): CausaDaVaga {
       : !(ctx.aptidoes.get(e.ministroFixo)?.has(s.funcaoId)) ? "não tem aptidão para ministrar"
       : ctx.funcaoProibida(e.ministroFixo, s.funcaoId) || (ctx.datasPermitidas(e.ministroFixo, s.funcaoId) && !ctx.datasPermitidas(e.ministroFixo, s.funcaoId)!.has(data)) ? "restrição do mês"
       : (ctx.limiteMaximo(e.ministroFixo) !== null && e.outros(e.ministroFixo) + 1 > ctx.limiteMaximo(e.ministroFixo)!) ? "já atingiu o limite máximo de participações"
-      : ctx.ehVocal3(e.ministroFixo) ? "tem Vocal 3 como função e não ocupa esta vaga"
+      : ctx.limitesDaFuncaoDaPessoa(e.ministroFixo).find((l) => l.naoOcupa.has(normalizarNome(s.rotulo))) ? `tem ${ctx.limitesDaFuncaoDaPessoa(e.ministroFixo).find((l) => l.naoOcupa.has(normalizarNome(s.rotulo)))!.funcao} como função e não ocupa esta vaga`
       : "não coube nas regras desta data";
     return { tipo: "ministro_definido", nome, motivo };
   }
@@ -446,30 +455,34 @@ function causaDaVaga(e: Entrada, s: Slot, atrib: Atribuicao): CausaDaVaga {
   });
   if (disponiveis.length === 0) return { tipo: "sem_disponivel" };
 
-  const vocal3Proibidas = params.vocal3 ? new Set(params.vocal3.naoOcupaVagas.map(normalizarNome)) : null;
   const emUso = new Set(atrib.filter((p): p is string => p !== null));
   const permiteUltrapassar = podeUltrapassarNaVaga(ctx, s);
-  const porCodigo = new Map<string, { nomes: string[]; requeridas: string[] }>();
-  const marcar = (codigo: string, nome: string, requerida?: string) => {
+  const porCodigo = new Map<string, { nomes: string[]; requeridas: string[]; funcao?: string; maximo?: number }>();
+  const marcar = (codigo: string, nome: string, requerida?: string, funcao?: string, maximo?: number) => {
     const atual = porCodigo.get(codigo) ?? { nomes: [], requeridas: [] };
     atual.nomes.push(nome);
     if (requerida) atual.requeridas.push(requerida);
+    if (funcao !== undefined && atual.funcao === undefined) { atual.funcao = funcao; atual.maximo = maximo; }
     porCodigo.set(codigo, atual);
   };
 
   for (const p of disponiveis) {
     const outros = e.outros(p.id);
-    const eV3 = ctx.ehVocal3(p.id);
+    const limitesDaPessoa = ctx.limitesDaFuncaoDaPessoa(p.id);
+    const limiteDaVaga = limitesDaPessoa.find((l) => l.naoOcupa.has(normalizarNome(s.rotulo)));
+    const limiteEstourado = limitesDaPessoa.find((l) => outros >= l.maximoPorMes && (l.rigido || !podeUltrapassarComLista(ctx, s, l.podeUltrapassarPara)));
     if (ctx.funcaoProibida(p.id, s.funcaoId) || (ctx.datasPermitidas(p.id, s.funcaoId) && !ctx.datasPermitidas(p.id, s.funcaoId)!.has(data))) {
       marcar("restricao_mes", p.nome);
-    } else if (eV3 && vocal3Proibidas?.has(normalizarNome(s.rotulo))) {
-      marcar("vocal3_vaga", p.nome);
+    } else if (limiteDaVaga) {
+      marcar("vocal3_vaga", p.nome, undefined, limiteDaVaga.funcao);
     } else if (s.ehComposicao && p.sexo === null) {
       marcar("sem_sexo", p.nome);
-    } else if (eV3 && params.vocal3 && outros >= params.vocal3.maximoPorMes) {
-      marcar("vocal3_limite", p.nome);
+    } else if (limiteEstourado) {
+      marcar("vocal3_limite", p.nome, undefined, limiteEstourado.funcao, limiteEstourado.maximoPorMes);
     } else if (ctx.limiteMaximo(p.id) !== null && outros + 1 > ctx.limiteMaximo(p.id)!) {
       marcar("limite_maximo", p.nome);
+    } else if (ctx.limiteRigido(p.id) !== null && outros + 1 > ctx.limiteRigido(p.id)!) {
+      marcar("limite_preferido", p.nome);
     } else if (!permiteUltrapassar && ctx.limitePreferido(p.id) !== null && outros + 1 > ctx.limitePreferido(p.id)!) {
       marcar("limite_preferido", p.nome);
     } else if ((ctx.requeridasDe.get(p.id) ?? []).some((r) => !emUso.has(r))) {
@@ -500,6 +513,8 @@ function causaDaVaga(e: Entrada, s: Slot, atrib: Atribuicao): CausaDaVaga {
     const info = porCodigo.get(codigo);
     if (!info) continue;
     if (codigo === "dependencia") causas.push({ codigo: "dependencia", nomes: info.nomes, requeridas: [...new Set(info.requeridas)] });
+    else if (codigo === "vocal3_vaga") causas.push({ codigo, nomes: info.nomes, funcao: info.funcao });
+    else if (codigo === "vocal3_limite") causas.push({ codigo, nomes: info.nomes, funcao: info.funcao, maximo: info.maximo });
     else causas.push({ codigo: codigo as "restricao_mes", nomes: info.nomes });
   }
   return { tipo: "bloqueadas", quantidade: disponiveis.length, causas };

@@ -24,7 +24,10 @@ describe("avisosDeEdicao", () => {
   it("criar a segunda participação de uma pessoa de Vocal 3 no mês avisa", () => {
     const { avisos, c } = avisar({ escalasExistentes: [solo(D1, "Vocal 3", "Pessoa 01"), solo(D2, "Áudio", null, "Áudio 1")] },
       (c) => ({ escalaId: "escala-existente-2", vagaId: "vaga-2-1", funcaoId: c.idFuncao("Áudio"), rotulo: "Áudio 1", pessoaId: c.idPessoa("Pessoa 01") }));
-    expect(avisos).toEqual([{ tipo: "limite_regra", regra: "vocal3_complementar", pessoaId: c.idPessoa("Pessoa 01"), pessoa: "Pessoa 01" }]);
+    expect(avisos).toEqual([{
+      tipo: "limite_regra", regra: "vocal3_complementar", pessoaId: c.idPessoa("Pessoa 01"), pessoa: "Pessoa 01",
+      funcao: "Vocal 3", maximo: 1, // o texto do aviso precisa da função e do máximo (006)
+    }]);
   });
 
   it("dar a mesma pessoa a duas vagas do culto, sem exceção de acúmulo, avisa; com a exceção, não", () => {

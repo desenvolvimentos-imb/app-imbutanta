@@ -69,7 +69,7 @@ insert into escritas values
   ('salvar_excecao_acumulo', $$select public.salvar_excecao_acumulo('00000000-0000-0000-0000-00000065000a', '00000000-0000-0000-0000-000000006502', '00000000-0000-0000-0000-00000065f001', '00000000-0000-0000-0000-00000065f002')$$),
   ('remover_excecao_acumulo', $$select public.remover_excecao_acumulo('00000000-0000-0000-0000-00000065d001')$$),
   ('salvar_restricoes_mes', $$select public.salvar_restricoes_mes('00000000-0000-0000-0000-00000065000a', '2026-11-01', '[]'::jsonb)$$),
-  ('salvar_geracao', $$select public.salvar_geracao('00000000-0000-0000-0000-00000065000a', '00000000-0000-0000-0000-00000065c001', '{"mes":"2026-11-01","escalas":[]}'::jsonb, 'x', false)$$),
+  ('salvar_geracao', $$select public.salvar_geracao('00000000-0000-0000-0000-00000065000a', '00000000-0000-0000-0000-00000065c001', '{"mes":"2026-11-01","escalas":[]}'::jsonb, 'x', null::uuid, false)$$),
   ('registrar_excecao_lider', $$select public.registrar_excecao_lider('00000000-0000-0000-0000-00000065e001', '00000000-0000-0000-0000-000000006502', 'vocal3_complementar')$$);
 -- As de LEITURA (devem dar null ou false)
 create temp table leituras (nome text, expressao text, esperado text);
@@ -123,7 +123,7 @@ select is((select count(*)::int from resultados), 18, '18 leituras conferidas (3
 set local role anon;
 select throws_ok($$select public.listar_dados_apoio('00000000-0000-0000-0000-00000065000a')$$, '42501', null, 'anônimo não executa listar_dados_apoio');
 select throws_ok($$select public.ler_dados_louvor('00000000-0000-0000-0000-00000065000a', '2026-11-01')$$, '42501', null, 'anônimo não executa ler_dados_louvor');
-select throws_ok($$select public.salvar_geracao('00000000-0000-0000-0000-00000065000a', null, '{}'::jsonb, 'x', false)$$, '42501', null, 'anônimo não executa salvar_geracao');
+select throws_ok($$select public.salvar_geracao('00000000-0000-0000-0000-00000065000a', null, '{}'::jsonb, 'x', null::uuid, false)$$, '42501', null, 'anônimo não executa salvar_geracao');
 reset role;
 
 -- Nada do que já existia expõe sexo, grupo, dependência ou exceção; rascunho segue invisível ao participante

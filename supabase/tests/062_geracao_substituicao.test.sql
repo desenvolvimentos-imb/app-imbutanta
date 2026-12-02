@@ -40,6 +40,10 @@ create temp table payloads (nome text primary key, valor jsonb);
 grant select on payloads to authenticated;
 create temp table versoes (valor text);
 grant select on versoes to authenticated;
+-- 006: a geração informa a versão das regras com que foi feita (a vigente quando o retrato foi lido).
+create temp table versao_regras_tmp (valor uuid);
+grant select on versao_regras_tmp to authenticated;
+insert into versao_regras_tmp values (public.versao_vigente_id('00000000-0000-0000-0000-00000062000a'));
 create temp table retorno (nome text, v jsonb);
 grant all on retorno to authenticated;
 insert into versoes values (public.versao_das_escalas_do_mes('00000000-0000-0000-0000-00000062000a', '2026-11-01'));
@@ -65,7 +69,7 @@ set local role authenticated;
 
 -- 1) Rascunho na data e SEM confirmação: nada é gravado e o app recebe a pergunta ---------------------------
 insert into retorno select 'sem_confirmar', public.salvar_geracao('00000000-0000-0000-0000-00000062000a', '00000000-0000-0000-0000-00000062c001',
-  (select valor from payloads where nome = 'tres'), (select valor from versoes), false);
+  (select valor from payloads where nome = 'tres'), (select valor from versoes), (select valor from versao_regras_tmp), false);
 select is((select v ->> 'salva' from retorno where nome = 'sem_confirmar'), 'false', 'rascunho na data e sem confirmação: não salva');
 select is((select v ->> 'confirmacao_necessaria' from retorno where nome = 'sem_confirmar'), 'true', 'pede a confirmação');
 select is((select v -> 'datas_com_rascunho' from retorno where nome = 'sem_confirmar'), '["2026-11-15"]'::jsonb, 'diz quais datas têm rascunho');
@@ -78,7 +82,7 @@ select is((select count(*)::int from public.geracoes_escala where ministerio_id 
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000006201", "role": "authenticated"}', true);
 set local role authenticated;
 insert into retorno select 'confirmado', public.salvar_geracao('00000000-0000-0000-0000-00000062000a', '00000000-0000-0000-0000-00000062c001',
-  (select valor from payloads where nome = 'tres'), (select valor from versoes), true);
+  (select valor from payloads where nome = 'tres'), (select valor from versoes), (select valor from versao_regras_tmp), true);
 select is((select v ->> 'salva' from retorno where nome = 'confirmado'), 'true', 'com confirmação salva');
 select is((select v ->> 'escalas_criadas' from retorno where nome = 'confirmado'), '2', 'cria 2 escalas (a data publicada é pulada)');
 select is((select v -> 'datas_puladas' from retorno where nome = 'confirmado'), '["2026-11-22"]'::jsonb, 'lista a data pulada');
@@ -100,7 +104,7 @@ update public.escalas set atualizada_em = now() + interval '1 minute' where id =
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000006201", "role": "authenticated"}', true);
 set local role authenticated;
 select throws_ok($$select public.salvar_geracao('00000000-0000-0000-0000-00000062000a', '00000000-0000-0000-0000-00000062c001',
-  (select valor from payloads where nome = 'tres'), (select valor from versoes), true)$$, 'P0001', 'geracao_dados_desatualizados',
+  (select valor from payloads where nome = 'tres'), (select valor from versoes), (select valor from versao_regras_tmp), true)$$, 'P0001', 'geracao_dados_desatualizados',
   'versão antiga (as escalas do mês mudaram) → geracao_dados_desatualizados, sem gravar');
 reset role;
 

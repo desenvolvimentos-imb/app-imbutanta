@@ -3,11 +3,14 @@
 // sem estourar o limite de passos, e continuar sem violar regra obrigatória.
 import { describe, expect, it } from "vitest";
 import { gerar } from "@/lib/louvor/gerar";
+import { regrasPadraoParaMotor } from "@/lib/louvor/regras-padrao";
 import { verificar } from "@/lib/louvor/verificar";
 import type { EscalaDoMes } from "@/lib/louvor/tipos";
 import { criarCenario, criarSorteio, FUNCOES_DO_MODELO, type PessoaFabrica } from "./fabrica";
+import { testarRegras } from "@/lib/louvor/teste-regras";
+import { alterarRegra, comLimitePorFuncao } from "./regras-variantes";
 
-function cenarioGrande() {
+function cenarioGrande(regras?: ReturnType<typeof regrasPadraoParaMotor>) {
   const sorteio = criarSorteio(2026);
   const instrumentos = ["Teclado", "Bateria", "Baixo", "Guitarra", "Violão"];
   const datas = ["2026-11-01", "2026-11-08", "2026-11-15", "2026-11-22", "2026-11-29"];
@@ -33,6 +36,7 @@ function cenarioGrande() {
     dependencias: [[nome(9), nome(8)], [nome(21), nome(20)]],
     excecoesAcumulo: [[nome(14), "Ministro de Louvor", "Violão"], [nome(28), "Ministro de Louvor", "Guitarra"]],
     hoje: "2026-10-30",
+    regras,
   });
 }
 
@@ -47,5 +51,31 @@ describe("desempenho do gerador", () => {
 
     const geradas: EscalaDoMes[] = resultado.escalas.map((e, i) => ({ id: `g${i}`, data: e.data, situacao: "rascunho", vagas: e.vagas }));
     expect(verificar({ ...c.dados, escalas: geradas }).violacoes).toEqual([]);
+  });
+
+  it("T007 (006): com limite mensal rígido e com dois limites por função, também em menos de 2 segundos", () => {
+    const variantes = [
+      alterarRegra(regrasPadraoParaMotor(), "limite_mensal", { classificacao: "obrigatoria" }),
+      comLimitePorFuncao(regrasPadraoParaMotor(), "limite_audio", "Áudio", { maximoPorMes: 2 }),
+    ];
+    for (const regras of variantes) {
+      const c = cenarioGrande(regras);
+      const inicio = performance.now();
+      const resultado = gerar(c.dados, c.pedido);
+      const ms = performance.now() - inicio;
+      expect(ms, `levou ${Math.round(ms)} ms`).toBeLessThan(2000);
+      const geradas: EscalaDoMes[] = resultado.escalas.map((e, i) => ({ id: `g${i}`, data: e.data, situacao: "rascunho", vagas: e.vagas }));
+      expect(verificar({ ...c.dados, escalas: geradas }).violacoes).toEqual([]);
+    }
+  });
+
+  it("T050 (006): testar as regras (duas gerações) com 5 datas e 40 pessoas em menos de 6 segundos", () => {
+    const c = cenarioGrande();
+    const regrasEmEdicao = alterarRegra(regrasPadraoParaMotor(), "limite_mensal", { classificacao: "obrigatoria" });
+    const inicio = performance.now();
+    const r = testarRegras(c.dados, regrasEmEdicao, { consultaId: "consulta-1", datas: c.pedido.datas });
+    const ms = performance.now() - inicio;
+    expect(r.ok).toBe(true);
+    expect(ms, `levou ${Math.round(ms)} ms`).toBeLessThan(6000);
   });
 });

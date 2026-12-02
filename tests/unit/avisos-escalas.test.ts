@@ -51,12 +51,16 @@ describe("aviso de limite obrigatório do Louvor (005)", () => {
     const [vocal3, acumulo] = lerAvisos([
       { tipo: "limite_regra", regra: "vocal3_complementar", pessoaId: "p1", pessoa: "Pessoa 01" },
       { tipo: "limite_regra", regra: "uma_funcao_por_culto", pessoaId: "p2", pessoa: "Pessoa 02" },
-      { tipo: "limite_regra", regra: "inventada", pessoaId: "p3", pessoa: "Pessoa 03" },
+      { tipo: "limite_regra", regra: "Regra Inventada!", pessoaId: "p3", pessoa: "Pessoa 03" },
       { tipo: "limite_regra", regra: "vocal3_complementar", pessoa: "sem id" },
     ]);
     expect(textoDoAviso(vocal3)).toMatch(/Pessoa 01 tem Vocal 3 como função e já foi escalada neste mês/);
     expect(textoDoAviso(vocal3)).toMatch(/exceção feita por você/);
     expect(textoDoAviso(acumulo)).toMatch(/Pessoa 02 ficaria com duas vagas neste culto/);
-    expect(lerAvisos([{ tipo: "limite_regra", regra: "inventada", pessoaId: "p3", pessoa: "x" }])).toEqual([]);
+    // 006: o código pode ser o de um limite criado pelo líder (letras minúsculas, números e sublinhado);
+    // um código fora desse formato continua sendo recusado.
+    expect(lerAvisos([{ tipo: "limite_regra", regra: "Regra Inventada!", pessoaId: "p3", pessoa: "x" }])).toEqual([]);
+    expect(lerAvisos([{ tipo: "limite_regra", regra: "limite_funcao_1", pessoaId: "p3", pessoa: "x", funcao: "Áudio", maximo: 2 }]))
+      .toEqual([{ tipo: "limite_regra", regra: "limite_funcao_1", pessoaId: "p3", pessoa: "x", funcao: "Áudio", maximo: 2 }]);
   });
 });

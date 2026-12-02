@@ -3,6 +3,7 @@
 // mostra o que a ação devolveu. Datas em formato brasileiro.
 import Link from "next/link";
 import { classesBotao } from "@/components/estilos-botao";
+import { SeloVersaoRegras } from "@/components/SeloVersaoRegras";
 import { formatarDataConsulta } from "@/lib/disponibilidade/datas";
 import type { ResultadoParaTela } from "@/lib/louvor/estado";
 
@@ -15,6 +16,7 @@ export function ResultadoGeracao({ ministerioId, resultado }: { ministerioId: st
   return (
     <section aria-labelledby="titulo-resultado" className="flex flex-col gap-4">
       <h2 id="titulo-resultado" className="text-xl font-semibold">Escalas geradas</h2>
+      <SeloVersaoRegras numero={resultado.versaoRegras.numero} publicadaEm={resultado.versaoRegras.publicadaEm} />
       <p role="status" className="rounded-lg border border-blue-900 bg-blue-50 p-3 text-base text-blue-950">
         {escalas.length === 0
           ? "Nenhuma escala nova foi criada."

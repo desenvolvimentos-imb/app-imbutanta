@@ -3,10 +3,18 @@
 // que decidem (gerar.ts e verificar.ts) escreverem cada regra por conta própria e independentes
 // um do outro (é o que dá valor ao teste de propriedade).
 import { MODELO_LOUVOR, normalizarNome } from "./modelo-escala";
-import { interpretarRegras, type ParametrosMotor } from "./regras";
+import { interpretarRegras, type LimiteDaFuncao, type ParametrosMotor } from "./regras";
 import type { DadosLouvor, GrupoFamiliar, Pessoa } from "./tipos";
 
 export type SituacaoNaData = "disponivel" | "indisponivel" | "sem_resposta" | "nao_avaliada";
+
+/** Limite por função com a função e as vagas já ligadas aos identificadores do retrato. */
+export type LimiteResolvido = LimiteDaFuncao & {
+  /** `undefined` quando o ministério não tem (mais) a função: o limite não se aplica a ninguém. */
+  funcaoId: string | undefined;
+  /** Rótulos de vaga normalizados que a pessoa dessa função não ocupa (só em regra obrigatória). */
+  naoOcupa: Set<string>;
+};
 
 export type Contexto = {
   dados: DadosLouvor;
@@ -22,16 +30,29 @@ export type Contexto = {
   grupoDe: Map<string, GrupoFamiliar>;
   /** Par de funções permitido para a pessoa (ordem canônica). */
   temExcecaoDeAcumulo: (pessoaId: string, funcaoA: string, funcaoB: string) => boolean;
-  /** A pessoa tem a função de Vocal 3 (a regra de Vocal 3 existe e ela é apta nessa função)? */
-  ehVocal3: (pessoaId: string) => boolean;
+  /** Limites por função que se aplicam à pessoa (ela é apta na função do limite), na ordem das regras. */
+  limitesDaFuncaoDaPessoa: (pessoaId: string) => LimiteResolvido[];
+  /**
+   * Passar de `participacao` participações no mês fura um limite por função em PREFERÊNCIA da pessoa?
+   * (os obrigatórios nunca são furados pelo gerador; são violações, não flexibilizações)
+   */
+  acimaDoLimiteDeFuncaoEmPreferencia: (pessoaId: string, participacao: number) => boolean;
   funcaoPoliticaPorRotulo: (rotulo: string) => string | undefined;
   /** A vaga é principal no modelo? (pelo rótulo; sem rótulo conhecido, pela função: toda função do modelo com vaga principal) */
   vagaEhPrincipal: (rotulo: string, funcaoNome: string) => boolean;
   /** Disponibilidade da pessoa na data; "nao_avaliada" quando a data não está em nenhuma consulta. */
   situacao: (pessoaId: string, data: string) => SituacaoNaData;
   dataCoberta: (data: string) => boolean;
-  /** Limite preferido de participações da pessoa no mês (restrição do mês ou regra), ou null. */
+  /**
+   * Limite PREFERIDO de participações da pessoa no mês, que pode ser ultrapassado com justificativa:
+   * o da restrição do mês ou, se a regra do limite mensal é preferência, o da regra; senão null.
+   */
   limitePreferido: (pessoaId: string) => number | null;
+  /**
+   * Teto RÍGIDO da regra de limite mensal (obrigatória), ou null. Quem tem restrição do mês de limite
+   * segue a restrição (decisão explícita do líder para aquele mês) e não tem teto rígido da regra.
+   */
+  limiteRigido: (pessoaId: string) => number | null;
   /** Máximo que nunca é ultrapassado (só vem de restrição do mês), ou null. */
   limiteMaximo: (pessoaId: string) => number | null;
   funcaoProibida: (pessoaId: string, funcaoId: string) => boolean;
@@ -67,7 +88,11 @@ export function criarContexto(dados: DadosLouvor): Contexto {
 
   const excecoes = new Set(dados.excecoesAcumulo.map((e) => `${e.pessoaId}|${pares(e.funcaoA, e.funcaoB)}`));
 
-  const funcaoVocal3 = params.vocal3 ? funcaoIdPorNome.get(normalizarNome(params.vocal3.funcao)) : undefined;
+  const limitesResolvidos: LimiteResolvido[] = params.limitesPorFuncao.map((l) => ({
+    ...l,
+    funcaoId: funcaoIdPorNome.get(normalizarNome(l.funcao)),
+    naoOcupa: new Set(l.naoOcupaVagas.map(normalizarNome)),
+  }));
 
   // Disponibilidade: uma data está em no máximo uma consulta (garantido pela 004).
   const respostas = new Map<string, Record<string, "disponivel" | "indisponivel">>();
@@ -93,7 +118,9 @@ export function criarContexto(dados: DadosLouvor): Contexto {
     nome: (id) => pessoaPorId.get(id)?.nome ?? id,
     funcaoIdPorNome, funcaoNomePorId, aptidoes, requeridasDe, grupoDe,
     temExcecaoDeAcumulo: (p, a, b) => excecoes.has(`${p}|${pares(a, b)}`),
-    ehVocal3: (p) => funcaoVocal3 !== undefined && (aptidoes.get(p)?.has(funcaoVocal3) ?? false),
+    limitesDaFuncaoDaPessoa: (p) => limitesResolvidos.filter((l) => l.funcaoId !== undefined && (aptidoes.get(p)?.has(l.funcaoId) ?? false)),
+    acimaDoLimiteDeFuncaoEmPreferencia: (p, participacao) => limitesResolvidos.some(
+      (l) => !l.rigido && l.funcaoId !== undefined && (aptidoes.get(p)?.has(l.funcaoId) ?? false) && participacao > l.maximoPorMes),
     funcaoPoliticaPorRotulo: (rotulo) => funcaoDoRotulo.get(normalizarNome(rotulo)),
     vagaEhPrincipal: (rotulo, funcaoNome) => {
       const doRotulo = MODELO_LOUVOR.find((v) => normalizarNome(v.rotulo) === normalizarNome(rotulo));
@@ -107,7 +134,9 @@ export function criarContexto(dados: DadosLouvor): Contexto {
       return r[p] ?? "sem_resposta";
     },
     dataCoberta: (data) => respostas.has(data),
-    limitePreferido: (p) => limitesRestricao.get(p)?.preferido ?? params.limiteMensal?.preferido ?? null,
+    limitePreferido: (p) => limitesRestricao.get(p)?.preferido
+      ?? (params.limiteMensal && !params.limiteMensal.rigido ? params.limiteMensal.preferido : null),
+    limiteRigido: (p) => (limitesRestricao.has(p) || !params.limiteMensal?.rigido ? null : params.limiteMensal.preferido),
     limiteMaximo: (p) => limitesRestricao.get(p)?.maximo ?? null,
     funcaoProibida: (p, f) => proibidas.has(`${p}|${f}`),
     datasPermitidas: (p, f) => emDatas.get(`${p}|${f}`) ?? null,

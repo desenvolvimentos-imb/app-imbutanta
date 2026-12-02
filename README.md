@@ -49,8 +49,8 @@ ministros e as restrições do mês, e o app gera **escalas em rascunho** aplica
 ministério, sem inteligência artificial e sempre com o mesmo resultado para os mesmos dados. Depois
 mostra as **limitações** (vagas em aberto e o motivo), o **relatório de participações** do mês e a
 **conferência**, que sempre usa as escalas atuais e só diz "sem pendências" quando nenhuma regra
-obrigatória foi descumprida. As regras são dados do ministério, lidas na tela *Regras do Louvor*
-(a edição fica para uma funcionalidade futura). Só líder e administrador veem tudo isso.
+obrigatória foi descumprida. As regras são dados do ministério, na tela *Regras do Louvor*.
+Só líder e administrador veem tudo isso.
 Detalhes em [`specs/005-geracao-escalas-louvor`](specs/005-geracao-escalas-louvor/spec.md) e nas
 ADRs [0009](docs/decisions/0009-motor-de-geracao-fora-do-banco.md) e
 [0010](docs/decisions/0010-dados-reais-so-locais.md).
@@ -67,6 +67,33 @@ npm run louvor:carregar-local -- scripts/louvor/exemplo-ficticio.json # leva o a
 Com dados reais, use um arquivo em `dados-locais/` (pasta ignorada pelo Git e protegida por teste).
 O exemplo fictício tem o formato esperado; o contrato está em
 [`contracts/dados-locais.md`](specs/005-geracao-escalas-louvor/contracts/dados-locais.md).
+
+## Regras editáveis do Louvor
+
+O líder (ou o administrador) edita as regras da geração **sem programar**, com segurança:
+
+1. **Versão em edição**: ele começa uma edição, que nasce como cópia da **versão vigente**, e altera
+   parâmetros, classificação (nos limites de participações), ativação, prioridades e observações, ou cria
+   um limite de participações por função. Nada muda na geração nem na conferência até publicar.
+2. **Testar antes de publicar**: escolhe uma consulta e as datas de um mês e vê o resultado com as regras
+   em edição **ao lado** do das regras vigentes, com as diferenças destacadas. O teste não cria escalas
+   nem grava nada.
+3. **Publicar e voltar atrás**: a publicação cria a **versão 2, 3...** e ela passa a valer; as versões
+   antigas ficam no **histórico** (com o que mudou, em texto) e podem ser **restauradas**. A geração
+   registra qual versão das regras usou.
+4. **Exportar e importar**: o app exporta um arquivo JSON (ou um texto pronto, o *prompt*) para o líder
+   levar a uma **IA externa** pedir alterações, e importa o arquivo devolvido, validando-o e mostrando as
+   diferenças. **O app não chama nenhuma IA**, e o arquivo **não leva dados de pessoas** (só regras).
+
+Só líder e administrador usam tudo isso. As regras essenciais (como "só entra quem marcou disponível")
+têm parâmetros ajustáveis, mas não podem ser desativadas. Novos *tipos* de regra exigem desenvolvimento.
+Detalhes em [`specs/006-regras-editaveis-louvor`](specs/006-regras-editaveis-louvor/spec.md) e nas ADRs
+[0011](docs/decisions/0011-regras-versionadas-e-motor.md) e
+[0012](docs/decisions/0012-arquivo-de-regras-para-ia-externa.md).
+
+> **Implantação**: a migração desta funcionalidade muda a assinatura de `salvar_geracao`. Entre a
+> aplicação da migração (merge em `develop` ou `main`) e o deploy do app novo, gerar escalas falha com
+> uma mensagem de erro, sem dado parcial; basta esperar o deploy terminar.
 
 ## Tecnologias
 

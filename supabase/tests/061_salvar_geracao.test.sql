@@ -44,6 +44,10 @@ create temp table payloads (nome text primary key, valor jsonb);
 grant select on payloads to authenticated;
 create temp table versoes (valor text);
 grant select on versoes to authenticated;
+-- 006: a geração informa a versão das regras com que foi feita (a vigente quando o retrato foi lido).
+create temp table versao_regras_tmp (valor uuid);
+grant select on versao_regras_tmp to authenticated;
+insert into versao_regras_tmp values (public.versao_vigente_id('00000000-0000-0000-0000-00000061000a'));
 insert into versoes values (public.versao_das_escalas_do_mes('00000000-0000-0000-0000-00000061000a', '2026-11-01'));
 
 insert into payloads values
@@ -79,15 +83,15 @@ set local role authenticated;
 
 -- Recusas: nada é gravado ------------------------------------------------------------------------------
 select throws_ok($$select public.salvar_geracao('00000000-0000-0000-0000-00000061000a', '00000000-0000-0000-0000-00000061c001',
-  (select valor from payloads where nome = 'data_passada'), (select valor from versoes), false)$$, 'P0001', 'geracao_mes_invalido', 'data passada → geracao_mes_invalido');
+  (select valor from payloads where nome = 'data_passada'), (select valor from versoes), (select valor from versao_regras_tmp), false)$$, 'P0001', 'geracao_mes_invalido', 'data passada → geracao_mes_invalido');
 select throws_ok($$select public.salvar_geracao('00000000-0000-0000-0000-00000061000a', '00000000-0000-0000-0000-00000061c001',
-  (select valor from payloads where nome = 'meses_diferentes'), (select valor from versoes), false)$$, 'P0001', 'geracao_mes_invalido', 'datas de meses diferentes → geracao_mes_invalido');
+  (select valor from payloads where nome = 'meses_diferentes'), (select valor from versoes), (select valor from versao_regras_tmp), false)$$, 'P0001', 'geracao_mes_invalido', 'datas de meses diferentes → geracao_mes_invalido');
 select throws_ok($$select public.salvar_geracao('00000000-0000-0000-0000-00000061000a', '00000000-0000-0000-0000-00000061c001',
-  (select valor from payloads where nome = 'fora_da_consulta'), (select valor from versoes), false)$$, 'P0001', 'geracao_mes_invalido', 'data fora da consulta → geracao_mes_invalido');
+  (select valor from payloads where nome = 'fora_da_consulta'), (select valor from versoes), (select valor from versao_regras_tmp), false)$$, 'P0001', 'geracao_mes_invalido', 'data fora da consulta → geracao_mes_invalido');
 select throws_ok($$select public.salvar_geracao('00000000-0000-0000-0000-00000061000a', '00000000-0000-0000-0000-00000061c001',
-  (select valor from payloads where nome = 'funcao_de_outro'), (select valor from versoes), false)$$, 'P0001', 'geracao_mes_invalido', 'função de outro ministério → recusada');
+  (select valor from payloads where nome = 'funcao_de_outro'), (select valor from versoes), (select valor from versao_regras_tmp), false)$$, 'P0001', 'geracao_mes_invalido', 'função de outro ministério → recusada');
 select throws_ok($$select public.salvar_geracao('00000000-0000-0000-0000-00000061000a', '00000000-0000-0000-0000-00000061c001',
-  (select valor from payloads where nome = 'pessoa_de_fora'), (select valor from versoes), false)$$, 'P0001', 'geracao_mes_invalido', 'pessoa que não participa → recusada');
+  (select valor from payloads where nome = 'pessoa_de_fora'), (select valor from versoes), (select valor from versao_regras_tmp), false)$$, 'P0001', 'geracao_mes_invalido', 'pessoa que não participa → recusada');
 reset role;
 select is((select count(*)::int from public.escalas where ministerio_id = '00000000-0000-0000-0000-00000061000a')
         + (select count(*)::int from public.geracoes_escala where ministerio_id = '00000000-0000-0000-0000-00000061000a'),
@@ -99,7 +103,7 @@ set local role authenticated;
 create temp table retorno (v jsonb);
 grant all on retorno to authenticated;
 insert into retorno select public.salvar_geracao('00000000-0000-0000-0000-00000061000a', '00000000-0000-0000-0000-00000061c001',
-  (select valor from payloads where nome = 'duas'), (select valor from versoes), false);
+  (select valor from payloads where nome = 'duas'), (select valor from versoes), (select valor from versao_regras_tmp), false);
 select is((select v ->> 'salva' from retorno), 'true', 'gestor aplica o resultado');
 select is((select (v ->> 'escalas_criadas')::int from retorno), 2, 'duas escalas criadas');
 reset role;
@@ -128,7 +132,7 @@ insert into versoes values (public.versao_das_escalas_do_mes('00000000-0000-0000
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000006101", "role": "authenticated"}', true);
 set local role authenticated;
 select public.salvar_geracao('00000000-0000-0000-0000-00000061000a', '00000000-0000-0000-0000-00000061c001',
-  (select valor from payloads where nome = 'outra'), (select valor from versoes), true);
+  (select valor from payloads where nome = 'outra'), (select valor from versoes), (select valor from versao_regras_tmp), true);
 select is(jsonb_array_length(public.ler_ultima_geracao('00000000-0000-0000-0000-00000061000a') -> 'limitacoes'), 1, 'a geração seguinte substitui as limitações da anterior');
 reset role;
 
@@ -136,21 +140,21 @@ reset role;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000006102", "role": "authenticated"}', true);
 set local role authenticated;
 select throws_ok($$select public.salvar_geracao('00000000-0000-0000-0000-00000061000a', '00000000-0000-0000-0000-00000061c001',
-  (select valor from payloads where nome = 'duas'), (select valor from versoes), false)$$, 'P0001', 'sem_permissao', 'participante comum → sem_permissao');
+  (select valor from payloads where nome = 'duas'), (select valor from versoes), (select valor from versao_regras_tmp), false)$$, 'P0001', 'sem_permissao', 'participante comum → sem_permissao');
 reset role;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000006105", "role": "authenticated"}', true);
 set local role authenticated;
 select throws_ok($$select public.salvar_geracao('00000000-0000-0000-0000-00000061000a', '00000000-0000-0000-0000-00000061c001',
-  (select valor from payloads where nome = 'duas'), (select valor from versoes), false)$$, 'P0001', 'sem_permissao', 'líder de outro ministério → sem_permissao');
+  (select valor from payloads where nome = 'duas'), (select valor from versoes), (select valor from versao_regras_tmp), false)$$, 'P0001', 'sem_permissao', 'líder de outro ministério → sem_permissao');
 select throws_ok($$select public.salvar_geracao('00000000-0000-0000-0000-00000061000b', '00000000-0000-0000-0000-00000061c001',
-  (select valor from payloads where nome = 'duas'), (select valor from versoes), false)$$, 'P0001', 'geracao_sem_regras', 'ministério sem regras → geracao_sem_regras');
+  (select valor from payloads where nome = 'duas'), (select valor from versoes), (select valor from versao_regras_tmp), false)$$, 'P0001', 'geracao_sem_regras', 'ministério sem regras → geracao_sem_regras');
 reset role;
 update public.ministerios set ativo = false, desativado_em = now() where id = '00000000-0000-0000-0000-00000061000a';
 -- (só o administrador chega a ver o erro de ministério inativo; o líder de ministério desativado perde o acesso)
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000006106", "role": "authenticated"}', true);
 set local role authenticated;
 select throws_ok($$select public.salvar_geracao('00000000-0000-0000-0000-00000061000a', '00000000-0000-0000-0000-00000061c001',
-  (select valor from payloads where nome = 'duas'), (select valor from versoes), true)$$, 'P0001', 'ministerio_inativo', 'ministério inativo → ministerio_inativo');
+  (select valor from payloads where nome = 'duas'), (select valor from versoes), (select valor from versao_regras_tmp), true)$$, 'P0001', 'ministerio_inativo', 'ministério inativo → ministerio_inativo');
 reset role;
 
 select * from finish();

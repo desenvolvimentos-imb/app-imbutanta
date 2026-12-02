@@ -6,7 +6,9 @@
 // conferência.
 import type { DadosLouvor, VagaEscala } from "./tipos";
 import { verificar } from "./verificar";
+import type { AvisoLimiteRegra } from "@/lib/escalas/avisos";
 import { criarContexto } from "./contexto";
+import { codigosAceitaveis } from "./regras";
 
 export type EdicaoDeVaga = {
   escalaId: string;
@@ -17,14 +19,8 @@ export type EdicaoDeVaga = {
   pessoaId: string | null;
 };
 
-export type AvisoLimiteRegra = {
-  tipo: "limite_regra";
-  regra: "vocal3_complementar" | "uma_funcao_por_culto";
-  pessoaId: string;
-  pessoa: string;
-};
-
-const REGRAS_COM_AVISO = new Set(["vocal3_complementar", "uma_funcao_por_culto"]);
+/** O mesmo tipo do aviso de escala (a tela e o texto vivem em `lib/escalas/avisos.ts`). */
+export type { AvisoLimiteRegra } from "@/lib/escalas/avisos";
 
 const chave = (v: { codigo: string; data: string; pessoaId: string | null; dados: Record<string, unknown> }) =>
   `${v.codigo}|${v.data}|${v.pessoaId}|${String(v.dados.motivo ?? "")}|${String(v.dados.escalaId ?? "")}`;
@@ -45,14 +41,23 @@ export function avisosDeEdicao(dados: DadosLouvor, edicao: EdicaoDeVaga): AvisoL
   if (!depois) return [];
   const antes = new Set(verificar(dados).violacoes.map(chave));
   const ctx = criarContexto(dados);
+  // Mesmo conjunto que o líder pode aceitar como exceção na conferência (limites obrigatórios e "uma função por culto").
+  const regrasComAviso = codigosAceitaveis(dados.regras);
   const avisos: AvisoLimiteRegra[] = [];
   const jaAvisados = new Set<string>();
   for (const v of verificar(depois).violacoes) {
-    if (!REGRAS_COM_AVISO.has(v.codigo) || v.pessoaId === null || antes.has(chave(v))) continue;
+    if (!regrasComAviso.has(v.codigo) || v.pessoaId === null || antes.has(chave(v))) continue;
     const k = `${v.codigo}|${v.pessoaId}`;
     if (jaAvisados.has(k)) continue;
     jaAvisados.add(k);
-    avisos.push({ tipo: "limite_regra", regra: v.codigo as AvisoLimiteRegra["regra"], pessoaId: v.pessoaId, pessoa: ctx.nome(v.pessoaId) });
+    const parametros = dados.regras.find((r) => r.codigo === v.codigo)?.parametros ?? {};
+    avisos.push({
+      tipo: "limite_regra", regra: v.codigo, pessoaId: v.pessoaId, pessoa: ctx.nome(v.pessoaId),
+      // O texto do aviso precisa da função e do máximo (limite por função) ou do teto (limite mensal rígido).
+      ...(v.dados.motivo === "acima_do_limite_rigido" ? { limite: Number(v.dados.limite) } : {}),
+      ...(v.dados.motivo === "segunda_participacao" || v.dados.motivo === "vaga_vocal_principal"
+        ? { funcao: String(parametros.funcao ?? "Vocal 3"), maximo: Number(parametros.maximo_por_mes ?? 1) } : {}),
+    });
   }
   return avisos;
 }

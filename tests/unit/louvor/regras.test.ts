@@ -68,8 +68,11 @@ describe("interpretarRegras (parâmetros tipados do motor)", () => {
   it("lê os valores das regras padrão", () => {
     const p = interpretarRegras(regrasPadraoParaMotor());
     expect(p.composicao).toEqual({ vagas: ["Ministro de Louvor", "Vocal 1", "Vocal 2"], feminino: 2, masculino: 1, funcaoExcluida: "Vocal 3" });
-    expect(p.vocal3).toEqual({ funcao: "Vocal 3", maximoPorMes: 1, naoOcupaVagas: ["Ministro de Louvor", "Vocal 1", "Vocal 2"] });
-    expect(p.limiteMensal?.preferido).toBe(2);
+    expect(p.limitesPorFuncao).toEqual([{
+      codigo: "vocal3_complementar", funcao: "Vocal 3", maximoPorMes: 1, naoOcupaVagas: ["Ministro de Louvor", "Vocal 1", "Vocal 2"],
+      vagaOpcional: true, rigido: true, podeUltrapassarPara: [],
+    }]);
+    expect(p.limiteMensal).toMatchObject({ codigo: "limite_mensal", preferido: 2, rigido: false });
     expect(p.umaFuncaoPorCulto.maximoVagas).toBe(1);
     expect(p.audio).toMatchObject({ funcao: "Áudio", desejado: 2, minimo: 1 });
     expect(p.afinidadeFamiliar).toBe(true);
