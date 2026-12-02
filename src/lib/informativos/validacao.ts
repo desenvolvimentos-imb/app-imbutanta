@@ -5,7 +5,7 @@
 import { z } from "zod";
 import type { Resultado } from "@/lib/auth/validacao";
 import { dataValida } from "@/lib/escalas/datas";
-import { limparTexto } from "@/lib/informativos/texto";
+import { limparTexto, temTextoVisivel } from "@/lib/informativos/texto";
 
 export const MAX_TITULO = 120;
 export const MAX_TEXTO = 10000;
@@ -40,6 +40,7 @@ const esquemaTexto = z
     z
       .string()
       .min(1, "Informe o texto do informativo.")
+      .refine(temTextoVisivel, "Informe o texto do informativo.")
       .max(MAX_TEXTO, `O texto pode ter no máximo ${MAX_TEXTO.toLocaleString("pt-BR")} caracteres.`),
   );
 

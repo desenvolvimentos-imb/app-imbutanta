@@ -3,7 +3,7 @@
 -- Roda como dono do banco: é a última barreira, valendo mesmo para quem grava direto.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(35);
 
 create function pg_temp.ins(p_texto text) returns text language sql immutable as $$
   select format('insert into public.informativos (titulo, texto) values (''Teste de texto'', %L)', p_texto)
@@ -38,6 +38,21 @@ select throws_ok(pg_temp.ins('   '), '23514', null, 'recusa texto só com espaç
 -- A mesma regra vale para a função que valida o texto antes de gravar -------------------------------------------------
 select is(public.texto_informativo_valido('<script>x</script>'), false, 'texto_informativo_valido: recusa <script>');
 select is(public.texto_informativo_valido('Se a < b então c.'), true, 'texto_informativo_valido: aceita "a < b"');
+
+-- Só formatação vazia vale como texto vazio (RF-008, Casos Limite) ------------------------------------------------------
+select throws_ok(pg_temp.ins('**  **'), '23514', null, 'recusa "**  **"');
+select throws_ok(pg_temp.ins('****'), '23514', null, 'recusa "****"');
+select throws_ok(pg_temp.ins('-'), '23514', null, 'recusa "-" sozinho');
+select throws_ok(pg_temp.ins(E'- \n- '), '23514', null, 'recusa lista sem itens');
+select throws_ok(pg_temp.ins(E'1. \n2.'), '23514', null, 'recusa lista numerada sem itens');
+select throws_ok(pg_temp.ins('[](http://exemplo.com)'), '23514', null, 'recusa link sem texto');
+select lives_ok(pg_temp.ins('**olá**'), 'continua aceitando negrito com conteúdo');
+select lives_ok(pg_temp.ins('- item'), 'continua aceitando item de lista com conteúdo');
+select lives_ok(pg_temp.ins('---'), 'continua aceitando "---" (não é marca de lista)');
+select is(public.texto_informativo_valido('**  **'), false, 'texto_informativo_valido: recusa "**  **"');
+select is(public.texto_informativo_valido(E'- \n- '), false, 'texto_informativo_valido: recusa lista sem itens');
+select is(public.texto_informativo_valido('[site](https://exemplo.com)'), true, 'texto_informativo_valido: aceita link com texto');
+select is(public.texto_informativo_valido('1. primeiro'), true, 'texto_informativo_valido: aceita lista numerada com item');
 
 select * from finish();
 rollback;

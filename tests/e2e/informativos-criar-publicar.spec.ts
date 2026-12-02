@@ -106,6 +106,12 @@ test("título e texto em branco são recusados com mensagem clara, sem perder o 
   await page.getByRole("button", { name: "Salvar rascunho" }).click();
   await expect(page.getByText("Informe o texto do informativo.")).toBeVisible();
   await expect(page.getByLabel("Título", { exact: true })).toHaveValue("Só o título");
+
+  // só formatação, sem conteúdo, também vale como vazio
+  await page.getByLabel("Texto", { exact: true }).fill("**  **");
+  await page.getByRole("button", { name: "Salvar rascunho" }).click();
+  await expect(page.getByText("Informe o texto do informativo.")).toBeVisible();
+  await expect(page.getByLabel("Título", { exact: true })).toHaveValue("Só o título");
 });
 
 test("os botões Negrito, Lista e Link inserem as marcas", async ({ page }) => {

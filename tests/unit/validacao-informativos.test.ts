@@ -32,6 +32,18 @@ describe("validarTexto (RF-008, RF-009)", () => {
     expect(validarTexto("<script>x</script>   ").ok).toBe(false);
     expect(validarTexto("   ").ok).toBe(false);
   });
+  it("texto só com formatação vazia é recusado como vazio (RF-008)", () => {
+    for (const vazio of ["**  **", "****", "-", "- ", "- \n- ", "1. \n2.", "[](http://exemplo.com)", "[  ](https://exemplo.com)", "* \n  *"]) {
+      const r = validarTexto(vazio);
+      expect(r.ok, JSON.stringify(vazio)).toBe(false);
+      if (!r.ok) expect(r.mensagem).toBe("Informe o texto do informativo.");
+    }
+  });
+  it("texto com formatação e conteúdo continua aceito", () => {
+    for (const bom of ["**olá**", "- item", "1. primeiro", "[site](https://exemplo.com)", "Vai ao <3 e a --- também", "---", "!!!"]) {
+      expect(validarTexto(bom).ok, JSON.stringify(bom)).toBe(true);
+    }
+  });
   it("aceita 10.000 caracteres e recusa 10.001", () => {
     expect(validarTexto("a".repeat(10000)).ok).toBe(true);
     const r = validarTexto("a".repeat(10001));

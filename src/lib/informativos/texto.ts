@@ -22,6 +22,18 @@ const INVISIVEIS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F­​-�
 const ESQUEMAS_PERIGOSOS = "(?:javascript|data|vbscript|file)";
 
 /**
+ * O texto tem algo para LER além das marcas de formatação? "**  **", "-", uma lista sem itens ou um link sem
+ * texto (`[](https://...)`) valem como vazio (RF-008). Espelha `texto_informativo_valido` no banco.
+ */
+export function temTextoVisivel(texto: string): boolean {
+  const semMarcas = texto
+    .replace(/\]\([^)]*\)/g, "") // o endereço de um link não é texto de quem lê
+    .replace(/(^|\n)[ ]*(?:-|\d+\.)(?=[ \n]|$)/g, "$1") // marcador de lista sem item
+    .replace(/[*[\]\s]/g, "");
+  return semMarcas.length > 0;
+}
+
+/**
  * Limpa o texto antes de gravar. É a primeira barreira; a restrição do banco (`texto_invalido`) é a
  * rede de proteção e o desenho como elementos React é a terceira. Idempotente.
  */

@@ -344,3 +344,13 @@ Fase 1 (Preparação)
 - **Antes era o que ficava para a pessoa (não dá para automatizar)**: o roteiro em **celular real** (foto da câmera, inclusive iPhone/HEIC, barra do editor, diálogo de "público", miniatura e texto longo), cronometrar o CS-001 (3 min) e o CS-009 com líderes reais. Descrever no PR (constituição IV).
 - **PR (T080)**: aberto para `develop` com o resultado da sabotagem acima.
 
+
+---
+
+## Fase 11: Convergência (Convergence)
+
+**Objetivo**: fechar o que a revisão da implementação contra spec, plano e tarefas encontrou. Só trabalho restante; nada acima foi alterado.
+
+- [X] T081 [US2] Recusar texto "só com formatação vazia" (por exemplo `**  **`, `-`, `- ` em linhas, `[](http://a.com)`) como texto vazio per RF-008 / Casos Limite "só com espaços ou só com formatação vazia" (partial): hoje `validarTexto("**  **")` devolve `ok` porque só os espaços e o HTML são removidos. Em `src/lib/informativos/validacao.ts`, depois de `limparTexto`, descartar as marcas de formatação (`*`, `-`, `1.`, colchetes e endereço de link sem texto) e recusar com "Informe o texto do informativo." se não sobrar texto visível; espelhar a mesma regra em `texto_informativo_valido` numa migração nova `supabase/migrations/20261202120008_informativos_texto_sem_formatacao_vazia.sql` (o banco é a rede de proteção, como na regra do HTML)
+- [X] T082 [US2] Testes da T081: casos acima em `tests/unit/` (validação), em `supabase/tests/085_texto_informativos.test.sql` (`criar_informativo` e `editar_informativo` devolvem `texto_invalido`) e um cenário em `tests/e2e/informativos-criar-publicar.spec.ts` (o formulário mostra "Informe o texto do informativo."); conferir que texto com formatação **e** conteúdo continua aceito (`**olá**`, `- item`)
+- [ ] T083 Conferir em **celular real** o que o ambiente local não cobre (CS-001, CS-009, risco 6 do plano; per quickstart §4) (partial): foto direto da câmera (inclusive iPhone/HEIC), cronometrar criar e publicar com título, texto e imagem em até 3 minutos, e líderes reais publicando o primeiro informativo sem ajuda; registrar o resultado em "Notas de implementação" e no PR
