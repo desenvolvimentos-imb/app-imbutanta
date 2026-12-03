@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AcoesInformativo } from "@/components/AcoesInformativo";
+import { CopiarLinkPublico } from "@/components/CopiarLinkPublico";
 import { FiltroGestao } from "@/components/FiltroGestao";
 import { MensagemInfo } from "@/components/MensagemErro";
 import { classesBotao } from "@/components/estilos-botao";
@@ -93,6 +94,11 @@ export default async function PaginaGerenciarInformativos({
                   validadeVencida={vencida}
                   ministerioAtivo={item.ministerio_id === null || ativos.has(item.ministerio_id)}
                 />
+                {/* Só o administrador, e só o que de fato está na página pública agora (geral + público + publicado e no prazo). */}
+                {perfil.papel === "administrador" &&
+                  item.ministerio_id === null &&
+                  item.publico &&
+                  item.situacao_efetiva === "publicado" && <CopiarLinkPublico id={item.id} titulo={item.titulo} />}
               </li>
             );
           })}

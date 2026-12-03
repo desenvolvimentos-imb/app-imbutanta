@@ -1,13 +1,25 @@
 "use client";
-// Marcação "público" (RF-025 a RF-027): só para administrador e só em informativo GERAL (quem usa este
-// componente decide isso). Marcar pede confirmação com o aviso de visibilidade; o campo só vale depois de
-// confirmar. Desmarcar não pede confirmação.
+// Marcação "público" (RF-025 a RF-027 da 007; RF-018 a RF-020 da 008): só para administrador e só em informativo
+// GERAL (quem usa este componente decide isso). Marcar pede confirmação com o aviso de que o informativo fica
+// VISÍVEL NA INTERNET, a qualquer pessoa; o texto muda conforme a situação (já publicado: aparece em poucos
+// minutos; senão: assim que for publicado). O campo só vale depois de confirmar. Desmarcar não pede confirmação.
 import { useEffect, useRef, useState } from "react";
+
+/** Em que ponto está o informativo que se está marcando (decide o texto do aviso). */
+export type SituacaoParaAviso = "novo" | "rascunho" | "publicado" | "arquivado";
+
+const AVISO_POR_SITUACAO: Record<SituacaoParaAviso, string> = {
+  novo: "Este informativo ficará visível na internet, a qualquer pessoa, assim que for publicado.",
+  rascunho: "Este informativo ficará visível na internet, a qualquer pessoa, assim que for publicado.",
+  publicado:
+    "Este informativo já está publicado. Ao confirmar, ele passa a aparecer na página pública, visível na internet a qualquer pessoa, em poucos minutos.",
+  arquivado: "Este informativo ficará visível na internet, a qualquer pessoa, assim que for publicado de novo.",
+};
 
 const BOTAO =
   "inline-flex min-h-12 w-full items-center justify-center rounded-lg px-4 text-base font-semibold focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
 
-export function ConfirmarPublico({ inicial }: { inicial: boolean }) {
+export function ConfirmarPublico({ inicial, situacao }: { inicial: boolean; situacao: SituacaoParaAviso }) {
   const [marcado, setMarcado] = useState(inicial);
   const [pedindo, setPedindo] = useState(false);
   const cancelar = useRef<HTMLButtonElement>(null);
@@ -32,7 +44,7 @@ export function ConfirmarPublico({ inicial }: { inicial: boolean }) {
           className="h-6 w-6"
         />
         <label htmlFor="publico-caixa" className="text-base font-medium text-slate-900">
-          Público (poderá ser visto sem login no futuro)
+          Público (visível na internet, sem login)
         </label>
       </div>
 
@@ -47,8 +59,8 @@ export function ConfirmarPublico({ inicial }: { inicial: boolean }) {
             Marcar este informativo como público?
           </h2>
           <p id="texto-publico" className="text-base text-amber-950">
-            Este informativo ficará visível a qualquer pessoa, sem login, quando a página pública existir. Não inclua dados
-            pessoais (telefones, endereços, nomes de crianças) no título, no texto ou na imagem.
+            {AVISO_POR_SITUACAO[situacao]} Não inclua dados pessoais (telefones, endereços, nomes de crianças) no título,
+            no texto ou na imagem.
           </p>
           <button
             ref={cancelar}

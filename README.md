@@ -101,7 +101,7 @@ O administrador (informativos gerais e de qualquer ministério) e o líder (os d
 criam, editam, publicam, arquivam e excluem **informativos**: título, texto com formatação simples
 (negrito, listas e links), imagem opcional com descrição, **validade** (depois dela o informativo vai
 sozinho para *Arquivados*), **fixado** (no máximo 3 publicados por escopo: o geral e cada ministério) e,
-só no geral e só para o administrador, **público** (apenas registrado: a página pública é futura). O
+só no geral e só para o administrador, **público** (aparece na página pública, abaixo). O
 informativo nasce como rascunho e pode ser visualizado como os leitores o verão. Todo membro com conta
 aprovada lê, em *Informativos*, os gerais e os dos ministérios de que participa; quem sai de um ministério
 deixa de ver os dele na hora. Desativar um ministério arquiva os informativos publicados dele (reativar
@@ -116,6 +116,26 @@ A matriz está em
 Detalhes em [`specs/007-informativos-igreja-ministerios`](specs/007-informativos-igreja-ministerios/spec.md)
 e nas ADRs [0013](docs/decisions/0013-informativos-acesso-por-linha.md) e
 [0014](docs/decisions/0014-informativos-imagem-e-texto.md).
+
+## Página pública de informativos
+
+Qualquer pessoa, **sem login**, lê em **`/informativos-publicos`** os informativos **gerais, publicados, marcados como
+"público" e dentro da validade**: lista (fixados no topo, 10 por vez com "Carregar mais"), informativo completo por
+**link permanente** (`/informativos-publicos/<id>`) e **prévia** (título, trecho e imagem) ao colar o link em aplicativos
+de mensagem. Tudo que não é público (rascunho, de ministério, não marcado, arquivado, vencido, excluído) dá o mesmo
+**404 "Informativo não disponível"**. O administrador usa **"Copiar link público"** em *Gerenciar informativos*. Para
+**retirar**: desmarcar "público", arquivar, deixar vencer ou excluir; a retirada vale na hora na lista e no link e em
+**no máximo 5 minutos** na imagem (único cache, na rede de distribuição). A página **não usa cookies, não rastreia e
+não coleta dados** de quem a visita.
+
+**Acesso mínimo**: o visitante não tem permissão em **nenhuma tabela**; ele só executa 3 funções do banco que devolvem
+as colunas certas (ADR [0015](docs/decisions/0015-informativos-publicos-acesso-por-funcoes.md)). Provado em três
+camadas: pgTAP (`supabase/tests/092` a `096`, com a **fotografia de privilégios** do `anon` no `095`), API real
+(`tests/integration/informativos-publicos-api.test.ts`) e telas (`tests/e2e/informativos-publicos-*`). A matriz está em
+[`specs/008-pagina-publica-informativos/contracts/matriz-acesso-publico.md`](specs/008-pagina-publica-informativos/contracts/matriz-acesso-publico.md).
+
+**Alerta mensal**: como a página pública é aberta a qualquer pessoa, olhe uma vez por mês o **Egress do Supabase** e a
+**banda da Vercel** (planos gratuitos); se passar de ~2,5 GB, veja a "alavanca" na ADR 0015.
 
 ## Tecnologias
 

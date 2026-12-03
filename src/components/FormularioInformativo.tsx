@@ -175,7 +175,13 @@ export function FormularioInformativo(props: Props) {
             </p>
           )}
         </div>
-        {mostraPublico && <ConfirmarPublico key={estado.valores?.publico ?? "p"} inicial={informativo?.publico ?? false} />}
+        {mostraPublico && (
+          <ConfirmarPublico
+            key={estado.valores?.publico ?? "p"}
+            inicial={informativo?.publico ?? false}
+            situacao={modo === "criar" || !informativo ? "novo" : informativo.situacao_efetiva}
+          />
+        )}
       </fieldset>
 
       <div className="flex flex-col gap-3">

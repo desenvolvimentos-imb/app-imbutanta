@@ -3,14 +3,25 @@
 // sem aviso de erro (a imagem é um enfeite da lista; a descrição está na leitura completa).
 import { useState } from "react";
 
-export function MiniaturaInformativo({ id, versao, alt }: { id: string; versao: string | null; alt: string }) {
+/** `base`: o endereço-base da rota de imagem (padrão: a interna, protegida por sessão; a pública passa `/informativos-publicos`). */
+export function MiniaturaInformativo({
+  id,
+  versao,
+  alt,
+  base = "/informativos",
+}: {
+  id: string;
+  versao: string | null;
+  alt: string;
+  base?: string;
+}) {
   const [falhou, setFalhou] = useState(false);
   if (falhou) return null;
   const v = versao ? `&v=${encodeURIComponent(versao)}` : "";
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- imagem protegida por sessão, servida pela rota autenticada
+    // eslint-disable-next-line @next/next/no-img-element -- imagem servida por rota própria (interna ou pública), com cache HTTP
     <img
-      src={`/informativos/${id}/imagem?t=miniatura${v}`}
+      src={`${base}/${id}/imagem?t=miniatura${v}`}
       alt={alt}
       width={96}
       height={96}

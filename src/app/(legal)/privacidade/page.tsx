@@ -46,6 +46,18 @@ export default function PaginaPrivacidade() {
         </li>
       </ul>
 
+      <h2>Página pública de informativos</h2>
+      <p>
+        Alguns informativos gerais são marcados pela administração como <strong>públicos</strong>. Eles
+        ficam visíveis <strong>na internet, a qualquer pessoa, sem login</strong>, na página{" "}
+        <strong>Informativos</strong>, e podem ser compartilhados por link. Quem visita essa página{" "}
+        <strong>não precisa criar conta</strong> e <strong>não coletamos dados de quem a visita</strong>:
+        não pedimos cadastro, não usamos cookies de acompanhamento nem ferramentas de rastreamento, e
+        não guardamos um registro de quem acessou. Por isso, pedimos à administração que{" "}
+        <strong>não inclua dados pessoais</strong> (telefones, endereços, nomes de crianças) em
+        informativos públicos.
+      </p>
+
       <h2>Para que usamos</h2>
       <ul>
         <li>Identificar você e permitir o seu acesso ao app da igreja.</li>
