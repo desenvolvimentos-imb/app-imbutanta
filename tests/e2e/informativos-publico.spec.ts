@@ -24,7 +24,7 @@ test.beforeEach(async () => {
 });
 
 const URL_EDICAO = /\/informativos\/gerenciar\/[0-9a-f-]{36}\?aviso=/;
-const CAIXA = (page: Page) => page.getByLabel("Público (poderá ser visto sem login no futuro)");
+const CAIXA = (page: Page) => page.getByLabel("Público (visível na internet, sem login)");
 
 async function preencher(page: Page, titulo: string) {
   await page.getByLabel("Título", { exact: true }).fill(titulo);
@@ -53,7 +53,7 @@ test("o administrador marca como público só no geral, depois de confirmar o av
   // Cancelar: nada marcado
   await CAIXA(page).click();
   const aviso = page.getByRole("alertdialog");
-  await expect(aviso).toContainText("ficará visível a qualquer pessoa, sem login, quando a página pública existir");
+  await expect(aviso).toContainText("ficará visível na internet, a qualquer pessoa, assim que for publicado");
   await expect(aviso).toContainText("dados pessoais");
   await aviso.getByRole("button", { name: "Cancelar" }).click();
   await expect(aviso).toHaveCount(0);
@@ -98,7 +98,7 @@ test("o líder não vê a opção; o leitor não vê a marcação em informativo
   await entrarCom(page, lx.email);
   await page.goto("/informativos/gerenciar/novo");
   await expect(CAIXA(page)).toHaveCount(0);
-  await expect(page.getByText("Público (poderá")).toHaveCount(0);
+  await expect(page.getByText("Público (visível")).toHaveCount(0);
   await sairDoApp(page);
 
   await entrarCom(page, px.email);

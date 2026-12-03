@@ -14,6 +14,8 @@
 -- Louvor fictício da funcionalidade 005: Pessoa 01 a 14 (louvor01@teste.local ... louvor14@teste.local).
 -- Informativos fictícios da funcionalidade 007 (no fim do arquivo): um geral publicado e fixado, um geral
 -- publicado comum, um do Louvor publicado, um rascunho do Louvor e um arquivado da Recepção.
+-- Informativos fictícios da funcionalidade 008 (no fim do arquivo): públicos (com e sem imagem) e os que a
+-- página pública NÃO deve mostrar (não marcado, rascunho, arquivado e de ministério).
 
 -- O administrador entra pelo mesmo caminho do dono do projeto em produção:
 -- email na lista de iniciais + email confirmado.
@@ -296,3 +298,49 @@ select v.id::uuid,
      E'Obrigado a todos que serviram na recepção no mês passado.',
      'arquivado', false, interval '40 days')
   ) as v (id, ministerio, titulo, texto, situacao, fixado, ha);
+
+-- ===== Informativos PÚBLICOS (specs/008-pagina-publica-informativos) =====
+-- Também FICTÍCIOS. Para ver a página pública (/informativos-publicos) e, ao mesmo tempo, o que ela NÃO mostra:
+--   aparecem: "Culto de Páscoa" (público, fixado, com imagem) e "Mutirão de limpeza" (público, sem imagem);
+--   não aparecem: um geral publicado SEM a marcação "público", um rascunho marcado público, um arquivado marcado
+--   público e um do Louvor (de ministério nunca é público).
+insert into public.informativos (id, ministerio_id, titulo, texto, situacao, fixado, publico, publicado_em, criado_por,
+                                  imagem_alt, imagem_versao)
+select v.id::uuid,
+       (select m.id from public.ministerios m where m.nome = v.ministerio),
+       v.titulo, v.texto, v.situacao::public.situacao_informativo, v.fixado, v.publico,
+       case when v.situacao = 'rascunho' then null else now() - v.ha end,
+       '11111111-1111-1111-1111-111111111101',
+       v.imagem_alt,
+       case when v.imagem_alt is not null then now() - v.ha end
+  from (values
+    ('88888888-8888-8888-8888-888888888811', null,
+     'Culto de Páscoa',
+     E'Você está convidado para o **culto de Páscoa**, no domingo, às 10h.\n\nHaverá música, mensagem e um café especial depois do culto.',
+     'publicado', true, true, interval '3 days', 'Cartaz fictício do culto de Páscoa'),
+    ('88888888-8888-8888-8888-888888888812', null,
+     'Mutirão de limpeza',
+     E'No sábado, às 9h, faremos um mutirão de limpeza do salão. Traga luvas e vontade de ajudar.',
+     'publicado', false, true, interval '6 days', null),
+    ('88888888-8888-8888-8888-888888888813', null,
+     'Aviso só para membros',
+     E'Este aviso é interno: a reunião de membros será na quarta-feira.',
+     'publicado', false, false, interval '4 days', null),
+    ('88888888-8888-8888-8888-888888888814', null,
+     'Retiro de jovens (rascunho)',
+     E'Rascunho marcado como público: só aparece depois de publicado.',
+     'rascunho', false, true, interval '0 days', null),
+    ('88888888-8888-8888-8888-888888888815', null,
+     'Feira de livros do ano passado',
+     E'Foi um sucesso. Obrigado a todos.',
+     'arquivado', false, true, interval '300 days', null),
+    ('88888888-8888-8888-8888-888888888816', 'Louvor',
+     'Ensaio aberto do Louvor',
+     E'De ministério nunca é público, mesmo com a marcação ligada.',
+     'publicado', false, false, interval '2 days', null)
+  ) as v (id, ministerio, titulo, texto, situacao, fixado, publico, ha, imagem_alt);
+
+-- Imagem (JPEG mínimo, fictício) do "Culto de Páscoa".
+insert into public.imagens_informativo (informativo_id, leitura, miniatura)
+values ('88888888-8888-8888-8888-888888888811',
+        '\xffd8ffe000104a46494600010100000100010000ffd9', '\xffd8ffe000104a46494600010100000100010000ffd9');

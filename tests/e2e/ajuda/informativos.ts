@@ -251,3 +251,30 @@ export const QUEM_LE: Record<CodigoDeInformativo, SiglaDoAtor[]> = {
 
 /** Informativos que têm imagem na massa da matriz (§2). */
 export const COM_IMAGEM: CodigoDeInformativo[] = ["G1", "G2", "X1", "X2", "X3", "Y2"];
+
+/**
+ * Cria `n` informativos gerais PÚBLICOS e publicados, de uma vez (para a paginação e o desempenho da página
+ * pública). Títulos "<prefixo> 001", "<prefixo> 002"...; o 001 é o mais recente (publicado há 1 hora), o último o
+ * mais antigo. Metade (os de número ímpar) com imagem. Devolve os ids na ordem de criação.
+ */
+export async function criarInformativosPublicosEmLote(n: number, prefixo: string, opcoes: { texto?: string } = {}): Promise<string[]> {
+  const admin = clienteAdmin();
+  const linhas = Array.from({ length: n }, (_, i) => ({
+    titulo: `${prefixo} ${String(i + 1).padStart(3, "0")}`,
+    texto: opcoes.texto ?? "Conteúdo fictício de teste.",
+    situacao: "publicado",
+    publico: true,
+    publicado_em: new Date(Date.now() - (i + 1) * 3600_000).toISOString(),
+    imagem_alt: i % 2 === 0 ? `Descrição fictícia ${i + 1}` : null,
+    imagem_versao: i % 2 === 0 ? new Date().toISOString() : null,
+  }));
+  const { data, error } = await admin.from("informativos").insert(linhas).select("id, titulo, imagem_alt");
+  if (error) throw error;
+  const jpeg = JPEG_PARA_BYTEA;
+  const comImagem = (data ?? []).filter((l) => l.imagem_alt).map((l) => ({ informativo_id: l.id, leitura: jpeg, miniatura: jpeg }));
+  if (comImagem.length > 0) {
+    const { error: erroImagens } = await admin.from("imagens_informativo").insert(comImagem);
+    if (erroImagens) throw erroImagens;
+  }
+  return (data ?? []).sort((a, b) => (a.titulo as string).localeCompare(b.titulo as string)).map((l) => l.id as string);
+}

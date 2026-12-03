@@ -296,7 +296,7 @@ test("telas de informativos (leitura e gestão), em celular e em computador", as
   await entrarCom(page, "admin@teste.local");
   await page.goto("/informativos/gerenciar/novo");
   await page.getByLabel("Para quem é").selectOption("geral");
-  await page.getByLabel("Público (poderá ser visto sem login no futuro)").click();
+  await page.getByLabel("Público (visível na internet, sem login)").click();
   await expect(page.getByRole("alertdialog")).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancelar" })).toBeFocused();
   await verificar(page, "diálogo de público");

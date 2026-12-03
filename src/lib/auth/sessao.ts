@@ -51,3 +51,16 @@ export async function redirecionarSeLogado(): Promise<void> {
   const perfil = await obterSessao();
   if (perfil) redirect(rotaDaSituacao(perfil.situacao));
 }
+
+/**
+ * Só responde "há alguém logado?". Usada pela página pública de informativos para escolher entre "Entrar" e
+ * "Ir para o app". Não reaproveita `obterSessao` de propósito: aquela faz três consultas (usuário, perfil e
+ * liderança) e aqui só se precisa de um sim ou não. Sem cookie de login, não há chamada de rede nenhuma.
+ */
+export async function estaLogado(): Promise<boolean> {
+  const supabase = await criarClienteServidor();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return user !== null;
+}

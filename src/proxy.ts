@@ -3,6 +3,7 @@
 // ver são os layouts de cada grupo de rotas e, de verdade, o banco (RLS).
 import { NextResponse, type NextRequest } from "next/server";
 import { renovarSessao } from "@/lib/supabase/proxy";
+import { ehRotaPublicaDeInformativos } from "@/lib/informativos/url-publica";
 
 // Rotas acessíveis sem login (RF-024). As telas de situação exigem login, mas não aprovação.
 // "/privacidade" e "/termos" são páginas legais abertas a todos (exigidas pelo Google e pela LGPD).
@@ -14,14 +15,21 @@ const ROTAS_PUBLICAS = [
   "/privacidade",
   "/termos",
   "/auth",
+  "/informativos-publicos",
 ];
 
 const ehPublica = (caminho: string) =>
   ROTAS_PUBLICAS.some((r) => caminho === r || caminho.startsWith(`${r}/`));
 
 export async function proxy(request: NextRequest) {
-  const { resposta, usuario } = await renovarSessao(request);
   const { pathname, search } = request.nextUrl;
+
+  // Página pública de informativos (feature 008): não exige login e NÃO renova a sessão. Quem está logado a
+  // vê como visitante (as páginas usam um cliente sem cookies), então ler o login seria uma ida ao serviço
+  // de autenticação à toa; e renovar a sessão pode gravar `Set-Cookie`, o que impediria o cache da imagem.
+  if (ehRotaPublicaDeInformativos(pathname)) return NextResponse.next();
+
+  const { resposta, usuario } = await renovarSessao(request);
 
   if (!usuario && !ehPublica(pathname)) {
     const destino = request.nextUrl.clone();

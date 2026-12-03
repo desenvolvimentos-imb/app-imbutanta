@@ -47,6 +47,11 @@ export default async function PaginaEntrar({ searchParams }: PageProps<"/entrar"
           Criar conta
         </Link>
       </p>
+      <p className="text-center">
+        <Link href="/informativos-publicos" className="font-semibold text-blue-900 underline">
+          Ver informativos públicos
+        </Link>
+      </p>
     </>
   );
 }
