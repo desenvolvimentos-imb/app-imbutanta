@@ -134,12 +134,12 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 
 **Teste Independente**: com o relatório pronto, `git log` mostra **só** relatório, medições e instrumentos; depois do portão, só as correções aprovadas aparecem.
 
-- [ ] T038 [US2] **⛔ PORTÃO.** Apresentar ao mantenedor o resumo do relatório e a tabela de decisões, e pedir a decisão de cada achado ("aprovo todas as propostas", ou lista de trocas por ID, [contracts/relatorio.md](contracts/relatorio.md) item 3). **Nenhuma tarefa das Fases 5 a 7 começa antes da resposta**
-- [ ] T039 [US2] Gravar, em `docs/auditoria/relatorio.md` (seção 5), a **decisão final e a data** de cada achado; manter, para `adiar` e `não corrigir`, o **motivo** e a **condição de revisão**. Sem a coluna preenchida, a Fase B não começa (RF-013)
-- [ ] T040 [US2] Se o mantenedor trocar alguma decisão, atualizar a ficha do achado e a seção 8 (limites), e registrar a troca com a data
-- [ ] T041 [US2] Conferir que o histórico até aqui contém **só** relatório, medições e instrumentos (`git log --stat develop..HEAD`): nenhuma correção veio antes da aprovação
-- [ ] T042 [US2] **Escolher a ordem dos passos**: aceleradores do CI primeiro, depois banco e telas, depois código, por último documentos; declarar `depende-de: <ID>` onde houver dependência, e tratar como **um** passo o que não puder ser separado ([contracts/protecoes-inalteraveis.md](contracts/protecoes-inalteraveis.md) item 3)
-- [ ] T043 [US2] **Expandir este `tasks.md`**: para cada achado `corrigir agora` aprovado, escrever **uma tarefa de passo** (IDs T100 a T199) na seção "Passos aprovados" da fase da sua história (DES e BD na Fase 5, CI na Fase 6, COD na Fase 7, CTX na Fase 8), neste modelo e **mais nada**:
+- [X] T038 [US2] **⛔ PORTÃO.** Apresentar ao mantenedor o resumo do relatório e a tabela de decisões, e pedir a decisão de cada achado ("aprovo todas as propostas", ou lista de trocas por ID, [contracts/relatorio.md](contracts/relatorio.md) item 3). **Nenhuma tarefa das Fases 5 a 7 começa antes da resposta**
+- [X] T039 [US2] Gravar, em `docs/auditoria/relatorio.md` (seção 5), a **decisão final e a data** de cada achado; manter, para `adiar` e `não corrigir`, o **motivo** e a **condição de revisão**. Sem a coluna preenchida, a Fase B não começa (RF-013)
+- [X] T040 [US2] Se o mantenedor trocar alguma decisão, atualizar a ficha do achado e a seção 8 (limites), e registrar a troca com a data
+- [X] T041 [US2] Conferir que o histórico até aqui contém **só** relatório, medições e instrumentos (`git log --stat develop..HEAD`): nenhuma correção veio antes da aprovação
+- [X] T042 [US2] **Escolher a ordem dos passos**: aceleradores do CI primeiro, depois banco e telas, depois código, por último documentos; declarar `depende-de: <ID>` onde houver dependência, e tratar como **um** passo o que não puder ser separado ([contracts/protecoes-inalteraveis.md](contracts/protecoes-inalteraveis.md) item 3)
+- [X] T043 [US2] **Expandir este `tasks.md`**: para cada achado `corrigir agora` aprovado, escrever **uma tarefa de passo** (IDs T100 a T199) na seção "Passos aprovados" da fase da sua história (DES e BD na Fase 5, CI na Fase 6, COD na Fase 7, CTX na Fase 8), neste modelo e **mais nada**:
 
   `- [ ] T1nn [USn] Passo <ID> — <título>: <mudança> em <arquivos>. Verificar: <conjunto do contrato, item 2>. Medir: <id de medição>. Commit: tipo(<ID>): <descrição em pt-BR>. Registrar na seção 6 do relatório.`
 
@@ -159,7 +159,10 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 
 ### Passos aprovados (preenchidos em T043)
 
-*(vazio até o portão)*
+**Portão de 2026-12-03**: aprovados DES-01, DES-03, CI-01, COD-01 e CTX-01 (os demais ficam como no relatório). **Ordem** (T042): CI-01, DES-01, DES-03, COD-01, CTX-01.
+
+- [ ] T101 [US3] Passo DES-01 — perfil e liderança em paralelo: em `src/lib/auth/sessao.ts` (`obterSessao`), pedir `perfis` e `ministerios_que_lidero` ao mesmo tempo e só usar a liderança se a conta estiver aprovada. Verificar: `lint` + `typecheck` + unitários, ponta a ponta completo, caracterização igual, pgTAP e integração inteiros (a consulta chama função do banco). Medir: `tela.*.quente.chamadas.sequenciais` (−1 em toda tela logada). Commit: `perf(DES-01): perfil e liderança em paralelo na sessão`. Registrar na seção 6 do relatório.
+- [ ] T102 [US3] Passo DES-03 — consultas independentes em fila: em `src/app/(app)/ministerios/[id]/louvor/page.tsx` pedir juntas as consultas que só dependem do id da URL; em `src/app/(app)/inicio/page.tsx` pedir a lista de informativos junto das contagens. Mesma decisão `notFound()` e mesmo `try/catch` de `ErroDadosLouvor`. Verificar: `lint` + `typecheck` + unitários, ponta a ponta completo, caracterização igual. Medir: `tela.louvor.quente.chamadas.sequenciais` (9 → 5) e `tela.inicio.quente.chamadas.sequenciais` (6 → 5). Commit: `perf(DES-03): consultas independentes em paralelo (Louvor e início)`. Registrar na seção 6 do relatório.
 
 ### Candidatos (hipóteses do plano; **não são tarefas** até serem aprovados)
 
@@ -189,7 +192,7 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 
 ### Passos aprovados (preenchidos em T043)
 
-*(vazio até o portão)*
+- [ ] T100 [US4] Passo CI-01 — ponta a ponta sobre o build de produção: em `.github/workflows/ci.yml` acrescentar a etapa de build depois de preparar as variáveis do app, e em `playwright.config.ts` fazer o servidor de testes ser `npm run start` quando `CI` estiver definido (local continua `npm run dev`). Verificar: ponta a ponta completo local com `CI=true`, e o CI do PR em **duas execuções** seguidas. Medir: `ci.etapa.e2e` e `ci.total` (histórico do CI depois do merge). Commit: `ci(CI-01): ponta a ponta sobre o build de produção`. Registrar na seção 6 do relatório.
 
 ### Candidatos (hipóteses do plano; **não são tarefas** até serem aprovados)
 
@@ -219,7 +222,7 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 
 ### Passos aprovados (preenchidos em T043)
 
-*(vazio até o portão)*
+- [ ] T103 [US5] Passo COD-01 — código sem uso comprovado: remover `src/lib/supabase/client.ts`, `minhasAptidoes` (`src/lib/escalas/consultas.ts`) e `listarRegras` (`src/lib/louvor/dados.ts`) e o tipo que só eles usarem. As funções do banco ficam. Verificar: nenhuma referência por busca de texto, `lint` + `typecheck` + `next build` + unitários, ponta a ponta completo. Medir: `codigo.total.linhas`. Commit: `refactor(COD-01): remove código sem uso`. Registrar na seção 6 do relatório.
 
 ### Candidatos (hipóteses; **não são tarefas** até serem aprovados)
 
@@ -250,7 +253,7 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 
 ### Passos aprovados (preenchidos em T043)
 
-*(vazio até o portão)*
+- [ ] T104 [US6] Passo CTX-01 — guia de estrutura: cumprido por T049 a T052 (guia, `AGENTS.md`, `README.md`, `CONTRIBUTING.md`) e T065 (ADR 0016). Medir: `contexto.tarefa.*.depois.*` (T055). Commit: `docs(CTX-01): guia de estrutura do projeto`. Registrar na seção 6 do relatório.
 
 - [ ] T054 [US6] Teste das **cinco tarefas típicas** (CS-011): usando **só** o guia (por exemplo, um assistente sem contexto prévio), localizar onde mexer e quais documentos ler em cada uma; anotar acertos e erros; corrigir o guia onde errar
 - [ ] T055 [US6] Rodar `medir-tamanho.ts` para o peso de contexto **depois** (`contexto.tarefa.*.depois`) e conferir a queda de ≥ 30% por área, ou registrar a justificativa para o mantenedor aprovar (CS-010)

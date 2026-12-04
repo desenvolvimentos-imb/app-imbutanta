@@ -1,8 +1,8 @@
 # Relatório de auditoria: 2026-12-03
 
-Funcionalidade 009 (auditoria e otimização). **Fase A: somente leitura.** Nada em `src/`, `supabase/`, `.github/`
-nem em `playwright.config.ts` foi alterado. Nenhuma correção foi feita: todas as decisões abaixo são **propostas**,
-e a coluna "Decisão final" da seção 5 está vazia até o mantenedor decidir.
+Funcionalidade 009 (auditoria e otimização). **A Fase A (seções 1 a 5) foi somente leitura**: as medições e as fichas
+foram feitas antes de qualquer alteração em `src/`, `supabase/`, `.github/` ou `playwright.config.ts`. As decisões abaixo eram **propostas**,
+e a coluna "Decisão final" da seção 5 foi preenchida no portão de 2026-12-03.
 
 Os números das tabelas são **gerados** de [`medicoes/linha-de-base.json`](medicoes/linha-de-base.json)
 (`npx tsx scripts/auditoria/tabelas-do-relatorio.ts`); os demais citam o `id` da medição. Só dados fictícios
@@ -359,7 +359,7 @@ repositório.
   respostas). Perto: `obterSessao` e os testes de acesso/papéis (ponta a ponta de login e permissões, pgTAP de liderança)
 - **Proposta**: pedir perfil e liderança ao mesmo tempo e só descartar a liderança se a conta não estiver aprovada
 - **Decisão proposta**: corrigir agora — ganho em toda tela logada, sem mudar regra
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: corrigir agora (aprovada pelo mantenedor no chat) (2026-12-03)
 
 ### DES-02 — O login é verificado de novo na rotina de sessão, logo depois do `proxy` já ter verificado
 
@@ -375,7 +375,7 @@ repositório.
 - **Proposta**: depois de confirmar o tipo de chave no painel do Supabase de cada ambiente, ler a identidade do token já
   verificado pelo `proxy`, mantendo o `proxy` como único ponto que consulta o serviço de autenticação
 - **Decisão proposta**: adiar — depende de configuração fora do repositório. **Condição de revisão**: confirmar chaves assimétricas nos dois projetos
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: adiar (como proposto) (2026-12-03)
 
 ### DES-03 — Telas com várias consultas próprias independentes as fazem em fila (Louvor e início)
 
@@ -391,7 +391,7 @@ repositório.
   um id inválido, as outras consultas rodam à toa
 - **Proposta**: pedir as consultas independentes juntas e decidir depois, mantendo o mesmo resultado na tela
 - **Decisão proposta**: corrigir agora
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: corrigir agora (aprovada pelo mantenedor no chat) (2026-12-03)
 
 ### DES-04 — Chamadas repetidas que rodam ao lado de outras (escalas do ministério e informativos)
 
@@ -404,7 +404,7 @@ repositório.
 - **Risco**: baixo, mas toca o filtro de informativos (regra de leitura por ministério)
 - **Proposta**: reaproveitar o dado já lido
 - **Decisão proposta**: não corrigir — sem ganho de tempo. **Condição de revisão**: se o plano passar a limitar chamadas por mês
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: não corrigir (como proposto) (2026-12-03)
 
 ### DES-05 — Função em Washington, banco no Oregon, pessoas no Brasil
 
@@ -419,7 +419,7 @@ repositório.
 - **Risco**: alto se aplicado sem medir (piora as telas mais usadas)
 - **Proposta**: nada no código; a decisão e as opções estão na seção 8
 - **Decisão proposta**: não corrigir no código (vai para a seção 8). **Condição de revisão**: antes de qualquer redeploy com outra região
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: não corrigir (como proposto) (2026-12-03)
 
 ### DES-06 — O JavaScript compartilhado é 93% do primeiro carregamento de cada tela
 
@@ -431,7 +431,7 @@ repositório.
 - **Risco**: baixo (nada a mudar)
 - **Proposta**: nenhuma
 - **Decisão proposta**: não corrigir — é o custo do framework, sem alavanca no repositório
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: não corrigir (como proposto) (2026-12-03)
 
 ### DES-07 — `zod` entra no navegador nas telas de formulário
 
@@ -443,7 +443,7 @@ repositório.
 - **Risco**: médio: a validação de formulários é regra de negócio; trocar a biblioteca exigiria reescrever esquemas e testes
 - **Proposta**: nenhuma agora
 - **Decisão proposta**: não corrigir — "dependência pesada só é trocada quando o ganho medido justifica": 0,18 s em poucas telas de poucas pessoas não justifica. **Condição de revisão**: se a leitura dos formulários virar tela de uso diário
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: não corrigir (como proposto) (2026-12-03)
 
 ### DES-08 — Telas de administração mostram tudo de uma vez
 
@@ -455,7 +455,7 @@ repositório.
 - **Risco**: alto: paginar ou esconder linhas **muda a tela** (fluxo de uso), proibido nesta funcionalidade
 - **Proposta**: nenhuma
 - **Decisão proposta**: não corrigir. **Condição de revisão**: quando o número de contas passar de ~1.000 ou alguma delas ficar lenta
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: não corrigir (como proposto) (2026-12-03)
 
 ### DES-09 — A primeira visita depois de inatividade espera ≈ 2 s a mais
 
@@ -468,7 +468,7 @@ repositório.
 - **Risco**: baixo (nada a mudar no código)
 - **Proposta**: nada no código; opções e decisão na seção 8.2
 - **Decisão proposta**: não corrigir no código (vai para a seção 8). **Condição de revisão**: o mantenedor querer investigar o que a função carrega ao partir
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: não corrigir (como proposto) (2026-12-03)
 
 ### Banco de dados
 
@@ -485,7 +485,7 @@ repositório.
   nova migração em produção e a bateria completa de testes de acesso
 - **Proposta**: nenhuma agora
 - **Decisão proposta**: adiar — o ganho de tempo é desprezível e a regra de acesso não pode ser enfraquecida para ganhá-lo. **Condição de revisão**: `informativos.lista` passar de 50 ms ou a tabela passar de ~1.000 linhas
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: adiar (como proposto) (2026-12-03)
 
 ### BD-02 — 29 chaves estrangeiras sem índice
 
@@ -497,7 +497,7 @@ repositório.
 - **Risco**: médio: migração nova em produção (aprovação manual mantida); índice não muda regra
 - **Proposta**: nenhuma agora
 - **Decisão proposta**: adiar — sem ganho medido. **Condição de revisão**: `participacoes_ministerio` ou `escalas` passarem de ~10× o volume atual, ou uma consulta de tela passar de 50 ms
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: adiar (como proposto) (2026-12-03)
 
 ### Código
 
@@ -514,7 +514,7 @@ repositório.
 - **Risco**: baixo: sem referência, a checagem de tipos e os testes provam
 - **Proposta**: remover os três itens
 - **Decisão proposta**: corrigir agora
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: corrigir agora (aprovada pelo mantenedor no chat) (2026-12-03)
 
 ### COD-02 — O auxiliar `chamar` existe em 4 arquivos
 
@@ -526,7 +526,7 @@ repositório.
 - **Risco**: baixo
 - **Proposta**: unificar passando erro e prefixo como parâmetros
 - **Decisão proposta**: não corrigir — a unificação troca 4 trechos curtos por um auxiliar com parâmetros: não deixa o código mais simples, e esse é o critério. **Condição de revisão**: um quinto uso igual
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: não corrigir (como proposto) (2026-12-03)
 
 ### COD-03 — Arquivos grandes
 
@@ -540,7 +540,7 @@ repositório.
 - **Risco**: médio: o motor tem testes de propriedade e de equivalência
 - **Proposta**: nenhuma
 - **Decisão proposta**: não corrigir — arquivos coesos; dividir só quando reduz a leitura. **Condição de revisão**: o arquivo passar de ~1.000 linhas ou ganhar uma segunda responsabilidade
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: não corrigir (como proposto) (2026-12-03)
 
 Sem achado em **dependências**: 6 de produção e 13 de desenvolvimento, **nenhuma sem uso** (`knip`) e só o `zod` é
 "pesado" no navegador (DES-07).
@@ -563,7 +563,7 @@ Sem achado em **dependências**: 6 de produção e 13 de desenvolvimento, **nenh
 - **Proposta**: em CI, o servidor de testes passa a ser `npm run build && npm run start` (em vez de `npm run dev`), com o
   tempo limite do servidor aumentado para caber o build
 - **Decisão proposta**: corrigir agora — maior ganho de todo o relatório
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: corrigir agora (aprovada pelo mantenedor no chat) (2026-12-03)
 
 ### CI-02 — Cada alteração é verificada duas vezes (PR e `push`)
 
@@ -575,7 +575,7 @@ Sem achado em **dependências**: 6 de produção e 13 de desenvolvimento, **nenh
 - **Risco**: médio: mexe na proteção da branch (a verificação depois do merge também protege `main` e `develop`)
 - **Proposta**: nenhuma
 - **Decisão proposta**: não corrigir — sem ganho de tempo e o limite de minutos não se aplica. **Condição de revisão**: o repositório deixar de ser público
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: não corrigir (como proposto) (2026-12-03)
 
 ### CI-03 — Etapas de preparação: sem ganho seguro
 
@@ -587,7 +587,7 @@ Sem achado em **dependências**: 6 de produção e 13 de desenvolvimento, **nenh
 - **Risco**: baixo (cache) / médio (imagens do Supabase, onde ocorreram as falhas de ambiente)
 - **Proposta**: nenhuma
 - **Decisão proposta**: não corrigir — ganho pequeno frente ao risco de reintroduzir as falhas de `supabase start`
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: não corrigir (como proposto) (2026-12-03)
 
 ### CI-04 — Dividir o ponta a ponta em jobs paralelos
 
@@ -598,7 +598,7 @@ Sem achado em **dependências**: 6 de produção e 13 de desenvolvimento, **nenh
 - **Risco**: alto: cada job precisaria do **próprio** Supabase local e os testes assumem banco único
 - **Proposta**: nenhuma agora
 - **Decisão proposta**: adiar. **Condição de revisão**: depois de CI-01, se o ponta a ponta continuar sendo mais da metade do tempo
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: adiar (como proposto) (2026-12-03)
 
 ### CI-05 — Falhas intermitentes
 
@@ -611,7 +611,7 @@ Sem achado em **dependências**: 6 de produção e 13 de desenvolvimento, **nenh
 - **Risco**: baixo
 - **Proposta**: nenhuma no código (as causas são do registro de imagens e da rede, ver comentário em `ci.yml:38-40`)
 - **Decisão proposta**: não corrigir. **Condição de revisão**: a taxa passar de 20% ou aparecer falha "do teste"
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: não corrigir (como proposto) (2026-12-03)
 
 ### Contexto do projeto
 
@@ -628,7 +628,7 @@ Sem achado em **dependências**: 6 de produção e 13 de desenvolvimento, **nenh
   documentos ler por tipo de tarefa, e que `specs/NNN` são histórico), apontá-lo de `AGENTS.md` e `README`, e registrar
   a ADR 0016
 - **Decisão proposta**: corrigir agora
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: corrigir agora (aprovada pelo mantenedor no chat) (2026-12-03)
 
 ### CTX-02 — Texto repetido entre especificações
 
@@ -641,35 +641,35 @@ Sem achado em **dependências**: 6 de produção e 13 de desenvolvimento, **nenh
 - **Risco**: baixo, mas apaga estrutura que o Spec Kit espera encontrar
 - **Proposta**: não consolidar texto histórico; o ganho de leitura vem do guia (CTX-01), que diz para ler só a funcionalidade em curso
 - **Decisão proposta**: não corrigir — 1,6% não justifica editar o histórico
-- **Decisão final**: _(preencher no portão)_
+- **Decisão final**: não corrigir (como proposto) (2026-12-03)
 
 ## 5. Tabela de decisões
 
-A coluna "Decisão final" fica **vazia** até o portão: sem ela, a Fase B não começa.
+**Portão (2026-12-03).** O mantenedor respondeu no chat: "implemente as melhorias que forem pertinentes e você sugere". Foram aprovadas as propostas **corrigir agora** (DES-01, DES-03, COD-01, CI-01, CTX-01); as demais ficam como propostas (adiar ou não corrigir), sem troca de decisão. DES-02 volta à pauta se o mantenedor confirmar chaves assimétricas no Supabase (seção 8.3).
 
 | ID | Área | Resumo | Impacto | Risco | Proposta | Decisão final | Data |
 |----|------|--------|---------|-------|----------|---------------|------|
-| DES-01 | desempenho | perfil e liderança em paralelo | −1 em fila em toda tela logada (≈ −0,25 a −0,29 s) | baixo | corrigir agora | | |
-| DES-02 | desempenho | login verificado duas vezes | −1 em fila em toda tela logada | médio | adiar (confirmar tipo de chave) | | |
-| DES-03 | desempenho | consultas independentes em fila (Louvor, início) | Louvor −4 (≈ −1,0 a −1,2 s); início −1 | baixo | corrigir agora | | |
-| DES-04 | desempenho | chamadas repetidas ao lado de outras | −1 chamada, 0 em fila | baixo | não corrigir | | |
-| DES-05 | desempenho | região: função × banco × pessoas | não medido; pode piorar | alto | não corrigir no código (seção 8) | | |
-| DES-06 | desempenho | JS compartilhado = piso do framework | nenhum | baixo | não corrigir | | |
-| DES-07 | desempenho | `zod` nos formulários | −35 KB, ≈ −0,18 s em poucas telas | médio | não corrigir | | |
-| DES-08 | desempenho | telas de administração mostram tudo | não medido | alto | não corrigir | | |
-| DES-09 | desempenho | início a frio da função (plano gratuito) | +1,6 a +1,9 s na 1ª visita após ≥ 16 min | baixo | não corrigir no código (seção 8) | | |
-| BD-01 | banco | função por linha nas políticas | 0 a −7 ms | alto | adiar | | |
-| BD-02 | banco | 29 chaves sem índice | ≈ 0 ms | médio | adiar | | |
-| COD-01 | código | 3 itens sem uso | −3 itens, ≈ −25 linhas | baixo | corrigir agora | | |
-| COD-02 | código | `chamar` em 4 arquivos | ≈ −30 linhas | baixo | não corrigir | | |
-| COD-03 | código | arquivos grandes | nenhum | médio | não corrigir | | |
-| CI-01 | verificações | ponta a ponta sobre o build | ≈ −250 s líquidos (−51% do ponta a ponta antes do build) | médio | corrigir agora | | |
-| CI-02 | verificações | execução dupla (PR e push) | 0 s; minutos gratuitos | médio | não corrigir | | |
-| CI-03 | verificações | preparação (Supabase, navegador) | ≤ −15 s | médio | não corrigir | | |
-| CI-04 | verificações | ponta a ponta em jobs paralelos | não medido | alto | adiar | | |
-| CI-05 | verificações | falhas intermitentes | 12% das execuções | baixo | não corrigir | | |
-| CTX-01 | contexto | guia `docs/estrutura.md` e ADR 0016 | meta: guia + arquivos indicados | baixo | corrigir agora | | |
-| CTX-02 | contexto | texto repetido entre especificações | −257 linhas (1,6%) | baixo | não corrigir | | |
+| DES-01 | desempenho | perfil e liderança em paralelo | −1 em fila em toda tela logada (≈ −0,25 a −0,29 s) | baixo | corrigir agora | corrigir agora | 2026-12-03 |
+| DES-02 | desempenho | login verificado duas vezes | −1 em fila em toda tela logada | médio | adiar (confirmar tipo de chave) | adiar | 2026-12-03 |
+| DES-03 | desempenho | consultas independentes em fila (Louvor, início) | Louvor −4 (≈ −1,0 a −1,2 s); início −1 | baixo | corrigir agora | corrigir agora | 2026-12-03 |
+| DES-04 | desempenho | chamadas repetidas ao lado de outras | −1 chamada, 0 em fila | baixo | não corrigir | não corrigir | 2026-12-03 |
+| DES-05 | desempenho | região: função × banco × pessoas | não medido; pode piorar | alto | não corrigir no código (seção 8) | não corrigir | 2026-12-03 |
+| DES-06 | desempenho | JS compartilhado = piso do framework | nenhum | baixo | não corrigir | não corrigir | 2026-12-03 |
+| DES-07 | desempenho | `zod` nos formulários | −35 KB, ≈ −0,18 s em poucas telas | médio | não corrigir | não corrigir | 2026-12-03 |
+| DES-08 | desempenho | telas de administração mostram tudo | não medido | alto | não corrigir | não corrigir | 2026-12-03 |
+| DES-09 | desempenho | início a frio da função (plano gratuito) | +1,6 a +1,9 s na 1ª visita após ≥ 16 min | baixo | não corrigir no código (seção 8) | não corrigir | 2026-12-03 |
+| BD-01 | banco | função por linha nas políticas | 0 a −7 ms | alto | adiar | adiar | 2026-12-03 |
+| BD-02 | banco | 29 chaves sem índice | ≈ 0 ms | médio | adiar | adiar | 2026-12-03 |
+| COD-01 | código | 3 itens sem uso | −3 itens, ≈ −25 linhas | baixo | corrigir agora | corrigir agora | 2026-12-03 |
+| COD-02 | código | `chamar` em 4 arquivos | ≈ −30 linhas | baixo | não corrigir | não corrigir | 2026-12-03 |
+| COD-03 | código | arquivos grandes | nenhum | médio | não corrigir | não corrigir | 2026-12-03 |
+| CI-01 | verificações | ponta a ponta sobre o build | ≈ −250 s líquidos (−51% do ponta a ponta antes do build) | médio | corrigir agora | corrigir agora | 2026-12-03 |
+| CI-02 | verificações | execução dupla (PR e push) | 0 s; minutos gratuitos | médio | não corrigir | não corrigir | 2026-12-03 |
+| CI-03 | verificações | preparação (Supabase, navegador) | ≤ −15 s | médio | não corrigir | não corrigir | 2026-12-03 |
+| CI-04 | verificações | ponta a ponta em jobs paralelos | não medido | alto | adiar | adiar | 2026-12-03 |
+| CI-05 | verificações | falhas intermitentes | 12% das execuções | baixo | não corrigir | não corrigir | 2026-12-03 |
+| CTX-01 | contexto | guia `docs/estrutura.md` e ADR 0016 | meta: guia + arquivos indicados | baixo | corrigir agora | corrigir agora | 2026-12-03 |
+| CTX-02 | contexto | texto repetido entre especificações | −257 linhas (1,6%) | baixo | não corrigir | não corrigir | 2026-12-03 |
 
 Resumo das propostas: **corrigir agora: 5** (DES-01, DES-03, COD-01, CI-01, CTX-01); **adiar: 4** (DES-02, BD-01, BD-02,
 CI-04); **não corrigir: 12**.
