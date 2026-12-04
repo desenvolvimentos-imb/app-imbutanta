@@ -4,14 +4,23 @@
 // O texto é um SUBCONJUNTO de Markdown guardado como o autor escreveu (já limpo) e desenhado como
 // elementos React a partir da árvore devolvida aqui. Nunca vira HTML: nada deste arquivo produz
 // marcas, então não há o que escapar e nada executável chega à tela (RF-009, CS-004).
+//
+// Os ESTUDOS (specs/010-estudos-texto-video-fotos/contracts/formato-texto.md) usam o mesmo formato mais duas
+// formatações, título (`## `) e itálico (`*x*`), ligadas por opção. Desligadas por padrão: informativos e
+// página pública continuam exatamente como estavam (há um teste de caracterização que prova isso).
+
+/** Formatações extras, desligadas por padrão. Só os estudos as ligam. */
+export type OpcoesTexto = { titulos?: boolean; italico?: boolean };
 
 export type Inline =
   | { tipo: "texto"; texto: string }
   | { tipo: "negrito"; filhos: Inline[] }
+  | { tipo: "italico"; filhos: Inline[] }
   | { tipo: "link"; href: string; filhos: Inline[] }
   | { tipo: "quebra" };
 
 export type Bloco =
+  | { tipo: "titulo"; filhos: Inline[] }
   | { tipo: "paragrafo"; filhos: Inline[] }
   | { tipo: "lista"; ordenada: boolean; itens: Inline[][] };
 
@@ -25,12 +34,13 @@ const ESQUEMAS_PERIGOSOS = "(?:javascript|data|vbscript|file)";
  * O texto tem algo para LER além das marcas de formatação? "**  **", "-", uma lista sem itens ou um link sem
  * texto (`[](https://...)`) valem como vazio (RF-008). Espelha `texto_informativo_valido` no banco.
  */
-export function temTextoVisivel(texto: string): boolean {
-  const semMarcas = texto
+export function temTextoVisivel(texto: string, opcoes: OpcoesTexto = {}): boolean {
+  let semMarcas = texto
     .replace(/\]\([^)]*\)/g, "") // o endereço de um link não é texto de quem lê
-    .replace(/(^|\n)[ ]*(?:-|\d+\.)(?=[ \n]|$)/g, "$1") // marcador de lista sem item
-    .replace(/[*[\]\s]/g, "");
-  return semMarcas.length > 0;
+    .replace(/(^|\n)[ ]*(?:-|\d+\.)(?=[ \n]|$)/g, "$1"); // marcador de lista sem item
+  // Título vazio ("## " sem texto): só nos estudos. Espelha `texto_estudo_valido` no banco.
+  if (opcoes.titulos) semMarcas = semMarcas.replace(/(^|\n)##[ ]*(?=\n|$)/g, "$1");
+  return semMarcas.replace(/[*[\]\s]/g, "").length > 0;
 }
 
 /**
@@ -83,9 +93,16 @@ function hrefSeguro(href: string): string | null {
   }
 }
 
-// negrito | [texto](endereço) | endereço solto
-const PADRAO_INLINE =
-  /\*\*(.+?)\*\*|\[([^[\]]*)\]\(((?:[^()\s]|\([^()\s]*\))*)\)|(https?:\/\/[^\s<>]+)/g;
+// negrito | itálico | [texto](endereço) | endereço solto. O itálico é `*texto*` com letra colada nos dois
+// asteriscos, na mesma linha (`2 * 3` e `a*b` ficam como texto); dentro dele cabe negrito. As duas
+// alternativas de itálico têm o MESMO número de grupos, então a numeração não muda com a opção; a inativa
+// (`(?!)`) nunca casa e deixa o comportamento antigo intacto.
+const ITALICO_ATIVO = String.raw`\*(?!\s)((?:[^*\n]|\*\*[^*\n]+\*\*)+?)(?<!\s)\*`;
+const ITALICO_INATIVO = "(?!)()";
+const RESTO_DO_PADRAO =
+  String.raw`\[([^[\]]*)\]\(((?:[^()\s]|\([^()\s]*\))*)\)|(https?:\/\/[^\s<>]+)`;
+const padraoInline = (italico: boolean) =>
+  String.raw`\*\*(.+?)\*\*|${italico ? ITALICO_ATIVO : ITALICO_INATIVO}|${RESTO_DO_PADRAO}`;
 
 function juntarTexto(nos: Inline[]): Inline[] {
   const saida: Inline[] = [];
@@ -97,22 +114,30 @@ function juntarTexto(nos: Inline[]): Inline[] {
   return saida;
 }
 
-function interpretarInline(texto: string, permitirNegrito = true, permitirLink = true): Inline[] {
+function interpretarInline(
+  texto: string,
+  opcoes: OpcoesTexto,
+  permitirNegrito = true,
+  permitirItalico = true,
+  permitirLink = true,
+): Inline[] {
   const nos: Inline[] = [];
   let posicao = 0;
-  const padrao = new RegExp(PADRAO_INLINE.source, "g");
+  const padrao = new RegExp(padraoInline(Boolean(opcoes.italico)), "g");
   let achado: RegExpExecArray | null;
 
   while ((achado = padrao.exec(texto)) !== null) {
-    const [inteiro, negrito, textoLink, destino, solto] = achado;
+    const [inteiro, negrito, italico, textoLink, destino, solto] = achado;
     let no: Inline[] | null = null;
     let consumido = inteiro;
 
     if (negrito !== undefined && permitirNegrito) {
-      no = [{ tipo: "negrito", filhos: interpretarInline(negrito, false, permitirLink) }];
+      no = [{ tipo: "negrito", filhos: interpretarInline(negrito, opcoes, false, permitirItalico, permitirLink) }];
+    } else if (italico !== undefined && permitirItalico) {
+      no = [{ tipo: "italico", filhos: interpretarInline(italico, opcoes, permitirNegrito, false, permitirLink) }];
     } else if (textoLink !== undefined && permitirLink) {
       const href = hrefSeguro(destino);
-      const filhos = interpretarInline(textoLink, permitirNegrito, false);
+      const filhos = interpretarInline(textoLink, opcoes, permitirNegrito, permitirItalico, false);
       // Endereço não permitido: sobra só o texto do link, sem link (contrato, "Endereços permitidos").
       no = href ? [{ tipo: "link", href, filhos: filhos.length ? filhos : [{ tipo: "texto", texto: href }] }] : filhos;
     } else if (solto !== undefined && permitirLink) {
@@ -138,12 +163,15 @@ function interpretarInline(texto: string, permitirNegrito = true, permitirLink =
 }
 
 const ITEM_DE_LISTA = /^\s*(-|\d+\.)\s+(\S.*)$/;
+// Título dos estudos: exatamente `## ` (dois `#` e um espaço) no começo da linha. `#`, `###` e `##x` não são título.
+const TITULO = /^##[ ](.*)$/;
 
 /**
  * Transforma o texto (já limpo) em árvore: parágrafos, listas (marcadores e numeradas, sem listas
- * aninhadas), negrito e links seguros. Texto estranho vira texto puro, nunca erro.
+ * aninhadas), negrito e links seguros; com as opções, também títulos (`## `) e itálico (`*x*`).
+ * Texto estranho vira texto puro, nunca erro.
  */
-export function interpretarTexto(texto: string): Bloco[] {
+export function interpretarTexto(texto: string, opcoes: OpcoesTexto = {}): Bloco[] {
   const blocos: Bloco[] = [];
   for (const pedaco of texto.replace(/\r\n?/g, "\n").split(/\n[ \t]*\n/)) {
     let paragrafo: string[] = [];
@@ -154,7 +182,7 @@ export function interpretarTexto(texto: string): Bloco[] {
       const filhos: Inline[] = [];
       paragrafo.forEach((linha, i) => {
         if (i > 0) filhos.push({ tipo: "quebra" });
-        filhos.push(...interpretarInline(linha.trim()));
+        filhos.push(...interpretarInline(linha.trim(), opcoes));
       });
       blocos.push({ tipo: "paragrafo", filhos: juntarTexto(filhos) });
       paragrafo = [];
@@ -166,13 +194,24 @@ export function interpretarTexto(texto: string): Bloco[] {
 
     for (const linha of pedaco.split("\n")) {
       if (linha.trim() === "") continue;
+      if (opcoes.titulos) {
+        const titulo = TITULO.exec(linha);
+        // "##" sem texto vale como linha vazia (não conta como texto legível): separa e some.
+        if (titulo || linha.trim() === "##") {
+          fecharParagrafo();
+          fecharLista();
+          const conteudo = titulo?.[1].trim() ?? "";
+          if (conteudo !== "") blocos.push({ tipo: "titulo", filhos: interpretarInline(conteudo, opcoes) });
+          continue;
+        }
+      }
       const item = ITEM_DE_LISTA.exec(linha);
       if (item) {
         const ordenada = item[1] !== "-";
         fecharParagrafo();
         if (lista && lista.ordenada !== ordenada) fecharLista();
         lista ??= { ordenada, itens: [] };
-        lista.itens.push(interpretarInline(item[2].trim()));
+        lista.itens.push(interpretarInline(item[2].trim(), opcoes));
       } else {
         fecharLista();
         paragrafo.push(linha);

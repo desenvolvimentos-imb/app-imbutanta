@@ -1,9 +1,11 @@
 // Desenha o texto de um informativo a partir da árvore de `interpretarTexto`. Tudo vira elemento React
 // (texto é escapado pelo React); NUNCA há HTML bruto aqui, então nada colado no texto executa (RF-009).
+// Os estudos reaproveitam estas funções (`TextoEstudo`): título e itálico só aparecem na árvore quando as
+// opções do interpretador estão ligadas, então nos informativos esses dois casos nunca acontecem.
 import type { ReactNode } from "react";
 import { interpretarTexto, type Bloco, type Inline } from "@/lib/informativos/texto";
 
-function desenharInline(filhos: Inline[]): ReactNode[] {
+export function desenharInline(filhos: Inline[]): ReactNode[] {
   return filhos.map((no, i) => {
     switch (no.tipo) {
       case "texto":
@@ -12,6 +14,8 @@ function desenharInline(filhos: Inline[]): ReactNode[] {
         return <br key={i} />;
       case "negrito":
         return <strong key={i}>{desenharInline(no.filhos)}</strong>;
+      case "italico":
+        return <em key={i}>{desenharInline(no.filhos)}</em>;
       case "link":
         return (
           <a
@@ -29,7 +33,14 @@ function desenharInline(filhos: Inline[]): ReactNode[] {
   });
 }
 
-function desenharBloco(bloco: Bloco, i: number): ReactNode {
+export function desenharBloco(bloco: Bloco, i: number): ReactNode {
+  if (bloco.tipo === "titulo") {
+    return (
+      <h2 key={i} className="break-words text-xl font-bold text-blue-900">
+        {desenharInline(bloco.filhos)}
+      </h2>
+    );
+  }
   if (bloco.tipo === "paragrafo") {
     return (
       <p key={i} className="break-words">

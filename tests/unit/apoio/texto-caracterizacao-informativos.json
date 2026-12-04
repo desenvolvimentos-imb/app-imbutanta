@@ -1,0 +1,539 @@
+[
+  {
+    "entrada": "Texto simples de um parágrafo.",
+    "limpo": "Texto simples de um parágrafo.",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "Texto simples de um parágrafo."
+          }
+        ]
+      }
+    ],
+    "trecho": "Texto simples de um parágrafo."
+  },
+  {
+    "entrada": "Primeira linha\nsegunda linha\n\nOutro parágrafo.",
+    "limpo": "Primeira linha\nsegunda linha\n\nOutro parágrafo.",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "Primeira linha"
+          },
+          {
+            "tipo": "quebra"
+          },
+          {
+            "tipo": "texto",
+            "texto": "segunda linha"
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "Outro parágrafo."
+          }
+        ]
+      }
+    ],
+    "trecho": "Primeira linha segunda linha Outro parágrafo."
+  },
+  {
+    "entrada": "## Um título",
+    "limpo": "## Um título",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "## Um título"
+          }
+        ]
+      }
+    ],
+    "trecho": "## Um título"
+  },
+  {
+    "entrada": "##sem espaço\n### três\n# um só",
+    "limpo": "##sem espaço\n### três\n# um só",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "##sem espaço"
+          },
+          {
+            "tipo": "quebra"
+          },
+          {
+            "tipo": "texto",
+            "texto": "### três"
+          },
+          {
+            "tipo": "quebra"
+          },
+          {
+            "tipo": "texto",
+            "texto": "# um só"
+          }
+        ]
+      }
+    ],
+    "trecho": "##sem espaço ### três # um só"
+  },
+  {
+    "entrada": "## ",
+    "limpo": "##",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "##"
+          }
+        ]
+      }
+    ],
+    "trecho": "##"
+  },
+  {
+    "entrada": "*itálico*",
+    "limpo": "*itálico*",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "*itálico*"
+          }
+        ]
+      }
+    ],
+    "trecho": "*itálico*"
+  },
+  {
+    "entrada": "um *itálico* no meio e **negrito** também",
+    "limpo": "um *itálico* no meio e **negrito** também",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "um *itálico* no meio e "
+          },
+          {
+            "tipo": "negrito",
+            "filhos": [
+              {
+                "tipo": "texto",
+                "texto": "negrito"
+              }
+            ]
+          },
+          {
+            "tipo": "texto",
+            "texto": " também"
+          }
+        ]
+      }
+    ],
+    "trecho": "um *itálico* no meio e negrito também"
+  },
+  {
+    "entrada": "**negrito**",
+    "limpo": "**negrito**",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "negrito",
+            "filhos": [
+              {
+                "tipo": "texto",
+                "texto": "negrito"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "trecho": "negrito"
+  },
+  {
+    "entrada": "***negrito e itálico***",
+    "limpo": "***negrito e itálico***",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "negrito",
+            "filhos": [
+              {
+                "tipo": "texto",
+                "texto": "*negrito e itálico"
+              }
+            ]
+          },
+          {
+            "tipo": "texto",
+            "texto": "*"
+          }
+        ]
+      }
+    ],
+    "trecho": "*negrito e itálico*"
+  },
+  {
+    "entrada": "2 * 3 * 4 e a*b",
+    "limpo": "2 * 3 * 4 e a*b",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "2 * 3 * 4 e a*b"
+          }
+        ]
+      }
+    ],
+    "trecho": "2 * 3 * 4 e a*b"
+  },
+  {
+    "entrada": "- item um\n- item dois\n\n1. primeiro\n2. segundo",
+    "limpo": "- item um\n- item dois\n\n1. primeiro\n2. segundo",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "lista",
+        "ordenada": false,
+        "itens": [
+          [
+            {
+              "tipo": "texto",
+              "texto": "item um"
+            }
+          ],
+          [
+            {
+              "tipo": "texto",
+              "texto": "item dois"
+            }
+          ]
+        ]
+      },
+      {
+        "tipo": "lista",
+        "ordenada": true,
+        "itens": [
+          [
+            {
+              "tipo": "texto",
+              "texto": "primeiro"
+            }
+          ],
+          [
+            {
+              "tipo": "texto",
+              "texto": "segundo"
+            }
+          ]
+        ]
+      }
+    ],
+    "trecho": "item um item dois primeiro segundo"
+  },
+  {
+    "entrada": "Texto\n- lista logo depois\n- do parágrafo",
+    "limpo": "Texto\n- lista logo depois\n- do parágrafo",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "Texto"
+          }
+        ]
+      },
+      {
+        "tipo": "lista",
+        "ordenada": false,
+        "itens": [
+          [
+            {
+              "tipo": "texto",
+              "texto": "lista logo depois"
+            }
+          ],
+          [
+            {
+              "tipo": "texto",
+              "texto": "do parágrafo"
+            }
+          ]
+        ]
+      }
+    ],
+    "trecho": "Texto lista logo depois do parágrafo"
+  },
+  {
+    "entrada": "Veja [a página](https://exemplo.org/a) e https://exemplo.org/b, ou escreva para [nós](mailto:oi@exemplo.org).",
+    "limpo": "Veja [a página](https://exemplo.org/a) e https://exemplo.org/b, ou escreva para [nós](mailto:oi@exemplo.org).",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "Veja "
+          },
+          {
+            "tipo": "link",
+            "href": "https://exemplo.org/a",
+            "filhos": [
+              {
+                "tipo": "texto",
+                "texto": "a página"
+              }
+            ]
+          },
+          {
+            "tipo": "texto",
+            "texto": " e "
+          },
+          {
+            "tipo": "link",
+            "href": "https://exemplo.org/b",
+            "filhos": [
+              {
+                "tipo": "texto",
+                "texto": "https://exemplo.org/b"
+              }
+            ]
+          },
+          {
+            "tipo": "texto",
+            "texto": ", ou escreva para "
+          },
+          {
+            "tipo": "link",
+            "href": "mailto:oi@exemplo.org",
+            "filhos": [
+              {
+                "tipo": "texto",
+                "texto": "nós"
+              }
+            ]
+          },
+          {
+            "tipo": "texto",
+            "texto": "."
+          }
+        ]
+      }
+    ],
+    "trecho": "Veja a página e https://exemplo.org/b, ou escreva para nós."
+  },
+  {
+    "entrada": "[x](javascript:alert(1)) e [y](data:text/html,<b>1</b>) e [z](/relativo)",
+    "limpo": "x e y e [z](/relativo)",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "x e y e z"
+          }
+        ]
+      }
+    ],
+    "trecho": "x e y e z"
+  },
+  {
+    "entrada": "<script>alert(1)</script>Olá <b>mundo</b> <img src=x onerror=alert(1)>",
+    "limpo": "Olá mundo",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "Olá mundo"
+          }
+        ]
+      }
+    ],
+    "trecho": "Olá mundo"
+  },
+  {
+    "entrada": "[link com **negrito**](https://exemplo.org) e **negrito com [link](https://exemplo.org)**",
+    "limpo": "[link com **negrito**](https://exemplo.org) e **negrito com [link](https://exemplo.org)**",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "link",
+            "href": "https://exemplo.org",
+            "filhos": [
+              {
+                "tipo": "texto",
+                "texto": "link com "
+              },
+              {
+                "tipo": "negrito",
+                "filhos": [
+                  {
+                    "tipo": "texto",
+                    "texto": "negrito"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tipo": "texto",
+            "texto": " e "
+          },
+          {
+            "tipo": "negrito",
+            "filhos": [
+              {
+                "tipo": "texto",
+                "texto": "negrito com "
+              },
+              {
+                "tipo": "link",
+                "href": "https://exemplo.org",
+                "filhos": [
+                  {
+                    "tipo": "texto",
+                    "texto": "link"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "trecho": "link com negrito e negrito com link"
+  },
+  {
+    "entrada": "Linha com\ttabulação e ​invisível‮ e controle\u0007.",
+    "limpo": "Linha com tabulação e invisível e controle.",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "Linha com tabulação e invisível e controle."
+          }
+        ]
+      }
+    ],
+    "trecho": "Linha com tabulação e invisível e controle."
+  },
+  {
+    "entrada": "   \n\n  ",
+    "limpo": "",
+    "visivel": false,
+    "arvore": [],
+    "trecho": ""
+  },
+  {
+    "entrada": "**  **\n-\n[](https://exemplo.org)",
+    "limpo": "**  **\n-\n[](https://exemplo.org)",
+    "visivel": false,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "negrito",
+            "filhos": [
+              {
+                "tipo": "texto",
+                "texto": "  "
+              }
+            ]
+          },
+          {
+            "tipo": "quebra"
+          },
+          {
+            "tipo": "texto",
+            "texto": "-"
+          },
+          {
+            "tipo": "quebra"
+          },
+          {
+            "tipo": "link",
+            "href": "https://exemplo.org",
+            "filhos": [
+              {
+                "tipo": "texto",
+                "texto": "https://exemplo.org"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "trecho": ""
+  },
+  {
+    "entrada": "a < b e 1 <3 e x > y",
+    "limpo": "a < b e 1 <3 e x > y",
+    "visivel": true,
+    "arvore": [
+      {
+        "tipo": "paragrafo",
+        "filhos": [
+          {
+            "tipo": "texto",
+            "texto": "a < b e 1 <3 e x > y"
+          }
+        ]
+      }
+    ],
+    "trecho": "a < b e 1 <3 e x > y"
+  }
+]

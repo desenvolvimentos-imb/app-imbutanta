@@ -27,15 +27,15 @@ test.beforeEach(async () => {
 
 const secao = (page: import("@playwright/test").Page) => page.getByRole("region", { name: "Informativos" });
 
-test("sem informativos legíveis: mensagem amigável e o acesso à lista completa; 'Informativos' sai de 'Em breve'", async ({ page }) => {
+test("sem informativos legíveis: mensagem amigável e o acesso à lista completa; 'Estudos' é cartão, não mais 'Em breve'", async ({ page }) => {
   await criarInformativoDireto({ ministerioId: Y.id, titulo: `Só do Y ${sufixo}` }); // o participante de X não o lê
   await entrarCom(page, px.email);
   await page.goto("/inicio");
   await expect(secao(page).getByText("Nenhum informativo no momento.")).toBeVisible();
   await expect(secao(page).getByRole("link", { name: "Ver todos" })).toBeVisible();
-  const emBreve = page.getByRole("region", { name: "Em breve" });
-  await expect(emBreve).toContainText("Estudos");
-  await expect(emBreve).not.toContainText("Informativos");
+  // Os estudos (010) deixaram o espaço reservado: viraram um cartão que leva à lista.
+  await expect(page.getByRole("region", { name: "Em breve" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Estudos" }).getByRole("link", { name: "Estudos" })).toHaveAttribute("href", "/estudos");
 });
 
 test("mostra no máximo 5: os fixados primeiro, depois os mais recentes; com escopo e 'Novo'; só o que a pessoa lê", async ({ page }) => {

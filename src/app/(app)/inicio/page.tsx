@@ -11,8 +11,6 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Início" };
 
-const RESERVADOS = ["Estudos"];
-
 // Pendências para quem decide: pedidos de entrada (líder e administrador) e, só para o administrador, também as
 // contas novas sem decisão. As regras de quem vê o quê estão no banco.
 async function contarPendentesDeDecisao(administrador: boolean): Promise<number> {
@@ -30,8 +28,7 @@ async function contarContasNovas(): Promise<number> {
   return count ?? 0;
 }
 
-// Tela inicial: muda conforme o papel (RF-023). Os estudos chegam em uma funcionalidade futura;
-// por enquanto ficam como espaço reservado.
+// Tela inicial: muda conforme o papel (RF-023). O cartão Estudos leva à lista (1 toque; abrir um estudo é mais 1).
 export default async function PaginaInicio() {
   const perfil = await exigirAcesso("/inicio");
   const atalhos = atalhosPorPapel(perfil.papel, perfil.lidera);
@@ -145,17 +142,16 @@ export default async function PaginaInicio() {
         </section>
       )}
 
-      <section aria-labelledby="titulo-em-breve" className="flex flex-col gap-3">
-        <h2 id="titulo-em-breve" className="text-lg font-semibold">
-          Em breve
+      <section aria-labelledby="titulo-estudos" className="flex flex-col gap-3">
+        <h2 id="titulo-estudos" className="text-lg font-semibold">
+          Estudos
         </h2>
-        <ul className="flex flex-col gap-2">
-          {RESERVADOS.map((r) => (
-            <li key={r} className="rounded-lg bg-slate-100 p-4 text-slate-700">
-              {r}
-            </li>
-          ))}
-        </ul>
+        <Link
+          href="/estudos"
+          className="flex min-h-14 items-center rounded-lg border-2 border-blue-900 px-4 text-lg font-semibold text-blue-900 hover:bg-blue-50"
+        >
+          Estudos
+        </Link>
       </section>
     </>
   );

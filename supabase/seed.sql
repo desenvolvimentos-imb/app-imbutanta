@@ -344,3 +344,64 @@ select v.id::uuid,
 insert into public.imagens_informativo (informativo_id, leitura, miniatura)
 values ('88888888-8888-8888-8888-888888888811',
         '\xffd8ffe000104a46494600010100000100010000ffd9', '\xffd8ffe000104a46494600010100000100010000ffd9');
+
+-- ===== Estudos (specs/010-estudos-texto-video-fotos) =====
+-- Conteúdo FICTÍCIO (repositório público, ADR 0010). Datas relativas a agora. O ministério é achado pelo nome.
+-- Cinco estudos: geral só com texto (título, itálico, lista e link), geral com capa e fotos, de ministério com vídeo
+-- (identificador fictício, sem pré-visualização), um rascunho e um arquivado. Imagens: JPEG mínimo, fictício.
+insert into public.estudos (id, ministerio_id, titulo, resumo, situacao, publicado_em, criado_por)
+select v.id::uuid,
+       (select m.id from public.ministerios m where m.nome = v.ministerio),
+       v.titulo, v.resumo, v.situacao::public.situacao_estudo,
+       case when v.situacao = 'rascunho' then null else now() - v.ha end,
+       '11111111-1111-1111-1111-111111111101'
+  from (values
+    ('99999999-9999-9999-9999-999999999901', null,
+     'Introdução aos Salmos', 'Um passeio pelos cinco livros dos Salmos e pelo jeito de orar com eles.',
+     'publicado', interval '2 days'),
+    ('99999999-9999-9999-9999-999999999902', null,
+     'Fotos da nossa história', 'Registros fictícios de momentos da igreja, com a descrição de cada foto.',
+     'publicado', interval '10 days'),
+    ('99999999-9999-9999-9999-999999999903', 'Louvor',
+     'Adoração no dia a dia', 'Como manter a adoração viva fora do culto, com um vídeo de apoio.',
+     'publicado', interval '1 day'),
+    ('99999999-9999-9999-9999-999999999904', 'Louvor',
+     'Rascunho: estudo sobre repertório', 'Rascunho ainda sem publicação.',
+     'rascunho', interval '0 days'),
+    ('99999999-9999-9999-9999-999999999905', null,
+     'Estudo do ano passado', 'Um estudo antigo, guardado na seção de arquivados.',
+     'arquivado', interval '60 days')
+  ) as v (id, ministerio, titulo, resumo, situacao, ha);
+
+insert into public.blocos_estudo (id, estudo_id, posicao, tipo, texto, video_id, video_titulo)
+values
+  ('99999999-9999-9999-9999-9999999999a1', '99999999-9999-9999-9999-999999999901', 1, 'texto',
+   E'## Por que os Salmos?\n\nOs Salmos são a *oração* do povo de Deus. Veja **três** razões:\n\n- Ensinam a orar com honestidade\n- Lembram as promessas de Deus\n- Dão palavras à alegria e à tristeza\n\nLeia mais em [um site de exemplo](https://exemplo.org/salmos).',
+   null, null),
+  ('99999999-9999-9999-9999-9999999999a2', '99999999-9999-9999-9999-999999999902', 1, 'texto',
+   E'Algumas fotos fictícias da nossa história.', null, null),
+  ('99999999-9999-9999-9999-9999999999a3', '99999999-9999-9999-9999-999999999902', 2, 'fotos', null, null, null),
+  ('99999999-9999-9999-9999-9999999999a4', '99999999-9999-9999-9999-999999999903', 1, 'texto',
+   E'Adoração não é só música. Assista ao vídeo e converse com o seu grupo.', null, null),
+  ('99999999-9999-9999-9999-9999999999a5', '99999999-9999-9999-9999-999999999903', 2, 'video', null,
+   'AAAAAAAAAAA', 'Vídeo fictício de apoio'),
+  ('99999999-9999-9999-9999-9999999999a6', '99999999-9999-9999-9999-999999999904', 1, 'texto',
+   E'Rascunho: ainda vamos definir o repertório.', null, null),
+  ('99999999-9999-9999-9999-9999999999a7', '99999999-9999-9999-9999-999999999905', 1, 'texto',
+   E'Um estudo antigo, mantido para consulta.', null, null);
+
+-- Capa do "Fotos da nossa história" e duas fotos no bloco de fotos.
+insert into public.imagens_estudo (id, estudo_id, bloco_id, papel, posicao, descricao, legenda, largura, altura, leitura, miniatura)
+values
+  ('99999999-9999-9999-9999-9999999999b1', '99999999-9999-9999-9999-999999999902', null, 'capa', 1,
+   'Descrição fictícia da capa', null, 1, 1,
+   '\xffd8ffe000104a46494600010100000100010000ffd9', '\xffd8ffe000104a46494600010100000100010000ffd9'),
+  ('99999999-9999-9999-9999-9999999999b2', '99999999-9999-9999-9999-999999999902', '99999999-9999-9999-9999-9999999999a3', 'foto', 1,
+   'Descrição fictícia da primeira foto', 'Legenda fictícia da primeira foto', 1, 1,
+   '\xffd8ffe000104a46494600010100000100010000ffd9', null),
+  ('99999999-9999-9999-9999-9999999999b3', '99999999-9999-9999-9999-999999999902', '99999999-9999-9999-9999-9999999999a3', 'foto', 2,
+   'Descrição fictícia da segunda foto', null, 1, 1,
+   '\xffd8ffe000104a46494600010100000100010000ffd9', null);
+
+update public.estudos set capa_id = '99999999-9999-9999-9999-9999999999b1', capa_alt = 'Descrição fictícia da capa'
+ where id = '99999999-9999-9999-9999-999999999902';

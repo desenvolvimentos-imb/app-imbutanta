@@ -17,9 +17,9 @@ const SITUACOES: { valor: SituacaoGestao | null; rotulo: string }[] = [
   { valor: "arquivado", rotulo: "Arquivado" },
 ];
 
-function endereco(escopo: string | null, situacao: SituacaoGestao | null) {
+function endereco(base: string, escopo: string | null, situacao: SituacaoGestao | null) {
   const partes = [escopo ? `escopo=${escopo}` : null, situacao ? `situacao=${situacao}` : null].filter(Boolean);
-  return `/informativos/gerenciar${partes.length ? `?${partes.join("&")}` : ""}`;
+  return `${base}${partes.length ? `?${partes.join("&")}` : ""}`;
 }
 
 export function FiltroGestao({
@@ -27,17 +27,22 @@ export function FiltroGestao({
   situacao,
   ministerios,
   podeGeral,
+  base = "/informativos/gerenciar",
+  rotuloGeral = "Gerais",
 }: {
   escopo: FiltroEscopoGestao;
   situacao: SituacaoGestao | null;
   ministerios: MinisterioDoFiltro[];
   /** O filtro "Gerais" só faz sentido para o administrador (o líder não gere o geral). */
   podeGeral: boolean;
+  /** Rota da lista (os filtros viram `?escopo=` e `?situacao=` nela). Serve também aos estudos. */
+  base?: string;
+  rotuloGeral?: string;
 }) {
   const valorEscopo = escopo.tipo === "geral" ? "geral" : escopo.tipo === "ministerio" ? escopo.id : null;
   const escopos = [
     { rotulo: "Todos", valor: null },
-    ...(podeGeral ? [{ rotulo: "Gerais", valor: "geral" }] : []),
+    ...(podeGeral ? [{ rotulo: rotuloGeral, valor: "geral" }] : []),
     ...ministerios.map((m) => ({ rotulo: m.nome, valor: m.id })),
   ];
   return (
@@ -49,7 +54,7 @@ export function FiltroGestao({
             return (
               <li key={e.rotulo}>
                 <Link
-                  href={endereco(e.valor, situacao)}
+                  href={endereco(base, e.valor, situacao)}
                   aria-current={ativo ? "true" : undefined}
                   className={`${BASE} ${ativo ? ATIVO : INATIVO}`}
                 >
@@ -67,7 +72,7 @@ export function FiltroGestao({
             return (
               <li key={s.rotulo}>
                 <Link
-                  href={endereco(valorEscopo, s.valor)}
+                  href={endereco(base, valorEscopo, s.valor)}
                   aria-current={ativo ? "true" : undefined}
                   className={`${BASE} ${ativo ? ATIVO : INATIVO}`}
                 >
