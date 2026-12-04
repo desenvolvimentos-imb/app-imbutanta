@@ -13,6 +13,13 @@
 //                                 substituir as medições locais; `preview` é o ambiente online de desenvolvimento
 //     --telas entrada,publica     o que medir (a produção pode ainda não ter a tela pública)
 //     --espera 16                 minutos de espera ANTES de cada rodada (estado fria: ≥ 15 min sem acesso)
+//     --logado                    inclui as telas que exigem login, com CONTAS DE TESTE do ambiente medido (nunca contas
+//                                 reais). As credenciais vêm só de variáveis de ambiente do terminal, nunca de argumento:
+//                                   AUDITORIA_MEMBRO_EMAIL / _SENHA, AUDITORIA_LIDER_EMAIL / _SENHA, AUDITORIA_ADMIN_EMAIL / _SENHA
+//                                   AUDITORIA_MINISTERIO   UUID do ministério que a conta de líder lidera (rotas do Louvor)
+//                                 (só as contas das telas escolhidas em --telas são exigidas). O login é feito uma vez por
+//                                 conta, fora da medição; a sessão fica numa pasta temporária apagada ao terminar. Só leitura
+//                                 de telas: nada é criado nem alterado no ambiente.
 //
 // Como "fria" e "quente" são medidas: o servidor local é INICIADO de novo a cada partida (--repeticoes
 // partidas). Em cada partida, a primeira visita a uma tela é a fria e as seguintes são quentes. A ordem das
@@ -29,12 +36,13 @@
 // após inatividade) é medido à parte, em produção, e é característica do plano gratuito.
 import { chromium, devices, type Browser, type BrowserContext } from "@playwright/test";
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createConnection } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { naJanela, lerRegistro, resumirChamadas, type Chamada } from "./lib/chamadas";
 import { compararTexto, limparTexto } from "./lib/caracterizacao";
+import { contasDoAmbiente, rotaNoAmbiente, type Conta, type ContasDoAmbiente } from "./lib/contas-ambiente";
 import { lerMassa, RAIZ, urlDoSupabaseLocal } from "./lib/banco-local";
 import { gravarMedicoes } from "./lib/gravar";
 import { mediana } from "./lib/estatistica";
@@ -63,6 +71,7 @@ type Opcoes = {
   visitas: number;
   rotulo: string;
   esperaMin: number;
+  logado: boolean;
   texto: boolean;
   comparar: boolean;
   chamadas: boolean;
@@ -81,6 +90,7 @@ function lerOpcoes(argv: string[]): Opcoes {
     visitas: Number(valor("--visitas") ?? 5),
     rotulo: valor("--rotulo") ?? "producao",
     esperaMin: Number(valor("--espera") ?? 0),
+    logado: argv.includes("--logado"),
     texto: argv.includes("--texto"),
     comparar: argv.includes("--comparar"),
     chamadas: argv.includes("--chamadas"),
@@ -131,23 +141,32 @@ async function pararServidor(servidor: ChildProcess): Promise<void> {
 
 // --- Sessões (login uma vez, fora da medição) -------------------------------------------------------
 
-const arquivoDaSessao = (ator: Ator) => path.join(SESSOES, `${ator}.json`);
+// Local: `.auditoria-local/sessoes`. Online (`--logado`): uma pasta temporária, apagada ao terminar, para a sessão de uma
+// conta de teste online não ficar no disco nem substituir a do seed local.
+let pastaDasSessoes = SESSOES;
+const arquivoDaSessao = (ator: Ator) => path.join(pastaDasSessoes, `${ator}.json`);
 
-async function entrar(navegador: Browser, base: string, ator: Exclude<Ator, "visitante">): Promise<void> {
+async function entrar(navegador: Browser, base: string, ator: Exclude<Ator, "visitante">, conta: Conta = CONTAS[ator]): Promise<void> {
   const contexto = await navegador.newContext({ ...devices["Pixel 7"], baseURL: base, serviceWorkers: "block" });
-  const pagina = await contexto.newPage();
-  await pagina.goto("/entrar");
-  await pagina.getByLabel("Email").fill(CONTAS[ator].email);
-  await pagina.getByLabel("Senha").fill(CONTAS[ator].senha);
-  await pagina.getByRole("button", { name: "Entrar" }).click();
-  await pagina.waitForURL((url) => !url.pathname.startsWith("/entrar"), { timeout: 30_000 });
-  mkdirSync(SESSOES, { recursive: true });
-  await contexto.storageState({ path: arquivoDaSessao(ator) });
-  await contexto.close();
+  try {
+    const pagina = await contexto.newPage();
+    await pagina.goto("/entrar");
+    await pagina.getByLabel("Email").fill(conta.email);
+    await pagina.getByLabel("Senha").fill(conta.senha);
+    await pagina.getByRole("button", { name: "Entrar" }).click();
+    await pagina.waitForURL((url) => !url.pathname.startsWith("/entrar"), { timeout: 30_000 }).catch(() => {
+      // Sem citar email nem senha: o terminal de quem roda pode ser compartilhado.
+      throw new Error(`Não foi possível entrar com a conta de ${ator}: confira o email e a senha e se a conta existe e está aprovada.`);
+    });
+    mkdirSync(pastaDasSessoes, { recursive: true });
+    await contexto.storageState({ path: arquivoDaSessao(ator) });
+  } finally {
+    await contexto.close();
+  }
 }
 
-async function prepararSessoes(navegador: Browser, base: string, atores: Ator[]): Promise<void> {
-  for (const ator of new Set(atores)) if (ator !== "visitante") await entrar(navegador, base, ator);
+async function prepararSessoes(navegador: Browser, base: string, atores: Ator[], contas: ContasDoAmbiente = {}): Promise<void> {
+  for (const ator of new Set(atores)) if (ator !== "visitante") await entrar(navegador, base, ator, contas[ator]);
 }
 
 // --- Uma visita medida ------------------------------------------------------------------------------
@@ -388,10 +407,16 @@ async function medirProducao(opcoes: Opcoes): Promise<void> {
   const base = opcoes.producao!;
   if (!opcoes.estado) throw new Error("Em produção, informe --estado fria ou quente.");
   if (opcoes.visitas > 7) throw new Error("Em produção, no máximo ~7 acessos por tela por sessão de medição.");
-  const telas = TELAS.filter((t) => t.producao && (!opcoes.telas || opcoes.telas.includes(t.id)));
+  // Sem `--logado`, só as telas sem login. Com ele, as variáveis de ambiente são conferidas ANTES de abrir o navegador.
+  let telas = TELAS.filter((t) => (t.producao || opcoes.logado) && (!opcoes.telas || opcoes.telas.includes(t.id)));
+  const contas = opcoes.logado ? contasDoAmbiente(telas.map((t) => t.ator), process.env) : {};
+  if (opcoes.logado) telas = telas.map((t) => ({ ...t, rota: rotaNoAmbiente(t.rota, LOUVOR, process.env) }));
+  const pastaTemporaria = opcoes.logado ? mkdtempSync(path.join(os.tmpdir(), "imbutanta-sessoes-")) : undefined;
+  if (pastaTemporaria) pastaDasSessoes = pastaTemporaria;
   const navegador = await chromium.launch();
   const amostras: Amostras = new Map();
   try {
+    if (opcoes.logado) await prepararSessoes(navegador, base, telas.map((t) => t.ator), contas);
     // Uma rodada visita cada tela uma vez; a espera vem ANTES de cada rodada, para cada visita "fria" ter ficado sem acesso.
     for (let rodada = 0; rodada < opcoes.visitas; rodada++) {
       if (opcoes.esperaMin > 0) await new Promise((resolver) => setTimeout(resolver, opcoes.esperaMin * 60_000));
@@ -399,6 +424,7 @@ async function medirProducao(opcoes: Opcoes): Promise<void> {
     }
   } finally {
     await navegador.close();
+    if (pastaTemporaria) rmSync(pastaTemporaria, { recursive: true, force: true });
   }
   if (opcoes.saida) {
     // Produção tem limite de acessos: aceita amostra pequena, e a nota diz que ela é pequena.
@@ -512,6 +538,7 @@ async function caracterizar(opcoes: Opcoes): Promise<void> {
 
 async function principal(): Promise<void> {
   const opcoes = lerOpcoes(process.argv.slice(2));
+  if (opcoes.logado && !opcoes.producao) throw new Error("--logado só vale com --producao <url> (o local já entra com as contas do seed).");
   if (opcoes.producao) return medirProducao(opcoes);
   if (opcoes.chamadas) return detalharChamadas(opcoes);
   if (opcoes.texto) return caracterizar(opcoes);
