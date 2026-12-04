@@ -179,14 +179,18 @@ npm run test:e2e     # testes ponta a ponta (Playwright, celular emulado)
 ## Estrutura
 
 ```text
-src/app/          telas e rotas (grupos: (publico), (situacao), (app))
-src/lib/          clientes Supabase e regras de autenticação/permissões
-src/components/   componentes de interface reutilizáveis
+src/app/          telas e rotas (grupos: (publico), (situacao), (app), (legal); informativos-publicos/ é aberta a visitantes)
+src/lib/          regras e consultas por área (escalas, louvor, informativos...), clientes Supabase e permissões
+src/components/   componentes de interface
 supabase/         configuração, migrações SQL, dados de teste e testes de banco
-tests/            testes unitários e ponta a ponta
+tests/            testes unitários, de integração e ponta a ponta
+scripts/          geração do Louvor no computador e instrumentos de medição (auditoria)
 specs/            especificações, planos e tarefas (Spec Kit)
 docs/decisions/   registros de decisão (ADR)
+docs/auditoria/   relatório e medições da auditoria de desempenho
 ```
+
+O [guia de estrutura](docs/estrutura.md) diz onde fica cada área e o que ler para cada tipo de tarefa.
 
 ## Primeiro administrador
 

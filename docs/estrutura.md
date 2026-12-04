@@ -1,0 +1,75 @@
+# Guia de estrutura do projeto
+
+Mapa curto para quem chega (pessoa ou assistente de IA): **onde fica cada coisa e o que ler para cada tarefa**, sem
+precisar abrir o histórico. Para rodar o projeto, veja o [README](../README.md); para o fluxo de trabalho, o
+[CONTRIBUTING](../CONTRIBUTING.md); para os princípios, a [constituição](../.specify/memory/constitution.md).
+
+## 1. Pastas
+
+| Pasta | O que há |
+|---|---|
+| `src/app/` | Telas e rotas (Next.js). Grupos: `(publico)` entrar e cadastrar, `(situacao)` conta pendente ou recusada, `(app)` área logada, `(legal)` termos e privacidade; `informativos-publicos/` é a página aberta a visitantes |
+| `src/lib/` | Regras e consultas ao banco, uma pasta por área (seção 2); `supabase/` guarda os clientes; `auth/` o login, o papel e as permissões |
+| `src/components/` | Componentes de interface, sem pasta por área (o nome diz: `Formulario…`, `Editor…`, `Cartao…`) |
+| `src/proxy.ts` | Roda em toda requisição: renova a sessão e manda quem não está logado para `/entrar` |
+| `supabase/migrations/` | O banco, **só por migrações novas** (`AAAAMMDDHHMMSS_nome.sql`); `seed.sql` traz o administrador e dados de teste |
+| `supabase/tests/` | Testes de banco (pgTAP), numerados por área (seção 2) |
+| `tests/unit/`, `integration/`, `e2e/` | Unitários (Vitest), de integração com o banco (concorrência e API) e ponta a ponta (Playwright, celular) |
+| `scripts/louvor/` | Gerar escalas do Louvor no computador, com dados reais **só locais** |
+| `scripts/auditoria/` | Instrumentos de medição (tempo, chamadas, banco, CI, tamanho) |
+| `specs/NNN-nome/` | Uma pasta por funcionalidade: `spec`, `plan`, `research`, `tasks`, `quickstart`, `contracts/` (**histórico**) |
+| `docs/decisions/` | Registros de decisão (ADR 0001 em diante): o **porquê** das escolhas; não se editam, só se acrescentam |
+| `docs/auditoria/` | Relatório da auditoria (009) e as medições em JSON |
+| `.github/workflows/` | `ci.yml` (verificações) e `migracoes.yml` (aplica migrações; produção pede aprovação manual) |
+
+## 2. Onde fica cada área
+
+| Área | Telas (`src/app/`) | Regras (`src/lib/`) | Banco: pgTAP em `supabase/tests/` | Leia também |
+|---|---|---|---|---|
+| Login e papéis | `(publico)`, `(situacao)`, `(app)/aprovacoes`, `usuarios`, `conta` | `auth/` (`permissoes.ts` diz quem acessa cada rota; `sessao.ts` lê quem está logado) | 001–009 | specs/001, ADR 0001, 0002, 0006 |
+| Ministérios | `(app)/ministerios`, `meus-ministerios` | `ministerios/` | 010–019 | specs/002 |
+| Escalas | `(app)/ministerios/[id]/escalas`, `minhas-escalas`, `pedidos-de-troca` | `escalas/` | 020–039 | specs/003, ADR 0007 |
+| Disponibilidade | `(app)/disponibilidade`, `(app)/ministerios/[id]/disponibilidade` | `disponibilidade/` | 040–054 | specs/004, ADR 0008 |
+| Louvor | `(app)/ministerios/[id]/louvor` | `louvor/` (o motor é `gerar.ts`; as regras, `tipos-regra.ts` e `regras.ts`) | 055–076 | specs/005 e 006, ADR 0009, 0011, 0012 |
+| Informativos | `(app)/informativos` | `informativos/` | 077–090 | specs/007, ADR 0013, 0014, `contracts/matriz-permissoes.md` |
+| Informativos públicos | `informativos-publicos/` | `informativos/publicas.ts`, `url-publica.ts` | 091–096 | specs/008, ADR 0015 |
+
+Os testes seguem o nome da área: `tests/e2e/escala-*.spec.ts`, `louvor-*`, `regras-*`, `informativos-*`,
+`disponibilidade-*`; `tests/integration/` tem um arquivo por risco de concorrência ou de acesso pela API.
+
+## 3. Para esta tarefa, leia isto
+
+| Tarefa | Leia | Não precisa ler |
+|---|---|---|
+| Alterar uma regra de escala | ADR 0007, `specs/003…/spec.md`, `src/lib/escalas/` (`validacao.ts`, `datas.ts`), a migração `20261123120005_escalas_escrita.sql` e `tests/unit/validacao-escalas.test.ts` | specs 001, 002, 005 a 008; ADRs de informativos |
+| Ajustar a página pública de informativos | ADR 0015, `specs/008…/spec.md`, `src/app/informativos-publicos/`, `src/lib/informativos/publicas.ts` e `url-publica.ts`, `CabecalhoPublico.tsx`, `tests/e2e/informativos-publicos-lista.spec.ts` | Louvor, escalas, `src/lib/louvor/` |
+| Criar uma migração | [CONTRIBUTING](../CONTRIBUTING.md) (seção "Migrações do banco"), ADR 0003 e 0005, uma migração recente (`20261203120001_…`) e o pgTAP vizinho (`091_…`), `migracoes.yml` | `src/app/`, componentes |
+| Acrescentar ou editar uma regra do Louvor | ADR 0011, `specs/006…/spec.md`, `src/lib/louvor/regras.ts`, `tipos-regra.ts`, `regras-padrao.ts`, `tests/unit/louvor/catalogo-regras.test.ts` e `regras.test.ts` | `gerar.ts` (só se a regra muda a geração), informativos |
+| Mudar uma permissão de informativos | ADR 0013, `specs/007…/contracts/matriz-permissoes.md`, `src/lib/auth/permissoes.ts`, a migração `20261202120002_informativos_acesso.sql` e os testes de acesso (pgTAP 077–090, `informativos-acesso-api.test.ts`) | Louvor, escalas, página pública |
+| Mudar uma tela ou consulta qualquer | A pasta da área (seção 2), `src/lib/auth/sessao.ts` (a sessão é lida **uma vez** por requisição) | O resto |
+| Mexer em verificações (CI) | `.github/workflows/ci.yml`, `playwright.config.ts`, relatório da auditoria (seção 8) | `src/` |
+| Rodar as medições | `docs/auditoria/relatorio.md` (seção 2), `scripts/auditoria/medir-telas.ts` (cabeçalho) | tudo mais |
+
+## 4. Regras que valem em toda mudança
+
+- **Acesso** (quem lê e quem altera) vive **no banco** (políticas e funções): a tela só esconde. Mudou? Atualize o teste de
+  banco **e** o de acesso pela API, e rode pgTAP e integração **inteiros**.
+- **Migração aplicada nunca se edita**: crie uma nova, compatível com o código anterior.
+- **Dados reais de pessoas ficam fora do Git** (`dados-locais/`, ADR 0010); exemplos e testes usam "Pessoa NN" e `@teste.local`.
+- **Textos da interface, comentários e commits em português**; commits no padrão `feat:`, `fix:`, `perf:`, `docs:`.
+- **Custo zero**: nenhum serviço pago nem dependência nova sem decisão registrada em ADR.
+
+## 5. Comandos
+
+| Para | Comando |
+|---|---|
+| Subir tudo | `npx supabase start`, `npm run dev` (detalhes no README) |
+| Lint, tipos e unitários | `npm run lint`, `npm run typecheck`, `npm test` |
+| Banco e integração | `npm run test:db`, `npm run test:integracao` |
+| Ponta a ponta | `npm run test:e2e` (precisa do Supabase local; em CI roda sobre o build) |
+
+## 6. O que NÃO precisa ler
+
+`specs/NNN/tasks.md`, `research.md`, `quickstart.md` e `checklists/` das funcionalidades **já entregues** (001 a 009) são
+histórico: leia só o `spec.md` da área em que for mexer. `docs/decisions/` serve para saber **por que** algo é assim, e
+`docs/auditoria/` para saber **o que foi medido**; nenhum dos dois é pré-requisito para mexer em tela.

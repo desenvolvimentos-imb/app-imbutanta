@@ -134,6 +134,8 @@ Todo PR deve explicar:
   ficam registradas em `docs/decisions/`, uma nota curta por decisão, com contexto, decisão e
   consequências.
 - **README** deve permitir que alguém novo rode o projeto sem ajuda.
+- **Guia de estrutura** ([docs/estrutura.md](docs/estrutura.md)): ao criar uma área, pasta ou documento novo, acrescente-o
+  ali, para que quem chega saiba o que ler (e o que não precisa ler) sem abrir o histórico.
 
 ## Segredos e dados
 
