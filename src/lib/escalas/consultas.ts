@@ -31,7 +31,6 @@ async function chamar<T>(nome: string, argumentos: Record<string, unknown> = {})
 
 export type FuncaoMinisterio = { id: string; nome: string; ativa: boolean };
 export type AptidaoDaPessoa = { perfil_id: string; nome: string; funcao_id: string; tipo: "principal" | "secundaria" };
-export type MinhaAptidao = { funcao_id: string; funcao: string; tipo: "principal" | "secundaria" };
 
 export async function listarFuncoes(ministerioId: string, incluirInativas = false): Promise<FuncaoMinisterio[]> {
   if (!idValido(ministerioId)) return [];
@@ -45,11 +44,6 @@ export async function listarFuncoes(ministerioId: string, incluirInativas = fals
 export async function listarAptidoes(ministerioId: string): Promise<AptidaoDaPessoa[]> {
   if (!idValido(ministerioId)) return [];
   return (await chamar<AptidaoDaPessoa[] | null>("listar_aptidoes", { p_ministerio: ministerioId })) ?? [];
-}
-
-export async function minhasAptidoes(ministerioId: string): Promise<MinhaAptidao[]> {
-  if (!idValido(ministerioId)) return [];
-  return (await chamar<MinhaAptidao[] | null>("minhas_aptidoes", { p_ministerio: ministerioId })) ?? [];
 }
 
 // ===== Escalas =====

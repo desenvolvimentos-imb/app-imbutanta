@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SecaoInformativosInicio } from "@/components/SecaoInformativosInicio";
+import { LIMITE_INFORMATIVOS_INICIO, SecaoInformativosInicio } from "@/components/SecaoInformativosInicio";
 import { ATALHOS_MINISTERIOS, atalhosPorPapel } from "@/lib/auth/permissoes";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { contarConsultasPendentes } from "@/lib/disponibilidade/consultas";
 import { contarPendencias } from "@/lib/escalas/consultas";
+import { listarInformativos } from "@/lib/informativos/consultas";
 import { contarPedidosPendentes } from "@/lib/ministerios/consultas";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
@@ -12,35 +13,43 @@ export const metadata: Metadata = { title: "Início" };
 
 const RESERVADOS = ["Estudos"];
 
+// Pendências para quem decide: pedidos de entrada (líder e administrador) e, só para o administrador, também as
+// contas novas sem decisão. As regras de quem vê o quê estão no banco.
+async function contarPendentesDeDecisao(administrador: boolean): Promise<number> {
+  const [pedidos, contasNovas] = await Promise.all([contarPedidosPendentes(), administrador ? contarContasNovas() : 0]);
+  return pedidos + contasNovas;
+}
+
+async function contarContasNovas(): Promise<number> {
+  const supabase = await criarClienteServidor();
+  const { count } = await supabase
+    .from("perfis")
+    .select("id", { count: "exact", head: true })
+    .eq("situacao", "pendente")
+    .eq("email_verificado", true);
+  return count ?? 0;
+}
+
 // Tela inicial: muda conforme o papel (RF-023). Os estudos chegam em uma funcionalidade futura;
 // por enquanto ficam como espaço reservado.
 export default async function PaginaInicio() {
   const perfil = await exigirAcesso("/inicio");
   const atalhos = atalhosPorPapel(perfil.papel, perfil.lidera);
 
-  // Contagem de pendentes para quem decide: pedidos de entrada (líder e administrador) e, só para o
-  // administrador, também as contas novas sem decisão. As regras de quem vê o quê estão no banco.
-  let pendentes = 0;
-  if (atalhos.some((a) => a.href === "/aprovacoes")) {
-    pendentes = await contarPedidosPendentes();
-    if (perfil.papel === "administrador") {
-      const supabase = await criarClienteServidor();
-      const { count } = await supabase
-        .from("perfis")
-        .select("id", { count: "exact", head: true })
-        .eq("situacao", "pendente")
-        .eq("email_verificado", true);
-      pendentes += count ?? 0;
-    }
-  }
-
-  const [pendenciasEscala, consultasPendentes] = await Promise.all([contarPendencias(), contarConsultasPendentes()]);
+  // As contagens e a lista de informativos são independentes entre si: partem juntas (antes, a lista só começava
+  // depois das contagens e as de escala esperavam a de pendentes).
+  const [pendentes, pendenciasEscala, consultasPendentes, informativos] = await Promise.all([
+    atalhos.some((a) => a.href === "/aprovacoes") ? contarPendentesDeDecisao(perfil.papel === "administrador") : 0,
+    contarPendencias(),
+    contarConsultasPendentes(),
+    listarInformativos({ limite: LIMITE_INFORMATIVOS_INICIO }),
+  ]);
 
   return (
     <>
       <h1 className="text-2xl font-bold">Olá, {perfil.nome}!</h1>
 
-      <SecaoInformativosInicio />
+      <SecaoInformativosInicio itens={informativos.itens} />
 
       <section aria-labelledby="titulo-escalas" className="flex flex-col gap-3">
         <h2 id="titulo-escalas" className="text-lg font-semibold">

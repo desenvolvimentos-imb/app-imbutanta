@@ -66,21 +66,6 @@ export async function listarDadosApoio(ministerioId: string): Promise<DadosApoio
   return await chamar<DadosApoio | null>("listar_dados_apoio", { p_ministerio: ministerioId });
 }
 
-// ===== Regras =====
-
-export type RegraDoBanco = {
-  codigo: string;
-  tipo: string;
-  classificacao: "obrigatoria" | "preferencia";
-  parametros: Record<string, unknown>;
-  ordem: number;
-};
-
-export async function listarRegras(ministerioId: string): Promise<RegraDoBanco[] | null> {
-  if (!idValido(ministerioId)) return null;
-  return await chamar<RegraDoBanco[] | null>("listar_regras", { p_ministerio: ministerioId });
-}
-
 // ===== Versões das regras (006) =====
 
 export type VersaoPublicada = {
