@@ -17,18 +17,18 @@ export const obterSessao = cache(async (): Promise<Perfil | null> => {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const consulta = await supabase
-    .from("perfis")
-    .select("id, nome, email, situacao, papel")
-    .eq("id", user.id)
-    .maybeSingle();
+  // O perfil e a liderança não dependem um do outro (a função do banco já confere a conta aprovada e o
+  // ministério ativo), então são pedidos juntos: uma espera de rede a menos em toda tela logada.
+  const [consulta, lideraNoBanco] = await Promise.all([
+    supabase.from("perfis").select("id, nome, email, situacao, papel").eq("id", user.id).maybeSingle(),
+    lideraAlgumMinisterio(supabase),
+  ]);
 
   // Falha do banco ou perfil ausente viram um erro claro (ver perfil.ts), não "pendente".
   const perfil = perfilOuFalha(consulta as Parameters<typeof perfilOuFalha>[0], user);
 
-  // Liderança é por ministério: só vale para conta aprovada (a função do banco já confere).
-  const lidera = perfil.situacao === "aprovado" ? await lideraAlgumMinisterio(supabase) : false;
-  return { ...perfil, lidera };
+  // Liderança é por ministério: só vale para conta aprovada (conferido de novo aqui, como antes).
+  return { ...perfil, lidera: perfil.situacao === "aprovado" && lideraNoBanco };
 });
 
 // Para páginas que exigem login: sem sessão, vai para /entrar.
