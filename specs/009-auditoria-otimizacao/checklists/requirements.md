@@ -44,8 +44,8 @@
 
 Fases A, B e C feitas; o relatório (`docs/auditoria/relatorio.md`) tem o detalhe. **Pendente, e por quê:**
 
-- **Medição online "depois"** (CS-001, CS-002, parte de CS-004): exige o deploy deste PR. As telas logadas não têm medição online (não há conta de teste e conta real é proibida); o ganho nelas é **estimativa** (relatório, 9.2).
-- **CI "depois"** (CS-004, CS-007): exige execuções posteriores à mudança. Local, o ponta a ponta caiu de 598,5 s para 269–325 s; a prova no CI do PR e as 10 execuções seguintes fecham a conta.
+- **Medição online "depois"** (CS-001, CS-002, parte de CS-004): **feita em 2026-12-04 no `develop`, visita quente** (relatório, 9.2): `entrada` e `publica` sem diferença; telas logadas com LCP de 1,08 a 1,17 s e ≈ 0,044 s por chamada ao banco (era ≈ 0,29 s), quase tudo pela região `pdx1` que o mantenedor aplicou. **Não há "antes" online das telas logadas**: o ganho do PR nelas segue **estimativa** (≈ 0,04 a 0,22 s por tela). Faltam a produção e a visita fria.
+- **CI "depois"** (CS-004, CS-007): a execução do `push` do merge ficou verde (516 s, ponta a ponta 323 s); faltam 9 das 10 execuções seguintes. Local, o ponta a ponta caiu de 598,5 s para 269–325 s; a prova no CI do PR e as 10 execuções seguintes fecham a conta.
 - **CS-002 (20% por tela)** não se confirma pelas medições locais (o banco local responde em ≈ 0 ms) e só se aproxima, pela estimativa online, em início (≈ −18%), início de administrador (≈ −31%) e Louvor (≈ −37%); nas demais telas o ganho é de uma chamada em fila. O relatório atribui o resto à região e ao início a frio (plano gratuito): a meta, ou a justificativa, **precisa da aprovação do mantenedor**.
 - **CS-009**: o código do aplicativo (`src/`) tem saldo zero de linhas e as dependências não mudaram; o total do repositório sobe 145 linhas só por documentação nova (guia e ADR).
 - **CS-012** foi verificado em parte: clone limpo, `npm ci`, build e servidor responderam; o `supabase start` do README não foi repetido (havia um Supabase local nas mesmas portas).

@@ -45,13 +45,15 @@ Os números das tabelas são **gerados** de [`medicoes/linha-de-base.json`](medi
 **Resultado (Fases B e C, seções 6 a 9).** Cinco passos aprovados, cinco commits, **nenhum teste, migração ou dependência alterados**:
 
 - **Telas logadas: de 5–9 para 4–5 chamadas em fila** (início 6→4, início de administrador 8→4, Louvor 9→4, escalas, disponibilidade e
-  informativos −1). O tempo local **não muda** (banco local ≈ 0 ms): o ganho online é **estimativa** de **−0,25 a −1,45 s** por tela
-  (seção 9.2) e **precisa ser confirmado depois do deploy**.
+  informativos −1). O tempo local **não muda** (banco local ≈ 0 ms). **Depois do merge** (2026-12-04, `develop` com a função em `pdx1`):
+  as telas logadas, medidas online pela primeira vez, carregam em **LCP de 1,08 a 1,17 s**, e cada chamada ao banco custa **≈ 0,04 s**
+  (era ≈ 0,29 s em `iad1`; seção 9.2). Quase toda a queda vem da **região**, que o mantenedor mudou fora do repositório; o ganho das
+  consultas em paralelo, sozinho, vale hoje **≈ 0,04 a 0,22 s por tela** (estimativa) e **não há medição "antes" online** das telas logadas.
 - **Ponta a ponta no CI**: **672 s → 218 e 243 s** nas duas execuções do PR (e, no computador, 598,5 s → 269 a 325 s); total do CI **850 s → 373 e 527 s** (CI-01, seção 9.3).
 - **Código**: 3 itens sem uso removidos (−31 linhas) e `src/` com saldo zero de linhas; o repositório **cresce 145 linhas**, todas do guia, da ADR e dos ponteiros.
 - **Contexto**: o guia reduz o que se lê **de 89% a 98%** nas cinco tarefas típicas; o teste cego chegou aos arquivos certos nas cinco.
-- **Não melhorou, por ser do plano gratuito:** a região função × banco e o início a frio (seção 8). A **troca para São Paulo, já configurada
-  na Vercel, deve ser revista antes do merge** (seção 8.3).
+- **Do plano gratuito:** o início a frio **não melhorou** (seção 8). A região função × banco **melhorou por decisão do mantenedor**: o
+  `develop` responde com a função em `pdx1` (Portland, junto do banco), não em São Paulo (seções 8.1 e 8.3).
 - **Achado no caminho:** a primeira versão do DES-03 devolvia 500 em vez de 404 no Louvor de um ministério sem regras; o ponta a
   ponta pegou e a caracterização não (seção 6).
 
@@ -746,7 +748,10 @@ Esta funcionalidade **não aplica** nada abaixo; descreve o que existe a custo z
 - **Causa**: configuração fora do repositório. Cada chamada que a função faz ao banco paga a distância entre as duas
   regiões; uma página sem banco paga só a distância até a função.
 - **Medido**: função em `iad1`, banco em `us-west-2`: **≈ 0,25 a 0,29 s por chamada** (seção 2.4, uma chamada observada).
-- **Não medido**: o efeito de trocar a região da função. O mantenedor informou que a mudança para São Paulo foi
+- **Atualização (2026-12-04, depois do merge):** o mantenedor deixou a região em **`pdx1`** (não em São Paulo), e o deploy do merge a aplicou (`x-vercel-id` do
+  `develop`: `gru1::pdx1`; a `main`, que não foi redeployada, segue em `iad1`). **Medido** (seção 9.2): ≈ **0,044 s por chamada ao banco**, contra ≈ 0,29 s em `iad1`. A hipótese
+  abaixo (São Paulo pioraria) **não foi testada**, porque São Paulo não chegou a ser usado; a opção 3 (aproximar função e banco) é a que foi aplicada e funcionou.
+- **Não medido (antes do merge)**: o efeito de trocar a região da função. O mantenedor informou que a mudança para São Paulo foi
   configurada, mas ainda **não foi aplicada** (precisa de novo deploy). **Hipótese a verificar, não afirmação:** com o
   banco no Oregon, a função em São Paulo teria mais distância por chamada (de São Paulo ao Oregon é mais longe que de
   Washington ao Oregon); com 5 a 9 chamadas em fila, as telas logadas ficariam **mais lentas**, e só as páginas sem
@@ -783,8 +788,10 @@ Esta funcionalidade **não aplica** nada abaixo; descreve o que existe a custo z
 
 ### 8.3 Configurações sugeridas para o plano gratuito
 
-**Nada abaixo foi aplicado**: são sugestões, em ordem de prioridade, para o mantenedor decidir. O que não pude confirmar
-sem acesso aos painéis está marcado "a confirmar".
+**Atualização (2026-12-04): o item 1 da Vercel (região `pdx1`) foi aplicado pelo mantenedor e confirmado por medição** (seções 8.1 e 9.2). O restante abaixo
+**continua sem aplicar**: são sugestões, em ordem de prioridade, para o mantenedor decidir. O que não pude confirmar
+sem acesso aos painéis está marcado "a confirmar". Com o custo por chamada em ≈ 0,044 s, a sugestão 1 do Supabase (chaves assimétricas, para o DES-02) perdeu
+prioridade (vale ≈ 0,04 s).
 
 **Vercel (Hobby)**
 
@@ -905,8 +912,43 @@ estão). Aplicado às contagens acima:
 | Louvor | 9 → 4 | 2,3 a 2,6 s | 1,0 a 1,2 s | −1,25 a −1,45 s |
 | informativos | 6 → 5 | 1,5 a 1,7 s | 1,3 a 1,5 s | −0,25 a −0,3 s |
 
-**A confirmar** com a medição online depois do deploy (9.6). A região da função e o início a frio (seção 8) **não mudaram** e
-continuam sendo o outro tanto da espera.
+**Essa estimativa vale para a região antiga (`iad1`).** O que foi medido depois do deploy está logo abaixo.
+
+#### Online, medido depois do merge (2026-12-04)
+
+O merge do PR #22 trouxe o deploy do `develop`, e a função passou a rodar em **`pdx1`** (conferido no cabeçalho `x-vercel-id`: `gru1::pdx1`; antes
+`gru1::iad1`). A região é um ajuste do projeto na Vercel, **fora do repositório**: o que mudou entre a linha de base e agora foi
+**o código e a região, juntos**. Mesmo perfil de medição, tela quente, 5 visitas, contas de teste do ambiente de desenvolvimento
+(`medir-telas.ts --producao <url do develop> --logado`, só leitura; mediana e faixa, ms):
+
+| Tela | LCP | Carga | Em fila antes → agora | Espera estimada antes (`iad1`) | Espera medida agora (LCP da tela − LCP da `entrada`) |
+|---|---|---|---|---|---|
+| início | 1080 (1036–1164) | 1738 (1679–1813) | 6 → 4 | 1,5 a 1,7 s | ≈ 0,15 s |
+| início (admin) | 1116 (1092–1424) | 1741 (1719–2064) | 8 → 4 | 2,0 a 2,3 s | ≈ 0,19 s |
+| escalas | 1084 (996–1164) | 1706 (1676–1813) | 5 → 4 | 1,3 a 1,5 s | ≈ 0,16 s |
+| escalas do ministério | 1148 (1056–1168) | 1782 (1692–1792) | 6 → 5 | 1,5 a 1,7 s | ≈ 0,22 s |
+| disponibilidade | 1116 (1012–1200) | 1752 (1653–1835) | 5 → 4 | 1,3 a 1,5 s | ≈ 0,19 s |
+| Louvor | 1172 (1024–1488) | 1821 (1657–2123) | 9 → 4 | 2,3 a 2,6 s | ≈ 0,24 s |
+| informativos | 1100 (1080–1168) | 1740 (1714–1820) | 6 → 5 | 1,5 a 1,7 s | ≈ 0,17 s |
+
+`entrada` (sem login), medida na mesma rodada: LCP 928 (872–1016), carga 1545 (1495–1675). `publica`: LCP 980 (912–1036), carga 1623 (1574–1766).
+Contra a linha de base (função em `iad1`), `publica` caiu 156 ms de LCP e 142 ms de carga e `entrada` subiu 80 e 56 ms; **nenhuma das diferenças supera a
+largura das faixas** (regra da seção 2.1), então nenhuma conta como melhora nem como piora (as duas telas não foram alteradas pelo PR).
+
+**O que isso mostra**
+
+- **Custo por chamada ao banco: ≈ 0,044 s** (mediana das sete telas; de 0,034 a 0,061 s), dividindo a diferença para a `entrada` pelas
+  chamadas em fila. É um **teto** (a página logada também tem mais conteúdo). Na linha de base, em `iad1`, uma chamada custava ≈ 0,29 s
+  (`publica` 1136 ms contra `entrada` 848 ms). A distância função × banco era o maior custo e **não era do código**.
+- **Ordem de grandeza da divisão do ganho** (estimativa, com esse custo por chamada): as chamadas que o PR tirou da fila valem hoje
+  **≈ 0,04 s em escalas, escalas do ministério, disponibilidade e informativos, ≈ 0,09 s no início, ≈ 0,18 s no início de administrador e ≈ 0,22 s no Louvor**. O resto da queda da
+  espera estimada (≈ 1,4 s no início, ≈ 2 s no Louvor) é a **região**. Com a função em `iad1` as mesmas chamadas valeriam de 0,25 a 1,45 s: o PR rende menos
+  porque a região já resolveu a maior parte.
+- **Não há "antes" online das telas logadas.** O "antes" da tabela é a estimativa da seção 2.4 (`iad1`); só a coluna "agora" foi medida. Um antes real exigiria redeployar o
+  commit anterior ao PR com a região atual; com ≈ 0,04 a 0,22 s de diferença e faixas de 100 a 400 ms em 5 visitas, a medição provavelmente não resolveria a diferença. **Não foi feito.**
+- **Consequência para as propostas adiadas:** com ≈ 0,044 s por chamada, tirar mais uma chamada em fila vale ≈ 0,04 s. **DES-02 deixa de compensar** o trabalho de trocar as
+  chaves de assinatura do login, e reduzir chamadas em fila deixa de ser a prioridade.
+- **Início a frio** (DES-09) **não foi remedido** nas telas logadas; só a visita quente.
 
 ### 9.3 Verificações automáticas
 
@@ -928,7 +970,9 @@ continuam sendo o outro tanto da espera.
   lenta no que **não** é do código: a instalação do navegador levou 122 s contra 22 s (a variação do ambiente do GitHub, que
   a linha de base também mostra: 16–41 s), e mesmo assim o total ficou abaixo da mediana antiga. pgTAP (7–8 s) e integração
   (11–14 s) rodaram **inteiros** nas duas. Duas execuções são pouco para uma faixa: as 10 seguintes depois do merge fecham a conta.
-- **Depois do merge:** as 10 execuções seguintes (`historico-ci.ts`) fecham a comparação de `ci.total` e `ci.etapa.*`.
+- **Depois do merge:** as 10 execuções seguintes (`historico-ci.ts`) fecham a comparação de `ci.total` e `ci.etapa.*`. **A primeira** (a do próprio `push`
+  do merge no `develop`, execução 47266804289) ficou **verde**: total **516 s**, `npm ci` 10, lint 14, tipos 11, unitários 17, Supabase start 46, pgTAP 10, integração 17,
+  build 24, navegador 34 e **ponta a ponta 323 s** (contra 672 s, mediana da linha de base; mas acima dos 218 e 243 s do PR). Uma execução ainda não faz faixa: **faltam 9**.
 
 ### 9.4 Código, dependências e peso de contexto
 
@@ -981,17 +1025,19 @@ continuam sendo o outro tanto da espera.
 
 - **`bytes` +7** por tela e `banco...chamadasDeFuncao` 16 → 14: são **conteúdo**, não código. A massa foi recarregada em outro dia
   (datas e contagens de pendência mudam) e os números de pedidos e escalas pendentes dependem da data.
-- **98 linhas sem par**: 77 só na linha de base (as medições **online** e do **CI**, de que a Fase C depende de eventos
-  fora do computador: deploy e execuções novas) e 21 só no final (os "depois" do contexto, que só existem com o guia).
+- **133 linhas sem par** (eram 98 antes do merge): 63 só na linha de base (as medições **online fria** e as de **produção**, e as do **CI**, que dependem de
+  eventos fora do computador: acesso depois de inatividade, liberação da `main` e execuções novas) e 70 só no final: 21 do contexto (que só existem
+  com o guia) e **49 das telas logadas medidas online depois do merge**, que não têm "antes" porque a linha de base não pôde medi-las (9.2). As 14 medições
+  quentes de `entrada` e `publica` online **passaram a ter par** e deram "sem ganho medido".
 - **Medições de banco** (`banco.*`): repetidas sem alteração de banco; mesmas conclusões da seção 3.3.
 
 ### 9.6 O que ficou pendente, e por quê
 
 | Medição | Por que está pendente | Como fechar |
 |---|---|---|
-| Tempo online das telas **sem login** (`entrada`, `publica`), depois do merge | exige o deploy do PR; a produção só recebe o que for para `main` | `medir-telas.ts --producao <url> --rotulo preview|producao` nas mesmas condições |
-| Tempo online das telas **logadas** | não existe conta de teste online; conta real é proibida (seção 2.2, item 4) | criar contas de teste nos dois ambientes (decisão do mantenedor) e medir com credenciais passadas **pelo ambiente**, no terminal dele |
-| CI: as 10 execuções **depois do merge** (`ci.total`, `ci.etapa.*`, intermitência) | as duas do PR já estão em 9.3; faltam as seguintes, que só existem depois do merge | `historico-ci.ts --saida` nas execuções posteriores (CS-007) |
+| ~~Tempo online das telas **sem login** (`entrada`, `publica`), depois do merge~~ | **Feito em 2026-12-04, só no `develop`, tela quente** (9.2): sem diferença medida. Falta a **produção** (a `main` não tem o PR nem a página pública) e a visita **fria** | `medir-telas.ts --producao <url> --rotulo preview|producao` nas mesmas condições, depois de promover `develop` para `main` |
+| ~~Tempo online das telas **logadas**~~ | **Feito em 2026-12-04, só no `develop`, tela quente, só o código novo** (9.2), com 3 contas de teste criadas pelo mantenedor no projeto de desenvolvimento e senha passada pelo ambiente (`--logado`). **Não há "antes" online** e não será feito (9.2). Faltam a **produção** e a visita **fria** | contas de teste em produção (decisão do mantenedor, depois da promoção) |
+| CI: as 10 execuções **depois do merge** (`ci.total`, `ci.etapa.*`, intermitência) | **1 de 10**: a do `push` do merge, verde, 516 s (9.3). Faltam 9, que só existem em alterações futuras | `historico-ci.ts --saida` nas execuções posteriores (CS-007) |
 | README em clone limpo (CS-012), só a etapa `supabase start` | já havia um Supabase local rodando nas mesmas portas (9.7) | repetir em uma máquina sem o Supabase local ligado |
 
 ### 9.7 Reversibilidade e clone limpo
