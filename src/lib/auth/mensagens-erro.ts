@@ -102,6 +102,18 @@ const POR_CODIGO: Record<string, string> = {
   limite_fixados: "Já há 3 informativos fixados neste escopo. Desafixe outro antes.",
   imagem_invalida: "Não foi possível usar esta imagem. Tente outra.",
   descricao_obrigatoria: "Escreva uma descrição curta da imagem, para quem usa leitor de tela.",
+  // Estudos (funcionalidade 010). `nao_encontrado`, `transicao_invalida` e `ministerio_inativo` já existem
+  // acima: nas telas de estudos valem os de `lib/estudos/erros.ts`.
+  resumo_invalido: "Informe um resumo de até 300 caracteres.",
+  blocos_invalidos: "Confira os blocos do estudo: algum está incompleto ou inválido.",
+  limite_blocos: "Um estudo pode ter no máximo 30 blocos.",
+  limite_fotos: "Um estudo pode ter no máximo 20 fotos, contando a capa.",
+  limite_pendentes: "Há imagens demais aguardando. Salve o estudo e tente de novo.",
+  legenda_invalida: "A legenda pode ter no máximo 150 caracteres.",
+  video_invalido: "Confira o vídeo: informe um link do YouTube e um título de até 100 caracteres.",
+  imagem_nao_encontrada: "Uma das imagens não foi encontrada. Escolha a imagem de novo e tente salvar.",
+  estudo_sem_blocos: "Adicione ao menos um bloco antes de publicar o estudo.",
+  escopo_imutavel: "O escopo de um estudo não pode ser mudado depois de criado.",
 };
 
 export function traduzirErro(erro: ErroLike | Error): string {

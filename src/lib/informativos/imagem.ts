@@ -93,7 +93,11 @@ function paraBlob(canvas: HTMLCanvasElement, qualidade: number): Promise<Blob> {
   });
 }
 
-async function gerarJpeg(imagem: ImageBitmap, lado: number, alvo: number): Promise<Blob> {
+async function gerarJpeg(
+  imagem: ImageBitmap,
+  lado: number,
+  alvo: number,
+): Promise<{ blob: Blob; largura: number; altura: number }> {
   let maximo = lado;
   // Se nem a qualidade mais baixa couber, encolhe 20% e tenta de novo (no máximo 4 vezes).
   for (let tentativa = 0; tentativa < 5; tentativa += 1) {
@@ -109,14 +113,38 @@ async function gerarJpeg(imagem: ImageBitmap, lado: number, alvo: number): Promi
     contexto.drawImage(imagem, 0, 0, largura, altura);
 
     const escolha = await escolherQualidade(async (q) => (await paraBlob(canvas, q)).size, alvo);
-    if (escolha.coube || tentativa === 4) return paraBlob(canvas, escolha.qualidade);
+    if (escolha.coube || tentativa === 4) return { blob: await paraBlob(canvas, escolha.qualidade), largura, altura };
     maximo = Math.max(1, Math.round(Math.max(largura, altura) * 0.8));
   }
   throw new Error("Não foi possível preparar a imagem.");
 }
 
-/** Gera as duas versões (leitura e miniatura) em JPEG. Erro claro se o arquivo não for imagem decodificável. */
-export async function reduzirImagem(arquivo: File): Promise<{ leitura: Blob; miniatura: Blob }> {
+export type OpcoesReducao = {
+  /** Alvo de bytes da versão de leitura (padrão: 300 KB, o do informativo). */
+  alvoLeitura?: number;
+  /** Gera também a miniatura (padrão: sim). As fotos dos blocos dos estudos não têm miniatura. */
+  comMiniatura?: boolean;
+  /** Alvo de bytes da miniatura (padrão: 40 KB). */
+  alvoMiniatura?: number;
+};
+
+/**
+ * Gera a versão de leitura (e, por padrão, a miniatura) em JPEG. `largura`/`altura` são as da versão de leitura.
+ * Erro claro se o arquivo não for imagem decodificável.
+ */
+export async function reduzirImagem(
+  arquivo: File,
+  opcoes?: OpcoesReducao,
+): Promise<{ leitura: Blob; miniatura: Blob; largura: number; altura: number }>;
+export async function reduzirImagem(
+  arquivo: File,
+  opcoes: OpcoesReducao & { comMiniatura: false },
+): Promise<{ leitura: Blob; miniatura?: undefined; largura: number; altura: number }>;
+export async function reduzirImagem(
+  arquivo: File,
+  opcoes: OpcoesReducao = {},
+): Promise<{ leitura: Blob; miniatura?: Blob; largura: number; altura: number }> {
+  const { alvoLeitura = ALVO_BYTES_LEITURA, comMiniatura = true, alvoMiniatura = ALVO_BYTES_MINIATURA } = opcoes;
   let imagem: ImageBitmap;
   try {
     imagem = await createImageBitmap(arquivo);
@@ -124,9 +152,9 @@ export async function reduzirImagem(arquivo: File): Promise<{ leitura: Blob; min
     throw new Error("Não foi possível abrir esta imagem. Escolha outra (JPEG, PNG ou WebP).");
   }
   try {
-    const leitura = await gerarJpeg(imagem, LADO_LEITURA, ALVO_BYTES_LEITURA);
-    const miniatura = await gerarJpeg(imagem, LADO_MINIATURA, ALVO_BYTES_MINIATURA);
-    return { leitura, miniatura };
+    const leitura = await gerarJpeg(imagem, LADO_LEITURA, alvoLeitura);
+    const miniatura = comMiniatura ? (await gerarJpeg(imagem, LADO_MINIATURA, alvoMiniatura)).blob : undefined;
+    return { leitura: leitura.blob, miniatura, largura: leitura.largura, altura: leitura.altura };
   } finally {
     imagem.close();
   }

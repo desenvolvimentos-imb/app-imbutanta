@@ -59,11 +59,11 @@ describe("atalhosPorPapel (gestão)", () => {
     expect(atalhosPorPapel("membro", false)).toEqual([]);
   });
   it("quem lidera um ministério vê Pedidos e aprovações", () => {
-    expect(atalhosPorPapel("membro", true).map((a) => a.href)).toEqual(["/aprovacoes", "/informativos/gerenciar"]);
+    expect(atalhosPorPapel("membro", true).map((a) => a.href)).toEqual(["/aprovacoes", "/informativos/gerenciar", "/estudos/gerenciar"]);
   });
   it("administrador vê aprovações e usuários, lidere ou não", () => {
-    expect(atalhosPorPapel("administrador", false).map((a) => a.href)).toEqual(["/aprovacoes", "/informativos/gerenciar", "/usuarios"]);
-    expect(atalhosPorPapel("administrador", true).map((a) => a.href)).toEqual(["/aprovacoes", "/informativos/gerenciar", "/usuarios"]);
+    expect(atalhosPorPapel("administrador", false).map((a) => a.href)).toEqual(["/aprovacoes", "/informativos/gerenciar", "/estudos/gerenciar", "/usuarios"]);
+    expect(atalhosPorPapel("administrador", true).map((a) => a.href)).toEqual(["/aprovacoes", "/informativos/gerenciar", "/estudos/gerenciar", "/usuarios"]);
   });
 });
 
@@ -163,5 +163,43 @@ describe("rotas de informativos (007): só a gestão tem regra de rota; a barrei
     expect(atalhosPorPapel("administrador", false).map((a) => a.href)).toContain("/informativos/gerenciar");
     expect(atalhosPorPapel("membro", true).map((a) => a.href)).toContain("/informativos/gerenciar");
     expect(atalhosPorPapel("membro", false).map((a) => a.href)).not.toContain("/informativos/gerenciar");
+  });
+});
+
+describe("atalho Gerenciar estudos (010)", () => {
+  it("aparece só para administrador e para quem lidera", () => {
+    expect(atalhosPorPapel("administrador", false).map((a) => a.href)).toContain("/estudos/gerenciar");
+    expect(atalhosPorPapel("membro", true).map((a) => a.href)).toContain("/estudos/gerenciar");
+    expect(atalhosPorPapel("membro", false).map((a) => a.href)).not.toContain("/estudos/gerenciar");
+  });
+});
+
+describe("rotas de estudos (010): só a gestão tem regra de rota; a barreira de verdade é do banco", () => {
+  const GESTAO = ["/estudos/gerenciar", "/estudos/gerenciar/novo", "/estudos/gerenciar/abc", "/estudos/gerenciar/abc/visualizar"];
+  const LEITURA = ["/estudos", "/estudos/arquivados", "/estudos/abc", "/estudos/abc/imagem/def"];
+
+  it("membro comum é levado ao início ao pedir a gestão", () => {
+    for (const rota of GESTAO) expect(destinoPara("aprovado", "membro", rota, false), rota).toBe("/inicio");
+  });
+  it("líder e administrador passam pela gestão", () => {
+    for (const rota of GESTAO) {
+      expect(destinoPara("aprovado", "membro", rota, true), rota).toBeNull();
+      expect(destinoPara("aprovado", "administrador", rota, false), rota).toBeNull();
+    }
+  });
+  it("ler vale para toda pessoa aprovada, com ou sem liderança", () => {
+    for (const rota of LEITURA) {
+      expect(destinoPara("aprovado", "membro", rota, false), rota).toBeNull();
+      expect(destinoPara("aprovado", "membro", rota, true), rota).toBeNull();
+      expect(destinoPara("aprovado", "administrador", rota, false), rota).toBeNull();
+    }
+  });
+  it("conta que não está aprovada continua indo para a própria tela, nunca aos estudos", () => {
+    expect(destinoPara("pendente", "membro", "/estudos", false)).toBe("/aguardando-aprovacao");
+    expect(destinoPara("acesso_removido", "membro", "/estudos/abc", false)).toBe("/acesso-removido");
+    expect(destinoPara("recusado", "membro", "/estudos/gerenciar", false)).toBe("/cadastro-recusado");
+  });
+  it("um endereço parecido com a gestão não é tratado como ela", () => {
+    expect(destinoPara("aprovado", "membro", "/estudos/gerenciarx", false)).toBeNull();
   });
 });

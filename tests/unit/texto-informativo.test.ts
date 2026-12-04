@@ -31,7 +31,7 @@ function todosOsLinks(blocos: Bloco[]): { href: string; texto: string }[] {
     }
   };
   for (const b of blocos) {
-    if (b.tipo === "paragrafo") andar(b.filhos);
+    if (b.tipo === "paragrafo" || b.tipo === "titulo") andar(b.filhos);
     else b.itens.forEach(andar);
   }
   return achados;

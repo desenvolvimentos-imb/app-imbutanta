@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { URL_YOUTUBE_FALSO } from "./tests/e2e/ajuda/youtube";
 
 // Testes ponta a ponta em tela de celular (mobile-first, constituição princípio I).
 // Exigem o Supabase local rodando (`npx supabase start`) e o app em http://localhost:3000.
@@ -13,12 +14,26 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [{ name: "celular", use: { ...devices["Pixel 7"] } }],
-  webServer: {
-    // Em CI o servidor é o build de produção (o passo "Build" do ci.yml roda antes): mais rápido que o
-    // servidor de desenvolvimento e mais perto do que vai ao ar. Local continua `npm run dev` (recarga ao editar).
-    command: process.env.CI ? "npm run start" : "npm run dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      // Em CI o servidor é o build de produção (o passo "Build" do ci.yml roda antes): mais rápido que o
+      // servidor de desenvolvimento e mais perto do que vai ao ar. Local continua `npm run dev` (recarga ao editar).
+      // As duas variáveis apontam as consultas ao YouTube (feitas pelo SERVIDOR do app) para o servidor falso abaixo.
+      command: process.env.CI ? "npm run start" : "npm run dev",
+      url: "http://localhost:3000",
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      env: {
+        YOUTUBE_OEMBED_URL: `${URL_YOUTUBE_FALSO}/oembed`,
+        YOUTUBE_IMAGENS_URL: URL_YOUTUBE_FALSO,
+      },
+    },
+    {
+      // O "YouTube" dos testes: responde só ao que o app usa (verificação e imagem de pré-visualização).
+      command: "npx tsx tests/e2e/apoio/youtube-falso.ts",
+      url: `${URL_YOUTUBE_FALSO}/__requisicoes`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+  ],
 });

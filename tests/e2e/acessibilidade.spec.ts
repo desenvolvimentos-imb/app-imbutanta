@@ -301,3 +301,91 @@ test("telas de informativos (leitura e gestão), em celular e em computador", as
   await expect(page.getByRole("button", { name: "Cancelar" })).toBeFocused();
   await verificar(page, "diálogo de público");
 });
+
+// Funcionalidade 010 (estudos): lista, arquivados, leitura (com texto, vídeo e fotos, e com a ampliação ABERTA), gestão, o
+// editor com um bloco de cada tipo, a edição e a prévia, em celular e em computador. Cada tela tem UM h1, os títulos não
+// pulam nível, os botões dos blocos têm nome acessível único, os alvos têm ao menos 44 px e o foco aparece.
+test("telas de estudos (leitura, gestão e editor), em celular e em computador", async ({ page }) => {
+  const { criarEstudoDireto, limparEstudos } = await import("./ajuda/estudos");
+  await limparEstudos();
+  const sufixo = `${Date.now()}`.slice(-6);
+  const completo = (
+    await criarEstudoDireto({
+      escopo: null,
+      titulo: `Estudo completo ${sufixo}`,
+      capa: "Capa do estudo completo",
+      publicadoEm: haDias(2),
+      blocos: [
+        { tipo: "texto", texto: "## Introdução\n\nTexto com **negrito**, *itálico* e um [link](https://exemplo.org).\n\n- item um\n- item dois" },
+        { tipo: "video", comPrevia: true, videoTitulo: "Vídeo do estudo" },
+        { tipo: "fotos", fotos: [{ descricao: "Primeira foto", legenda: "Legenda 1" }, { descricao: "Segunda foto" }, { descricao: "Terceira foto" }] },
+      ],
+    })
+  ).id;
+  await criarEstudoDireto({ escopo: null, estado: "arquivado", publicadoEm: haDias(30), titulo: `Estudo antigo ${sufixo}` });
+  const rascunho = (await criarEstudoDireto({ escopo: LOUVOR, estado: "rascunho", titulo: `Rascunho de estudo ${sufixo}` })).id;
+
+  const comUmH1 = async (rota: string) => {
+    await page.goto(rota);
+    await expect(page.locator("h1"), `h1 em ${rota}`).toHaveCount(1);
+    // os títulos não pulam nível (h1 → h2 → h3)
+    const niveis = await page.locator("h1, h2, h3, h4, h5, h6").evaluateAll((hs) => hs.map((h) => Number(h.tagName.slice(1))));
+    niveis.forEach((n, i) => {
+      if (i > 0) expect(n, `títulos fora de ordem em ${rota}: ${niveis.join(",")}`).toBeLessThanOrEqual(niveis[i - 1] + 1);
+    });
+    await verificar(page, rota);
+  };
+
+  // Leitor (membro do seed): lista, arquivados e leitura; depois a foto ampliada
+  await entrarCom(page, "membro@teste.local");
+  for (const rota of ["/estudos", "/estudos/arquivados", `/estudos/${completo}`]) await comUmH1(rota);
+  await page.getByRole("button", { name: /Primeira foto/ }).click();
+  await expect(page.getByRole("dialog", { name: "Foto ampliada" })).toBeVisible();
+  await verificar(page, "foto ampliada");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const rota of ["/estudos", `/estudos/${completo}`]) await comUmH1(rota);
+  await page.getByRole("button", { name: /Segunda foto/ }).click();
+  await expect(page.getByRole("dialog", { name: "Foto ampliada" })).toBeVisible();
+  await verificar(page, "foto ampliada (computador)");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.context().clearCookies();
+
+  // Líder do Louvor: gestão, editor com um bloco de cada tipo, edição e prévia
+  await entrarCom(page, "lider@teste.local");
+  for (const rota of ["/estudos/gerenciar", "/estudos/gerenciar?situacao=rascunho", `/estudos/gerenciar/${rascunho}`, `/estudos/gerenciar/${rascunho}/visualizar`]) await comUmH1(rota);
+
+  await page.goto("/estudos/gerenciar/novo");
+  await page.getByRole("button", { name: "Adicionar texto" }).click();
+  await page.getByRole("button", { name: "Adicionar vídeo" }).click();
+  await page.getByRole("button", { name: "Adicionar fotos" }).click();
+  await expect(page.locator("h1")).toHaveCount(1);
+  await verificar(page, "novo estudo (um bloco de cada tipo)");
+  // nomes acessíveis únicos para Subir, Descer e Remover de cada bloco
+  for (const acao of ["Subir", "Descer", "Remover"]) {
+    const nomes = await page.getByRole("button", { name: new RegExp(`^${acao} bloco \\d`) }).evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-label")));
+    expect(nomes, `nomes de ${acao}`).toHaveLength(3);
+    expect(new Set(nomes).size, `nomes de ${acao} repetidos`).toBe(3);
+  }
+  // alvos de toque de pelo menos 44 px nos botões e campos do editor
+  const pequenos = await page.locator("main button:visible, main input:not(.sr-only):visible, main textarea:visible, main select:visible").evaluateAll((els) =>
+    els.map((e) => ({ nome: e.getAttribute("aria-label") ?? e.textContent?.trim() ?? e.id, altura: e.getBoundingClientRect().height })).filter((e) => e.altura < 43.5),
+  );
+  expect(pequenos, "alvos menores que 44 px").toEqual([]);
+  // o foco aparece (contorno visível) ao navegar pelo teclado
+  await page.getByRole("button", { name: "Adicionar texto" }).focus();
+  await page.keyboard.press("Tab");
+  const contorno = await page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineWidth);
+  expect(contorno, "contorno do foco").not.toBe("0px");
+
+  // erros do formulário
+  await page.goto("/estudos/gerenciar/novo");
+  await page.getByLabel("Título", { exact: true }).fill("Só o título");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(page.getByRole("alert").first()).toBeVisible();
+  await verificar(page, "novo estudo (com erro)");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const rota of ["/estudos/gerenciar", `/estudos/gerenciar/${rascunho}`]) await comUmH1(rota);
+  await page.setViewportSize({ width: 412, height: 915 });
+});

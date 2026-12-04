@@ -13,11 +13,25 @@ export function EditorTexto({
   rotulo = "Texto",
   defaultValue = "",
   erro,
+  titulos = false,
+  italico = false,
+  limite = MAX_TEXTO,
+  obrigatorio = true,
+  aoMudar,
 }: {
   nome?: string;
   rotulo?: string;
   defaultValue?: string;
   erro?: string;
+  /** Mostra o botão Título (insere `## ` no começo da linha). Desligado por padrão: o informativo não tem título interno. */
+  titulos?: boolean;
+  /** Mostra o botão Itálico (envolve a seleção com `*`). Desligado por padrão. */
+  italico?: boolean;
+  /** Tamanho máximo mostrado no contador. */
+  limite?: number;
+  obrigatorio?: boolean;
+  /** Chamado a cada mudança do texto (quem guarda o texto fora do formulário, como o editor de estudos). */
+  aoMudar?: (texto: string) => void;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [tamanho, setTamanho] = useState(defaultValue.length);
@@ -32,6 +46,24 @@ export function EditorTexto({
     campo.setRangeText(novo, inicio, fim, "end");
     campo.setSelectionRange(selIni, selFim);
     setTamanho(campo.value.length);
+    aoMudar?.(campo.value);
+  }
+
+  function titulo() {
+    const campo = ref.current;
+    if (!campo) return;
+    const { selectionStart: a, value } = campo;
+    const inicio = value.lastIndexOf("\n", a - 1) + 1;
+    if (value.startsWith("## ", inicio)) return;
+    substituir(inicio, inicio, "## ", a + 3, a + 3);
+  }
+
+  function italicoNaSelecao() {
+    const campo = ref.current;
+    if (!campo) return;
+    const { selectionStart: a, selectionEnd: b, value } = campo;
+    const trecho = value.slice(a, b) || "texto";
+    substituir(a, b, `*${trecho}*`, a + 1, a + 1 + trecho.length);
   }
 
   function negrito() {
@@ -72,10 +104,22 @@ export function EditorTexto({
         {rotulo}
       </label>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Formatação do texto">
+        {titulos && (
+          <button type="button" className={BOTAO} onClick={titulo}>
+            <strong aria-hidden="true">T</strong>
+            <span className="ml-1 text-sm font-medium">Título</span>
+          </button>
+        )}
         <button type="button" className={BOTAO} onClick={negrito}>
           <strong aria-hidden="true">N</strong>
           <span className="ml-1 text-sm font-medium">Negrito</span>
         </button>
+        {italico && (
+          <button type="button" className={BOTAO} onClick={italicoNaSelecao}>
+            <em aria-hidden="true">I</em>
+            <span className="ml-1 text-sm font-medium">Itálico</span>
+          </button>
+        )}
         <button type="button" className={BOTAO} onClick={lista}>
           <span aria-hidden="true">•</span>
           <span className="ml-1 text-sm font-medium">Lista</span>
@@ -89,18 +133,21 @@ export function EditorTexto({
         ref={ref}
         id={nome}
         name={nome}
-        required
+        required={obrigatorio}
         rows={10}
         defaultValue={defaultValue}
-        onChange={(e) => setTamanho(e.currentTarget.value.length)}
+        onChange={(e) => {
+          setTamanho(e.currentTarget.value.length);
+          aoMudar?.(e.currentTarget.value);
+        }}
         aria-invalid={erro ? true : undefined}
         aria-describedby={[erro ? idErro : null, idAjuda].filter(Boolean).join(" ")}
         className="min-h-48 rounded-lg border border-slate-500 bg-white p-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
       />
       <p id={idAjuda} className="flex flex-wrap justify-between gap-2 text-sm text-slate-700">
-        <span>Use os botões para negrito, lista e link. Marcas de código (como {"<script>"}) não são aceitas.</span>
+        <span>Use os botões para {titulos ? "título, " : ""}negrito, {italico ? "itálico, " : ""}lista e link. Marcas de código (como {"<script>"}) não são aceitas.</span>
         <span aria-live="polite">
-          {tamanho.toLocaleString("pt-BR")} de {MAX_TEXTO.toLocaleString("pt-BR")}
+          {tamanho.toLocaleString("pt-BR")} de {limite.toLocaleString("pt-BR")}
         </span>
       </p>
       {erro && (

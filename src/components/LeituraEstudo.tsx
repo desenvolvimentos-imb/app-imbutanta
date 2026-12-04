@@ -1,0 +1,61 @@
+// O estudo completo, como os leitores veem: selos, título, escopo, datas, capa, resumo e os blocos na ordem. É a
+// MESMA tela para a leitura e para a prévia da gestão, para o autor ver exatamente o que será lido.
+// Componente de servidor (o vídeo e a galeria de fotos são componentes de cliente dentro dele). O texto vem primeiro e
+// as imagens carregam sob demanda.
+import { BlocoVideo } from "@/components/BlocoVideo";
+import { GaleriaFotos, type FotoDaGaleria } from "@/components/GaleriaFotos";
+import { SelosEstudo } from "@/components/SelosEstudo";
+import { TextoEstudo } from "@/components/TextoEstudo";
+import type { BlocoDoEstudo, EstudoLeitura, ImagemDoEstudo } from "@/lib/estudos/consultas";
+import { formatarDataEstudo } from "@/lib/estudos/datas";
+
+export function LeituraEstudo({ estudo, blocos, imagens = [] }: { estudo: EstudoLeitura; blocos: BlocoDoEstudo[]; imagens?: ImagemDoEstudo[] }) {
+  // As fotos de cada bloco de fotos, na ordem, e a lista de TODAS as fotos do estudo (a ampliada passa por elas).
+  const fotosDoBloco = new Map<string, FotoDaGaleria[]>();
+  const todas: FotoDaGaleria[] = [];
+  const inicioDoBloco = new Map<string, number>();
+  for (const bloco of blocos) {
+    if (bloco.tipo !== "fotos") continue;
+    const doBloco = imagens
+      .filter((i) => i.papel === "foto" && i.bloco_id === bloco.id && i.descricao)
+      .sort((a, b) => a.posicao - b.posicao)
+      .map((i): FotoDaGaleria => ({ id: i.id, descricao: i.descricao ?? "", legenda: i.legenda }));
+    fotosDoBloco.set(bloco.id, doBloco);
+    inicioDoBloco.set(bloco.id, todas.length);
+    todas.push(...doBloco);
+  }
+
+  return (
+    <article className="flex flex-col gap-4">
+      <header className="flex flex-col gap-2">
+        <SelosEstudo ministerioNome={estudo.ministerio_nome} novo={estudo.novo} />
+        <h1 className="break-words text-2xl font-bold text-blue-950">{estudo.titulo}</h1>
+        <p className="text-sm text-slate-700">
+          {estudo.publicado_em ? `Publicado em ${formatarDataEstudo(estudo.publicado_em)}` : "Ainda não publicado"}
+          {estudo.editado_em && <> · Editado em {formatarDataEstudo(estudo.editado_em)}</>}
+        </p>
+      </header>
+      {estudo.capa_id && estudo.capa_alt && (
+        // eslint-disable-next-line @next/next/no-img-element -- imagem protegida por sessão, servida pela rota autenticada
+        <img
+          src={`/estudos/${estudo.id}/imagem/${estudo.capa_id}?t=leitura`}
+          alt={estudo.capa_alt}
+          className="h-auto max-h-[28rem] w-full rounded border border-slate-300 object-contain"
+        />
+      )}
+      <p className="break-words text-lg font-medium text-slate-900">{estudo.resumo}</p>
+      {blocos.map((bloco) => {
+        if (bloco.tipo === "texto") return <TextoEstudo key={bloco.id} texto={bloco.texto} />;
+        if (bloco.tipo === "video") {
+          const previa = imagens.find((i) => i.papel === "previa_video" && i.bloco_id === bloco.id);
+          return (
+            <BlocoVideo key={bloco.id} estudoId={estudo.id} blocoId={bloco.id} videoId={bloco.videoId} titulo={bloco.videoTitulo} previaId={previa?.id ?? null} />
+          );
+        }
+        const fotos = fotosDoBloco.get(bloco.id) ?? [];
+        if (fotos.length === 0) return null;
+        return <GaleriaFotos key={bloco.id} estudoId={estudo.id} fotos={fotos} todas={todas} inicio={inicioDoBloco.get(bloco.id) ?? 0} />;
+      })}
+    </article>
+  );
+}
