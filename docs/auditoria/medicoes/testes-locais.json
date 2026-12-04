@@ -1,0 +1,794 @@
+{
+  "rodadas": {
+    "e2e-next-start": {
+      "duracaoS": 292.1,
+      "testes": 243,
+      "arquivos": 62,
+      "passaram": 242,
+      "falharam": 0,
+      "pulados": 1,
+      "porArquivoS": [
+        {
+          "arquivo": "acessibilidade.spec.ts",
+          "segundos": 55.3
+        },
+        {
+          "arquivo": "informativos-publicos-compartilhar.spec.ts",
+          "segundos": 12.3
+        },
+        {
+          "arquivo": "informativos-criar-publicar.spec.ts",
+          "segundos": 10.9
+        },
+        {
+          "arquivo": "regras-editar.spec.ts",
+          "segundos": 10.6
+        },
+        {
+          "arquivo": "informativos-imagem.spec.ts",
+          "segundos": 9.9
+        },
+        {
+          "arquivo": "informativos-gestao.spec.ts",
+          "segundos": 9.8
+        },
+        {
+          "arquivo": "informativos-leitura.spec.ts",
+          "segundos": 9.7
+        },
+        {
+          "arquivo": "regras-importar.spec.ts",
+          "segundos": 8.3
+        },
+        {
+          "arquivo": "informativos-acesso.spec.ts",
+          "segundos": 8
+        },
+        {
+          "arquivo": "informativos-arquivados.spec.ts",
+          "segundos": 7.9
+        },
+        {
+          "arquivo": "regras-acesso.spec.ts",
+          "segundos": 7.9
+        },
+        {
+          "arquivo": "informativos-fixados-validade.spec.ts",
+          "segundos": 6.9
+        },
+        {
+          "arquivo": "regras-publicar.spec.ts",
+          "segundos": 6.6
+        },
+        {
+          "arquivo": "regras-testar.spec.ts",
+          "segundos": 5.1
+        },
+        {
+          "arquivo": "regras-nova.spec.ts",
+          "segundos": 4.6
+        },
+        {
+          "arquivo": "louvor-acesso.spec.ts",
+          "segundos": 4.4
+        },
+        {
+          "arquivo": "aprovacao-por-lider.spec.ts",
+          "segundos": 4.2
+        },
+        {
+          "arquivo": "informativos-inicio.spec.ts",
+          "segundos": 4.2
+        },
+        {
+          "arquivo": "informativos-publico.spec.ts",
+          "segundos": 4.1
+        },
+        {
+          "arquivo": "informativos-publicos-retirada.spec.ts",
+          "segundos": 3.6
+        },
+        {
+          "arquivo": "informativos-publicos-entradas.spec.ts",
+          "segundos": 3.4
+        },
+        {
+          "arquivo": "papeis.spec.ts",
+          "segundos": 3.4
+        },
+        {
+          "arquivo": "pedido-de-troca.spec.ts",
+          "segundos": 3.4
+        },
+        {
+          "arquivo": "louvor-gerar.spec.ts",
+          "segundos": 3.2
+        },
+        {
+          "arquivo": "participantes.spec.ts",
+          "segundos": 3.2
+        },
+        {
+          "arquivo": "louvor-cadastros.spec.ts",
+          "segundos": 3.1
+        },
+        {
+          "arquivo": "entrar.spec.ts",
+          "segundos": 3
+        },
+        {
+          "arquivo": "regras-historico.spec.ts",
+          "segundos": 3
+        },
+        {
+          "arquivo": "funcoes-aptidoes.spec.ts",
+          "segundos": 2.9
+        },
+        {
+          "arquivo": "ministerios-admin.spec.ts",
+          "segundos": 2.9
+        },
+        {
+          "arquivo": "vinculacao-email.spec.ts",
+          "segundos": 2.8
+        },
+        {
+          "arquivo": "cadastro.spec.ts",
+          "segundos": 2.4
+        },
+        {
+          "arquivo": "escala-montar-publicar.spec.ts",
+          "segundos": 2.4
+        },
+        {
+          "arquivo": "meus-ministerios.spec.ts",
+          "segundos": 2.4
+        },
+        {
+          "arquivo": "visibilidade-escalas.spec.ts",
+          "segundos": 2.3
+        },
+        {
+          "arquivo": "cadastro-ministerios.spec.ts",
+          "segundos": 2.2
+        },
+        {
+          "arquivo": "consulta-criar-gerenciar.spec.ts",
+          "segundos": 2.2
+        },
+        {
+          "arquivo": "excluir-conta.spec.ts",
+          "segundos": 2.2
+        },
+        {
+          "arquivo": "informativos-publicos-privacidade.spec.ts",
+          "segundos": 2.2
+        },
+        {
+          "arquivo": "minhas-escalas.spec.ts",
+          "segundos": 2.2
+        },
+        {
+          "arquivo": "visibilidade-ministerios.spec.ts",
+          "segundos": 2.1
+        },
+        {
+          "arquivo": "informativos-publicos-leitura.spec.ts",
+          "segundos": 2
+        },
+        {
+          "arquivo": "louvor-gerar-ministros.spec.ts",
+          "segundos": 2
+        },
+        {
+          "arquivo": "louvor-limitacoes-relatorio.spec.ts",
+          "segundos": 1.9
+        },
+        {
+          "arquivo": "regras-exportar.spec.ts",
+          "segundos": 1.9
+        },
+        {
+          "arquivo": "disponibilidade-grade.spec.ts",
+          "segundos": 1.8
+        },
+        {
+          "arquivo": "informativos-desempenho.spec.ts",
+          "segundos": 1.8
+        },
+        {
+          "arquivo": "aprovacao.spec.ts",
+          "segundos": 1.7
+        },
+        {
+          "arquivo": "disponibilidade-responder.spec.ts",
+          "segundos": 1.7
+        },
+        {
+          "arquivo": "recuperar-senha.spec.ts",
+          "segundos": 1.7
+        },
+        {
+          "arquivo": "lider-acompanha.spec.ts",
+          "segundos": 1.6
+        },
+        {
+          "arquivo": "paginas-legais.spec.ts",
+          "segundos": 1.6
+        },
+        {
+          "arquivo": "informativos-publicos-desempenho.spec.ts",
+          "segundos": 1.4
+        },
+        {
+          "arquivo": "informativos-publicos-indisponivel.spec.ts",
+          "segundos": 1.4
+        },
+        {
+          "arquivo": "informativos-publicos-lista.spec.ts",
+          "segundos": 1.4
+        },
+        {
+          "arquivo": "louvor-conferencia.spec.ts",
+          "segundos": 1.4
+        },
+        {
+          "arquivo": "disponibilidade-escala.spec.ts",
+          "segundos": 1.3
+        },
+        {
+          "arquivo": "disponibilidade-preencher.spec.ts",
+          "segundos": 1.3
+        },
+        {
+          "arquivo": "louvor-regras.spec.ts",
+          "segundos": 1.2
+        },
+        {
+          "arquivo": "erro-claro.spec.ts",
+          "segundos": 0.5
+        },
+        {
+          "arquivo": "seguranca-api.spec.ts",
+          "segundos": 0.4
+        },
+        {
+          "arquivo": "informativos-publicos-previa.spec.ts",
+          "segundos": 0.2
+        }
+      ],
+      "arquivosComFalha": [],
+      "nota": "uma rodada local, banco só com o seed, contra next start (build de produção)"
+    },
+    "e2e-next-dev": {
+      "duracaoS": 598.5,
+      "testes": 243,
+      "arquivos": 62,
+      "passaram": 241,
+      "falharam": 1,
+      "pulados": 1,
+      "porArquivoS": [
+        {
+          "arquivo": "acessibilidade.spec.ts",
+          "segundos": 98
+        },
+        {
+          "arquivo": "regras-editar.spec.ts",
+          "segundos": 27.6
+        },
+        {
+          "arquivo": "informativos-criar-publicar.spec.ts",
+          "segundos": 25.3
+        },
+        {
+          "arquivo": "informativos-imagem.spec.ts",
+          "segundos": 24.4
+        },
+        {
+          "arquivo": "regras-acesso.spec.ts",
+          "segundos": 19.2
+        },
+        {
+          "arquivo": "regras-importar.spec.ts",
+          "segundos": 18.4
+        },
+        {
+          "arquivo": "informativos-publicos-entradas.spec.ts",
+          "segundos": 18.1
+        },
+        {
+          "arquivo": "regras-publicar.spec.ts",
+          "segundos": 17.3
+        },
+        {
+          "arquivo": "informativos-gestao.spec.ts",
+          "segundos": 14.4
+        },
+        {
+          "arquivo": "informativos-acesso.spec.ts",
+          "segundos": 14.2
+        },
+        {
+          "arquivo": "regras-testar.spec.ts",
+          "segundos": 12.4
+        },
+        {
+          "arquivo": "informativos-leitura.spec.ts",
+          "segundos": 12.2
+        },
+        {
+          "arquivo": "informativos-arquivados.spec.ts",
+          "segundos": 11.9
+        },
+        {
+          "arquivo": "informativos-publicos-retirada.spec.ts",
+          "segundos": 11.3
+        },
+        {
+          "arquivo": "louvor-acesso.spec.ts",
+          "segundos": 11.3
+        },
+        {
+          "arquivo": "informativos-publicos-compartilhar.spec.ts",
+          "segundos": 10.7
+        },
+        {
+          "arquivo": "regras-nova.spec.ts",
+          "segundos": 10.5
+        },
+        {
+          "arquivo": "participantes.spec.ts",
+          "segundos": 10.1
+        },
+        {
+          "arquivo": "informativos-publicos-indisponivel.spec.ts",
+          "segundos": 9.8
+        },
+        {
+          "arquivo": "informativos-fixados-validade.spec.ts",
+          "segundos": 8.9
+        },
+        {
+          "arquivo": "regras-historico.spec.ts",
+          "segundos": 8.8
+        },
+        {
+          "arquivo": "ministerios-admin.spec.ts",
+          "segundos": 7.9
+        },
+        {
+          "arquivo": "visibilidade-ministerios.spec.ts",
+          "segundos": 7.8
+        },
+        {
+          "arquivo": "papeis.spec.ts",
+          "segundos": 7.7
+        },
+        {
+          "arquivo": "louvor-gerar.spec.ts",
+          "segundos": 7.4
+        },
+        {
+          "arquivo": "pedido-de-troca.spec.ts",
+          "segundos": 7.4
+        },
+        {
+          "arquivo": "louvor-cadastros.spec.ts",
+          "segundos": 7.1
+        },
+        {
+          "arquivo": "escala-montar-publicar.spec.ts",
+          "segundos": 6.9
+        },
+        {
+          "arquivo": "funcoes-aptidoes.spec.ts",
+          "segundos": 6.9
+        },
+        {
+          "arquivo": "informativos-inicio.spec.ts",
+          "segundos": 6.9
+        },
+        {
+          "arquivo": "aprovacao-por-lider.spec.ts",
+          "segundos": 6.7
+        },
+        {
+          "arquivo": "informativos-publicos-leitura.spec.ts",
+          "segundos": 6.5
+        },
+        {
+          "arquivo": "consulta-criar-gerenciar.spec.ts",
+          "segundos": 6.2
+        },
+        {
+          "arquivo": "entrar.spec.ts",
+          "segundos": 6
+        },
+        {
+          "arquivo": "informativos-publico.spec.ts",
+          "segundos": 5.7
+        },
+        {
+          "arquivo": "minhas-escalas.spec.ts",
+          "segundos": 5.6
+        },
+        {
+          "arquivo": "visibilidade-escalas.spec.ts",
+          "segundos": 5.6
+        },
+        {
+          "arquivo": "meus-ministerios.spec.ts",
+          "segundos": 5.4
+        },
+        {
+          "arquivo": "disponibilidade-grade.spec.ts",
+          "segundos": 5.3
+        },
+        {
+          "arquivo": "informativos-publicos-privacidade.spec.ts",
+          "segundos": 4.6
+        },
+        {
+          "arquivo": "paginas-legais.spec.ts",
+          "segundos": 4.4
+        },
+        {
+          "arquivo": "regras-exportar.spec.ts",
+          "segundos": 4.2
+        },
+        {
+          "arquivo": "louvor-conferencia.spec.ts",
+          "segundos": 4
+        },
+        {
+          "arquivo": "aprovacao.spec.ts",
+          "segundos": 3.7
+        },
+        {
+          "arquivo": "cadastro.spec.ts",
+          "segundos": 3.7
+        },
+        {
+          "arquivo": "cadastro-ministerios.spec.ts",
+          "segundos": 3.6
+        },
+        {
+          "arquivo": "disponibilidade-escala.spec.ts",
+          "segundos": 3.6
+        },
+        {
+          "arquivo": "disponibilidade-responder.spec.ts",
+          "segundos": 3.6
+        },
+        {
+          "arquivo": "lider-acompanha.spec.ts",
+          "segundos": 3.6
+        },
+        {
+          "arquivo": "excluir-conta.spec.ts",
+          "segundos": 3.4
+        },
+        {
+          "arquivo": "disponibilidade-preencher.spec.ts",
+          "segundos": 3.3
+        },
+        {
+          "arquivo": "louvor-limitacoes-relatorio.spec.ts",
+          "segundos": 3.2
+        },
+        {
+          "arquivo": "vinculacao-email.spec.ts",
+          "segundos": 3.2
+        },
+        {
+          "arquivo": "informativos-publicos-lista.spec.ts",
+          "segundos": 3.1
+        },
+        {
+          "arquivo": "recuperar-senha.spec.ts",
+          "segundos": 3.1
+        },
+        {
+          "arquivo": "louvor-gerar-ministros.spec.ts",
+          "segundos": 2.5
+        },
+        {
+          "arquivo": "louvor-regras.spec.ts",
+          "segundos": 2.3
+        },
+        {
+          "arquivo": "informativos-publicos-desempenho.spec.ts",
+          "segundos": 2.2
+        },
+        {
+          "arquivo": "informativos-publicos-previa.spec.ts",
+          "segundos": 1.5
+        },
+        {
+          "arquivo": "informativos-desempenho.spec.ts",
+          "segundos": 1.4
+        },
+        {
+          "arquivo": "erro-claro.spec.ts",
+          "segundos": 1
+        },
+        {
+          "arquivo": "seguranca-api.spec.ts",
+          "segundos": 0.5
+        }
+      ],
+      "arquivosComFalha": [
+        "informativos-publicos-leitura.spec.ts"
+      ],
+      "nota": "uma rodada local, banco só com o seed, contra next dev (como na CI); 1 teste falhou (axe document-title) e não falhou na rodada de produção"
+    },
+    "unitarios": {
+      "duracaoS": 20.4,
+      "testes": 754,
+      "arquivos": 64,
+      "passaram": 754,
+      "falharam": 0,
+      "pulados": 0,
+      "porArquivoS": [
+        {
+          "arquivo": "tests/unit/louvor/propriedade.test.ts",
+          "segundos": 7.5
+        },
+        {
+          "arquivo": "tests/unit/louvor/desempenho.test.ts",
+          "segundos": 3.9
+        },
+        {
+          "arquivo": "tests/unit/louvor/equivalencia.test.ts",
+          "segundos": 3.8
+        },
+        {
+          "arquivo": "tests/unit/louvor/propriedade-regras.test.ts",
+          "segundos": 3.3
+        },
+        {
+          "arquivo": "tests/unit/louvor/destino-local.test.ts",
+          "segundos": 1.3
+        },
+        {
+          "arquivo": "tests/unit/falhas-publicas.test.ts",
+          "segundos": 0.1
+        },
+        {
+          "arquivo": "tests/unit/louvor/arquivo-local.test.ts",
+          "segundos": 0.1
+        },
+        {
+          "arquivo": "tests/unit/louvor/determinismo.test.ts",
+          "segundos": 0.1
+        },
+        {
+          "arquivo": "tests/unit/louvor/gerar-obrigatorias.test.ts",
+          "segundos": 0.1
+        },
+        {
+          "arquivo": "tests/unit/louvor/limites-por-funcao.test.ts",
+          "segundos": 0.1
+        },
+        {
+          "arquivo": "tests/unit/louvor/pedido-ministros.test.ts",
+          "segundos": 0.1
+        },
+        {
+          "arquivo": "tests/unit/auditoria/banco.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/auditoria/chamadas.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/auditoria/comparar.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/auditoria/estatistica.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/auditoria/historico-ci.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/auditoria/pacotes.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/auditoria/tamanho.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/auditoria/telas.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/avisos-escalas.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/cache-imagem-publica.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/datas-disponibilidade.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/datas-escalas.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/datas-informativos.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/imagem-informativos.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/arquivo-regras-exportar.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/arquivo-regras-validar.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/avisos-edicao.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/catalogo-regras.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/classificacao-limites.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/comparar-resultados.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/conferencia.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/conjunto-regras.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/diferencas.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/edicao-regra.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/explicar-ausencia.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/gerar-preferencias.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/gitignore.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/mes.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/ministros-restricoes.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/modelo-escala.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/nomes-em-texto.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/pedido.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/prompt-ia.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/regras.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/relatorio.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/teste-regras.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/textos.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/validacao.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/verificar-obrigatorias.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/louvor/verificar-preferencias.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/mensagens-erro.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/perfil.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/permissoes.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/redirecionamento.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/sem-cache-publico.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/texto-hostil-publico.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/texto-informativo.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/url-publica.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/validacao-disponibilidade.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/validacao-escalas.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/validacao-informativos.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/validacao-ministerios.test.ts",
+          "segundos": 0
+        },
+        {
+          "arquivo": "tests/unit/validacao.test.ts",
+          "segundos": 0
+        }
+      ],
+      "arquivosComFalha": [],
+      "nota": "soma dos tempos por arquivo (rodam em paralelo)"
+    }
+  }
+}
