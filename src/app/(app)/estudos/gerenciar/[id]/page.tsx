@@ -5,11 +5,14 @@ import { FormularioEstudo } from "@/components/FormularioEstudo";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { AcoesEstudo } from "@/components/AcoesEstudo";
+import { CartaoQuizGestao } from "@/components/CartaoQuizGestao";
+import { ResumoQuiz } from "@/components/ResumoQuiz";
 import { AVISOS_ESTUDO } from "@/lib/estudos/avisos";
 import { lerEstudoParaGestao, listarMinisteriosParaEstudo } from "@/lib/estudos/consultas";
 import { estadoDeEstudo } from "@/lib/estudos/editor";
 import { traduzirErroEstudo } from "@/lib/estudos/erros";
 import { validarId } from "@/lib/estudos/validacao";
+import { estadoDoQuizParaGestao, lerResumoQuiz } from "@/lib/quiz/consultas";
 
 export const metadata: Metadata = { title: "Editar estudo" };
 
@@ -36,6 +39,8 @@ export default async function PaginaEditarEstudo({
   const dados = valido.ok ? await lerEstudoParaGestao(valido.valor) : null;
   if (!dados) return <EstudoIndisponivel />;
   const { estudo, blocos, imagens } = dados;
+  const quiz = await estadoDoQuizParaGestao(estudo.id);
+  const resumo = quiz ? await lerResumoQuiz(estudo.id) : null;
   const ministerioAtivo = estudo.ministerio_id === null || (await listarMinisteriosParaEstudo()).some((m) => m.id === estudo.ministerio_id);
 
   return (
@@ -54,6 +59,9 @@ export default async function PaginaEditarEstudo({
         situacao={estudo.situacao}
         inicial={estadoDeEstudo(estudo, blocos, imagens)}
       />
+      <CartaoQuizGestao estudoId={estudo.id} quiz={quiz}>
+        {quiz && resumo && <ResumoQuiz resumo={resumo} />}
+      </CartaoQuizGestao>
       <h2 className="text-lg font-semibold text-slate-900">Mais ações</h2>
       <AcoesEstudo
         id={estudo.id}

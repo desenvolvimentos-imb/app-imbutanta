@@ -405,3 +405,30 @@ values
 
 update public.estudos set capa_id = '99999999-9999-9999-9999-9999999999b1', capa_alt = 'Descrição fictícia da capa'
  where id = '99999999-9999-9999-9999-999999999902';
+
+-- ===== Quiz dos estudos (specs/011-quiz-estudos) =====
+-- Conteúdo FICTÍCIO. Um quiz PUBLICADO de 3 perguntas no estudo "Introdução aos Salmos" (geral, publicado), com gabarito e
+-- explicação inventados. "Fotos da nossa história" fica de propósito SEM quiz (para ver a ausência do bloco).
+insert into public.quizzes (id, estudo_id, situacao, versao, criado_por)
+values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01', '99999999-9999-9999-9999-999999999901', 'publicado',
+        'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaf1', '11111111-1111-1111-1111-111111111101');
+
+insert into public.perguntas_quiz (id, quiz_id, posicao, enunciado)
+values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0101', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01', 1, 'Quantos livros formam o livro dos Salmos?'),
+       ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0102', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01', 2, 'Os Salmos são, principalmente, o quê?'),
+       ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0103', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01', 3, 'Qual atitude os Salmos ensinam a ter na oração?');
+
+insert into public.alternativas_quiz (id, pergunta_id, posicao, texto)
+values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010101', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0101', 1, 'Três'),
+       ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010102', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0101', 2, 'Cinco'),
+       ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010103', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0101', 3, 'Sete'),
+       ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010201', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0102', 1, 'Um livro de leis'),
+       ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010202', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0102', 2, 'A oração do povo de Deus'),
+       ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010301', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0103', 1, 'Honestidade'),
+       ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010302', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0103', 2, 'Esconder os sentimentos'),
+       ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010303', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0103', 3, 'Só pedir coisas');
+
+insert into public.gabaritos_quiz (pergunta_id, alternativa_id, explicacao)
+values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0101', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010102', 'Os Salmos se dividem em cinco livros.'),
+       ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0102', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010202', 'São a oração do povo de Deus, de todos os tempos.'),
+       ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0103', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010301', null);

@@ -250,3 +250,21 @@ em ambiente online; crie uma nova.
   *URIs de redirecionamento autorizadas* do Google Cloud (cada ambiente tem a sua).
 - **Tela "Não foi possível carregar a sua conta":** o perfil não pôde ser lido, em geral porque as
   migrações não foram aplicadas naquele projeto Supabase.
+
+## Quiz dos estudos
+
+Quem gerencia um estudo pode juntar a ele um **quiz** de até 20 perguntas de múltipla escolha (2 a 5 alternativas, uma correta e uma
+explicação opcional). O quiz nasce como rascunho, tem **prévia** que não conta e, publicado, aparece no fim do estudo para quem pode
+lê-lo. O leitor responde uma pergunta por vez no celular, vê "Você acertou X de Y" com a correção de cada pergunta (texto e símbolo, nunca
+só cor), pode refazer quantas vezes quiser e vê a **última e a melhor** pontuação **só dele**. As respostas em andamento ficam no aparelho
+(apagadas ao tocar em Sair).
+
+**Privacidade e gabarito**: o gabarito mora em uma tabela sem nenhuma permissão (só funções do banco a leem), então não chega ao
+leitor antes do envio nem por acesso direto. Ninguém, nem administrador, vê o resultado de outra pessoa; quem gerencia vê só um
+**resumo** (quantas pessoas responderam e a média), e só com **3 ou mais pessoas**. Decisões em
+[ADR 0019](docs/decisions/0019-quiz-gabarito-fechado-versao-e-resultados-do-dono.md).
+
+**Como rodar os testes do quiz**: `npx supabase test db` (pgTAP `106` a `114`), `npm run test:integracao` (`tests/integration/quiz-*`:
+acesso pela API, privacidade e envios simultâneos) e `npx playwright test quiz-` (telas, em celular). A matriz de permissões e as
+sabotagens que provam que os testes pegam erro de verdade estão em
+[`specs/011-quiz-estudos/contracts/matriz-permissoes.md`](specs/011-quiz-estudos/contracts/matriz-permissoes.md).
