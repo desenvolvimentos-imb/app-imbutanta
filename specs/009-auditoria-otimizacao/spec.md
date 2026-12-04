@@ -4,7 +4,7 @@
 
 **Criada em**: 2026-12-03
 
-**Status**: Rascunho
+**Status**: Implementada (medições online e do CI, e a aprovação das metas relativas, ficam para depois do merge)
 
 **Entrada**: Descrição do usuário: "Auditoria e otimização do projeto: deixar o projeto mais leve, rápido e fácil de manter, sem alterar o que ele faz para os usuários. A aplicação em produção está mais lenta, as verificações automáticas do GitHub a cada alteração estão demorando mais e o trabalho com assistentes de IA passou a exigir a leitura de muito conteúdo. Primeiro se mede (auditoria somente leitura, com linha de base), depois o mantenedor aprova os achados, só o aprovado é corrigido em passos pequenos e reversíveis, e ao final as medições são repetidas e comparadas. O repositório ganha um guia curto de estrutura."
 

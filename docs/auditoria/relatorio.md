@@ -2,7 +2,8 @@
 
 Funcionalidade 009 (auditoria e otimização). **A Fase A (seções 1 a 5) foi somente leitura**: as medições e as fichas
 foram feitas antes de qualquer alteração em `src/`, `supabase/`, `.github/` ou `playwright.config.ts`. As decisões abaixo eram **propostas**,
-e a coluna "Decisão final" da seção 5 foi preenchida no portão de 2026-12-03.
+e a coluna "Decisão final" da seção 5 foi preenchida no portão de 2026-12-03. **As seções 6 a 9 registram a Fase B (os cinco passos
+aprovados) e a Fase C (medição final e comparação)**; as seções 1 a 4 mostram o quadro **como estava antes**, com os números da linha de base.
 
 Os números das tabelas são **gerados** de [`medicoes/linha-de-base.json`](medicoes/linha-de-base.json)
 (`npx tsx scripts/auditoria/tabelas-do-relatorio.ts`); os demais citam o `id` da medição. Só dados fictícios
@@ -40,6 +41,19 @@ Os números das tabelas são **gerados** de [`medicoes/linha-de-base.json`](medi
 9. **Limites:** `publica` só pôde ser medida na `develop` (a `main` ainda não tem a página pública); as telas logadas
    não foram medidas online (não existe conta de teste em produção e conta real é proibida): seus tempos online são
    **estimativa**. Ver "Limites do método".
+
+**Resultado (Fases B e C, seções 6 a 9).** Cinco passos aprovados, cinco commits, **nenhum teste, migração ou dependência alterados**:
+
+- **Telas logadas: de 5–9 para 4–5 chamadas em fila** (início 6→4, início de administrador 8→4, Louvor 9→4, escalas, disponibilidade e
+  informativos −1). O tempo local **não muda** (banco local ≈ 0 ms): o ganho online é **estimativa** de **−0,25 a −1,45 s** por tela
+  (seção 9.2) e **precisa ser confirmado depois do deploy**.
+- **Ponta a ponta no CI**: local, **598,5 s → 269 a 325 s** (CI-01); a prova no CI do PR está em 9.3.
+- **Código**: 3 itens sem uso removidos (−31 linhas) e `src/` com saldo zero de linhas; o repositório **cresce 145 linhas**, todas do guia, da ADR e dos ponteiros.
+- **Contexto**: o guia reduz o que se lê **de 89% a 98%** nas cinco tarefas típicas; o teste cego chegou aos arquivos certos nas cinco.
+- **Não melhorou, por ser do plano gratuito:** a região função × banco e o início a frio (seção 8). A **troca para São Paulo, já configurada
+  na Vercel, deve ser revista antes do merge** (seção 8.3).
+- **Achado no caminho:** a primeira versão do DES-03 devolvia 500 em vez de 404 no Louvor de um ministério sem regras; o ponta a
+  ponta pegou e a caracterização não (seção 6).
 
 ## 2. Método
 
@@ -649,9 +663,9 @@ Sem achado em **dependências**: 6 de produção e 13 de desenvolvimento, **nenh
 
 | ID | Área | Resumo | Impacto | Risco | Proposta | Decisão final | Data |
 |----|------|--------|---------|-------|----------|---------------|------|
-| DES-01 | desempenho | perfil e liderança em paralelo | −1 em fila em toda tela logada (≈ −0,25 a −0,29 s) | baixo | corrigir agora | corrigir agora | 2026-12-03 |
+| DES-01 | desempenho | perfil e liderança em paralelo | −1 em fila em toda tela logada (≈ −0,25 a −0,29 s) | baixo | corrigir agora | corrigir agora — verificado | 2026-12-03 |
 | DES-02 | desempenho | login verificado duas vezes | −1 em fila em toda tela logada | médio | adiar (confirmar tipo de chave) | adiar | 2026-12-03 |
-| DES-03 | desempenho | consultas independentes em fila (Louvor, início) | Louvor −4 (≈ −1,0 a −1,2 s); início −1 | baixo | corrigir agora | corrigir agora | 2026-12-03 |
+| DES-03 | desempenho | consultas independentes em fila (Louvor, início) | Louvor −4 (≈ −1,0 a −1,2 s); início −1 | baixo | corrigir agora | corrigir agora — verificado | 2026-12-03 |
 | DES-04 | desempenho | chamadas repetidas ao lado de outras | −1 chamada, 0 em fila | baixo | não corrigir | não corrigir | 2026-12-03 |
 | DES-05 | desempenho | região: função × banco × pessoas | não medido; pode piorar | alto | não corrigir no código (seção 8) | não corrigir | 2026-12-03 |
 | DES-06 | desempenho | JS compartilhado = piso do framework | nenhum | baixo | não corrigir | não corrigir | 2026-12-03 |
@@ -660,15 +674,15 @@ Sem achado em **dependências**: 6 de produção e 13 de desenvolvimento, **nenh
 | DES-09 | desempenho | início a frio da função (plano gratuito) | +1,6 a +1,9 s na 1ª visita após ≥ 16 min | baixo | não corrigir no código (seção 8) | não corrigir | 2026-12-03 |
 | BD-01 | banco | função por linha nas políticas | 0 a −7 ms | alto | adiar | adiar | 2026-12-03 |
 | BD-02 | banco | 29 chaves sem índice | ≈ 0 ms | médio | adiar | adiar | 2026-12-03 |
-| COD-01 | código | 3 itens sem uso | −3 itens, ≈ −25 linhas | baixo | corrigir agora | corrigir agora | 2026-12-03 |
+| COD-01 | código | 3 itens sem uso | −3 itens, ≈ −25 linhas | baixo | corrigir agora | corrigir agora — verificado | 2026-12-03 |
 | COD-02 | código | `chamar` em 4 arquivos | ≈ −30 linhas | baixo | não corrigir | não corrigir | 2026-12-03 |
 | COD-03 | código | arquivos grandes | nenhum | médio | não corrigir | não corrigir | 2026-12-03 |
-| CI-01 | verificações | ponta a ponta sobre o build | ≈ −250 s líquidos (−51% do ponta a ponta antes do build) | médio | corrigir agora | corrigir agora | 2026-12-03 |
+| CI-01 | verificações | ponta a ponta sobre o build | ≈ −250 s líquidos (−51% do ponta a ponta antes do build) | médio | corrigir agora | corrigir agora — verificado local; CI do PR em 9.3 | 2026-12-03 |
 | CI-02 | verificações | execução dupla (PR e push) | 0 s; minutos gratuitos | médio | não corrigir | não corrigir | 2026-12-03 |
 | CI-03 | verificações | preparação (Supabase, navegador) | ≤ −15 s | médio | não corrigir | não corrigir | 2026-12-03 |
 | CI-04 | verificações | ponta a ponta em jobs paralelos | não medido | alto | adiar | adiar | 2026-12-03 |
 | CI-05 | verificações | falhas intermitentes | 12% das execuções | baixo | não corrigir | não corrigir | 2026-12-03 |
-| CTX-01 | contexto | guia `docs/estrutura.md` e ADR 0016 | meta: guia + arquivos indicados | baixo | corrigir agora | corrigir agora | 2026-12-03 |
+| CTX-01 | contexto | guia `docs/estrutura.md` e ADR 0016 | meta: guia + arquivos indicados | baixo | corrigir agora | corrigir agora — verificado | 2026-12-03 |
 | CTX-02 | contexto | texto repetido entre especificações | −257 linhas (1,6%) | baixo | não corrigir | não corrigir | 2026-12-03 |
 
 Resumo das propostas: **corrigir agora: 5** (DES-01, DES-03, COD-01, CI-01, CTX-01); **adiar: 4** (DES-02, BD-01, BD-02,
@@ -676,11 +690,46 @@ CI-04); **não corrigir: 12**.
 
 ## 6. Passos executados
 
-Nenhum. A Fase B só começa depois do portão (seção 5 preenchida).
+Cinco passos, **um commit cada**, na ordem do contrato (aceleradores do CI, telas, código, documentos). Cada passo que
+tocou `src/` rodou, **inteiros**: lint, tipos, 763 testes unitários, pgTAP (96 arquivos, 2.041 testes), integração
+(9 arquivos, 183 testes), ponta a ponta com `CI=true` sobre o build (242 passando, 1 ignorado) e a caracterização das
+37 telas ("igual"). **Nenhum teste foi alterado, removido ou acrescentado**; nenhuma migração, nenhuma dependência.
+
+| Passo | Achado | Commit | O que mudou | Verificação | Estado |
+|---|---|---|---|---|---|
+| 1 | CI-01 | `5a006b7` | `ci.yml` ganha o passo `npm run build`; `playwright.config.ts` usa `npm run start` quando `CI` existe (local continua `npm run dev`) | ponta a ponta local com `CI=true`: 242 passando, 0 falhas, **283 s** (antes, no servidor de desenvolvimento: 598,5 s) | verificado localmente; **CI do PR: ver 9.3** |
+| 2 | DES-01 | `cc7d787` | `obterSessao` pede `perfis` e `ministerios_que_lidero` juntos; a liderança continua valendo só para conta aprovada | tudo acima, ponta a ponta em 277 s; `--chamadas` mostra as duas começando juntas (+19 ms) | verificado |
+| 3 | DES-03 | `b126436` | Louvor: as cinco leituras só do id partem juntas (`Promise.allSettled`); início: contagens e lista de informativos partem juntas | tudo acima; ponta a ponta em 325 s (1 intermitência, abaixo) | verificado |
+| 4 | COD-01 | `c0fa30b` | remove `supabase/client.ts`, `minhasAptidoes` e `listarRegras` (e seus dois tipos): −31 linhas | tudo acima, mais busca por texto (só a definição e menções históricas em `specs/*/tasks.md`) e `next build`; ponta a ponta em 279 s | verificado |
+| 5 | CTX-01 | `11407a3`, `a858482` | guia `docs/estrutura.md` (75 linhas), ponteiros no `AGENTS.md` (fora do bloco do Next), `README.md` e `CONTRIBUTING.md`, ADR 0016; ajuste do guia depois do teste das cinco tarefas | teste cego: ver abaixo; peso de contexto: 9.4 | verificado |
+
+**O que a verificação encontrou no caminho** (e o que mudou por causa disso):
+
+1. **DES-03 teve uma regressão e o ponta a ponta a pegou.** A primeira versão pedia as leituras do Louvor com
+   `Promise.all`. Num ministério **sem regras de geração** o banco recusa as leituras de dados (`geracao_sem_regras`),
+   então a página devolvia **500 em vez de 404** (`louvor-acesso.spec.ts`, "ministério que não é de geração… não tem as
+   telas"). A caracterização das 37 telas **não cobre essa URL**, por isso não viu. A versão commitada usa
+   `Promise.allSettled` e só deixa o erro de uma leitura valer **depois** de decidir que a tela existe, a mesma ordem de
+   antes. Todos os testes foram rodados de novo do zero. Lição para os próximos passos: a caracterização prova "as telas
+   que existem não mudaram", e o ponta a ponta prova "o que não deve aparecer continua sem aparecer"; um não substitui o outro.
+2. **Uma intermitência**: na segunda rodada do DES-03, `minhas-escalas.spec.ts` estourou os 30 s e passou na segunda
+   tentativa (4,4 s). Repetido 10 vezes depois (20 execuções), passou **20 de 20**; as demais rodadas completas (4)
+   não tiveram nenhuma. Tratada como falha do ambiente de medição, sem relação com as telas alteradas; fica registrada.
+3. **A caracterização precisa ser regravada de novo a cada recarga do banco.** Cada verificação completa reinicia o
+   banco e recarrega a massa, e a hora da carga e as datas relativas entram nas telas (por exemplo, "Pedido em
+   03/12/2026, 23:56" virou "04/12/2026, 00:07"). Por isso, antes de cada passo, o texto das telas foi regravado do
+   estado anterior (stash, build, gravação, build do passo, comparação) e só então comparado. Sem isso, 14 telas
+   apareciam "diferentes" por causa da data, não do código.
+4. **Teste cego do guia (T054).** Um assistente sem contexto, com **só** `docs/estrutura.md`, listou os arquivos certos nas
+   cinco tarefas típicas e nenhum caminho citado no guia estava errado. Apontou cinco dúvidas (a regra de escala vale na tela
+   e no banco; o caminho completo de `CabecalhoPublico.tsx`; os nomes completos de migração e de pgTAP dos exemplos; os
+   arquivos de IA externa do Louvor; qual é a fonte de verdade das permissões de informativos), todas corrigidas no
+   guia (`a858482`).
 
 ## 7. Testes removidos ou unificados
 
-Nenhum. Não foi encontrada duplicata exata entre testes do mesmo grupo (seção 3.5).
+Nenhum, e **nenhum teste foi alterado ou acrescentado** nesta funcionalidade. Não foi encontrada duplicata exata entre
+testes do mesmo grupo (seção 3.5).
 
 ## 8. Limites dos planos gratuitos
 
@@ -732,6 +781,223 @@ Esta funcionalidade **não aplica** nada abaixo; descreve o que existe a custo z
   o app ficar uma semana inteira sem nenhum acesso; um acesso semanal ao banco o evitaria (o mantenedor decide se vale automatizar).
 - **A decidir pelo mantenedor**: aceitar o início a frio (opção 1) ou abrir uma investigação (opções 2 ou 3).
 
+### 8.3 Configurações sugeridas para o plano gratuito
+
+**Nada abaixo foi aplicado**: são sugestões, em ordem de prioridade, para o mantenedor decidir. O que não pude confirmar
+sem acesso aos painéis está marcado "a confirmar".
+
+**Vercel (Hobby)**
+
+1. **Região da função: junto do banco, não em São Paulo.** O banco está em `us-west-2` (Oregon). A região da Vercel `pdx1`
+   (Portland) fica na mesma região da AWS, então cada chamada ao banco ficaria mais curta que hoje (`iad1`, Washington:
+   ≈ 0,25 a 0,29 s por chamada) e muito mais curta que a partir de São Paulo. A opção `sfo1` (São Francisco) é a segunda
+   escolha. Onde mudar: *Settings → Functions → Function Region* ou `"regions": ["pdx1"]` em `vercel.json`. No Hobby só cabe
+   **uma** região por projeto; se `pdx1` estiver disponível no Hobby é **a confirmar** (a lista de regiões do painel mostra).
+   A mudança já feita no painel para São Paulo **só vale no próximo deploy**, ou seja, no merge deste PR: convém trocá-la
+   **antes** do merge, senão a nova medição misturaria duas mudanças (as consultas em paralelo e a região).
+2. **Antes de decidir, medir no ambiente de desenvolvimento** (opção 2 da seção 8.1): a `publica` tem uma chamada ao banco, então o
+   custo por chamada aparece sozinho.
+3. **Fluid compute ligado** (*Settings → Functions*). É o padrão em projetos criados depois de 23/04/2025; se o projeto é mais
+   antigo, o botão pode estar desligado (**a confirmar**). Ele reaproveita a mesma função entre requisições e reduz o
+   início a frio; sem custo extra no Hobby.
+4. **Início a frio**: não há ajuste gratuito que o elimine (seção 8.2). Um acesso agendado para manter a função acordada
+   **não está sugerido**: gasta execuções e é preciso conferir os termos do Hobby (uso pessoal e sem fins comerciais).
+5. **Deploys de preview**: cada branch gera um; os de desenvolvimento servem para testar região e medições, e o único que
+   conta como "produção" para a Vercel é o da `main`.
+
+**Supabase (gratuito)**
+
+1. **Chaves de assinatura do login (JWT Signing Keys) assimétricas.** Sem isso, a verificação rápida do token (`getClaims()`) volta a
+   perguntar ao serviço de login, e a proposta DES-02 (−1 chamada em fila em toda tela logada) não rende nada. Conferir em
+   *Project Settings → JWT Keys* nos **dois** projetos (desenvolvimento e produção): se aparece "Legacy JWT Secret" como chave
+   em uso, a migração está disponível no painel (**a confirmar** os passos e se é reversível). Confirmando, DES-02 volta à pauta.
+2. **Região**: é fixa na criação do projeto. Mover o banco (por exemplo, para São Paulo) é um projeto novo, com migração de
+   dados e contas; só vale se a função da Vercel for para a mesma região. Hoje a combinação mais barata é aproximar a
+   **função** (item 1 da Vercel), não mover o banco.
+3. **Pausa por inatividade**: o plano gratuito pausa o projeto após 7 dias sem atividade, e o limite é de 2 projetos ativos
+   (produção e desenvolvimento já ocupam os dois, **a confirmar no painel**). O projeto de **desenvolvimento** é o que mais corre
+   esse risco (pode ficar semanas parado): antes de depender dele, conferir no painel se está ativo; nada foi automatizado.
+4. **500 MB de banco por projeto**: o uso atual está longe disso (os informativos guardam imagem em tabela; acompanhar o
+   crescimento, como já pede o ADR 0015 para a banda).
+5. **Manter** o fluxo atual de migrações (`migracoes.yml`, aprovação manual em produção): é a proteção que a auditoria não tocou.
+
+**GitHub**
+
+1. **Exigir o resultado `verificar` antes do merge** em `develop` e `main` (*Settings → Rules → Rulesets* ou *Branches*).
+   Hoje **não há nenhuma proteção** (a consulta à API devolveu "não encontrado" para as duas): o merge só espera o resultado
+   por hábito. Em repositório público é gratuito. Com a proposta CI-01 aplicada, o resultado é mais rápido, então a espera custa menos.
+2. Os minutos do Actions não são problema (seção 8): repositório público.
+
 ## 9. Comparação antes e depois
 
-Pendente: Fase C (mesmas medições, mesmo perfil e mesmos ids; `comparar baseline final`).
+Gerada de `medicoes/linha-de-base.json` e `medicoes/final.json` pelo mesmo perfil (Pixel 7, 1600/750 kbps, 150 ms, CPU 4×, 5
+repetições, massa de 219 contas, 8 ministérios, 115 escalas e 111 informativos; Node 24.15, Next 16.4.6). O comando é
+`npx tsx scripts/auditoria/comparar.ts docs/auditoria/medicoes/linha-de-base.json docs/auditoria/medicoes/final.json`; abaixo estão **só as linhas
+dele** que respondem às perguntas da especificação (a saída completa tem 531 linhas: 35 "melhorou", 51 "piorou", 345
+"sem ganho medido" e 98 sem par, explicadas em 9.5). `final.json` tem as mesmas medições locais, mais banco, pacotes, código e
+contexto; **não tem** as medições online nem as do CI (9.3 e 9.6).
+
+### 9.1 Consultas ao banco por tela (contagens exatas, sem faixa)
+
+`chamadas.sequenciais` é a fila: o que cada pessoa espera, uma chamada depois da outra. O total de chamadas **não muda**
+(só passaram a andar juntas), e a repetição também não.
+
+| Medição | Unidade | Antes | Depois | Variação | Veredito |
+|---|---|---|---|---|---|
+| tela.inicio.quente.chamadas.total | chamadas | 7 | 7 | 0% | sem ganho medido |
+| tela.inicio.quente.chamadas.sequenciais | chamadas | 6 | 4 | -33.3% | melhorou |
+| tela.inicio-admin.quente.chamadas.total | chamadas | 9 | 9 | 0% | sem ganho medido |
+| tela.inicio-admin.quente.chamadas.sequenciais | chamadas | 8 | 4 | -50% | melhorou |
+| tela.escalas.quente.chamadas.total | chamadas | 5 | 5 | 0% | sem ganho medido |
+| tela.escalas.quente.chamadas.sequenciais | chamadas | 5 | 4 | -20% | melhorou |
+| tela.escalas-lider.quente.chamadas.total | chamadas | 8 | 8 | 0% | sem ganho medido |
+| tela.escalas-lider.quente.chamadas.sequenciais | chamadas | 6 | 5 | -16.7% | melhorou |
+| tela.disponibilidade.quente.chamadas.total | chamadas | 5 | 5 | 0% | sem ganho medido |
+| tela.disponibilidade.quente.chamadas.sequenciais | chamadas | 5 | 4 | -20% | melhorou |
+| tela.louvor.quente.chamadas.total | chamadas | 9 | 9 | 0% | sem ganho medido |
+| tela.louvor.quente.chamadas.sequenciais | chamadas | 9 | 4 | -55.6% | melhorou |
+| tela.informativos.quente.chamadas.total | chamadas | 7 | 7 | 0% | sem ganho medido |
+| tela.informativos.quente.chamadas.sequenciais | chamadas | 6 | 5 | -16.7% | melhorou |
+| tela.publica.quente.chamadas.total | chamadas | 1 | 1 | 0% | sem ganho medido |
+| tela.publica.quente.chamadas.sequenciais | chamadas | 1 | 1 | 0% | sem ganho medido |
+| tela.entrada.quente.chamadas.total | chamadas | 0 | 0 | — | sem ganho medido |
+| tela.entrada.quente.chamadas.sequenciais | chamadas | 0 | 0 | — | sem ganho medido |
+
+Telas **logadas**: de 5–9 chamadas em fila para 4–5. `publica` e `entrada` não mudaram (não usam a sessão).
+
+### 9.2 Tempo de carregamento por tela
+
+**Local (medido): sem ganho.** O banco local responde em ~0 ms (seção 2.2, item 3), então tirar chamadas da fila não aparece em milissegundos.
+Note que **`entrada` e `publica`, que não mudaram, também aparecem 3 a 4% mais lentas**: é a variação da máquina de
+medição entre as duas rodadas, e dá a medida do ruído de hoje.
+
+| Medição | Unidade | Antes | Depois | Variação | Veredito |
+|---|---|---|---|---|---|
+| tela.inicio.quente.lcp | ms | 508 (488–524) | 532 (516–796) | +4.7% | sem ganho medido |
+| tela.inicio.quente.carga | ms | 1195.4 (1183.5–1201.7) | 1227.3 (1204.4–1486) | +2.7% | sem ganho medido |
+| tela.inicio-admin.quente.lcp | ms | 506 (484–520) | 536 (496–608) | +5.9% | sem ganho medido |
+| tela.inicio-admin.quente.carga | ms | 1197.1 (1177.6–1208) | 1215.7 (1196.6–1344.1) | +1.6% | sem ganho medido |
+| tela.escalas.quente.lcp | ms | 502 (468–528) | 534 (508–560) | +6.4% | sem ganho medido |
+| tela.escalas.quente.carga | ms | 1196.6 (1190.5–1213.1) | 1236.2 (1212.4–1305.6) | +3.3% | sem ganho medido |
+| tela.escalas-lider.quente.lcp | ms | 508 (492–532) | 520 (504–548) | +2.4% | sem ganho medido |
+| tela.escalas-lider.quente.carga | ms | 1183.4 (1176.9–1194.3) | 1205.7 (1186.3–1239.9) | +1.9% | sem ganho medido |
+| tela.disponibilidade.quente.lcp | ms | 500 (492–520) | 530 (508–772) | +6% | sem ganho medido |
+| tela.disponibilidade.quente.carga | ms | 1181.9 (1170–1198.6) | 1210.9 (1197.7–1349.5) | +2.4% | sem ganho medido |
+| tela.louvor.quente.lcp | ms | 520 (508–540) | 544 (540–640) | +4.6% | sem ganho medido |
+| tela.louvor.quente.carga | ms | 1180 (1172.1–1196.1) | 1205.7 (1192.1–1247.6) | +2.2% | sem ganho medido |
+| tela.informativos.quente.lcp | ms | 508 (492–524) | 528 (508–568) | +3.9% | sem ganho medido |
+| tela.informativos.quente.carga | ms | 1234.7 (1221–1269.3) | 1268.1 (1248.4–1316.7) | +2.7% | sem ganho medido |
+| tela.publica.quente.lcp | ms | 506 (488–524) | 522 (508–560) | +3.2% | sem ganho medido |
+| tela.publica.quente.carga | ms | 1236.9 (1234.4–1242.6) | 1274.5 (1247.8–1307.4) | +3% | sem ganho medido |
+| tela.entrada.quente.lcp | ms | 498 (488–516) | 516 (508–536) | +3.6% | sem ganho medido |
+| tela.entrada.quente.carga | ms | 1199.6 (1193.3–1213.7) | 1217.1 (1202.1–1240.8) | +1.5% | sem ganho medido |
+
+**Online (estimativa, não medida):** `tempo online ≈ tempo local + chamadas em fila × 0,25 a 0,29 s` (seção 2.4, com os limites que lá
+estão). Aplicado às contagens acima:
+
+| Tela | Em fila antes → depois | Espera estimada do servidor antes | depois | Diferença estimada |
+|---|---|---|---|---|
+| início | 6 → 4 | 1,5 a 1,7 s | 1,0 a 1,2 s | −0,5 a −0,6 s |
+| início (admin) | 8 → 4 | 2,0 a 2,3 s | 1,0 a 1,2 s | −1,0 a −1,2 s |
+| escalas | 5 → 4 | 1,3 a 1,5 s | 1,0 a 1,2 s | −0,25 a −0,3 s |
+| escalas do ministério | 6 → 5 | 1,5 a 1,7 s | 1,3 a 1,5 s | −0,25 a −0,3 s |
+| disponibilidade | 5 → 4 | 1,3 a 1,5 s | 1,0 a 1,2 s | −0,25 a −0,3 s |
+| Louvor | 9 → 4 | 2,3 a 2,6 s | 1,0 a 1,2 s | −1,25 a −1,45 s |
+| informativos | 6 → 5 | 1,5 a 1,7 s | 1,3 a 1,5 s | −0,25 a −0,3 s |
+
+**A confirmar** com a medição online depois do deploy (9.6). A região da função e o início a frio (seção 8) **não mudaram** e
+continuam sendo o outro tanto da espera.
+
+### 9.3 Verificações automáticas
+
+- **Medido localmente** (o que o CI-01 muda; CI de verdade pode diferir, a CI usa outro processador): ponta a ponta de 243 testes em **598,5 s** (servidor de
+  desenvolvimento, linha de base, com 1 falha de acessibilidade só ali) para **269 a 325 s** sobre o build (5 rodadas
+  completas com `CI=true`: 283, 277, 269 [havia 1 falha, o 500 do Louvor, já corrigida], 325 [1 intermitência] e 279 s),
+  fora ~45 s do build que o CI passa a fazer.
+- **No CI do PR:** *pendente*: preenchido depois das duas execuções seguidas do PR (tabela a seguir, quando existir).
+- **Depois do merge:** as 10 execuções seguintes (`historico-ci.ts`) fecham a comparação de `ci.total` e `ci.etapa.*`.
+
+### 9.4 Código, dependências e peso de contexto
+
+| Medição | Unidade | Antes | Depois | Variação | Veredito |
+|---|---|---|---|---|---|
+| codigo.auditoria.arquivos | arquivos | 47 | 48 | +2.1% | piorou |
+| codigo.auditoria.linhas | linhas | 7138 | 7992 | +12% | piorou |
+| codigo.auditoria.bytes | bytes | 411789 | 480836 | +16.8% | piorou |
+| codigo.louvor.arquivos | arquivos | 146 | 146 | 0% | sem ganho medido |
+| codigo.louvor.linhas | linhas | 17978 | 17985 | 0% | piorou |
+| codigo.louvor.bytes | bytes | 1412056 | 1412735 | 0% | piorou |
+| codigo.escalas.arquivos | arquivos | 55 | 55 | 0% | sem ganho medido |
+| codigo.escalas.linhas | linhas | 5947 | 5941 | -0.1% | melhorou |
+| codigo.escalas.bytes | bytes | 349469 | 349133 | -0.1% | melhorou |
+| codigo.login-e-papeis.arquivos | arquivos | 86 | 85 | -1.2% | melhorou |
+| codigo.login-e-papeis.linhas | linhas | 4726 | 4725 | 0% | melhorou |
+| codigo.login-e-papeis.bytes | bytes | 237225 | 237680 | +0.2% | piorou |
+| codigo.decisoes.arquivos | arquivos | 15 | 16 | +6.7% | piorou |
+| codigo.decisoes.linhas | linhas | 776 | 827 | +6.6% | piorou |
+| codigo.decisoes.bytes | bytes | 52633 | 56741 | +7.8% | piorou |
+| codigo.documentacao-geral.arquivos | arquivos | 5 | 6 | +20% | piorou |
+| codigo.documentacao-geral.linhas | linhas | 544 | 630 | +15.8% | piorou |
+| codigo.documentacao-geral.bytes | bytes | 31905 | 40294 | +26.3% | piorou |
+| codigo.total.arquivos | arquivos | 705 | 706 | +0.1% | piorou |
+| codigo.total.linhas | linhas | 72303 | 72448 | +0.2% | piorou |
+| codigo.total.bytes | bytes | 4835648 | 4849697 | +0.3% | piorou |
+| codigo.dependencias.producao | pacotes | 6 | 6 | 0% | sem ganho medido |
+| codigo.dependencias.desenvolvimento | pacotes | 13 | 13 | 0% | sem ganho medido |
+
+- **Código** (sem a auditoria): `src/` teve **+77 e −77 linhas, saldo zero**: −31 do COD-01 (3 itens sem uso) e +31 de
+  comentários e organização nos passos de desempenho (as leituras em paralelo explicam o que é independente e por que).
+  O **total do repositório sobe 145 linhas**, todas de documentação nova: guia (75), ADR (51) e ponteiros. Esse "piorou" é o
+  preço do guia; o código do aplicativo **não cresceu**.
+- **Dependências**: 6 de produção e 13 de desenvolvimento, **iguais** (`package.json` e `package-lock.json` intactos).
+- **Peso de contexto** (modelo da seção 2.1, "sem mapa" × "só com o guia"):
+
+  | Tarefa típica | Arquivos (antes) | Linhas (antes) | Tokens~ (antes) | Linhas (depois) | Tokens~ (depois) |
+  | --- | --- | --- | --- | --- | --- |
+  | alterar-regra-de-escala | 82 | 10378 | 181032 | 1345 | 19455 |
+  | ajustar-pagina-publica-de-informativos | 69 | 8361 | 150795 | 899 | 15893 |
+  | criar-migracao-do-banco | 188 | 20723 | 342107 | 417 | 6467 |
+  | editar-regra-do-louvor | 175 | 22965 | 462571 | 1506 | 28497 |
+  | mudar-permissao-de-informativos | 88 | 10618 | 184562 | 1010 | 20094 |
+
+  O "antes" é o de cada tarefa **sem o guia**; o "depois" é o que o guia manda ler. A queda é de **89 a 98%** por tarefa
+  (meta: 30%), e o teste cego chegou aos arquivos certos nas cinco (seção 6, item 4). Os arquivos que o guia cita só "se
+  for o caso" (por exemplo `prompt-ia.ts`) não entram na conta.
+
+### 9.5 O que a comparação não mede e por que alguns "piorou" não são piora
+
+- **`bytes` +7** por tela e `banco...chamadasDeFuncao` 16 → 14: são **conteúdo**, não código. A massa foi recarregada em outro dia
+  (datas e contagens de pendência mudam) e os números de pedidos e escalas pendentes dependem da data.
+- **98 linhas sem par**: 77 só na linha de base (as medições **online** e do **CI**, de que a Fase C depende de eventos
+  fora do computador: deploy e execuções novas) e 21 só no final (os "depois" do contexto, que só existem com o guia).
+- **Medições de banco** (`banco.*`): repetidas sem alteração de banco; mesmas conclusões da seção 3.3.
+
+### 9.6 O que ficou pendente, e por quê
+
+| Medição | Por que está pendente | Como fechar |
+|---|---|---|
+| Tempo online das telas **sem login** (`entrada`, `publica`), depois do merge | exige o deploy do PR; a produção só recebe o que for para `main` | `medir-telas.ts --producao <url> --rotulo preview|producao` nas mesmas condições |
+| Tempo online das telas **logadas** | não existe conta de teste online; conta real é proibida (seção 2.2, item 4) | criar contas de teste nos dois ambientes (decisão do mantenedor) e medir com credenciais passadas **pelo ambiente**, no terminal dele |
+| CI: `ci.total` e `ci.etapa.*` | exige execuções **depois** da mudança | duas execuções no PR e as 10 seguintes depois do merge (`historico-ci.ts`) |
+| Reversibilidade de 3 passos (CS-008) e README em clone limpo (CS-012) | ver 9.7 | ver 9.7 |
+
+### 9.7 Reversibilidade e clone limpo
+
+- **Reversibilidade (CS-008).** Em `git worktree` descartável (já apagado), `git revert --no-commit` de **três passos, cada um sozinho**:
+  `5a006b7` (CI-01: toca só `ci.yml` e `playwright.config.ts`), `cc7d787` (DES-01: só `sessao.ts`) e `b126436` (DES-03: só os três
+  arquivos do Louvor e do início). Em cada um: lint, tipos e **763 unitários verdes**; nenhum outro arquivo foi tocado.
+- **Clone limpo (CS-012), parcial.** Um `git clone` da branch em outra pasta, só com o que o Git versiona: `npm ci` (7,7 s),
+  `.env.local` copiado de `.env.example`, `npm run build` e `next start` responderam `200` em `/entrar`. **Não foi repetido** o
+  `npx supabase start` do README, porque já havia um Supabase local rodando nas mesmas portas; essa parte continua só como
+  está escrita.
+
+### 9.8 Por área: o que melhorou, o que não melhorou e por quê
+
+| Área | Melhorou | Não melhorou | Por quê |
+|---|---|---|---|
+| **Desempenho da aplicação** | Fila de chamadas ao banco nas telas logadas: de 5–9 para 4–5 (DES-01 e DES-03); as contagens são exatas | O **tempo medido** não mudou (local: sem ganho, banco local ≈ 0 ms; online: não medido, só estimativa de −0,25 a −1,45 s). Ficam como estão: região função × banco (DES-05), início a frio (DES-09), JavaScript compartilhado (DES-06), `zod` (DES-07), telas de administração (DES-08) | A espera restante é do **plano e da região** (≈ 0,25 a 0,29 s por chamada; +1,6 a +1,9 s no início a frio), e o JavaScript é o piso do framework (≈ 140 KB por tela). Nada disso se corrige no código; as opções de custo zero estão na seção 8 |
+| **Banco de dados** | Nada (nenhuma alteração de banco) | Índices das 29 chaves sem índice (BD-02) e função por linha nas políticas (BD-01) | Com o volume fictício a consulta mais lenta leva 7,5 ms, e o ganho possível é ≈ 0; mexer em política de acesso tem risco alto. Voltam à pauta quando o volume crescer (condição de revisão nas fichas) |
+| **Código** | 3 itens sem uso (COD-01, −31 linhas); `src/` com saldo zero (as leituras em paralelo ganharam comentários) | Arquivos grandes (COD-03), o auxiliar `chamar` em 4 arquivos (COD-02) e `zod` (DES-07). O total do repositório **subiu 145 linhas** | Os arquivos grandes são coesos; unificar `chamar` rende ≈ −30 linhas e criaria uma abstração nova; e as 145 linhas são o guia, a ADR e os ponteiros (documentação que o próprio plano pediu) |
+| **Verificações automáticas** | Ponta a ponta sobre o build: de 598,5 s para 269–325 s **medidos localmente** (CI-01) | CI medido de verdade (pendente, 9.3); preparação (CI-03, ≤ −15 s), execução dupla em PR e push (CI-02), jobs paralelos (CI-04) e as falhas intermitentes (CI-05, 12%, do ambiente) | Os demais ganhos são pequenos ou arriscam a proteção; o repositório é público, então os **minutos do plano não são um limite** (seção 8). A intermitência observada é de `supabase start`, não de teste |
+| **Peso de contexto** | De 69–188 arquivos para 6–13 por tarefa típica (**−89% a −98%** de leitura), com teste cego aprovado | Texto repetido entre as especificações (CTX-02: 1,6% do volume); o guia precisa ser mantido por quem cria áreas novas | Consolidar histórico de especificação não paga o risco (o Spec Kit espera essa estrutura); o ganho vem de **dizer o que ler**, não de apagar o que existe. A manutenção do guia está no CONTRIBUTING |
+

@@ -122,7 +122,7 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 
 - [X] T035 [US1] Escrever `docs/auditoria/relatorio.md` (seções 1 a 5 e 8 de [contracts/relatorio.md](contracts/relatorio.md)): resumo; método e limites; linha de base gerada de `linha-de-base.json`; **uma ficha por achado** (evidência, impacto em número, risco com razão, causa, proposta, decisão proposta com motivo); tabela de decisões com a coluna "Decisão final" **vazia**; limites dos planos gratuitos. Confirmar, corrigir ou **descartar** cada hipótese do [plan.md](plan.md) ("Observações preliminares"). "Nenhum" onde não houver conteúdo _(feito: `docs/auditoria/relatorio.md`, 21 achados; coluna "Decisão final" vazia)_
 - [X] T036 [US1] Conferir o relatório pela lista do [quickstart.md](quickstart.md) item 2: sete telas com faixa, causa explicada, todo achado completo (CS-014), `git diff develop -- src supabase .github playwright.config.ts` **vazio**, e **0 ocorrências** de nomes reais em `docs/auditoria/` e `scripts/auditoria/` (a lista de referência é a de `dados-locais/`, **lida localmente e nunca copiada**) _(feito: 21 fichas completas; `git diff origin/develop -- src supabase .github playwright.config.ts` vazio — o `develop` local está atrasado, por isso a comparação é com `origin/develop`; 0 nomes reais)_
-- [ ] T037 [US1] Propor ao mantenedor os commits da Fase A (instrumentos e testes; medições e relatório) e a abertura do PR em **rascunho**, e só então executar, com o OK dele
+- [X] T037 [US1] Propor ao mantenedor os commits da Fase A (instrumentos e testes; medições e relatório) e a abertura do PR em **rascunho**, e só então executar, com o OK dele *(O mantenedor pediu o PR já pronto para o merge dele: aberto como PR normal, não rascunho.)*
 
 **Checkpoint**: relatório e linha de base prontos; o app **não mudou**. **MVP da funcionalidade** (junto com a US2).
 
@@ -155,14 +155,14 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 
 **Cada passo** segue o modelo ([contracts/protecoes-inalteraveis.md](contracts/protecoes-inalteraveis.md) item 3): uma mudança, `lint` + `typecheck` + unitários, **ponta a ponta completo** e **caracterização igual** (e pgTAP e integração **inteiros** se tocou banco ou regra de acesso), medição do achado, **um commit** com o ID, ficha na seção 6 do relatório. Passo que toca regra de acesso **reaproveita os testes de acesso existentes sem alterá-los** e acrescenta teste novo no **mesmo** passo se surgir caso novo (RF-019). Migração: **nova**, compatível com o código anterior (rodar os testes do `develop` contra o banco migrado) (RF-020).
 
-- [ ] T044 [US3] **Antes do primeiro passo desta fase**: com o código **ainda sem nenhuma correção**, rodar `medir-telas.ts --texto --comparar` e confirmar que a caracterização gravada em T027 continua dizendo "igual" (valida o próprio teste; sem isso, qualquer "igual" depois não prova nada)
+- [X] T044 [US3] **Antes do primeiro passo desta fase**: com o código **ainda sem nenhuma correção**, rodar `medir-telas.ts --texto --comparar` e confirmar que a caracterização gravada em T027 continua dizendo "igual" (valida o próprio teste; sem isso, qualquer "igual" depois não prova nada) *(Feito em 2026-12-04 00:00, do código sem correção: a caracterização foi **regravada** no dia, porque as datas calculadas no servidor e a hora da carga da massa entram nas telas; a cada recarga da massa pelo ciclo de verificação ela é regravada do estado anterior ao passo, antes de comparar.)*
 
 ### Passos aprovados (preenchidos em T043)
 
 **Portão de 2026-12-03**: aprovados DES-01, DES-03, CI-01, COD-01 e CTX-01 (os demais ficam como no relatório). **Ordem** (T042): CI-01, DES-01, DES-03, COD-01, CTX-01.
 
-- [ ] T101 [US3] Passo DES-01 — perfil e liderança em paralelo: em `src/lib/auth/sessao.ts` (`obterSessao`), pedir `perfis` e `ministerios_que_lidero` ao mesmo tempo e só usar a liderança se a conta estiver aprovada. Verificar: `lint` + `typecheck` + unitários, ponta a ponta completo, caracterização igual, pgTAP e integração inteiros (a consulta chama função do banco). Medir: `tela.*.quente.chamadas.sequenciais` (−1 em toda tela logada). Commit: `perf(DES-01): perfil e liderança em paralelo na sessão`. Registrar na seção 6 do relatório.
-- [ ] T102 [US3] Passo DES-03 — consultas independentes em fila: em `src/app/(app)/ministerios/[id]/louvor/page.tsx` pedir juntas as consultas que só dependem do id da URL; em `src/app/(app)/inicio/page.tsx` pedir a lista de informativos junto das contagens. Mesma decisão `notFound()` e mesmo `try/catch` de `ErroDadosLouvor`. Verificar: `lint` + `typecheck` + unitários, ponta a ponta completo, caracterização igual. Medir: `tela.louvor.quente.chamadas.sequenciais` (9 → 5) e `tela.inicio.quente.chamadas.sequenciais` (6 → 5). Commit: `perf(DES-03): consultas independentes em paralelo (Louvor e início)`. Registrar na seção 6 do relatório.
+- [X] T101 [US3] Passo DES-01 — perfil e liderança em paralelo: em `src/lib/auth/sessao.ts` (`obterSessao`), pedir `perfis` e `ministerios_que_lidero` ao mesmo tempo e só usar a liderança se a conta estiver aprovada. Verificar: `lint` + `typecheck` + unitários, ponta a ponta completo, caracterização igual, pgTAP e integração inteiros (a consulta chama função do banco). Medir: `tela.*.quente.chamadas.sequenciais` (−1 em toda tela logada). Commit: `perf(DES-01): perfil e liderança em paralelo na sessão`. Registrar na seção 6 do relatório.
+- [X] T102 [US3] Passo DES-03 — consultas independentes em fila: em `src/app/(app)/ministerios/[id]/louvor/page.tsx` pedir juntas as consultas que só dependem do id da URL; em `src/app/(app)/inicio/page.tsx` pedir a lista de informativos junto das contagens. Mesma decisão `notFound()` e mesmo `try/catch` de `ErroDadosLouvor`. Verificar: `lint` + `typecheck` + unitários, ponta a ponta completo, caracterização igual. Medir: `tela.louvor.quente.chamadas.sequenciais` (9 → 5) e `tela.inicio.quente.chamadas.sequenciais` (6 → 5). Commit: `perf(DES-03): consultas independentes em paralelo (Louvor e início)`. Registrar na seção 6 do relatório. *(No início, a lista de informativos agora parte junto das contagens e chega ao componente como `itens`; no Louvor, as cinco leituras partem juntas com `Promise.allSettled`, para que o erro de uma leitura só valha se a tela existir: uma primeira versão com `Promise.all` devolvia 500 em vez de 404 em ministério sem regras de geração, e o ponta a ponta pegou.)*
 
 ### Candidatos (hipóteses do plano; **não são tarefas** até serem aprovados)
 
@@ -174,7 +174,7 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 | Política de acesso que chama função **por linha** | `supabase/migrations/*acesso*.sql`, `*rls*.sql` | **migração nova**; testes de acesso inteiros e sem alteração |
 | Índice ausente em coluna muito consultada | `supabase/migrations/` | só com `EXPLAIN` mostrando varredura **relevante** no volume fictício; registrar custo de escrita |
 
-- [ ] T045 [US3] **Depois do último passo desta fase**: repetir a medição das telas afetadas, confirmar **caracterização igual**, pgTAP e integração **inteiros**, ponta a ponta completo, e registrar os resultados na seção 6 do relatório (inclusive "sem ganho medido", que é resultado válido)
+- [X] T045 [US3] **Depois do último passo desta fase**: repetir a medição das telas afetadas, confirmar **caracterização igual**, pgTAP e integração **inteiros**, ponta a ponta completo, e registrar os resultados na seção 6 do relatório (inclusive "sem ganho medido", que é resultado válido) *(Registrado na seção 6 do relatório.)*
 
 **Checkpoint**: telas e banco medidos de novo; nada visível mudou.
 
@@ -188,11 +188,11 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 
 **Regras de CI** ([contracts/protecoes-inalteraveis.md](contracts/protecoes-inalteraveis.md) item 5): **uma mudança de CI por passo**; o job obrigatório continua **único e com o nome `verificar`** (se houver jobs paralelos, `verificar` é o **final**, com `needs` em **todos** e falha se algum falhar ou for pulado por engano); condições ficam **dentro** do job, nunca em filtro de caminho do fluxo; cache só com chave que muda com as dependências, e **resultado de teste nunca é reaproveitado**; **pgTAP e integração nunca são dispensados**; o ponta a ponta só é dispensado quando **todos** os arquivos alterados são documentos (na dúvida, roda), e **nunca** em PR para `main`; `migracoes.yml` **intocado**. Valida-se no GitHub: PR em rascunho, **duas execuções seguidas**, e um PR **só de documentos** e outro com código.
 
-- [ ] T046 [US4] **Antes do primeiro passo desta fase**: anotar a proteção atual das branches (`gh api repos/{owner}/{repo}/branches/develop/protection` e `.../main/protection`, **só leitura**): verificação obrigatória, nome, "atualizada com a base"; guardar em `.auditoria-local/protecao-branch.json` para comparar depois
+- [X] T046 [US4] **Antes do primeiro passo desta fase**: anotar a proteção atual das branches (`gh api repos/{owner}/{repo}/branches/develop/protection` e `.../main/protection`, **só leitura**): verificação obrigatória, nome, "atualizada com a base"; guardar em `.auditoria-local/protecao-branch.json` para comparar depois
 
 ### Passos aprovados (preenchidos em T043)
 
-- [ ] T100 [US4] Passo CI-01 — ponta a ponta sobre o build de produção: em `.github/workflows/ci.yml` acrescentar a etapa de build depois de preparar as variáveis do app, e em `playwright.config.ts` fazer o servidor de testes ser `npm run start` quando `CI` estiver definido (local continua `npm run dev`). Verificar: ponta a ponta completo local com `CI=true`, e o CI do PR em **duas execuções** seguidas. Medir: `ci.etapa.e2e` e `ci.total` (histórico do CI depois do merge). Commit: `ci(CI-01): ponta a ponta sobre o build de produção`. Registrar na seção 6 do relatório.
+- [X] T100 [US4] Passo CI-01 — ponta a ponta sobre o build de produção: em `.github/workflows/ci.yml` acrescentar a etapa de build depois de preparar as variáveis do app, e em `playwright.config.ts` fazer o servidor de testes ser `npm run start` quando `CI` estiver definido (local continua `npm run dev`). Verificar: ponta a ponta completo local com `CI=true`, e o CI do PR em **duas execuções** seguidas. Medir: `ci.etapa.e2e` e `ci.total` (histórico do CI depois do merge). Commit: `ci(CI-01): ponta a ponta sobre o build de produção`. Registrar na seção 6 do relatório.
 
 ### Candidatos (hipóteses do plano; **não são tarefas** até serem aprovados)
 
@@ -206,7 +206,7 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 | H6 | Não repetir a verificação completa no `push` em `develop` após o merge | metade dos minutos | **decisão do mantenedor** (perde a conferência do merge real; só com PR exigido atualizado) |
 | H7 | Reduzir ou tirar `retries: 1` | visibilidade | pode **aumentar** falhas visíveis (antes ocultas); liga ao achado de intermitência |
 
-- [ ] T047 [US4] **Depois do último passo desta fase**: conferir duas execuções seguidas do CI (mesmo resultado e tempos coerentes), um PR só de documentos e outro com código (regra I5 nos dois lados), comparar a proteção das branches com `.auditoria-local/protecao-branch.json` (a verificação `verificar` **continua obrigatória e com o mesmo nome**), e `git diff develop -- .github/workflows/migracoes.yml` **vazio**; registrar os novos `ci.etapa.*` na seção 6
+- [ ] T047 [US4] **Depois do último passo desta fase**: conferir duas execuções seguidas do CI (mesmo resultado e tempos coerentes), um PR só de documentos e outro com código (regra I5 nos dois lados), comparar a proteção das branches com `.auditoria-local/protecao-branch.json` (a verificação `verificar` **continua obrigatória e com o mesmo nome**), e `git diff develop -- .github/workflows/migracoes.yml` **vazio**; registrar os novos `ci.etapa.*` na seção 6 *(Pendente: duas execuções seguidas do CI do PR. A regra I5, PR só de documentos dispensando o ponta a ponta, não foi implementada (CI-02 ficou como "não corrigir"). `migracoes.yml` e `package*.json` iguais ao `develop`; antes da auditoria **não havia proteção de branch** (`.auditoria-local/protecao-branch.json`), e nada foi alterado nas configurações.)*
 
 **Checkpoint**: verificações mais rápidas e com a mesma proteção; migrações em produção ainda exigem a aprovação manual.
 
@@ -222,7 +222,7 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 
 ### Passos aprovados (preenchidos em T043)
 
-- [ ] T103 [US5] Passo COD-01 — código sem uso comprovado: remover `src/lib/supabase/client.ts`, `minhasAptidoes` (`src/lib/escalas/consultas.ts`) e `listarRegras` (`src/lib/louvor/dados.ts`) e o tipo que só eles usarem. As funções do banco ficam. Verificar: nenhuma referência por busca de texto, `lint` + `typecheck` + `next build` + unitários, ponta a ponta completo. Medir: `codigo.total.linhas`. Commit: `refactor(COD-01): remove código sem uso`. Registrar na seção 6 do relatório.
+- [X] T103 [US5] Passo COD-01 — código sem uso comprovado: remover `src/lib/supabase/client.ts`, `minhasAptidoes` (`src/lib/escalas/consultas.ts`) e `listarRegras` (`src/lib/louvor/dados.ts`) e o tipo que só eles usarem. As funções do banco ficam. Verificar: nenhuma referência por busca de texto, `lint` + `typecheck` + `next build` + unitários, ponta a ponta completo. Medir: `codigo.total.linhas`. Commit: `refactor(COD-01): remove código sem uso`. Registrar na seção 6 do relatório.
 
 ### Candidatos (hipóteses; **não são tarefas** até serem aprovados)
 
@@ -233,7 +233,7 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 | Código, arquivo ou dependência sem uso (pistas de `knip`) | saída de T030 | **comprovar** antes de remover |
 | Testes duplicados no mesmo grupo | `.auditoria-local/mapa-testes.md` (T032) | camadas diferentes **ficam** |
 
-- [ ] T048 [US5] **Depois do último passo desta fase**: conferir a seção 7 do relatório (testes removidos ou unificados, com a regra e o teste que a mantém, ou "nenhum"), `package.json` e `package-lock.json` **sem dependência nova** e **sem nenhuma dependência comprovadamente sem uso remanescente** (CS-009), `npm run build` passando e todos os testes verdes
+- [X] T048 [US5] **Depois do último passo desta fase**: conferir a seção 7 do relatório (testes removidos ou unificados, com a regra e o teste que a mantém, ou "nenhum"), `package.json` e `package-lock.json` **sem dependência nova** e **sem nenhuma dependência comprovadamente sem uso remanescente** (CS-009), `npm run build` passando e todos os testes verdes *(Seção 7: nenhum teste removido ou alterado; `package*.json` iguais ao `develop`.)*
 
 **Checkpoint**: código enxuto; nada removido sem comprovação.
 
@@ -245,20 +245,20 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 
 **Teste Independente**: propor as **cinco tarefas típicas** e conferir que, usando só o guia, a pessoa chega aos arquivos certos.
 
-- [ ] T049 [US6] Escrever `docs/estrutura.md` (**≤ 150 linhas**, leitura de até 5 minutos), [research.md, decisão 12](research.md): mapa de pastas; **por área**, onde ficam telas, regras, banco, testes e especificação; **"para esta tarefa, leia isto"** (as cinco tarefas típicas e as comuns do projeto); **"o que NÃO precisa ler"** (histórico de `tasks.md`, `research.md` e `quickstart.md` das 001 a 008); onde estão constituição, ADRs e fluxo de branches
-- [ ] T050 [P] [US6] Acrescentar ao `AGENTS.md` uma seção curta apontando para `docs/estrutura.md`, **fora** do bloco `BEGIN/END nextjs-agent-rules` (o `next dev` reescreve esse bloco)
-- [ ] T051 [P] [US6] Ajustar o `README.md`: a seção "Estrutura" vira um resumo com o link para o guia; o "Como rodar localmente" e os "Testes" **continuam completos**
-- [ ] T052 [P] [US6] Ajustar o `CONTRIBUTING.md` (seção "Documentação") para apontar ao guia
-- [ ] T053 [US6] Executar, na ordem, os **passos de consolidação aprovados** (achados `CTX-nn`) listados abaixo em "Passos aprovados", cada um com **fonte única** como destino e **sem apagar** nada de `docs/decisions/` nem o histórico das especificações; se nenhum foi aprovado, marcar esta tarefa como "nenhum passo aprovado" e seguir
+- [X] T049 [US6] Escrever `docs/estrutura.md` (**≤ 150 linhas**, leitura de até 5 minutos), [research.md, decisão 12](research.md): mapa de pastas; **por área**, onde ficam telas, regras, banco, testes e especificação; **"para esta tarefa, leia isto"** (as cinco tarefas típicas e as comuns do projeto); **"o que NÃO precisa ler"** (histórico de `tasks.md`, `research.md` e `quickstart.md` das 001 a 008); onde estão constituição, ADRs e fluxo de branches
+- [X] T050 [P] [US6] Acrescentar ao `AGENTS.md` uma seção curta apontando para `docs/estrutura.md`, **fora** do bloco `BEGIN/END nextjs-agent-rules` (o `next dev` reescreve esse bloco)
+- [X] T051 [P] [US6] Ajustar o `README.md`: a seção "Estrutura" vira um resumo com o link para o guia; o "Como rodar localmente" e os "Testes" **continuam completos**
+- [X] T052 [P] [US6] Ajustar o `CONTRIBUTING.md` (seção "Documentação") para apontar ao guia
+- [X] T053 [US6] Executar, na ordem, os **passos de consolidação aprovados** (achados `CTX-nn`) listados abaixo em "Passos aprovados", cada um com **fonte única** como destino e **sem apagar** nada de `docs/decisions/` nem o histórico das especificações; se nenhum foi aprovado, marcar esta tarefa como "nenhum passo aprovado" e seguir *(Nenhum passo `CTX-nn` de consolidação foi aprovado: CTX-02 ficou como "não corrigir".)*
 
 ### Passos aprovados (preenchidos em T043)
 
-- [ ] T104 [US6] Passo CTX-01 — guia de estrutura: cumprido por T049 a T052 (guia, `AGENTS.md`, `README.md`, `CONTRIBUTING.md`) e T065 (ADR 0016). Medir: `contexto.tarefa.*.depois.*` (T055). Commit: `docs(CTX-01): guia de estrutura do projeto`. Registrar na seção 6 do relatório.
+- [X] T104 [US6] Passo CTX-01 — guia de estrutura: cumprido por T049 a T052 (guia, `AGENTS.md`, `README.md`, `CONTRIBUTING.md`) e T065 (ADR 0016). Medir: `contexto.tarefa.*.depois.*` (T055). Commit: `docs(CTX-01): guia de estrutura do projeto`. Registrar na seção 6 do relatório.
 
-- [ ] T054 [US6] Teste das **cinco tarefas típicas** (CS-011): usando **só** o guia (por exemplo, um assistente sem contexto prévio), localizar onde mexer e quais documentos ler em cada uma; anotar acertos e erros; corrigir o guia onde errar
-- [ ] T055 [US6] Rodar `medir-tamanho.ts` para o peso de contexto **depois** (`contexto.tarefa.*.depois`) e conferir a queda de ≥ 30% por área, ou registrar a justificativa para o mantenedor aprovar (CS-010)
-- [ ] T056 [US6] Conferir que `docs/decisions/` está **intacto** (`git diff --stat develop -- docs/decisions` sem remoções nem alterações nas ADRs 0001 a 0015)
-- [ ] T057 [US6] Seguir **só** o `README.md` em um **clone limpo** em outra pasta, até o app abrir em `http://localhost:3000` (CS-012); ajustar o README onde faltar
+- [X] T054 [US6] Teste das **cinco tarefas típicas** (CS-011): usando **só** o guia (por exemplo, um assistente sem contexto prévio), localizar onde mexer e quais documentos ler em cada uma; anotar acertos e erros; corrigir o guia onde errar *(Teste cego com um assistente sem contexto: seção 6, item 4; cinco dúvidas corrigidas no guia.)*
+- [X] T055 [US6] Rodar `medir-tamanho.ts` para o peso de contexto **depois** (`contexto.tarefa.*.depois`) e conferir a queda de ≥ 30% por área, ou registrar a justificativa para o mantenedor aprovar (CS-010) *(89% a 98% de queda; seção 9.4.)*
+- [X] T056 [US6] Conferir que `docs/decisions/` está **intacto** (`git diff --stat develop -- docs/decisions` sem remoções nem alterações nas ADRs 0001 a 0015) *(`git diff --stat origin/develop -- docs/decisions`: só a ADR 0016 nova.)*
+- [ ] T057 [US6] Seguir **só** o `README.md` em um **clone limpo** em outra pasta, até o app abrir em `http://localhost:3000` (CS-012); ajustar o README onde faltar *(Parcial: clone limpo, `npm ci`, build e `next start` responderam 200; o `supabase start` do README não foi repetido, porque já havia um Supabase local nas mesmas portas.)*
 
 **Checkpoint**: guia, README e CONTRIBUTING suficientes para rodar e navegar sem ajuda.
 
@@ -270,14 +270,14 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 
 **Teste Independente**: repetir o método de uma tela e de uma etapa das verificações e conferir que os valores do relatório correspondem.
 
-- [ ] T058 [US7] Parar `npm run dev`, `npm run build` e repetir `medir-telas.ts --saida docs/auditoria/medicoes/final.json` com **o mesmo perfil** (se Playwright, Next ou Supabase CLI mudaram no meio, registrar e decidir se refaz a linha de base)
-- [ ] T059 [P] [US7] Repetir `historico-ci.ts` com as execuções **posteriores aos passos de CI** (incluir ao menos as 10 execuções seguintes para CS-007) e `medir-tamanho.ts` (código, dependências e contexto) em `final.json`
-- [ ] T060 [US7] Repetir a medição de **produção** (`entrada` e `publica`, fria e quente) **depois da liberação**; se a liberação ainda não ocorreu, ou se há migração aguardando aprovação manual, marcar como **"pendente"**, com o que falta
-- [ ] T061 [US7] Rodar `npx tsx scripts/auditoria/comparar.ts docs/auditoria/medicoes/linha-de-base.json docs/auditoria/medicoes/final.json` e colar a tabela na seção 9 do relatório (**gerada, nunca digitada**), cobrindo: tempo por tela, consultas por tela, tempo total e por etapa das verificações, tamanho do código, dependências e peso de contexto
-- [ ] T062 [US7] Escrever, para **cada uma das cinco áreas**, as três linhas obrigatórias: **melhorou**, **não melhorou** e **por quê** (RF-029); "sem ganho medido" é resultado válido
-- [ ] T063 [US7] Completar a seção 8 (limites dos planos gratuitos): para cada lentidão atribuída ao plano, a **causa**, as **opções dentro do custo zero** e a **decisão que cabe ao mantenedor** (RF-030, CS-015); nenhuma opção fora do repositório é aplicada
-- [ ] T064 [US7] **Reversibilidade** (CS-008): em um `git worktree` descartável, rodar `git revert --no-commit` para **três passos** (incluir um de CI e um de banco ou de tela, se existirem), **cada um sozinho**; conferir `lint`, `typecheck` e unitários verdes e os outros commits intactos; registrar no relatório e apagar a cópia
-- [ ] T065 [US7] Escrever `docs/decisions/0016-auditoria-e-otimizacao.md` (Data, Situação `Aceita`, Origem, Contexto, Decisão, Consequências) apontando para o relatório, listando os passos executados e os "não corrigir"; incluir **o que o mantenedor decidiu** sobre as lentidões do plano gratuito
+- [X] T058 [US7] Parar `npm run dev`, `npm run build` e repetir `medir-telas.ts --saida docs/auditoria/medicoes/final.json` com **o mesmo perfil** (se Playwright, Next ou Supabase CLI mudaram no meio, registrar e decidir se refaz a linha de base) *(Mesmo perfil; `final.json` gerado em 2026-12-04.)*
+- [ ] T059 [P] [US7] Repetir `historico-ci.ts` com as execuções **posteriores aos passos de CI** (incluir ao menos as 10 execuções seguintes para CS-007) e `medir-tamanho.ts` (código, dependências e contexto) em `final.json` *(Pendente: exige execuções do CI depois da mudança; fecha depois do merge, seção 9.6.)*
+- [ ] T060 [US7] Repetir a medição de **produção** (`entrada` e `publica`, fria e quente) **depois da liberação**; se a liberação ainda não ocorreu, ou se há migração aguardando aprovação manual, marcar como **"pendente"**, com o que falta *(Pendente: exige o deploy; seção 9.6.)*
+- [X] T061 [US7] Rodar `npx tsx scripts/auditoria/comparar.ts docs/auditoria/medicoes/linha-de-base.json docs/auditoria/medicoes/final.json` e colar a tabela na seção 9 do relatório (**gerada, nunca digitada**), cobrindo: tempo por tela, consultas por tela, tempo total e por etapa das verificações, tamanho do código, dependências e peso de contexto *(Seção 9; as tabelas são linhas filtradas da saída de `comparar.ts`, com o comando escrito.)*
+- [X] T062 [US7] Escrever, para **cada uma das cinco áreas**, as três linhas obrigatórias: **melhorou**, **não melhorou** e **por quê** (RF-029); "sem ganho medido" é resultado válido *(Seção 9.8.)*
+- [X] T063 [US7] Completar a seção 8 (limites dos planos gratuitos): para cada lentidão atribuída ao plano, a **causa**, as **opções dentro do custo zero** e a **decisão que cabe ao mantenedor** (RF-030, CS-015); nenhuma opção fora do repositório é aplicada *(Seção 8, com 8.3 de configurações sugeridas.)*
+- [X] T064 [US7] **Reversibilidade** (CS-008): em um `git worktree` descartável, rodar `git revert --no-commit` para **três passos** (incluir um de CI e um de banco ou de tela, se existirem), **cada um sozinho**; conferir `lint`, `typecheck` e unitários verdes e os outros commits intactos; registrar no relatório e apagar a cópia *(Seção 9.7: CI-01, DES-01 e DES-03, cada um sozinho.)*
+- [X] T065 [US7] Escrever `docs/decisions/0016-auditoria-e-otimizacao.md` (Data, Situação `Aceita`, Origem, Contexto, Decisão, Consequências) apontando para o relatório, listando os passos executados e os "não corrigir"; incluir **o que o mantenedor decidiu** sobre as lentidões do plano gratuito
 
 **Checkpoint**: relatório completo, com a comparação feita pelo mesmo método.
 
@@ -285,11 +285,11 @@ Projeto único Next.js na raiz do repositório. Acréscimos desta funcionalidade
 
 ## Fase 10: Acabamento e conferências transversais
 
-- [ ] T066 Busca final de **nomes reais** em `docs/auditoria/`, `scripts/auditoria/`, `docs/estrutura.md`, `docs/decisions/0016-auditoria-e-otimizacao.md` e `specs/009-auditoria-otimizacao/` (referência: `dados-locais/`, lida **localmente e nunca copiada**): **0 ocorrências**, só "Pessoa NN" e `@teste.local` (CS-016, I11)
-- [ ] T067 Percorrer a **lista de conferência do PR** de [contracts/protecoes-inalteraveis.md](contracts/protecoes-inalteraveis.md) item 7: nenhuma migração existente modificada, `migracoes.yml` intocado, todo passo com commit e ficha, nenhum teste removido fora da seção 7, pgTAP e integração inteiros no CI, `verificar` obrigatório, só dados fictícios, `package.json` sem dependência nova
-- [ ] T068 Rodar a verificação completa na ponta da branch: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:db`, `npm run test:integracao` e `npm run test:e2e` (CS-005, CS-013)
-- [ ] T069 Percorrer o checklist do [quickstart.md](quickstart.md) itens 2, 4 e 5 e marcar o que foi cumprido; registrar no relatório o que **não** foi (por quê)
-- [ ] T070 Atualizar o `Status` de `specs/009-auditoria-otimizacao/spec.md` para "Implementada" e anotar em `specs/009-auditoria-otimizacao/checklists/requirements.md` o que ficou como "pendente" (por exemplo, a medição final de produção)
+- [X] T066 Busca final de **nomes reais** em `docs/auditoria/`, `scripts/auditoria/`, `docs/estrutura.md`, `docs/decisions/0016-auditoria-e-otimizacao.md` e `specs/009-auditoria-otimizacao/` (referência: `dados-locais/`, lida **localmente e nunca copiada**): **0 ocorrências**, só "Pessoa NN" e `@teste.local` (CS-016, I11) *(Só as palavras comuns "louvor", "escala" e "novembro" casaram; nenhum nome de pessoa.)*
+- [ ] T067 Percorrer a **lista de conferência do PR** de [contracts/protecoes-inalteraveis.md](contracts/protecoes-inalteraveis.md) item 7: nenhuma migração existente modificada, `migracoes.yml` intocado, todo passo com commit e ficha, nenhum teste removido fora da seção 7, pgTAP e integração inteiros no CI, `verificar` obrigatório, só dados fictícios, `package.json` sem dependência nova *(Fechado depois das execuções do CI do PR.)*
+- [X] T068 Rodar a verificação completa na ponta da branch: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:db`, `npm run test:integracao` e `npm run test:e2e` (CS-005, CS-013) *(Rodado no passo COD-01 (`c0fa30b`); os commits seguintes só mudam documentos.)*
+- [X] T069 Percorrer o checklist do [quickstart.md](quickstart.md) itens 2, 4 e 5 e marcar o que foi cumprido; registrar no relatório o que **não** foi (por quê) *(Itens cumpridos e pendentes: seções 6, 9.6 e 9.7.)*
+- [X] T070 Atualizar o `Status` de `specs/009-auditoria-otimizacao/spec.md` para "Implementada" e anotar em `specs/009-auditoria-otimizacao/checklists/requirements.md` o que ficou como "pendente" (por exemplo, a medição final de produção)
 - [ ] T071 Propor ao mantenedor tirar o PR de **rascunho** e pedir a revisão, e só então executar, com o OK dele (a descrição do PR explica o contexto, a mudança e a motivação, e **explica didaticamente** os conceitos novos: pré-carga, `EXPLAIN`, teste de caracterização; constituição IV e VII)
 
 ---

@@ -1,0 +1,4648 @@
+{
+  "perfil": {
+    "dispositivo": "Pixel 7",
+    "rede": {
+      "descidaKbps": 1600,
+      "subidaKbps": 750,
+      "latenciaMs": 150
+    },
+    "cpu": 4,
+    "repeticoes": 5,
+    "node": "24.15.0",
+    "next": "16.4.6",
+    "playwright": "1.65.1",
+    "supabaseCli": "3.2.0",
+    "massa": {
+      "pessoas": 219,
+      "ministerios": 8,
+      "escalas": 115,
+      "informativos": 111
+    },
+    "data": "2026-12-04"
+  },
+  "medicoes": [
+    {
+      "id": "tela.inicio.fria.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 152,
+      "faixa": {
+        "min": 151.79999999701977,
+        "max": 216.90000000596046
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio.fria.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 524,
+      "faixa": {
+        "min": 500,
+        "max": 604
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio.fria.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 524,
+      "faixa": {
+        "min": 500,
+        "max": 604
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio.fria.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1213.6000000089407,
+      "faixa": {
+        "min": 1212.6000000089407,
+        "max": 1275.2000000029802
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio.fria.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 12,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio.fria.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 155254,
+      "faixa": {
+        "min": 155254,
+        "max": 155254
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio.fria.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 143554,
+      "faixa": {
+        "min": 143554,
+        "max": 143554
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio.fria.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 7,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio.fria.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio.fria.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio.fria.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 3,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio.fria.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio.fria.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio.quente.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 155.1000000089407,
+      "faixa": {
+        "min": 151.90000000596046,
+        "max": 372.30000001192093
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio.quente.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 532,
+      "faixa": {
+        "min": 516,
+        "max": 796
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio.quente.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 532,
+      "faixa": {
+        "min": 516,
+        "max": 796
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio.quente.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1227.25,
+      "faixa": {
+        "min": 1204.4000000059605,
+        "max": 1486
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio.quente.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 12,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio.quente.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 155254,
+      "faixa": {
+        "min": 155254,
+        "max": 155254
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio.quente.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 143554,
+      "faixa": {
+        "min": 143554,
+        "max": 143554
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio.quente.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 7,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio.quente.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio.quente.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio.quente.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 3,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio.quente.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio.quente.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.fria.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 152.20000000298023,
+      "faixa": {
+        "min": 151.90000000596046,
+        "max": 379
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio-admin.fria.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 544,
+      "faixa": {
+        "min": 512,
+        "max": 900
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio-admin.fria.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 544,
+      "faixa": {
+        "min": 512,
+        "max": 900
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio-admin.fria.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1211.5,
+      "faixa": {
+        "min": 1196.7000000029802,
+        "max": 1518.3999999910593
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio-admin.fria.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 12,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.fria.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 155492,
+      "faixa": {
+        "min": 155492,
+        "max": 155492
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio-admin.fria.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 143554,
+      "faixa": {
+        "min": 143554,
+        "max": 143554
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio-admin.fria.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 9,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.fria.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.fria.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 3,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.fria.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.fria.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.fria.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.quente.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 154.5,
+      "faixa": {
+        "min": 151.70000000298023,
+        "max": 252.70000000298023
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio-admin.quente.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 536,
+      "faixa": {
+        "min": 496,
+        "max": 608
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio-admin.quente.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 536,
+      "faixa": {
+        "min": 496,
+        "max": 608
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio-admin.quente.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1215.6999999955297,
+      "faixa": {
+        "min": 1196.6000000089407,
+        "max": 1344.1000000089407
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio-admin.quente.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 12,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.quente.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 155492,
+      "faixa": {
+        "min": 155492,
+        "max": 155492
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio-admin.quente.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 143554,
+      "faixa": {
+        "min": 143554,
+        "max": 143554
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.inicio-admin.quente.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 9,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.quente.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.quente.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 3,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.quente.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.quente.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.inicio-admin.quente.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.fria.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 152.8999999910593,
+      "faixa": {
+        "min": 151.79999999701977,
+        "max": 252.59999999403954
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas.fria.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 556,
+      "faixa": {
+        "min": 536,
+        "max": 668
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas.fria.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 556,
+      "faixa": {
+        "min": 536,
+        "max": 668
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas.fria.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1239.5,
+      "faixa": {
+        "min": 1209.6000000089407,
+        "max": 1323.8999999910593
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas.fria.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 12,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.fria.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 156056,
+      "faixa": {
+        "min": 156056,
+        "max": 156056
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas.fria.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 144478,
+      "faixa": {
+        "min": 144478,
+        "max": 144478
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas.fria.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 5,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.fria.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.fria.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.fria.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.fria.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.fria.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.quente.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 152.65000000596046,
+      "faixa": {
+        "min": 151.70000000298023,
+        "max": 153.70000000298023
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas.quente.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 534,
+      "faixa": {
+        "min": 508,
+        "max": 560
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas.quente.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 534,
+      "faixa": {
+        "min": 508,
+        "max": 560
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas.quente.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1236.1999999955297,
+      "faixa": {
+        "min": 1212.4000000059605,
+        "max": 1305.6000000089407
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas.quente.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 12,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.quente.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 156056,
+      "faixa": {
+        "min": 156056,
+        "max": 156056
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas.quente.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 144478,
+      "faixa": {
+        "min": 144478,
+        "max": 144478
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas.quente.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 5,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.quente.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.quente.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.quente.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.quente.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas.quente.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.fria.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 153,
+      "faixa": {
+        "min": 151.8999999910593,
+        "max": 219.30000001192093
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas-lider.fria.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 548,
+      "faixa": {
+        "min": 528,
+        "max": 600
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas-lider.fria.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 548,
+      "faixa": {
+        "min": 528,
+        "max": 600
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas-lider.fria.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1233.2999999970198,
+      "faixa": {
+        "min": 1204.8999999910593,
+        "max": 1287.6000000089407
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas-lider.fria.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 11,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.fria.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 154479,
+      "faixa": {
+        "min": 154479,
+        "max": 154479
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas-lider.fria.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 142716,
+      "faixa": {
+        "min": 142716,
+        "max": 142716
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas-lider.fria.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 8,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.fria.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.fria.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 3,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.fria.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 3,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.fria.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 5,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.fria.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.quente.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 152.10000000149012,
+      "faixa": {
+        "min": 151.70000000298023,
+        "max": 153.1000000089407
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas-lider.quente.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 520,
+      "faixa": {
+        "min": 504,
+        "max": 548
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas-lider.quente.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 520,
+      "faixa": {
+        "min": 504,
+        "max": 548
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas-lider.quente.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1205.7000000029802,
+      "faixa": {
+        "min": 1186.2999999970198,
+        "max": 1239.9000000059605
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas-lider.quente.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 11,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.quente.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 154479,
+      "faixa": {
+        "min": 154479,
+        "max": 154479
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas-lider.quente.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 142716,
+      "faixa": {
+        "min": 142716,
+        "max": 142716
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.escalas-lider.quente.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 8,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.quente.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.quente.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 3,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.quente.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 3,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.quente.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 5,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.escalas-lider.quente.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.fria.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 152.19999998807907,
+      "faixa": {
+        "min": 151.5,
+        "max": 152.59999999403954
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.disponibilidade.fria.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 528,
+      "faixa": {
+        "min": 520,
+        "max": 544
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.disponibilidade.fria.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 528,
+      "faixa": {
+        "min": 520,
+        "max": 544
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.disponibilidade.fria.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1204.2999999970198,
+      "faixa": {
+        "min": 1192.6000000089407,
+        "max": 1230.0999999940395
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.disponibilidade.fria.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 11,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.fria.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 153702,
+      "faixa": {
+        "min": 153702,
+        "max": 153702
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.disponibilidade.fria.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 142716,
+      "faixa": {
+        "min": 142716,
+        "max": 142716
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.disponibilidade.fria.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 5,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.fria.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.fria.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.fria.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.fria.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.fria.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.quente.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 152.09999999403954,
+      "faixa": {
+        "min": 151.6000000089407,
+        "max": 223
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.disponibilidade.quente.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 530,
+      "faixa": {
+        "min": 508,
+        "max": 772
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.disponibilidade.quente.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 530,
+      "faixa": {
+        "min": 508,
+        "max": 772
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.disponibilidade.quente.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1210.9000000059605,
+      "faixa": {
+        "min": 1197.7000000029802,
+        "max": 1349.5
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.disponibilidade.quente.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 11,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.quente.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 153702,
+      "faixa": {
+        "min": 153702,
+        "max": 153702
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.disponibilidade.quente.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 142716,
+      "faixa": {
+        "min": 142716,
+        "max": 142716
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.disponibilidade.quente.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 5,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.quente.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.quente.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.quente.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.quente.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.disponibilidade.quente.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.fria.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 157.20000000298023,
+      "faixa": {
+        "min": 151.79999999701977,
+        "max": 233.40000000596046
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.louvor.fria.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 660,
+      "faixa": {
+        "min": 652,
+        "max": 736
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.louvor.fria.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 660,
+      "faixa": {
+        "min": 652,
+        "max": 736
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.louvor.fria.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1215.7999999970198,
+      "faixa": {
+        "min": 1192.5,
+        "max": 1303.0999999940395
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.louvor.fria.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 11,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.fria.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 154426,
+      "faixa": {
+        "min": 154426,
+        "max": 154426
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.louvor.fria.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 142716,
+      "faixa": {
+        "min": 142716,
+        "max": 142716
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.louvor.fria.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 9,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.fria.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.fria.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.fria.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 5,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.fria.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.fria.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.quente.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 152.30000000447035,
+      "faixa": {
+        "min": 151.5,
+        "max": 156
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.louvor.quente.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 544,
+      "faixa": {
+        "min": 540,
+        "max": 640
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.louvor.quente.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 544,
+      "faixa": {
+        "min": 540,
+        "max": 640
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.louvor.quente.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1205.7000000029802,
+      "faixa": {
+        "min": 1192.1000000089407,
+        "max": 1247.5999999940395
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.louvor.quente.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 11,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.quente.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 154426,
+      "faixa": {
+        "min": 154426,
+        "max": 154426
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.louvor.quente.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 142716,
+      "faixa": {
+        "min": 142716,
+        "max": 142716
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.louvor.quente.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 9,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.quente.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.quente.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.quente.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 5,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.quente.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.louvor.quente.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.fria.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 152.20000000298023,
+      "faixa": {
+        "min": 151.79999999701977,
+        "max": 202.20000000298023
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.informativos.fria.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 560,
+      "faixa": {
+        "min": 532,
+        "max": 608
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.informativos.fria.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 560,
+      "faixa": {
+        "min": 532,
+        "max": 608
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.informativos.fria.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1271.2000000029802,
+      "faixa": {
+        "min": 1251.7000000029802,
+        "max": 1301.5
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.informativos.fria.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 18,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.fria.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 159611,
+      "faixa": {
+        "min": 159611,
+        "max": 159611
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.informativos.fria.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 143554,
+      "faixa": {
+        "min": 143554,
+        "max": 143554
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.informativos.fria.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 7,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.fria.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.fria.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.fria.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.fria.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 5,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.fria.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.quente.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 152.3999999910593,
+      "faixa": {
+        "min": 151.59999999403954,
+        "max": 159.40000000596046
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.informativos.quente.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 528,
+      "faixa": {
+        "min": 508,
+        "max": 568
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.informativos.quente.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 528,
+      "faixa": {
+        "min": 508,
+        "max": 568
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.informativos.quente.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1268.0500000044703,
+      "faixa": {
+        "min": 1248.3999999910593,
+        "max": 1316.699999988079
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.informativos.quente.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 18,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.quente.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 159611,
+      "faixa": {
+        "min": 159611,
+        "max": 159611
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.informativos.quente.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 143554,
+      "faixa": {
+        "min": 143554,
+        "max": 143554
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.informativos.quente.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 7,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.quente.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.quente.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 4,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.quente.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.quente.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 5,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.informativos.quente.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.fria.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 153.70000000298023,
+      "faixa": {
+        "min": 151.5,
+        "max": 159.30000001192093
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.publica.fria.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 520,
+      "faixa": {
+        "min": 504,
+        "max": 552
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.publica.fria.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 520,
+      "faixa": {
+        "min": 504,
+        "max": 552
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.publica.fria.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1258.7000000029802,
+      "faixa": {
+        "min": 1254.7000000029802,
+        "max": 1296.7999999970198
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.publica.fria.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 19,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.fria.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 158435,
+      "faixa": {
+        "min": 158435,
+        "max": 158435
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.publica.fria.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 144657,
+      "faixa": {
+        "min": 144657,
+        "max": 144657
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.publica.fria.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.fria.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.fria.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.fria.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.fria.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.fria.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.quente.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 152.30000000447035,
+      "faixa": {
+        "min": 151.40000000596046,
+        "max": 174.09999999403954
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.publica.quente.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 522,
+      "faixa": {
+        "min": 508,
+        "max": 560
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.publica.quente.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 522,
+      "faixa": {
+        "min": 508,
+        "max": 560
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.publica.quente.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1274.5499999970198,
+      "faixa": {
+        "min": 1247.800000011921,
+        "max": 1307.4000000059605
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.publica.quente.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 19,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.quente.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 158435,
+      "faixa": {
+        "min": 158435,
+        "max": 158435
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.publica.quente.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 144657,
+      "faixa": {
+        "min": 144657,
+        "max": 144657
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.publica.quente.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.quente.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.quente.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.quente.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.quente.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.publica.quente.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.fria.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 152,
+      "faixa": {
+        "min": 151.70000000298023,
+        "max": 154.29999999701977
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.entrada.fria.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 524,
+      "faixa": {
+        "min": 508,
+        "max": 544
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.entrada.fria.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 524,
+      "faixa": {
+        "min": 508,
+        "max": 544
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.entrada.fria.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1219.7999999970198,
+      "faixa": {
+        "min": 1206.800000011921,
+        "max": 1286.199999988079
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.entrada.fria.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 12,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.fria.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 155363,
+      "faixa": {
+        "min": 155363,
+        "max": 155363
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.entrada.fria.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 144386,
+      "faixa": {
+        "min": 144386,
+        "max": 144386
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "tela.entrada.fria.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.fria.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.fria.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.fria.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.fria.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.fria.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.quente.ttfb",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 151.79999999701977,
+      "faixa": {
+        "min": 151.5,
+        "max": 152.29999999701977
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.entrada.quente.fcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 516,
+      "faixa": {
+        "min": 508,
+        "max": 536
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.entrada.quente.lcp",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 516,
+      "faixa": {
+        "min": 508,
+        "max": 536
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.entrada.quente.carga",
+      "area": "desempenho",
+      "unidade": "ms",
+      "ambiente": "local-producao",
+      "valor": 1217.0999999940395,
+      "faixa": {
+        "min": 1202.0999999940395,
+        "max": 1240.7999999970198
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.entrada.quente.requisicoes",
+      "area": "desempenho",
+      "unidade": "requisições",
+      "ambiente": "local-producao",
+      "valor": 12,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.quente.bytes",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 155363,
+      "faixa": {
+        "min": 155363,
+        "max": 155363
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.entrada.quente.bytesJs",
+      "area": "desempenho",
+      "unidade": "bytes",
+      "ambiente": "local-producao",
+      "valor": 144386,
+      "faixa": {
+        "min": 144386,
+        "max": 144386
+      },
+      "repeticoes": 10,
+      "exata": false
+    },
+    {
+      "id": "tela.entrada.quente.chamadas.total",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.quente.chamadas.auth",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.quente.chamadas.tabelas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.quente.chamadas.funcoes",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.quente.chamadas.sequenciais",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "tela.entrada.quente.chamadas.repetidas",
+      "area": "desempenho",
+      "unidade": "chamadas",
+      "ambiente": "local-producao",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio.perfil-da-sessao.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.011,
+      "faixa": {
+        "min": 0.007,
+        "max": 0.1
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.inicio.perfil-da-sessao.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio.perfil-da-sessao.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio.perfil-da-sessao.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio.pendencias-de-escala.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.249,
+      "faixa": {
+        "min": 0.169,
+        "max": 5.739
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.inicio.pendencias-de-escala.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio.pendencias-de-escala.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 14,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio.pendencias-de-escala.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio.consultas-pendentes.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.872,
+      "faixa": {
+        "min": 0.574,
+        "max": 6.327
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.inicio.consultas-pendentes.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio.consultas-pendentes.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 30,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio.consultas-pendentes.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.perfil-da-sessao.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.01,
+      "faixa": {
+        "min": 0.007,
+        "max": 0.039
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.inicio-admin.perfil-da-sessao.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.perfil-da-sessao.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.perfil-da-sessao.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.pedidos-pendentes.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.253,
+      "faixa": {
+        "min": 0.141,
+        "max": 3.599
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.inicio-admin.pedidos-pendentes.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.pedidos-pendentes.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 3,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.pedidos-pendentes.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.contas-novas.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.961,
+      "faixa": {
+        "min": 0.881,
+        "max": 1.44
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.inicio-admin.contas-novas.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 219,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.contas-novas.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 218,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.contas-novas.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.pendencias-de-escala.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.233,
+      "faixa": {
+        "min": 0.194,
+        "max": 2.394
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.inicio-admin.pendencias-de-escala.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.pendencias-de-escala.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 6,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.pendencias-de-escala.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.consultas-pendentes.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.417,
+      "faixa": {
+        "min": 0.313,
+        "max": 2.028
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.inicio-admin.consultas-pendentes.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.consultas-pendentes.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 9,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.inicio-admin.consultas-pendentes.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas.perfil-da-sessao.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.008,
+      "faixa": {
+        "min": 0.006,
+        "max": 0.061
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.escalas.perfil-da-sessao.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas.perfil-da-sessao.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas.perfil-da-sessao.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas.minhas-escalas.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.407,
+      "faixa": {
+        "min": 0.24,
+        "max": 4.153
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.escalas.minhas-escalas.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas.minhas-escalas.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 8,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas.minhas-escalas.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.perfil-da-sessao.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.01,
+      "faixa": {
+        "min": 0.006,
+        "max": 0.054
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.escalas-lider.perfil-da-sessao.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.perfil-da-sessao.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.perfil-da-sessao.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.ministerio.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.023,
+      "faixa": {
+        "min": 0.009,
+        "max": 0.025
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.escalas-lider.ministerio.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.ministerio.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.ministerio.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.escalas-do-ministerio.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.414,
+      "faixa": {
+        "min": 0.357,
+        "max": 2.457
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.escalas-lider.escalas-do-ministerio.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.escalas-do-ministerio.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 6,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.escalas-do-ministerio.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.ministerios-que-lidero.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.178,
+      "faixa": {
+        "min": 0.145,
+        "max": 1.596
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.escalas-lider.ministerios-que-lidero.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.ministerios-que-lidero.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.ministerios-que-lidero.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.minhas-participacoes.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.235,
+      "faixa": {
+        "min": 0.069,
+        "max": 0.472
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.escalas-lider.minhas-participacoes.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 2,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.minhas-participacoes.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.escalas-lider.minhas-participacoes.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.disponibilidade.perfil-da-sessao.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.012,
+      "faixa": {
+        "min": 0.007,
+        "max": 0.064
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.disponibilidade.perfil-da-sessao.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.disponibilidade.perfil-da-sessao.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.disponibilidade.perfil-da-sessao.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.disponibilidade.minhas-consultas.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 2.333,
+      "faixa": {
+        "min": 2.075,
+        "max": 5.922
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.disponibilidade.minhas-consultas.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.disponibilidade.minhas-consultas.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 153,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.disponibilidade.minhas-consultas.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 11,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.perfil-da-sessao.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.011,
+      "faixa": {
+        "min": 0.008,
+        "max": 0.067
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.louvor.perfil-da-sessao.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.perfil-da-sessao.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.perfil-da-sessao.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.ministerio.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.022,
+      "faixa": {
+        "min": 0.006,
+        "max": 0.054
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.louvor.ministerio.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.ministerio.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.ministerio.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.ministerio-tem-geracao.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.889,
+      "faixa": {
+        "min": 0.614,
+        "max": 4.881
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.louvor.ministerio-tem-geracao.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.ministerio-tem-geracao.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 5,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.ministerio-tem-geracao.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.dados-de-apoio.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 7.801,
+      "faixa": {
+        "min": 6.168,
+        "max": 21.48
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.louvor.dados-de-apoio.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.dados-de-apoio.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 14,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.dados-de-apoio.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 5,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.dados-do-mes.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 8.67,
+      "faixa": {
+        "min": 5.702,
+        "max": 65.538
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.louvor.dados-do-mes.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.dados-do-mes.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 21,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.dados-do-mes.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 111,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.conjunto-de-regras.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.528,
+      "faixa": {
+        "min": 0.38,
+        "max": 2.762
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.louvor.conjunto-de-regras.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.conjunto-de-regras.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 10,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.louvor.conjunto-de-regras.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.informativos.perfil-da-sessao.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.013,
+      "faixa": {
+        "min": 0.009,
+        "max": 0.04
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.informativos.perfil-da-sessao.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.informativos.perfil-da-sessao.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.informativos.perfil-da-sessao.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.informativos.lista.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 14.587,
+      "faixa": {
+        "min": 11.174,
+        "max": 21.423
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.informativos.lista.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 111,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.informativos.lista.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 551,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.informativos.lista.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.informativos.papel-da-pessoa.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.009,
+      "faixa": {
+        "min": 0.007,
+        "max": 0.041
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.informativos.papel-da-pessoa.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.informativos.papel-da-pessoa.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.informativos.papel-da-pessoa.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.informativos.ministerios-do-filtro.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 0.032,
+      "faixa": {
+        "min": 0.014,
+        "max": 0.138
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.informativos.ministerios-do-filtro.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 6,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.informativos.ministerios-do-filtro.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.informativos.ministerios-do-filtro.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.publica.lista-publica.tempo",
+      "area": "banco",
+      "unidade": "ms",
+      "ambiente": "local",
+      "valor": 1.025,
+      "faixa": {
+        "min": 0.753,
+        "max": 1.586
+      },
+      "repeticoes": 5,
+      "exata": false
+    },
+    {
+      "id": "banco.publica.lista-publica.linhasLidas",
+      "area": "banco",
+      "unidade": "linhas",
+      "ambiente": "local",
+      "valor": 0,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.publica.lista-publica.chamadasDeFuncao",
+      "area": "banco",
+      "unidade": "chamadas",
+      "ambiente": "local",
+      "valor": 156,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.publica.lista-publica.varreduras",
+      "area": "banco",
+      "unidade": "varreduras",
+      "ambiente": "local",
+      "valor": 1,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.varreduras.tabelas",
+      "area": "banco",
+      "unidade": "tabelas",
+      "ambiente": "local",
+      "valor": 10,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.politicas.funcaoPorLinha",
+      "area": "banco",
+      "unidade": "políticas",
+      "ambiente": "local",
+      "valor": 10,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "banco.chavesSemIndice",
+      "area": "banco",
+      "unidade": "colunas",
+      "ambiente": "local",
+      "valor": 29,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.pacotes.primeiroCarregamento.inicio",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "nota": "tamanho comprimido estimado pelo `next analyze`; o baixado de fato é `bytesJs` das telas",
+      "valor": 177116,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.pacotes.primeiroCarregamento.inicio-admin",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "nota": "tamanho comprimido estimado pelo `next analyze`; o baixado de fato é `bytesJs` das telas",
+      "valor": 177116,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.pacotes.primeiroCarregamento.escalas",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "nota": "tamanho comprimido estimado pelo `next analyze`; o baixado de fato é `bytesJs` das telas",
+      "valor": 178634,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.pacotes.primeiroCarregamento.escalas-lider",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "nota": "tamanho comprimido estimado pelo `next analyze`; o baixado de fato é `bytesJs` das telas",
+      "valor": 176820,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.pacotes.primeiroCarregamento.disponibilidade",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "nota": "tamanho comprimido estimado pelo `next analyze`; o baixado de fato é `bytesJs` das telas",
+      "valor": 176820,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.pacotes.primeiroCarregamento.louvor",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "nota": "tamanho comprimido estimado pelo `next analyze`; o baixado de fato é `bytesJs` das telas",
+      "valor": 176820,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.pacotes.primeiroCarregamento.informativos",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "nota": "tamanho comprimido estimado pelo `next analyze`; o baixado de fato é `bytesJs` das telas",
+      "valor": 177116,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.pacotes.primeiroCarregamento.publica",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "nota": "tamanho comprimido estimado pelo `next analyze`; o baixado de fato é `bytesJs` das telas",
+      "valor": 177506,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.pacotes.primeiroCarregamento.entrada",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "nota": "tamanho comprimido estimado pelo `next analyze`; o baixado de fato é `bytesJs` das telas",
+      "valor": 178697,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.pacotes.compartilhado",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "nota": "tamanho comprimido estimado pelo `next analyze`; o baixado de fato é `bytesJs` das telas",
+      "valor": 164656,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.pacotes.maiorRota",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "nota": "tamanho comprimido estimado pelo `next analyze`; o baixado de fato é `bytesJs` das telas",
+      "valor": 223329,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.auditoria.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 48,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.auditoria.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 7992,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.auditoria.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 480836,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.informativos-publicos.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 32,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.informativos-publicos.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 2553,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.informativos-publicos.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 142460,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.informativos.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 57,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.informativos.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 6853,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.informativos.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 363679,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.louvor.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 146,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.louvor.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 17985,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.louvor.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 1412735,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.escalas.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 55,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.escalas.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 5941,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.escalas.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 349133,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.disponibilidade.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 43,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.disponibilidade.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 3597,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.disponibilidade.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 219407,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.ministerios.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 38,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.ministerios.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 4029,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.ministerios.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 210805,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.login-e-papeis.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 85,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.login-e-papeis.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 4725,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.login-e-papeis.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 237680,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.componentes-compartilhados.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 106,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.componentes-compartilhados.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 5900,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.componentes-compartilhados.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 289482,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.especificacoes.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 80,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.especificacoes.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 13907,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.especificacoes.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 1280884,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.decisoes.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 16,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.decisoes.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 827,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.decisoes.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 56741,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.ci-e-ferramentas.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 10,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.ci-e-ferramentas.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 739,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.ci-e-ferramentas.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 27426,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.documentacao-geral.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 6,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.documentacao-geral.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 630,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.documentacao-geral.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 40294,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.assistente-e-speckit.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 27,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.assistente-e-speckit.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 4671,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.assistente-e-speckit.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 216437,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.outros.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 5,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.outros.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 91,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.outros.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 2534,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.total.arquivos",
+      "area": "codigo",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 706,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.total.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 72448,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.total.bytes",
+      "area": "codigo",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 4849697,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.dependencias.producao",
+      "area": "codigo",
+      "unidade": "pacotes",
+      "ambiente": "repositorio",
+      "valor": 6,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.dependencias.desenvolvimento",
+      "area": "codigo",
+      "unidade": "pacotes",
+      "ambiente": "repositorio",
+      "valor": 13,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "codigo.maiorArquivo.linhas",
+      "area": "codigo",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 756,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.alterar-regra-de-escala.antes.arquivos",
+      "area": "contexto",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 82,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.alterar-regra-de-escala.antes.linhas",
+      "area": "contexto",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 10378,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.alterar-regra-de-escala.antes.bytes",
+      "area": "contexto",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 737165,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.alterar-regra-de-escala.antes.tokensEstimados",
+      "area": "contexto",
+      "unidade": "tokens",
+      "ambiente": "repositorio",
+      "valor": 181032,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.alterar-regra-de-escala.depois.arquivos",
+      "area": "contexto",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 11,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.alterar-regra-de-escala.depois.linhas",
+      "area": "contexto",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 1345,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.alterar-regra-de-escala.depois.bytes",
+      "area": "contexto",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 79116,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.alterar-regra-de-escala.depois.tokensEstimados",
+      "area": "contexto",
+      "unidade": "tokens",
+      "ambiente": "repositorio",
+      "valor": 19455,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.ajustar-pagina-publica-de-informativos.antes.arquivos",
+      "area": "contexto",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 69,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.ajustar-pagina-publica-de-informativos.antes.linhas",
+      "area": "contexto",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 8361,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.ajustar-pagina-publica-de-informativos.antes.bytes",
+      "area": "contexto",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 616840,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.ajustar-pagina-publica-de-informativos.antes.tokensEstimados",
+      "area": "contexto",
+      "unidade": "tokens",
+      "ambiente": "repositorio",
+      "valor": 150795,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.ajustar-pagina-publica-de-informativos.depois.arquivos",
+      "area": "contexto",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 13,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.ajustar-pagina-publica-de-informativos.depois.linhas",
+      "area": "contexto",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 899,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.ajustar-pagina-publica-de-informativos.depois.bytes",
+      "area": "contexto",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 65019,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.ajustar-pagina-publica-de-informativos.depois.tokensEstimados",
+      "area": "contexto",
+      "unidade": "tokens",
+      "ambiente": "repositorio",
+      "valor": 15893,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.criar-migracao-do-banco.antes.arquivos",
+      "area": "contexto",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 188,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.criar-migracao-do-banco.antes.linhas",
+      "area": "contexto",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 20723,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.criar-migracao-do-banco.antes.bytes",
+      "area": "contexto",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 1383576,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.criar-migracao-do-banco.antes.tokensEstimados",
+      "area": "contexto",
+      "unidade": "tokens",
+      "ambiente": "repositorio",
+      "valor": 342107,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.criar-migracao-do-banco.depois.arquivos",
+      "area": "contexto",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 6,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.criar-migracao-do-banco.depois.linhas",
+      "area": "contexto",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 417,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.criar-migracao-do-banco.depois.bytes",
+      "area": "contexto",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 26464,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.criar-migracao-do-banco.depois.tokensEstimados",
+      "area": "contexto",
+      "unidade": "tokens",
+      "ambiente": "repositorio",
+      "valor": 6467,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.editar-regra-do-louvor.antes.arquivos",
+      "area": "contexto",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 175,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.editar-regra-do-louvor.antes.linhas",
+      "area": "contexto",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 22965,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.editar-regra-do-louvor.antes.bytes",
+      "area": "contexto",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 1879319,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.editar-regra-do-louvor.antes.tokensEstimados",
+      "area": "contexto",
+      "unidade": "tokens",
+      "ambiente": "repositorio",
+      "valor": 462571,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.editar-regra-do-louvor.depois.arquivos",
+      "area": "contexto",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 8,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.editar-regra-do-louvor.depois.linhas",
+      "area": "contexto",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 1506,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.editar-regra-do-louvor.depois.bytes",
+      "area": "contexto",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 116797,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.editar-regra-do-louvor.depois.tokensEstimados",
+      "area": "contexto",
+      "unidade": "tokens",
+      "ambiente": "repositorio",
+      "valor": 28497,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.mudar-permissao-de-informativos.antes.arquivos",
+      "area": "contexto",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 88,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.mudar-permissao-de-informativos.antes.linhas",
+      "area": "contexto",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 10618,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.mudar-permissao-de-informativos.antes.bytes",
+      "area": "contexto",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 753934,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.mudar-permissao-de-informativos.antes.tokensEstimados",
+      "area": "contexto",
+      "unidade": "tokens",
+      "ambiente": "repositorio",
+      "valor": 184562,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.mudar-permissao-de-informativos.depois.arquivos",
+      "area": "contexto",
+      "unidade": "arquivos",
+      "ambiente": "repositorio",
+      "valor": 8,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.mudar-permissao-de-informativos.depois.linhas",
+      "area": "contexto",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 1010,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.mudar-permissao-de-informativos.depois.bytes",
+      "area": "contexto",
+      "unidade": "bytes",
+      "ambiente": "repositorio",
+      "valor": 81898,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.tarefa.mudar-permissao-de-informativos.depois.tokensEstimados",
+      "area": "contexto",
+      "unidade": "tokens",
+      "ambiente": "repositorio",
+      "valor": 20094,
+      "repeticoes": 1,
+      "exata": true
+    },
+    {
+      "id": "contexto.guia.linhas",
+      "area": "contexto",
+      "unidade": "linhas",
+      "ambiente": "repositorio",
+      "valor": 75,
+      "repeticoes": 1,
+      "exata": true
+    }
+  ]
+}
