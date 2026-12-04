@@ -14,7 +14,9 @@ export default defineConfig({
   },
   projects: [{ name: "celular", use: { ...devices["Pixel 7"] } }],
   webServer: {
-    command: "npm run dev",
+    // Em CI o servidor é o build de produção (o passo "Build" do ci.yml roda antes): mais rápido que o
+    // servidor de desenvolvimento e mais perto do que vai ao ar. Local continua `npm run dev` (recarga ao editar).
+    command: process.env.CI ? "npm run start" : "npm run dev",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
