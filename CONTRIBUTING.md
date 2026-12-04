@@ -30,7 +30,9 @@ feature/escalas ──PR──▶ develop ──PR (release)──▶ main
    Se usar o Spec Kit, ele cria uma branch numerada (ex.: `001-escalas`). Garanta que ela saia
    de `develop`.
 2. Desenvolva em passos pequenos, com commits frequentes (veja "Commits").
-3. Rode os testes e o lint localmente antes de abrir o PR.
+3. Rode os testes e o lint localmente antes de abrir o PR. Nenhum teste acessa a internet: o que depende de um serviço
+   externo (como o vídeo do YouTube dos estudos) usa um servidor falso local que o Playwright sobe junto
+   (`tests/e2e/apoio/`). Testes de tempo só valem no servidor de produção (`npm run build` e `CI=1 npx playwright test …`).
 4. Envie a branch e abra um Pull Request **para `develop`**:
    ```bash
    git push -u origin feature/nome-curto-da-funcionalidade

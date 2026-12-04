@@ -137,6 +137,32 @@ camadas: pgTAP (`supabase/tests/092` a `096`, com a **fotografia de privilégios
 **Alerta mensal**: como a página pública é aberta a qualquer pessoa, olhe uma vez por mês o **Egress do Supabase** e a
 **banda da Vercel** (planos gratuitos); se passar de ~2,5 GB, veja a "alavanca" na ADR 0015.
 
+## Estudos
+
+Administradores (estudos gerais e de qualquer ministério) e líderes (os do ministério que lideram) criam **estudos**:
+título, resumo, capa opcional e um conteúdo de **blocos** de texto (negrito, itálico, títulos, listas e links), **vídeo do
+YouTube** e **fotos** (toda foto com descrição para leitor de tela, no máximo 20 por estudo contando a capa). Os blocos sobem,
+descem e saem por botões; o estudo nasce como rascunho, tem prévia, e pode ser publicado, voltar a rascunho, arquivado,
+desarquivado e excluído. Todo membro com **conta aprovada** lê, em *Estudos*, os gerais e os dos ministérios de que participa
+(10 por vez, com busca por título, filtros e a seção *Arquivados*); quem não está logado não vê nenhum estudo, nem pelo endereço.
+Desativar um ministério arquiva os estudos publicados dele por um gatilho do banco (reativar não republica nada).
+
+**Privacidade**: o app não registra quem leu ou assistiu. Só o **servidor** conversa com o YouTube (confere o vídeo e guarda a
+imagem de pré-visualização); o aparelho de quem lê só contacta o YouTube **depois do toque em Assistir**, em modo de privacidade
+reforçada. As fotos são reduzidas no navegador antes de subir e entregues por uma rota protegida pela sessão, com cache de um ano.
+
+**Acesso por linha**: como nos informativos, a regra de quem lê e quem gerencia está no banco (RLS e funções únicas). Provado em
+três camadas: pgTAP (`supabase/tests/097` a `105`), API real (`tests/integration/estudos-*`) e telas (`tests/e2e/estudos-*`). A
+matriz está em [`specs/010-estudos-texto-video-fotos/contracts/matriz-permissoes.md`](specs/010-estudos-texto-video-fotos/contracts/matriz-permissoes.md);
+detalhes em [`specs/010-estudos-texto-video-fotos`](specs/010-estudos-texto-video-fotos/spec.md) e nas ADRs
+[0017](docs/decisions/0017-estudos-acesso-herdado-espera-de-imagens-e-video.md) e
+[0018](docs/decisions/0018-estudos-gatilho-ao-desativar-ministerio.md).
+
+**Testes de vídeo sem internet**: o servidor do app consulta o YouTube pelos endereços das variáveis `YOUTUBE_OEMBED_URL` e
+`YOUTUBE_IMAGENS_URL` (só no servidor; o padrão são os endereços reais e **não é preciso defini-las**). O Playwright sobe um
+"YouTube falso" local (`tests/e2e/apoio/youtube-falso.ts`) e aponta as duas variáveis para ele. Os tempos de CS-007
+(`estudos-desempenho`) só valem no servidor de produção: `npm run build` e `CI=1 npx playwright test estudos-desempenho`.
+
 ## Tecnologias
 
 - Next.js 16 (App Router) + TypeScript + Tailwind CSS, hospedado na Vercel
@@ -172,7 +198,7 @@ npm run lint         # estilo do código
 npm run typecheck    # tipos TypeScript
 npm test             # testes unitários (Vitest)
 npm run test:db      # testes das regras do banco (pgTAP)
-npm run test:integracao # concorrência (escalas, disponibilidade, geração do Louvor e fixados) e a matriz de permissões dos informativos pela API, com sessões reais (exige supabase start)
+npm run test:integracao # concorrência (escalas, disponibilidade, geração do Louvor e fixados) e as matrizes de permissões dos informativos e dos estudos pela API, com sessões reais (exige supabase start)
 npm run test:e2e     # testes ponta a ponta (Playwright, celular emulado)
 ```
 
