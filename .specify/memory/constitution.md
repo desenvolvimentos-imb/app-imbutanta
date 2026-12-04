@@ -1,18 +1,37 @@
 <!--
 Sync Impact Report
-- Version change: 1.2.0 → 1.3.0 (MINOR: nova regra no Fluxo de Desenvolvimento)
-- Modified principles: nenhum
+- Version change: 1.3.0 → 1.4.0 (MINOR: expansão material de dois princípios)
+- Modified principles:
+  - I. "Usabilidade Primeiro, Mobile-First" → "Usabilidade Primeiro: Mobile-First e Bom no
+    Computador" (o celular segue como uso principal, mas tablet e computador passam a ser
+    obrigação: layout reorganizado em telas largas, sem coluna de celular centralizada)
+  - V. "Privacidade e Dados Mínimos (LGPD)" → "Privacidade e Dados Necessários (LGPD)" (a lista
+    fixa "nome e login" vira "dados necessários para uma finalidade declarada"; dados de cadastro
+    previstos: nome, login, sexo e telefone; novas regras de visibilidade, dados sensíveis,
+    consentimento para mensagens e integrações, página de privacidade no mesmo PR, e acesso do
+    titular aos próprios dados)
 - Added sections: nenhuma
-- Modified sections: Fluxo de Desenvolvimento: migrações do banco passam a ser aplicadas em
-  cada ambiente por procedimento automatizado e versionado, não por colagem manual
+- Modified sections: Restrições Técnicas e de Dados (Plataforma e Desempenho); Fluxo de
+  Desenvolvimento (quality gates e verificação em celular e computador)
 - Removed sections: nenhuma
-- Motivo: a integração Supabase + GitHub não aplicou as migrações sozinha no plano gratuito
-  (ADR 0003, atualização de 2026-11-20); o passo manual é frágil e fica mais arriscado a cada
-  funcionalidade, principalmente em produção
-- Impacto em especificações, planos e tarefas: toda funcionalidade com migração MUST seguir a
-  regra; a 002 passa a incluir o workflow de migrações (ADR 0005); a 001 já está entregue e não muda
-- Follow-up TODOs: implementar o workflow na 002 e então marcar a ADR 0005 como implementada;
-  manter docs/decisions/ atualizado.
+- Motivo: (1) o uso em computador é ruim (conteúdo espremido numa coluna estreita no centro) e
+  parte do público, principalmente quem gerencia escalas, informativos e estudos, usa computador;
+  (2) as próximas funcionalidades exigem sexo (composição vocal do Louvor) e telefone de WhatsApp
+  (comunicação futura), e a regra anterior os impediria, embora o sexo já seja guardado hoje
+- Por que MINOR e não MAJOR: nenhum princípio foi removido; o celular continua prioritário e o
+  acesso por papéis, a exclusão a pedido e a proteção de segredos continuam; o princípio V passa a
+  exigir mais transparência (finalidade, consentimento, página de privacidade) do que exigia
+- Impacto em especificações, planos e tarefas: toda tela nova ou alterada MUST ser verificada em
+  celular e computador; toda funcionalidade que colete ou use dado pessoal MUST declarar
+  finalidade, visibilidade e base legal e atualizar a página de privacidade no mesmo PR; as
+  funcionalidades 001 a 011 já estão entregues e não mudam por esta emenda, mas as telas delas
+  entram no trabalho de adequação ao computador
+- Follow-up TODOs: funcionalidade de layout para computador (adequar as telas existentes);
+  funcionalidade de cadastro completo e perfil (sexo e telefone, consentimento do WhatsApp,
+  atualização da página de privacidade, que hoje diz que nome e e-mail são os únicos dados);
+  revisão jurídica da base legal para dados sensíveis (participação em ministérios pode indicar
+  filiação religiosa); decidir como o cadastro trata menores de 18 anos; integração com WhatsApp
+  só após pesquisa de custo (princípio VI).
 -->
 # IM Butantã Constitution
 
@@ -21,15 +40,23 @@ App web da Igreja Metodista no Butantã: escalas dos ministérios, informativos 
 
 ## Core Principles
 
-### I. Usabilidade Primeiro, Mobile-First (NON-NEGOTIABLE)
-- Toda tela MUST ser projetada primeiro para celular e funcionar bem em telas pequenas.
-- O app MUST ser um PWA instalável na tela inicial e MUST estar em português do Brasil.
+### I. Usabilidade Primeiro: Mobile-First e Bom no Computador (NON-NEGOTIABLE)
+- Toda tela MUST ser projetada primeiro para celular e funcionar bem em telas pequenas; o
+  celular continua sendo o uso principal.
+- Toda tela MUST também funcionar bem em tablet e computador, aproveitando a largura
+  disponível: em telas largas o conteúdo MUST ser reorganizado (por exemplo, em colunas,
+  painéis, grades, tabelas e navegação completa), e MUST NOT ser apenas a coluna de celular
+  centralizada com faixas vazias dos lados. Textos de leitura MUST manter largura de linha
+  confortável, sem esticar em toda a largura da tela.
+- O app MUST ser um PWA instalável e MUST estar em português do Brasil.
 - Fluxos principais (ver a própria escala, ler um informativo, abrir um estudo) MUST ser
-  concluídos em no máximo 3 toques a partir da tela inicial.
-- Textos, botões e contraste MUST seguir boas práticas de acessibilidade (WCAG AA), pois o
-  público inclui pessoas de todas as idades.
+  concluídos em no máximo 3 toques ou cliques a partir da tela inicial, em qualquer tamanho
+  de tela.
+- Textos, botões, contraste e uso por teclado MUST seguir boas práticas de acessibilidade
+  (WCAG AA), pois o público inclui pessoas de todas as idades.
 
-Racional: a adoção pela igreja depende de o app ser mais fácil que um grupo de mensagens.
+Racional: a adoção pela igreja depende de o app ser mais fácil que um grupo de mensagens, e as
+pessoas que organizam o trabalho costumam usar o computador.
 
 ### II. Simplicidade e YAGNI
 - Cada funcionalidade MUST ser a solução mais simples que atende à especificação.
@@ -66,18 +93,34 @@ prejudica a rotina da igreja.
 Racional: são as áreas em que um erro silencioso afeta pessoas reais (voluntários não
 avisados, acesso indevido, nota errada).
 
-### V. Privacidade e Dados Mínimos (LGPD)
-- O app MUST coletar apenas o necessário: nome e credenciais de login. Qualquer dado
-  adicional MUST ser justificado na especificação.
+### V. Privacidade e Dados Necessários (LGPD)
+- O app MUST coletar apenas os dados necessários para uma finalidade declarada, conforme o
+  princípio da necessidade da LGPD. Os dados de cadastro previstos são: nome, credenciais de
+  login, sexo e telefone (WhatsApp). Qualquer outro dado MUST ser justificado na especificação
+  com sua finalidade, quem poderá vê-lo e a base legal, e MUST NOT ser coletado antes disso.
+- Cada dado coletado MUST ter finalidade específica e MUST ser usado somente para ela. Ao
+  pedir um dado, a tela MUST dizer para que ele serve.
+- Telefone, sexo e demais dados de contato ou perfil MUST ser visíveis apenas a quem precisa
+  deles para a finalidade (por exemplo, líderes do ministério e administradores) e MUST NOT ser
+  visíveis a membros comuns.
+- Dados pessoais sensíveis (LGPD, art. 5º, II) MUST NOT ser coletados sem justificativa na
+  especificação, base legal apropriada e, quando aplicável, consentimento específico e
+  destacado.
+- Envio de mensagens por WhatsApp ou outro canal, e qualquer integração que receba dados
+  pessoais, MUST ter consentimento específico, separado e revogável da pessoa, MUST ser
+  registrado em `docs/decisions/` e MUST constar na página de privacidade.
+- Toda mudança nos dados coletados MUST atualizar a página de privacidade no mesmo PR.
 - O acesso MUST seguir papéis (no mínimo: administrador, líder de ministério e membro), e
   cada papel MUST ver e alterar apenas o que lhe cabe. Regras de acesso MUST ser aplicadas no
   servidor/banco, não só na interface.
-- Segredos (chaves, tokens, senhas) MUST NOT ser versionados no repositório.
+- Segredos (chaves, tokens, senhas) MUST NOT ser versionados no repositório. Dados reais de
+  pessoas MUST NOT ser versionados (repositório público).
 - Senhas MUST NOT ser armazenadas em texto puro nem implementadas manualmente; usar o
   serviço de autenticação da plataforma.
-- Titulares MUST poder pedir correção ou exclusão dos seus dados.
+- Titulares MUST poder ver e corrigir seus próprios dados no app, e pedir sua exclusão.
 
-Racional: o app guarda dados de membros de uma comunidade; confiança é essencial.
+Racional: o app guarda dados de membros de uma comunidade; confiança é essencial, e coletar o
+que é necessário, com transparência, é o que a LGPD pede.
 
 ### VI. Custo Zero
 - Toda dependência de infraestrutura (hospedagem, banco, autenticação, armazenamento) MUST
@@ -108,11 +151,12 @@ Racional: o projeto sobreviverá a quem o criou; a memória deve estar no reposi
 
 ## Restrições Técnicas e de Dados
 
-- Plataforma: aplicação web responsiva (PWA), acessada online pelo navegador.
+- Plataforma: aplicação web responsiva (PWA), acessada online pelo navegador, em celular,
+  tablet e computador.
 - Stack concreta (framework, banco, hospedagem): definida em /speckit-plan, MUST respeitar
   os princípios II e VI; opções consideradas incluem serviços como Supabase e Vercel.
-- Desempenho: telas principais MUST carregar de forma utilizável em conexão móvel comum;
-  mídia pesada MUST ser carregada sob demanda.
+- Desempenho: telas principais MUST carregar de forma utilizável em conexão móvel comum e
+  também em computador com conexão comum; mídia pesada MUST ser carregada sob demanda.
 - Idioma: interface, mensagens, código e documentação em pt-BR (ver princípio VII); datas e horários no formato brasileiro e fuso
   America/Sao_Paulo.
 - Conteúdo: informativos e estudos MUST poder ser publicados por administradores sem alterar
@@ -141,7 +185,8 @@ Racional: o projeto sobreviverá a quem o criou; a memória deve estar no reposi
 - Commits: seguir Conventional Commits (feat:, fix:, docs:, test:, chore:), com descrição em
   pt-BR.
 - Quality gates: um PR só MUST ser mergeado com testes passando, lint sem erros e checklist
-  de acessibilidade/mobile verificado para telas novas.
+  de acessibilidade, celular e computador verificado para telas novas. Telas novas ou
+  alteradas MUST ser verificadas ao menos em largura de celular e de computador.
 - Fluxo Spec Kit: funcionalidades novas MUST seguir specify → plan → tasks → implement,
   com a especificação aprovada antes de implementar.
 - Pequenos passos: preferir PRs pequenos e focados em uma única funcionalidade.
@@ -159,4 +204,4 @@ Racional: o projeto sobreviverá a quem o criou; a memória deve estar no reposi
 - Revisão periódica: a constitution MUST ser revisada a cada novo marco do projeto ou ao
   menos a cada seis meses.
 
-**Version**: 1.3.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-11-20
+**Version**: 1.4.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-12-04

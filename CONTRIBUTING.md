@@ -125,7 +125,7 @@ Todo PR deve explicar:
 - **Checklist:**
   - [ ] Testes passando (obrigatórios para escalas, login/permissões e quiz)
   - [ ] Lint sem erros
-  - [ ] Telas novas verificadas no celular e com acessibilidade básica
+  - [ ] Telas novas verificadas no celular e no computador, e com acessibilidade básica
   - [ ] Documentação atualizada (README, comentários, `docs/decisions/`)
   - [ ] Segue a constituição (desvios justificados)
 
