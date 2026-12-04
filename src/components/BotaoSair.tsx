@@ -1,10 +1,6 @@
-import { sair } from "@/app/actions/sair";
-import { BotaoEnviar } from "./Botao";
+// Mantém o nome e o lugar de sempre; a versão de cliente também limpa as respostas de quiz guardadas no aparelho.
+import { BotaoSairCliente } from "./BotaoSairCliente";
 
 export function BotaoSair() {
-  return (
-    <form action={sair}>
-      <BotaoEnviar variante="secundario">Sair</BotaoEnviar>
-    </form>
-  );
+  return <BotaoSairCliente />;
 }

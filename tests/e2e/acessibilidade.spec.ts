@@ -389,3 +389,102 @@ test("telas de estudos (leitura, gestão e editor), em celular e em computador",
   for (const rota of ["/estudos/gerenciar", `/estudos/gerenciar/${rascunho}`]) await comUmH1(rota);
   await page.setViewportSize({ width: 412, height: 915 });
 });
+
+// Funcionalidade 011 (quiz): bloco no estudo (sem e com tentativas), responder (pergunta, revisão e resultado com acerto e erro),
+// cartão e editor na gestão (rascunho, publicado e com erros) e a prévia, em celular (360 px) e computador. UM h1 por tela, títulos em
+// ordem, alvos de 44 px, nomes únicos de Subir/Descer/Remover, sem rolagem horizontal, acerto e erro SEM depender de cor, e o percurso de
+// responder só com o teclado.
+test("telas do quiz (leitura, resposta, gestão e prévia), em celular e em computador", async ({ page }) => {
+  const { criarEstudoDireto, limparEstudos } = await import("./ajuda/estudos");
+  const { criarPessoa } = await import("./ajuda/informativos");
+  const { criarQuizDireto, criarTentativaDireta, limparQuizzes } = await import("./ajuda/quiz");
+  await limparEstudos();
+  await limparQuizzes();
+  const sufixo = `${Date.now()}`.slice(-8);
+  const adm = await criarPessoa("AdmQuiz", sufixo, { administrador: true });
+  const leitor = await criarPessoa("LeitorQuiz", sufixo);
+  const comQuiz = await criarEstudoDireto({ escopo: null, titulo: `Estudo com quiz ${sufixo}` });
+  const quiz = await criarQuizDireto({ estudoId: comQuiz.id, rotulo: "A11y" });
+  const emRascunho = await criarEstudoDireto({ escopo: null, titulo: `Estudo de rascunho ${sufixo}` });
+  await criarQuizDireto({ estudoId: emRascunho.id, estado: "rascunho", rotulo: "Rasc" });
+  const semQuiz = await criarEstudoDireto({ escopo: null, titulo: `Estudo sem quiz ${sufixo}` });
+
+  const comUmH1 = async (rota: string) => {
+    await page.goto(rota);
+    await expect(page.locator("h1"), `h1 em ${rota}`).toHaveCount(1);
+    const niveis = await page.locator("h1, h2, h3, h4, h5, h6").evaluateAll((hs) => hs.map((h) => Number(h.tagName.slice(1))));
+    niveis.forEach((n, i) => {
+      if (i > 0) expect(n, `títulos fora de ordem em ${rota}: ${niveis.join(",")}`).toBeLessThanOrEqual(niveis[i - 1] + 1);
+    });
+    await verificar(page, rota);
+  };
+  const alvosGrandes = async (descricao: string, seletor: string) => {
+    const alturas = await page.locator(seletor).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height).filter((h) => h > 0));
+    expect(alturas.length, `nenhum alvo visível em ${descricao}`).toBeGreaterThan(0);
+    for (const caixa of alturas) {
+      expect(caixa, `alvo pequeno em ${descricao}`).toBeGreaterThanOrEqual(44);
+    }
+  };
+
+  // ---- Leitor, celular de 360 px ----
+  await entrarCom(page, leitor.email);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await comUmH1(`/estudos/${comQuiz.id}`); // bloco sem tentativa
+  await comUmH1(`/estudos/${semQuiz.id}`);
+  await criarTentativaDireta({ quizId: quiz.quizId, pessoaId: leitor.id, acertos: 2, total: 3, versao: quiz.versao });
+  await comUmH1(`/estudos/${comQuiz.id}`); // bloco com última e melhor
+  await alvosGrandes("bloco do quiz", '[data-testid="bloco-quiz"] a');
+
+  // Pergunta, revisão e resultado — só com o teclado (nenhum clique do mouse).
+  await comUmH1(`/estudos/${comQuiz.id}/quiz`);
+  await alvosGrandes("alternativas", '[role="radio"], input[type="radio"] + *, label');
+  const escolher = async (n: number, p: number) => {
+    const r = page.getByRole("radio", { name: `Alternativa ${n} da pergunta ${p} (A11y)` });
+    await r.focus();
+    await page.keyboard.press("Space");
+    await expect(r).toBeChecked();
+  };
+  const botao = async (nome: string | RegExp) => {
+    const b = page.getByRole("button", { name: nome });
+    await b.focus();
+    await page.keyboard.press("Enter");
+  };
+  await escolher(2, 1);
+  await botao("Próxima");
+  await escolher(3, 2);
+  await botao("Próxima");
+  await escolher(2, 3); // errada de propósito (a certa é a 1)
+  await botao("Revisar e enviar");
+  await verificar(page, "revisão do quiz");
+  await botao(/^Enviar/);
+  await expect(page.getByText("Você acertou 2 de 3")).toBeVisible();
+  await expect(page.getByText(/Acertou/).first()).toBeVisible();
+  await expect(page.getByText(/Errou/).first()).toBeVisible();
+  // O acerto e o erro têm texto E símbolo (não só cor).
+  const corpo = await page.locator("main").innerText();
+  expect(corpo).toMatch(/✓/);
+  expect(corpo).toMatch(/✗/);
+  await verificar(page, "resultado do quiz");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await verificar(page, "resultado do quiz (computador)");
+
+  // ---- Gestão ----
+  await page.context().clearCookies();
+  await entrarCom(page, adm.email);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await comUmH1(`/estudos/gerenciar/${comQuiz.id}`); // cartão com quiz publicado
+  await comUmH1(`/estudos/gerenciar/${comQuiz.id}/quiz`); // editor somente leitura
+  await comUmH1(`/estudos/gerenciar/${comQuiz.id}/quiz/previa`);
+  await comUmH1(`/estudos/gerenciar/${emRascunho.id}/quiz`); // editor em rascunho
+  const nomes = await page.getByRole("button", { name: /^(Subir|Descer|Remover)/ }).evaluateAll((bs) => bs.map((b) => (b.textContent ?? "").trim()));
+  expect(new Set(nomes).size, `nomes repetidos nos botões do editor: ${nomes.join(" | ")}`).toBe(nomes.length);
+  await alvosGrandes("editor", "button:not(#next-logo)"); // o botão do Next Dev Tools só existe em desenvolvimento
+  // Editor com erros: um quiz novo, tenta publicar vazio.
+  await page.goto(`/estudos/gerenciar/${semQuiz.id}/quiz`);
+  await page.getByRole("button", { name: "Publicar" }).click();
+  await expect(page.getByTestId("resumo-erros")).toBeVisible();
+  await verificar(page, "editor com erros");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await comUmH1(`/estudos/gerenciar/${emRascunho.id}/quiz`);
+  await comUmH1(`/estudos/gerenciar/${comQuiz.id}`);
+});

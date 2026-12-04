@@ -6,4 +6,7 @@ export const AVISOS_ESTUDO: Record<string, string> = {
   arquivado: "Estudo arquivado. Ele continua consultável em Arquivados.",
   desarquivado: "Estudo desarquivado: os leitores voltam a vê-lo na lista.",
   excluido: "Estudo excluído.",
+  "quiz-publicado": "Quiz publicado: quem lê o estudo já pode respondê-lo.",
+  "quiz-excluido": "Quiz excluído, junto com os resultados.",
+  "quiz-rascunho": "O quiz voltou a rascunho: os leitores não o veem mais.",
 };

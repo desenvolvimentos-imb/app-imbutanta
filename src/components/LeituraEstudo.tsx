@@ -2,6 +2,8 @@
 // MESMA tela para a leitura e para a prévia da gestão, para o autor ver exatamente o que será lido.
 // Componente de servidor (o vídeo e a galeria de fotos são componentes de cliente dentro dele). O texto vem primeiro e
 // as imagens carregam sob demanda.
+import { BlocoQuiz } from "@/components/BlocoQuiz";
+import type { BlocoQuizDados } from "@/lib/quiz/consultas";
 import { BlocoVideo } from "@/components/BlocoVideo";
 import { GaleriaFotos, type FotoDaGaleria } from "@/components/GaleriaFotos";
 import { SelosEstudo } from "@/components/SelosEstudo";
@@ -9,7 +11,18 @@ import { TextoEstudo } from "@/components/TextoEstudo";
 import type { BlocoDoEstudo, EstudoLeitura, ImagemDoEstudo } from "@/lib/estudos/consultas";
 import { formatarDataEstudo } from "@/lib/estudos/datas";
 
-export function LeituraEstudo({ estudo, blocos, imagens = [] }: { estudo: EstudoLeitura; blocos: BlocoDoEstudo[]; imagens?: ImagemDoEstudo[] }) {
+export function LeituraEstudo({
+  estudo,
+  blocos,
+  imagens = [],
+  quiz = null,
+}: {
+  estudo: EstudoLeitura;
+  blocos: BlocoDoEstudo[];
+  imagens?: ImagemDoEstudo[];
+  /** O bloco "Quiz" do fim. Só a leitura real passa isto; a prévia do estudo NÃO (parâmetro explícito). */
+  quiz?: (BlocoQuizDados & { pessoaId: string }) | null;
+}) {
   // As fotos de cada bloco de fotos, na ordem, e a lista de TODAS as fotos do estudo (a ampliada passa por elas).
   const fotosDoBloco = new Map<string, FotoDaGaleria[]>();
   const todas: FotoDaGaleria[] = [];
@@ -56,6 +69,7 @@ export function LeituraEstudo({ estudo, blocos, imagens = [] }: { estudo: Estudo
         if (fotos.length === 0) return null;
         return <GaleriaFotos key={bloco.id} estudoId={estudo.id} fotos={fotos} todas={todas} inicio={inicioDoBloco.get(bloco.id) ?? 0} />;
       })}
+      {quiz && quiz.perguntas > 0 && <BlocoQuiz estudoId={estudo.id} quizId={quiz.quizId} versao={quiz.versao} pessoaId={quiz.pessoaId} perguntas={quiz.perguntas} pontuacoes={quiz.pontuacoes} />}
     </article>
   );
 }
