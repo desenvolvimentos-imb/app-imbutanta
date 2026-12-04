@@ -47,7 +47,7 @@ Os números das tabelas são **gerados** de [`medicoes/linha-de-base.json`](medi
 - **Telas logadas: de 5–9 para 4–5 chamadas em fila** (início 6→4, início de administrador 8→4, Louvor 9→4, escalas, disponibilidade e
   informativos −1). O tempo local **não muda** (banco local ≈ 0 ms): o ganho online é **estimativa** de **−0,25 a −1,45 s** por tela
   (seção 9.2) e **precisa ser confirmado depois do deploy**.
-- **Ponta a ponta no CI**: local, **598,5 s → 269 a 325 s** (CI-01); a prova no CI do PR está em 9.3.
+- **Ponta a ponta no CI**: **672 s → 218 e 243 s** nas duas execuções do PR (e, no computador, 598,5 s → 269 a 325 s); total do CI **850 s → 373 e 527 s** (CI-01, seção 9.3).
 - **Código**: 3 itens sem uso removidos (−31 linhas) e `src/` com saldo zero de linhas; o repositório **cresce 145 linhas**, todas do guia, da ADR e dos ponteiros.
 - **Contexto**: o guia reduz o que se lê **de 89% a 98%** nas cinco tarefas típicas; o teste cego chegou aos arquivos certos nas cinco.
 - **Não melhorou, por ser do plano gratuito:** a região função × banco e o início a frio (seção 8). A **troca para São Paulo, já configurada
@@ -677,7 +677,7 @@ Sem achado em **dependências**: 6 de produção e 13 de desenvolvimento, **nenh
 | COD-01 | código | 3 itens sem uso | −3 itens, ≈ −25 linhas | baixo | corrigir agora | corrigir agora — verificado | 2026-12-03 |
 | COD-02 | código | `chamar` em 4 arquivos | ≈ −30 linhas | baixo | não corrigir | não corrigir | 2026-12-03 |
 | COD-03 | código | arquivos grandes | nenhum | médio | não corrigir | não corrigir | 2026-12-03 |
-| CI-01 | verificações | ponta a ponta sobre o build | ≈ −250 s líquidos (−51% do ponta a ponta antes do build) | médio | corrigir agora | corrigir agora — verificado local; CI do PR em 9.3 | 2026-12-03 |
+| CI-01 | verificações | ponta a ponta sobre o build | ≈ −250 s líquidos (−51% do ponta a ponta antes do build) | médio | corrigir agora | corrigir agora — verificado (local e CI do PR) | 2026-12-03 |
 | CI-02 | verificações | execução dupla (PR e push) | 0 s; minutos gratuitos | médio | não corrigir | não corrigir | 2026-12-03 |
 | CI-03 | verificações | preparação (Supabase, navegador) | ≤ −15 s | médio | não corrigir | não corrigir | 2026-12-03 |
 | CI-04 | verificações | ponta a ponta em jobs paralelos | não medido | alto | adiar | adiar | 2026-12-03 |
@@ -697,7 +697,7 @@ tocou `src/` rodou, **inteiros**: lint, tipos, 763 testes unitários, pgTAP (96 
 
 | Passo | Achado | Commit | O que mudou | Verificação | Estado |
 |---|---|---|---|---|---|
-| 1 | CI-01 | `5a006b7` | `ci.yml` ganha o passo `npm run build`; `playwright.config.ts` usa `npm run start` quando `CI` existe (local continua `npm run dev`) | ponta a ponta local com `CI=true`: 242 passando, 0 falhas, **283 s** (antes, no servidor de desenvolvimento: 598,5 s) | verificado localmente; **CI do PR: ver 9.3** |
+| 1 | CI-01 | `5a006b7` | `ci.yml` ganha o passo `npm run build`; `playwright.config.ts` usa `npm run start` quando `CI` existe (local continua `npm run dev`) | ponta a ponta local com `CI=true`: 242 passando, 0 falhas, **283 s** (antes, no servidor de desenvolvimento: 598,5 s) | verificado: local e **duas execuções seguidas no CI do PR (373 s e 527 s, verdes)**, ver 9.3 |
 | 2 | DES-01 | `cc7d787` | `obterSessao` pede `perfis` e `ministerios_que_lidero` juntos; a liderança continua valendo só para conta aprovada | tudo acima, ponta a ponta em 277 s; `--chamadas` mostra as duas começando juntas (+19 ms) | verificado |
 | 3 | DES-03 | `b126436` | Louvor: as cinco leituras só do id partem juntas (`Promise.allSettled`); início: contagens e lista de informativos partem juntas | tudo acima; ponta a ponta em 325 s (1 intermitência, abaixo) | verificado |
 | 4 | COD-01 | `c0fa30b` | remove `supabase/client.ts`, `minhasAptidoes` e `listarRegras` (e seus dois tipos): −31 linhas | tudo acima, mais busca por texto (só a definição e menções históricas em `specs/*/tasks.md`) e `next build`; ponta a ponta em 279 s | verificado |
@@ -914,7 +914,20 @@ continuam sendo o outro tanto da espera.
   desenvolvimento, linha de base, com 1 falha de acessibilidade só ali) para **269 a 325 s** sobre o build (5 rodadas
   completas com `CI=true`: 283, 277, 269 [havia 1 falha, o 500 do Louvor, já corrigida], 325 [1 intermitência] e 279 s),
   fora ~45 s do build que o CI passa a fazer.
-- **No CI do PR:** *pendente*: preenchido depois das duas execuções seguidas do PR (tabela a seguir, quando existir).
+- **No CI do PR #22 (medido):** duas execuções seguidas da mesma alteração, **ambas verdes**, contra a linha de base
+  (as 5 últimas execuções verdes antes da mudança, mediana e faixa; segundos):
+
+  | Execução | Total | npm ci | lint | tipos | unitários | Supabase start | pgTAP | integração | build | navegador | **ponta a ponta** |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | linha de base (5 últimas verdes) | 850 (476–947) | 10 | 12 | 10 | 17 | 54 | 10 | 14 | — | 20 | **672 (341–754)** |
+  | PR, execução 1 | **373** | 7 | 7 | 6 | 10 | 55 | 7 | 11 | 12 | 22 | **218** |
+  | PR, execução 2 (nova tentativa) | **527** | 8 | 10 | 8 | 13 | 66 | 8 | 14 | 16 | 122 | **243** |
+
+  A etapa que o CI-01 muda caiu de 672 s para **218 e 243 s (−64% e −68%)**, **abaixo do menor valor da linha de base (341 s)**, já somado o
+  build de 12 a 16 s; o total caiu **56% e 38%** em relação à mediana de 850 s (meta CS-004: 30%). A execução 2 ficou mais
+  lenta no que **não** é do código: a instalação do navegador levou 122 s contra 22 s (a variação do ambiente do GitHub, que
+  a linha de base também mostra: 16–41 s), e mesmo assim o total ficou abaixo da mediana antiga. pgTAP (7–8 s) e integração
+  (11–14 s) rodaram **inteiros** nas duas. Duas execuções são pouco para uma faixa: as 10 seguintes depois do merge fecham a conta.
 - **Depois do merge:** as 10 execuções seguintes (`historico-ci.ts`) fecham a comparação de `ci.total` e `ci.etapa.*`.
 
 ### 9.4 Código, dependências e peso de contexto
@@ -978,8 +991,8 @@ continuam sendo o outro tanto da espera.
 |---|---|---|
 | Tempo online das telas **sem login** (`entrada`, `publica`), depois do merge | exige o deploy do PR; a produção só recebe o que for para `main` | `medir-telas.ts --producao <url> --rotulo preview|producao` nas mesmas condições |
 | Tempo online das telas **logadas** | não existe conta de teste online; conta real é proibida (seção 2.2, item 4) | criar contas de teste nos dois ambientes (decisão do mantenedor) e medir com credenciais passadas **pelo ambiente**, no terminal dele |
-| CI: `ci.total` e `ci.etapa.*` | exige execuções **depois** da mudança | duas execuções no PR e as 10 seguintes depois do merge (`historico-ci.ts`) |
-| Reversibilidade de 3 passos (CS-008) e README em clone limpo (CS-012) | ver 9.7 | ver 9.7 |
+| CI: as 10 execuções **depois do merge** (`ci.total`, `ci.etapa.*`, intermitência) | as duas do PR já estão em 9.3; faltam as seguintes, que só existem depois do merge | `historico-ci.ts --saida` nas execuções posteriores (CS-007) |
+| README em clone limpo (CS-012), só a etapa `supabase start` | já havia um Supabase local rodando nas mesmas portas (9.7) | repetir em uma máquina sem o Supabase local ligado |
 
 ### 9.7 Reversibilidade e clone limpo
 
@@ -998,6 +1011,6 @@ continuam sendo o outro tanto da espera.
 | **Desempenho da aplicação** | Fila de chamadas ao banco nas telas logadas: de 5–9 para 4–5 (DES-01 e DES-03); as contagens são exatas | O **tempo medido** não mudou (local: sem ganho, banco local ≈ 0 ms; online: não medido, só estimativa de −0,25 a −1,45 s). Ficam como estão: região função × banco (DES-05), início a frio (DES-09), JavaScript compartilhado (DES-06), `zod` (DES-07), telas de administração (DES-08) | A espera restante é do **plano e da região** (≈ 0,25 a 0,29 s por chamada; +1,6 a +1,9 s no início a frio), e o JavaScript é o piso do framework (≈ 140 KB por tela). Nada disso se corrige no código; as opções de custo zero estão na seção 8 |
 | **Banco de dados** | Nada (nenhuma alteração de banco) | Índices das 29 chaves sem índice (BD-02) e função por linha nas políticas (BD-01) | Com o volume fictício a consulta mais lenta leva 7,5 ms, e o ganho possível é ≈ 0; mexer em política de acesso tem risco alto. Voltam à pauta quando o volume crescer (condição de revisão nas fichas) |
 | **Código** | 3 itens sem uso (COD-01, −31 linhas); `src/` com saldo zero (as leituras em paralelo ganharam comentários) | Arquivos grandes (COD-03), o auxiliar `chamar` em 4 arquivos (COD-02) e `zod` (DES-07). O total do repositório **subiu 145 linhas** | Os arquivos grandes são coesos; unificar `chamar` rende ≈ −30 linhas e criaria uma abstração nova; e as 145 linhas são o guia, a ADR e os ponteiros (documentação que o próprio plano pediu) |
-| **Verificações automáticas** | Ponta a ponta sobre o build: de 598,5 s para 269–325 s **medidos localmente** (CI-01) | CI medido de verdade (pendente, 9.3); preparação (CI-03, ≤ −15 s), execução dupla em PR e push (CI-02), jobs paralelos (CI-04) e as falhas intermitentes (CI-05, 12%, do ambiente) | Os demais ganhos são pequenos ou arriscam a proteção; o repositório é público, então os **minutos do plano não são um limite** (seção 8). A intermitência observada é de `supabase start`, não de teste |
+| **Verificações automáticas** | Ponta a ponta sobre o build: de 672 s para **218–243 s no CI** do PR (e 598,5 s → 269–325 s no computador), total de 850 s para 373–527 s (CI-01) | As 10 execuções depois do merge (pendente, 9.3); preparação (CI-03, ≤ −15 s), execução dupla em PR e push (CI-02), jobs paralelos (CI-04) e as falhas intermitentes (CI-05, 12%, do ambiente) | Os demais ganhos são pequenos ou arriscam a proteção; o repositório é público, então os **minutos do plano não são um limite** (seção 8). A intermitência observada é de `supabase start`, não de teste |
 | **Peso de contexto** | De 69–188 arquivos para 6–13 por tarefa típica (**−89% a −98%** de leitura), com teste cego aprovado | Texto repetido entre as especificações (CTX-02: 1,6% do volume); o guia precisa ser mantido por quem cria áreas novas | Consolidar histórico de especificação não paga o risco (o Spec Kit espera essa estrutura); o ganho vem de **dizer o que ler**, não de apagar o que existe. A manutenção do guia está no CONTRIBUTING |
 
