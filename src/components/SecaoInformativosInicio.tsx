@@ -2,12 +2,12 @@
 // a pessoa pode ler, e o acesso à lista completa. QUEM pode ler cada um é decidido pelo banco.
 import Link from "next/link";
 import { ItemInformativo } from "@/components/ItemInformativo";
-import { listarInformativos } from "@/lib/informativos/consultas";
+import type { ItemDaLista } from "@/lib/informativos/consultas";
 
-const LIMITE_INICIO = 5;
+/** Quantos itens a tela inicial pede (a página lê a lista junto das contagens e entrega os itens aqui). */
+export const LIMITE_INFORMATIVOS_INICIO = 5;
 
-export async function SecaoInformativosInicio() {
-  const { itens } = await listarInformativos({ limite: LIMITE_INICIO });
+export function SecaoInformativosInicio({ itens }: { itens: ItemDaLista[] }) {
   return (
     <section aria-labelledby="titulo-informativos" className="flex flex-col gap-3">
       <h2 id="titulo-informativos" className="text-lg font-semibold">

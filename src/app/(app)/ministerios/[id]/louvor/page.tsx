@@ -5,21 +5,48 @@ import { PainelLouvor, type AtalhoDoPainel } from "@/components/PainelLouvor";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { SeloSituacaoMes } from "@/components/SeloSituacaoMes";
 import { montarConferencia } from "@/lib/louvor/conferencia";
-import { ErroDadosLouvor, lerConjuntoRegras, lerDadosLouvor, listarDadosApoio, ministerioTemGeracao } from "@/lib/louvor/dados";
+import {
+  ErroDadosLouvor, lerConjuntoRegras, lerDadosLouvor, listarDadosApoio, ministerioTemGeracao, type RetratoLouvor,
+} from "@/lib/louvor/dados";
 import { primeiroDiaDoMes } from "@/lib/louvor/mes";
 import { normalizarNome } from "@/lib/louvor/modelo-escala";
 import { obterMinisterio } from "@/lib/ministerios/consultas";
 
 export const metadata: Metadata = { title: "Louvor: escalas automáticas" };
 
+// As leituras abaixo partem juntas, antes de saber se a tela existe. Num ministério sem regras de geração o banco
+// recusa as de dados (`geracao_sem_regras`): esse erro só vale se a tela existir; senão a resposta é "não encontrado".
+function valorDe<T>(leitura: PromiseSettledResult<T>): T {
+  if (leitura.status === "rejected") throw leitura.reason;
+  return leitura.value;
+}
+
+// Falha ao ler o retrato do mês não derruba o painel: só some o selo "Mês atual" (como sempre foi).
+function retratoOuNada(leitura: PromiseSettledResult<RetratoLouvor | null>): RetratoLouvor | null {
+  if (leitura.status === "rejected" && leitura.reason instanceof ErroDadosLouvor) return null;
+  return valorDe(leitura);
+}
+
 // Painel do Louvor. Só quem gere o ministério (líder ou administrador) e só de ministério com regras
 // de geração; os demais recebem "não encontrado" sem revelar nada. O banco confere de novo.
 export default async function PaginaPainelLouvor({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   await exigirAcesso(`/ministerios/${id}/louvor`);
-  const ministerio = await obterMinisterio(id);
-  if (!ministerio || !(await ministerioTemGeracao(ministerio.id))) notFound();
-  const dados = await listarDadosApoio(ministerio.id);
+
+  // As cinco leituras só dependem do id da URL, então partem juntas (antes cada uma esperava a anterior). As decisões
+  // `notFound()` e os erros vêm depois das respostas, na mesma ordem de antes; com um id inválido, cada leitura
+  // responde vazio sem ir ao banco.
+  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const [achouMinisterio, achouGeracao, achouApoio, achouRetrato, achouConjunto] = await Promise.allSettled([
+    obterMinisterio(id),
+    ministerioTemGeracao(id),
+    listarDadosApoio(id),
+    lerDadosLouvor(id, primeiroDiaDoMes(hoje)),
+    lerConjuntoRegras(id),
+  ]);
+  const ministerio = valorDe(achouMinisterio);
+  if (!ministerio || !valorDe(achouGeracao)) notFound();
+  const dados = valorDe(achouApoio);
   if (!dados) notFound();
 
   // Quem tem aptidão vocal ou de ministro mas está sem sexo informado não entra na composição vocal.
@@ -31,19 +58,14 @@ export default async function PaginaPainelLouvor({ params }: { params: Promise<{
   // Situação do mês atual (as escalas atuais): "sem pendências", "com exceções do líder" ou "com pendências".
   let situacao = null;
   let vagasEmAberto = 0;
-  try {
-    const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-    const retrato = await lerDadosLouvor(ministerio.id, primeiroDiaDoMes(hoje));
-    if (retrato) {
-      const conferencia = montarConferencia(retrato.dados);
-      situacao = conferencia.situacao;
-      vagasEmAberto = conferencia.vagasEmAberto.length;
-    }
-  } catch (e) {
-    if (!(e instanceof ErroDadosLouvor)) throw e;
+  const retrato = retratoOuNada(achouRetrato);
+  if (retrato) {
+    const conferencia = montarConferencia(retrato.dados);
+    situacao = conferencia.situacao;
+    vagasEmAberto = conferencia.vagasEmAberto.length;
   }
 
-  const conjunto = await lerConjuntoRegras(ministerio.id);
+  const conjunto = valorDe(achouConjunto);
   const base = `/ministerios/${ministerio.id}/louvor`;
   const atalhos: AtalhoDoPainel[] = [
     ...(ministerio.ativo
