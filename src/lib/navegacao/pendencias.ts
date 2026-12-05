@@ -19,7 +19,8 @@ async function contarContasNovas(): Promise<number> {
     .from("perfis")
     .select("id", { count: "exact", head: true })
     .eq("situacao", "pendente")
-    .eq("email_verificado", true);
+    .eq("email_verificado", true)
+    .eq("cadastro_completo", true);
   return count ?? 0;
 }
 

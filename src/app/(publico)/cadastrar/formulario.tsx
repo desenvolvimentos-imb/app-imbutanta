@@ -1,6 +1,9 @@
 "use client";
 import { useActionState } from "react";
+import { CaixaIdade } from "@/components/CaixaIdade";
 import { Campo } from "@/components/Campo";
+import { CampoSexo } from "@/components/CampoSexo";
+import { CampoTelefone } from "@/components/CampoTelefone";
 import { BotaoEnviar } from "@/components/Botao";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { SeletorMinisterios } from "@/components/SeletorMinisterios";
@@ -26,11 +29,14 @@ export function FormularioCadastro({ ministerios }: { ministerios: Ministerio[] 
         dica="Pelo menos 8 caracteres, com letras e números."
         erro={estado.erros?.senha}
       />
+      <CampoSexo erro={estado.erros?.sexo} defaultValue={estado.valores?.sexo} />
+      <CampoTelefone erro={estado.erros?.telefone} defaultValue={estado.valores?.telefone} />
       <SeletorMinisterios
         ministerios={ministerios}
         legenda="Ministérios de que você participa (opcional)"
         dica="Marcar é só um pedido: o líder de cada ministério decide se aceita."
       />
+      <CaixaIdade erro={estado.erros?.maioridade} marcada={estado.valores?.maioridade === "on"} />
       <BotaoEnviar>Criar conta</BotaoEnviar>
     </form>
   );

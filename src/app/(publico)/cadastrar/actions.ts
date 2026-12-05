@@ -6,6 +6,7 @@ import { validarEmail, validarNome, validarSenha } from "@/lib/auth/validacao";
 import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import { validarIdsMinisterios } from "@/lib/ministerios/validacao";
+import { lerDadosPessoais } from "@/lib/perfil/ler-formulario";
 
 // Mesma resposta para email novo e para email que já tem conta: assim ninguém descobre,
 // pelo cadastro, quais emails estão cadastrados (RF-007).
@@ -19,16 +20,20 @@ export async function cadastrar(_anterior: EstadoForm, formData: FormData): Prom
   const email = validarEmail(formData.get("email"));
   const senha = validarSenha(formData.get("senha"));
 
+  // Sexo, telefone e confirmação de idade: validados aqui e de novo no banco (o gatilho de criação grava só o que é válido).
+  const dados = lerDadosPessoais(formData, { exigirIdade: true });
+
   const valores = {
     nome: String(formData.get("nome") ?? ""),
     email: String(formData.get("email") ?? ""),
+    ...dados.valores,
   };
 
-  const erros: Record<string, string> = {};
+  const erros: Record<string, string> = { ...dados.erros };
   if (!nome.ok) erros.nome = nome.mensagem;
   if (!email.ok) erros.email = email.mensagem;
   if (!senha.ok) erros.senha = senha.mensagem;
-  if (!nome.ok || !email.ok || !senha.ok) return { erros, valores };
+  if (Object.keys(erros).length > 0 || !nome.ok || !email.ok || !senha.ok) return { erros, valores };
 
   // Ministérios marcados: viram PEDIDOS pelo gatilho do banco. Entrada ruim é ignorada: o
   // cadastro nunca falha por causa dos ministérios.
@@ -38,7 +43,16 @@ export async function cadastrar(_anterior: EstadoForm, formData: FormData): Prom
   const { error } = await supabase.auth.signUp({
     email: email.valor,
     password: senha.valor,
-    options: { data: { nome: nome.valor, ...(ministerios.length > 0 ? { ministerios } : {}) } },
+    options: {
+      data: {
+        nome: nome.valor,
+        sexo: dados.sexo,
+        telefone: dados.telefone,
+        telefone_pais: dados.pais,
+        maioridade: dados.maioridade,
+        ...(ministerios.length > 0 ? { ministerios } : {}),
+      },
+    },
   });
 
   if (error && !JA_EXISTE.includes(error.code ?? "")) {

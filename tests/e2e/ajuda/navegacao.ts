@@ -37,6 +37,7 @@ export async function contarCliques(page: Page, passos: Array<(p: Page) => Promi
 // ---- Dados de apoio (fictícios): uma pessoa com escala publicada ainda sem resposta ----
 import { clienteAdmin } from "./admin";
 import { emailNovo, SENHA } from "./email";
+import { DADOS_META } from "./dados-pessoais";
 
 const ID_LUCAS = "11111111-1111-1111-1111-111111111102"; // lider@teste.local (seed)
 
@@ -50,7 +51,7 @@ export async function criarPessoaComEscalaSemResposta(prefixo = "Nav") {
   const sufixo = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
   const email = emailNovo(prefixo.toLowerCase());
   const nome = `${prefixo} Escalada ${sufixo}`;
-  const { data: usuario, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { nome } });
+  const { data: usuario, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { ...DADOS_META, nome } });
   if (error) throw error;
   await admin.from("perfis").update({ situacao: "aprovado" }).eq("id", usuario.user.id);
   const { data: m } = await admin.from("ministerios").insert({ nome: `Teste Nav ${sufixo}`, descricao: "" }).select("id").single();
@@ -70,7 +71,7 @@ export async function criarPessoaSemPendencias(prefixo = "Livre") {
   const admin = clienteAdmin();
   const nome = `${prefixo} ${Date.now()}${Math.floor(Math.random() * 1000)}`;
   const email = emailNovo(prefixo.toLowerCase());
-  const { data, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { nome } });
+  const { data, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { ...DADOS_META, nome } });
   if (error) throw error;
   await admin.from("perfis").update({ situacao: "aprovado" }).eq("id", data.user.id);
   return { email, nome };

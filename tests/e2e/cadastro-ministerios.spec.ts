@@ -2,8 +2,10 @@
 // espera (quem entra por Google não tem formulário de cadastro).
 import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
+import { preencherDadosPessoais } from "./ajuda/dados-pessoais";
 import { emailNovo, esperarEmail, extrairLink, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
+import { DADOS_META } from "./ajuda/dados-pessoais";
 
 const LOUVOR = "22222222-2222-2222-2222-222222222201";
 const RECEPCAO = "22222222-2222-2222-2222-222222222202";
@@ -47,6 +49,7 @@ test("cadastro marcando Louvor e Recepção gera dois pedidos pendentes e nenhum
   await page.getByLabel("Senha").fill(SENHA);
   await page.getByLabel("Louvor", { exact: true }).check();
   await page.getByLabel("Recepção", { exact: true }).check();
+  await preencherDadosPessoais(page);
   await page.getByRole("button", { name: "Criar conta" }).click();
   await expect(page.getByText(/enviamos um link/i)).toBeVisible();
 
@@ -72,6 +75,7 @@ test("cadastro sem marcar nenhum ministério também funciona", async ({ page })
   await page.getByLabel("Nome", { exact: true }).fill("Pessoa Sem Pedidos");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Senha").fill(SENHA);
+  await preencherDadosPessoais(page);
   await page.getByRole("button", { name: "Criar conta" }).click();
   await page.goto(extrairLink(await esperarEmail(email), "/auth/confirmar"));
   await expect(page).toHaveURL(/\/aguardando-aprovacao/);
@@ -84,7 +88,7 @@ test("na tela de espera, quem não pediu nada pode pedir ministérios (fluxo do 
     email,
     password: SENHA,
     email_confirm: true,
-    user_metadata: { nome: "Pessoa Na Espera" },
+    user_metadata: { ...DADOS_META, nome: "Pessoa Na Espera" },
   });
   if (error) throw error;
 

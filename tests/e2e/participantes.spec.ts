@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
+import { DADOS_META } from "./ajuda/dados-pessoais";
 
 const ID_LUCAS = "11111111-1111-1111-1111-111111111102"; // lider@teste.local (seed)
 const ID_RECEPCAO = "22222222-2222-2222-2222-222222222202"; // ministério que Lucas NÃO lidera (seed)
@@ -16,7 +17,7 @@ async function criarPessoaAprovada(prefixo: string) {
     email: emailNovo("part"),
     password: SENHA,
     email_confirm: true,
-    user_metadata: { nome },
+    user_metadata: { ...DADOS_META, nome },
   });
   if (error) throw error;
   await admin.from("perfis").update({ situacao: "aprovado" }).eq("id", data.user.id);

@@ -1,0 +1,46 @@
+"use client";
+// Formulário dos dados pessoais, compartilhado por "Complete seu cadastro" e "Minha conta" (RF-004, RF-009, RF-021).
+// Os erros vêm do servidor, por campo, e o que foi digitado volta preenchido.
+import { useActionState, type ReactNode } from "react";
+import { BotaoEnviar } from "@/components/Botao";
+import { CaixaIdade } from "@/components/CaixaIdade";
+import { Campo } from "@/components/Campo";
+import { CampoSexo } from "@/components/CampoSexo";
+import { CampoTelefone } from "@/components/CampoTelefone";
+import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
+import type { EstadoForm } from "@/lib/auth/estado-form";
+
+type Props = {
+  acao: (anterior: EstadoForm, formData: FormData) => Promise<EstadoForm>;
+  /** Valores já conhecidos (da conta), usados quando a ação ainda não devolveu nada. */
+  iniciais?: { nome?: string; sexo?: string; telefone?: string };
+  /** Mostra o campo do nome (Minha conta). */
+  comNome?: boolean;
+  /** Mostra a confirmação de idade (conta pendente que ainda não confirmou). */
+  comIdade?: boolean;
+  textoBotao: string;
+  /** Campos extras (ex.: ministérios) antes do botão. */
+  children?: ReactNode;
+  /** Botões extras ao lado do principal (ex.: "Agora não"). */
+  extras?: ReactNode;
+};
+
+export function FormularioDadosPessoais({ acao, iniciais, comNome, comIdade, textoBotao, children, extras }: Props) {
+  const [estado, enviar] = useActionState<EstadoForm, FormData>(acao, {});
+  const v = estado.valores ?? {};
+  return (
+    <form action={enviar} noValidate className="flex flex-col gap-4">
+      <MensagemErro texto={estado.erro} />
+      {estado.info && <MensagemInfo texto={estado.info} />}
+      {comNome && (
+        <Campo nome="nome" rotulo="Nome" autoComplete="name" erro={estado.erros?.nome} defaultValue={v.nome ?? iniciais?.nome} />
+      )}
+      <CampoSexo erro={estado.erros?.sexo} defaultValue={v.sexo ?? iniciais?.sexo} />
+      <CampoTelefone erro={estado.erros?.telefone} defaultValue={v.telefone ?? iniciais?.telefone} />
+      {children}
+      {comIdade && <CaixaIdade erro={estado.erros?.maioridade} marcada={v.maioridade === "on"} />}
+      <BotaoEnviar>{textoBotao}</BotaoEnviar>
+      {extras}
+    </form>
+  );
+}

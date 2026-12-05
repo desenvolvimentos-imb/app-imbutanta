@@ -4,6 +4,7 @@
 // senha é verificada no roteiro manual (quickstart.md, seção 4).
 import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
+import { preencherDadosPessoais } from "./ajuda/dados-pessoais";
 import { emailNovo, esperarEmail, extrairLink, SENHA } from "./ajuda/email";
 
 test("cadastrar duas vezes com o mesmo email não duplica a conta", async ({ page }) => {
@@ -16,6 +17,7 @@ test("cadastrar duas vezes com o mesmo email não duplica a conta", async ({ pag
     await page.getByLabel("Nome").fill("Pessoa Única");
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Senha").fill(SENHA);
+    await preencherDadosPessoais(page);
     await page.getByRole("button", { name: "Criar conta" }).click();
     await expect(page.getByText(/enviamos um link/i)).toBeVisible();
   }

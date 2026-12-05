@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
+import { DADOS_META } from "./ajuda/dados-pessoais";
 
 type Situacao = "pendente" | "aprovado" | "recusado" | "acesso_removido";
 
@@ -23,7 +24,7 @@ async function criarPessoa(prefixo: string, situacao: Situacao = "aprovado") {
     email,
     password: SENHA,
     email_confirm: true,
-    user_metadata: { nome },
+    user_metadata: { ...DADOS_META, nome },
   });
   if (error) throw error;
   await admin.from("perfis").update({ situacao, papel: "membro" }).eq("id", data.user.id);

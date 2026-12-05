@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
+import { DADOS_META } from "./ajuda/dados-pessoais";
 
 test("conta sem perfil mostra erro claro e permite sair", async ({ page }) => {
   const admin = clienteAdmin();
@@ -13,7 +14,7 @@ test("conta sem perfil mostra erro claro e permite sair", async ({ page }) => {
     email,
     password: SENHA,
     email_confirm: true,
-    user_metadata: { nome: "Sem Perfil" },
+    user_metadata: { ...DADOS_META, nome: "Sem Perfil" },
   });
   if (error) throw error;
   // Simula o defeito: o usuário existe no Auth, mas a linha em `perfis` sumiu.

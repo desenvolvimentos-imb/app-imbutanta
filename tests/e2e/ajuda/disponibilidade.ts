@@ -2,6 +2,7 @@
 // administrativo do Supabase LOCAL, sem passar pela interface.
 import { clienteAdmin } from "./admin";
 import { emailNovo, SENHA } from "./email";
+import { DADOS_META } from "./dados-pessoais";
 
 export const ID_LUCAS = "11111111-1111-1111-1111-111111111102"; // lider@teste.local (seed)
 
@@ -15,7 +16,7 @@ export async function criarPessoa(prefixo: string, sufixo: string) {
   const admin = clienteAdmin();
   const nome = `${prefixo} ${sufixo}`;
   const email = emailNovo(prefixo.toLowerCase());
-  const { data, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { nome } });
+  const { data, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { ...DADOS_META, nome } });
   if (error) throw error;
   await admin.from("perfis").update({ situacao: "aprovado" }).eq("id", data.user.id);
   return { id: data.user.id as string, nome, email };
