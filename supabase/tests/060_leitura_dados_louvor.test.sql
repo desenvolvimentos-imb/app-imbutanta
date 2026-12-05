@@ -34,8 +34,8 @@ insert into public.funcoes_ministerio (id, ministerio_id, nome, ativa) values
 insert into public.aptidoes (funcao_id, perfil_id, tipo) values
   ('00000000-0000-0000-0000-00000060f001', '00000000-0000-0000-0000-000000006002', 'principal'),
   ('00000000-0000-0000-0000-00000060f002', '00000000-0000-0000-0000-000000006003', 'secundaria');
-insert into public.sexos_participantes (ministerio_id, perfil_id, sexo) values
-  ('00000000-0000-0000-0000-00000060000a', '00000000-0000-0000-0000-000000006002', 'feminino');
+insert into public.dados_pessoais (perfil_id, sexo) values
+  ('00000000-0000-0000-0000-000000006002', 'feminino');
 insert into public.grupos_familiares (id, ministerio_id, nome) values
   ('00000000-0000-0000-0000-00000060a001', '00000000-0000-0000-0000-00000060000a', 'Família Exemplo');
 insert into public.integrantes_grupo (grupo_id, ministerio_id, perfil_id) values

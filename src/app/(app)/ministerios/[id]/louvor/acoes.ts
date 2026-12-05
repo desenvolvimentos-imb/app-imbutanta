@@ -17,7 +17,7 @@ import { ErroRegra } from "@/lib/louvor/regras";
 import type { Pedido, RestricaoMes } from "@/lib/louvor/tipos";
 import {
   validarDependencia, validarExcecao, validarFormularioGeracao, validarGrupo, validarId, validarMinistros,
-  validarRestricoes, validarSexo,
+  validarRestricoes,
 } from "@/lib/louvor/validacao";
 
 function atualizar(ministerioId: string) {
@@ -26,35 +26,6 @@ function atualizar(ministerioId: string) {
 }
 
 const texto = (formData: FormData, campo: string) => String(formData.get(campo) ?? "");
-
-/**
- * Salva o sexo de todos os participantes de uma vez. Só chama o banco para quem mudou (o formulário
- * manda o valor original junto), então salvar sem mexer em nada não faz nada.
- */
-export async function salvarSexos(_anterior: EstadoForm, formData: FormData): Promise<EstadoForm> {
-  const ministerio = validarId(formData.get("ministerio"));
-  if (!ministerio.ok) return { erro: "Ministério não encontrado." };
-
-  const supabase = await criarClienteServidor();
-  let alterados = 0;
-  for (const pessoaBruta of formData.getAll("pessoas").map(String)) {
-    const pessoa = validarId(pessoaBruta);
-    if (!pessoa.ok) return { erro: "Pessoa não encontrada." };
-    const novo = validarSexo(texto(formData, `sexo-${pessoa.valor}`));
-    if (!novo.ok) return { erro: novo.mensagem };
-    if (texto(formData, `original-${pessoa.valor}`) === (novo.valor ?? "")) continue;
-    const { error } = await supabase.rpc("definir_sexo", {
-      p_ministerio: ministerio.valor, p_perfil: pessoa.valor, p_sexo: novo.valor,
-    });
-    if (error) {
-      atualizar(ministerio.valor);
-      return { erro: traduzirErro(error) };
-    }
-    alterados++;
-  }
-  atualizar(ministerio.valor);
-  return { info: alterados === 0 ? "Nada mudou." : alterados === 1 ? "Salvo: 1 alteração." : `Salvas: ${alterados} alterações.` };
-}
 
 export async function salvarGrupo(_anterior: EstadoForm, formData: FormData): Promise<EstadoForm> {
   const ministerio = validarId(formData.get("ministerio"));

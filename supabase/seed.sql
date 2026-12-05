@@ -219,18 +219,6 @@ select ('33333333-3333-3333-3333-3333333333' || a.funcao)::uuid,
     ('14', '01', 'principal')
   ) as a(pessoa, funcao, tipo);
 
--- Sexo (só para a composição vocal; visível apenas a líderes e administradores, por função).
-insert into public.sexos_participantes (ministerio_id, perfil_id, sexo)
-select '22222222-2222-2222-2222-222222222201', ('11111111-1111-1111-1111-1111111112' || s.pessoa)::uuid, s.sexo::public.sexo_pessoa
-  from (values
-    ('01', 'feminino'), ('02', 'feminino'), ('03', 'feminino'), ('04', 'masculino'), ('05', 'masculino'),
-    ('06', 'feminino'), ('07', 'masculino'), ('08', 'feminino'), ('09', 'masculino'), ('10', 'masculino'),
-    ('11', 'masculino'), ('12', 'feminino'), ('13', 'masculino'), ('14', 'feminino')
-  ) as s(pessoa, sexo);
-insert into public.sexos_participantes (ministerio_id, perfil_id, sexo) values
-  ('22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111102', 'masculino'),
-  ('22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111103', 'feminino');
-
 -- A pessoa informa o próprio sexo e telefone (Pessoa 01 a 14; números fictícios).
 insert into public.dados_pessoais (perfil_id, sexo, telefone_e164, telefone_pais, maioridade_confirmada_em)
 select ('11111111-1111-1111-1111-1111111112' || s.pessoa)::uuid, s.sexo::public.sexo_pessoa,

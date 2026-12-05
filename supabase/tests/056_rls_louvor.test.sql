@@ -18,13 +18,13 @@ insert into public.participacoes_ministerio (ministerio_id, perfil_id, papel) va
   ('00000000-0000-0000-0000-00000056000a', '00000000-0000-0000-0000-000000005602', 'participante'),
   ('00000000-0000-0000-0000-00000056000b', '00000000-0000-0000-0000-000000005604', 'lider');
 
-insert into public.sexos_participantes (ministerio_id, perfil_id, sexo) values
-  ('00000000-0000-0000-0000-00000056000a', '00000000-0000-0000-0000-000000005602', 'feminino');
+insert into public.dados_pessoais (perfil_id, sexo) values
+  ('00000000-0000-0000-0000-000000005602', 'feminino');
 
 -- Nenhum papel lê ou escreve direto nas tabelas novas -------------------------------------------
 create temp table tabelas_louvor (nome text);
 insert into tabelas_louvor values
-  ('regras_ministerio'), ('sexos_participantes'), ('grupos_familiares'), ('integrantes_grupo'),
+  ('regras_ministerio'), ('grupos_familiares'), ('integrantes_grupo'),
   ('dependencias_pessoas'), ('excecoes_acumulo'), ('restricoes_mes'), ('geracoes_escala'),
   ('limitacoes_geracao'), ('excecoes_do_lider');
 
@@ -34,23 +34,23 @@ select is((select count(*)::int from tabelas_louvor t
                or has_table_privilege('authenticated', 'public.' || t.nome, 'insert')
                or has_table_privilege('authenticated', 'public.' || t.nome, 'update')
                or has_table_privilege('authenticated', 'public.' || t.nome, 'delete')),
-          0, 'authenticated (inclui líder e administrador) não tem nenhum privilégio direto nas 10 tabelas');
+          0, 'authenticated (inclui líder e administrador) não tem nenhum privilégio direto nas 9 tabelas');
 select is((select count(*)::int from tabelas_louvor t
             where has_table_privilege('anon', 'public.' || t.nome, 'select')
                or has_table_privilege('anon', 'public.' || t.nome, 'insert')),
-          0, 'anon não tem nenhum privilégio direto nas 10 tabelas');
+          0, 'anon não tem nenhum privilégio direto nas 9 tabelas');
 select is((select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
             where n.nspname = 'public' and c.relname in (select nome from tabelas_louvor) and c.relrowsecurity),
-          10, 'as 10 tabelas têm RLS ligada');
+          9, 'as 9 tabelas têm RLS ligada');
 select is((select count(*)::int from pg_policies where schemaname = 'public' and tablename in (select nome from tabelas_louvor)),
           0, 'nenhuma política de leitura: só funções acessam');
 
 -- Líder tenta ler/gravar direto: negado
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000005601", "role": "authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select * from public.sexos_participantes$$, '42501', null, 'líder não lê o sexo direto da tabela');
-select throws_ok($$insert into public.sexos_participantes (ministerio_id, perfil_id, sexo)
-                   values ('00000000-0000-0000-0000-00000056000a', '00000000-0000-0000-0000-000000005601', 'masculino')$$,
+select throws_ok($$select * from public.dados_pessoais$$, '42501', null, 'líder não lê o sexo direto da tabela (agora em dados_pessoais)');
+select throws_ok($$insert into public.dados_pessoais (perfil_id, sexo)
+                   values ('00000000-0000-0000-0000-000000005601', 'masculino')$$,
                  '42501', null, 'líder não grava o sexo direto na tabela');
 select throws_ok($$select * from public.regras_ministerio$$, '42501', null, 'líder não lê as regras direto da tabela');
 reset role;
@@ -65,7 +65,7 @@ set local role authenticated;
 select throws_ok($$select * from public.restricoes_mes$$, '42501', null, 'administrador também não lê direto; só pelas funções');
 reset role;
 set local role anon;
-select throws_ok($$select * from public.sexos_participantes$$, '42501', null, 'anônimo não lê direto');
+select throws_ok($$select * from public.dados_pessoais$$, '42501', null, 'anônimo não lê direto');
 reset role;
 
 -- Funções auxiliares não são chamáveis por quem usa o app ----------------------------------------

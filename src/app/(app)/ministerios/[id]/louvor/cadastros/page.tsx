@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { EditorDependencias } from "@/components/EditorDependencias";
 import { EditorExcecoesAcumulo } from "@/components/EditorExcecoesAcumulo";
 import { EditorGruposFamiliares } from "@/components/EditorGruposFamiliares";
-import { EditorSexo } from "@/components/EditorSexo";
+import { ListaSexoLeitura } from "@/components/ListaSexoLeitura";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarDadosApoio, ministerioTemGeracao } from "@/lib/louvor/dados";
 import { obterMinisterio } from "@/lib/ministerios/consultas";
@@ -34,8 +34,11 @@ export default async function PaginaCadastrosLouvor({ params }: { params: Promis
         <>
           <section aria-labelledby="titulo-sexo" className="flex flex-col gap-3">
             <h2 id="titulo-sexo" className="text-xl font-semibold">Sexo dos participantes</h2>
-            <p className="text-base text-slate-800">Usado somente para formar dois vocais femininos e um masculino.</p>
-            <EditorSexo ministerioId={ministerio.id} participantes={dados.participantes} />
+            <p className="text-base text-slate-800">
+              O sexo é informado pela própria pessoa (no cadastro ou em Minha conta) e usado somente para formar dois vocais femininos e um
+              masculino. Quem ainda não informou: peça que preencha em Minha conta.
+            </p>
+            <ListaSexoLeitura participantes={dados.participantes} />
           </section>
           <section aria-labelledby="titulo-grupos" className="flex flex-col gap-3">
             <h2 id="titulo-grupos" className="text-xl font-semibold">Grupos familiares</h2>

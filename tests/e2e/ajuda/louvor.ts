@@ -24,7 +24,7 @@ export async function criarLouvorDeTeste(quantidade = 4) {
 
   const letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   const pessoas: PessoaDeTeste[] = [];
-  for (let i = 0; i < quantidade; i++) pessoas.push(await criarPessoa(`Pessoa${letras[i]}`, sufixo));
+  for (let i = 0; i < quantidade; i++) pessoas.push(await criarPessoa(`Pessoa${letras[i]}`, sufixo, { comSexo: false }));
   await admin.from("participacoes_ministerio").insert([
     { ministerio_id: m.id, perfil_id: ID_LUCAS, papel: "lider" },
     ...pessoas.map((p) => ({ ministerio_id: m.id, perfil_id: p.id, papel: "participante" })),

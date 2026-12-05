@@ -14,12 +14,6 @@ const esquemaId = z.string("Identificador inválido.").regex(UUID, "Identificado
 
 export const validarId = (v: unknown) => validar(esquemaId, v);
 
-/** Sexo: vazio ou ausente significa "não informado" (remove o dado). */
-export function validarSexo(v: unknown): Resultado<"masculino" | "feminino" | null> {
-  if (v === null || v === undefined || v === "") return { ok: true, valor: null };
-  if (v === "masculino" || v === "feminino") return { ok: true, valor: v };
-  return { ok: false, mensagem: "Informe masculino ou feminino." };
-}
 
 export type DadosGrupo = { nome: string; integrantes: string[] };
 

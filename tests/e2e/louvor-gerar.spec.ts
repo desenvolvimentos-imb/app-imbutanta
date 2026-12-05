@@ -8,11 +8,11 @@ import { criarConsultaDeTeste, criarLouvorDeTeste, darAptidoes, domingosDoProxim
 async function prepararLouvor() {
   const c = await criarLouvorDeTeste(5);
   const [a, b, d, e, f] = c.pessoas;
-  await c.admin.from("sexos_participantes").insert([
-    { ministerio_id: c.ministerioId, perfil_id: a.id, sexo: "feminino" },
-    { ministerio_id: c.ministerioId, perfil_id: b.id, sexo: "feminino" },
-    { ministerio_id: c.ministerioId, perfil_id: d.id, sexo: "masculino" },
-    { ministerio_id: c.ministerioId, perfil_id: e.id, sexo: "masculino" },
+  await c.admin.from("dados_pessoais").upsert([
+    { perfil_id: a.id, sexo: "feminino" },
+    { perfil_id: b.id, sexo: "feminino" },
+    { perfil_id: d.id, sexo: "masculino" },
+    { perfil_id: e.id, sexo: "masculino" },
   ]);
   await darAptidoes(c.admin, a.id, [c.funcaoId("Ministro de Louvor"), c.funcaoId("Vocal")]);
   await darAptidoes(c.admin, b.id, [c.funcaoId("Vocal")]);

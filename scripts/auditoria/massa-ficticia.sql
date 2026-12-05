@@ -93,13 +93,7 @@ begin
   on conflict do nothing;
 
   -- Louvor: sexo das 40 pessoas (a composição vocal depende disso) e restrições do próximo mês.
-  insert into public.sexos_participantes (ministerio_id, perfil_id, sexo)
-  select m.id, md5('massa-pessoa-' || n)::uuid, case when n % 2 = 0 then 'feminino' else 'masculino' end::public.sexo_pessoa
-    from t_min m, generate_series(1, 40) as n
-   where m.idx = 1
-  on conflict do nothing;
-
-  -- A própria pessoa informa sexo e telefone (fictícios). Fica no lugar da tabela antiga na etapa do Louvor.
+  -- Louvor: a própria pessoa informa sexo e telefone (fictícios); a composição vocal depende disso.
   insert into public.dados_pessoais (perfil_id, sexo, telefone_e164, telefone_pais, maioridade_confirmada_em)
   select md5('massa-pessoa-' || n)::uuid, case when n % 2 = 0 then 'feminino' else 'masculino' end::public.sexo_pessoa,
          '+5511958' || lpad(n::text, 6, '0'), 'BR', now()

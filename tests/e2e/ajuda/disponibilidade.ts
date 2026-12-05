@@ -1,8 +1,8 @@
 // Ajuda para os testes da disponibilidade (004): cria pessoas, ministério e consulta pelo cliente
 // administrativo do Supabase LOCAL, sem passar pela interface.
 import { clienteAdmin } from "./admin";
-import { emailNovo, SENHA } from "./email";
 import { DADOS_META } from "./dados-pessoais";
+import { emailNovo, SENHA } from "./email";
 
 export const ID_LUCAS = "11111111-1111-1111-1111-111111111102"; // lider@teste.local (seed)
 
@@ -12,11 +12,12 @@ export function diaEm(dias: number) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(d);
 }
 
-export async function criarPessoa(prefixo: string, sufixo: string) {
+/** `comSexo: false` cria quem ainda não informou o sexo (o Louvor testa as duas situações). */
+export async function criarPessoa(prefixo: string, sufixo: string, opcoes: { comSexo?: boolean } = {}) {
   const admin = clienteAdmin();
   const nome = `${prefixo} ${sufixo}`;
   const email = emailNovo(prefixo.toLowerCase());
-  const { data, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { ...DADOS_META, nome } });
+  const { data, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { ...(opcoes.comSexo === false ? { telefone: DADOS_META.telefone, telefone_pais: DADOS_META.telefone_pais, maioridade: true } : DADOS_META), nome } });
   if (error) throw error;
   await admin.from("perfis").update({ situacao: "aprovado" }).eq("id", data.user.id);
   return { id: data.user.id as string, nome, email };

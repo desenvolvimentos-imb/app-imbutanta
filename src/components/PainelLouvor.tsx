@@ -13,8 +13,8 @@ export function PainelLouvor({ atalhos, semSexo }: { atalhos: AtalhoDoPainel[]; 
       {semSexo > 0 && (
         <p role="status" className="rounded-lg border border-orange-800 bg-orange-50 p-3 text-base text-orange-950">
           {semSexo === 1
-            ? "1 participante com aptidão vocal ou de ministro está sem sexo informado e não entrará nas vagas da composição vocal."
-            : `${semSexo} participantes com aptidão vocal ou de ministro estão sem sexo informado e não entrarão nas vagas da composição vocal.`}
+            ? "1 participante com aptidão vocal ou de ministro está sem sexo informado e não entrará nas vagas da composição vocal. Peça a ela que informe em Minha conta."
+            : `${semSexo} participantes com aptidão vocal ou de ministro estão sem sexo informado e não entrarão nas vagas da composição vocal. Peça a elas que informem em Minha conta.`}
         </p>
       )}
       <CentralDeArea
