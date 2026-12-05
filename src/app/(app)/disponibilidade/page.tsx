@@ -4,6 +4,7 @@ import { SeloConsulta } from "@/components/SeloDisponibilidade";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { minhasConsultas, type ConsultaParaResponder } from "@/lib/disponibilidade/consultas";
 import { formatarDataCompleta } from "@/lib/disponibilidade/datas";
+import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Disponibilidade" };
 
@@ -47,13 +48,13 @@ export default async function PaginaDisponibilidade() {
       {abertas.length === 0 ? (
         <p className="rounded-lg bg-slate-100 p-4 text-lg">Nenhuma consulta aberta no momento.</p>
       ) : (
-        <ul className="flex flex-col gap-3">{abertas.map((c) => <Cartao key={c.id} c={c} />)}</ul>
+        <GradeDeCartoes>{abertas.map((c) => <Cartao key={c.id} c={c} />)}</GradeDeCartoes>
       )}
 
       {fechadas_recentes.length > 0 && (
         <section aria-labelledby="titulo-fechadas" className="flex flex-col gap-3">
           <h2 id="titulo-fechadas" className="text-lg font-semibold">Fechadas recentemente</h2>
-          <ul className="flex flex-col gap-3">{fechadas_recentes.map((c) => <Cartao key={c.id} c={c} />)}</ul>
+          <GradeDeCartoes>{fechadas_recentes.map((c) => <Cartao key={c.id} c={c} />)}</GradeDeCartoes>
         </section>
       )}
     </>

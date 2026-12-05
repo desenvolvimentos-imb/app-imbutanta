@@ -1,5 +1,6 @@
 // T048 (História 4): o líder decide os pedidos de entrada dos ministérios que lidera; aceitar o
 // pedido de uma conta nova também a ativa. Conta sem pedido só o administrador aprova.
+import { linkDoMenu } from "./ajuda/navegacao";
 import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
@@ -32,7 +33,7 @@ test("líder aceita o pedido em até 2 toques: a conta fica ativa e a pessoa vir
 
   await entrarCom(page, "lider@teste.local");
   await expect(page).toHaveURL(/\/inicio/);
-  await page.getByRole("link", { name: /Pedidos e aprovações/ }).first().click(); // toque 1
+  await page.getByRole("link", { name: /pedidos? de entrada para decidir/ }).click(); // toque 1 (painel de atenção)
   await expect(page).toHaveURL(/\/aprovacoes/);
   await expect(page.getByText("Aceitar também ativa a conta").first()).toBeVisible();
   await page.getByRole("button", { name: `Aceitar ${pessoa.nome} em Louvor` }).click(); // toque 2
@@ -127,17 +128,17 @@ test("promover ou rebaixar um líder vale sem novo login (recarregando a página
   const pagina = await ctx.newPage();
   await entrarCom(pagina, email);
   await expect(pagina).toHaveURL(/\/inicio/);
-  await expect(pagina.getByRole("link", { name: /Pedidos e aprovações/ })).toHaveCount(0);
+  await expect(await linkDoMenu(pagina, /Pedidos e aprovações/)).toHaveCount(0);
 
   // Promovida a líder (sem sair do app): ao recarregar, a tela de líder aparece.
   await admin.from("participacoes_ministerio").insert({ ministerio_id: min!.id, perfil_id: data.user.id, papel: "lider" });
   await pagina.reload();
-  await expect(pagina.getByRole("link", { name: /Pedidos e aprovações/ }).first()).toBeVisible();
+  await expect(await linkDoMenu(pagina, /Pedidos e aprovações/)).toBeVisible();
 
   // Rebaixada: ao recarregar, perde o acesso à tela e é levada ao início.
   await admin.from("participacoes_ministerio").update({ papel: "participante" }).eq("ministerio_id", min!.id).eq("perfil_id", data.user.id);
   await pagina.goto("/aprovacoes");
   await expect(pagina).toHaveURL(/\/inicio/);
-  await expect(pagina.getByRole("link", { name: /Pedidos e aprovações/ })).toHaveCount(0);
+  await expect(await linkDoMenu(pagina, /Pedidos e aprovações/)).toHaveCount(0);
   await ctx.close();
 });

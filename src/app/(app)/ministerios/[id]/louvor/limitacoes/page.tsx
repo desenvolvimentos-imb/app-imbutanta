@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SeloVersaoRegras } from "@/components/SeloVersaoRegras";
 import { TabelaLimitacoes } from "@/components/TabelaLimitacoes";
@@ -21,9 +20,6 @@ export default async function PaginaLimitacoes({ params }: { params: Promise<{ i
 
   return (
     <>
-      <Link href={`/ministerios/${ministerio.id}/louvor`} className="text-base font-medium text-blue-900 underline">
-        ← Escalas automáticas
-      </Link>
       <h1 className="text-2xl font-bold">Limitações da geração</h1>
       {!geracao ? (
         <p role="status" className="rounded-lg bg-slate-100 p-4 text-lg">Nenhuma geração feita ainda.</p>

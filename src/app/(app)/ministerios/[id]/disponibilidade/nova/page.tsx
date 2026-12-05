@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FormularioConsulta } from "@/components/FormularioConsulta";
 import { exigirAcesso } from "@/lib/auth/sessao";
@@ -18,9 +17,6 @@ export default async function PaginaNovaConsulta({ params }: { params: Promise<{
 
   return (
     <>
-      <Link href={`/ministerios/${ministerio.id}/disponibilidade`} className="text-base font-medium text-blue-900 underline">
-        ← Disponibilidade
-      </Link>
       <h1 className="text-2xl font-bold">Nova consulta</h1>
       <p className="text-base text-slate-800">
         Os participantes de {ministerio.nome} marcarão em quais datas podem ser escalados. A consulta nasce aberta.

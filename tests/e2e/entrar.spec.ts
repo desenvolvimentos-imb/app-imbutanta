@@ -1,28 +1,29 @@
 // T039 (História 2): entrar, tela inicial por papel, sair e persistência da sessão.
 import { expect, test } from "@playwright/test";
 import { entrarCom, sairDoApp } from "./ajuda/login";
+import { linkDoMenu } from "./ajuda/navegacao";
 
-test("membro vê o início sem atalhos administrativos", async ({ page }) => {
+test("membro vê o início sem itens administrativos no menu", async ({ page }) => {
   await entrarCom(page, "membro@teste.local");
   await expect(page).toHaveURL(/\/inicio/);
   await expect(page.getByRole("heading", { name: /Marta Membro/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Pedidos e aprovações/ })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Gerenciar usuários" })).toHaveCount(0);
+  await expect(await linkDoMenu(page, /Pedidos e aprovações/)).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Usuários" })).toHaveCount(0);
 });
 
 // Desde a 002, "líder" é quem lidera um ministério (lider@teste.local lidera o Louvor no seed).
-test("quem lidera um ministério vê Pedidos e aprovações, mas não Gerenciar usuários", async ({ page }) => {
+test("quem lidera um ministério vê Pedidos e aprovações, mas não Usuários", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
   await expect(page).toHaveURL(/\/inicio/);
-  await expect(page.getByRole("link", { name: /Pedidos e aprovações/ }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Gerenciar usuários" })).toHaveCount(0);
+  await expect(await linkDoMenu(page, /Pedidos e aprovações/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Usuários" })).toHaveCount(0);
 });
 
-test("administrador vê os dois atalhos", async ({ page }) => {
+test("administrador vê os dois itens do menu", async ({ page }) => {
   await entrarCom(page, "admin@teste.local");
   await expect(page).toHaveURL(/\/inicio/);
-  await expect(page.getByRole("link", { name: /Pedidos e aprovações/ }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Gerenciar usuários" }).first()).toBeVisible();
+  await expect(await linkDoMenu(page, /Pedidos e aprovações/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Usuários" })).toBeVisible();
 });
 
 test("senha errada mostra mensagem genérica", async ({ page }) => {
@@ -61,7 +62,7 @@ test("parâmetro voltar externo é ignorado (sem open redirect)", async ({ page 
   await page.getByLabel("Email").fill("membro@teste.local");
   await page.getByLabel("Senha").fill("Senha1234");
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(/localhost:3000\/inicio/);
+  await expect(page).toHaveURL(/localhost:\d+\/inicio/);
 });
 
 test("recusado e pendente entram, mas só veem a própria tela", async ({ page }) => {

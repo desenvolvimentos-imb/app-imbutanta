@@ -228,7 +228,7 @@ test("excluir pede confirmação definitiva; em publicado sugere arquivar; cance
   expect(arquivado?.situacao).toBe("arquivado");
 });
 
-test("quem não gere é levado ao início; o atalho 'Gerenciar informativos' só aparece para administrador e líder", async ({ page }) => {
+test("quem não gere é levado ao início; a ação 'Gerenciar' de Informativos só aparece para administrador e líder", async ({ page }) => {
   const { ids, titulos } = await massa();
 
   for (const pessoa of [px, nm]) {
@@ -237,13 +237,15 @@ test("quem não gere é levado ao início; o atalho 'Gerenciar informativos' só
     await expect(page).toHaveURL(/\/inicio$/);
     await page.goto("/informativos/gerenciar/novo");
     await expect(page).toHaveURL(/\/inicio$/);
-    await expect(page.getByRole("link", { name: "Gerenciar informativos" })).toHaveCount(0);
+    await page.goto("/informativos");
+    await expect(page.getByRole("link", { name: "Gerenciar", exact: true })).toHaveCount(0);
     await sairDoApp(page);
   }
 
   // LY lidera Y: entra na gestão, mas não vê nem abre o de X
   await entrarCom(page, ly.email);
-  await expect(page.getByRole("link", { name: "Gerenciar informativos" })).toBeVisible();
+  await page.goto("/informativos");
+  await expect(page.getByRole("link", { name: "Gerenciar", exact: true })).toBeVisible();
   await page.goto("/informativos/gerenciar");
   await expect(item(page, titulos.Y2)).toBeVisible();
   await expect(item(page, titulos.X2)).toHaveCount(0);
@@ -253,5 +255,6 @@ test("quem não gere é levado ao início; o atalho 'Gerenciar informativos' só
   await sairDoApp(page);
 
   await entrarCom(page, adm.email);
-  await expect(page.getByRole("link", { name: "Gerenciar informativos" })).toBeVisible();
+  await page.goto("/informativos");
+  await expect(page.getByRole("link", { name: "Gerenciar", exact: true })).toBeVisible();
 });

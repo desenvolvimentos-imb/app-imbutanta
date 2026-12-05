@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FormularioRegra } from "@/components/FormularioRegra";
 import { contextoDeValidacao } from "@/lib/louvor/dados";
@@ -19,9 +18,6 @@ export default async function PaginaEditarRegra({ params }: { params: Promise<{ 
 
   return (
     <>
-      <Link href={`/ministerios/${ministerio.id}/louvor/regras`} className="text-base font-medium text-blue-900 underline">
-        ← Regras do Louvor
-      </Link>
       <h1 className="text-2xl font-bold">{tituloDaRegra(regra)}</h1>
       <p className="text-base text-slate-800">
         Você está alterando a <strong>versão em edição</strong>. Nada muda na geração nem na conferência até você publicar.

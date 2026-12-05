@@ -2,6 +2,7 @@
 // Aprovar ou recusar um cadastro (RF-012). A regra de verdade está na função SQL
 // `decidir_cadastro`; aqui só repassamos a decisão e traduzimos o erro.
 import { revalidatePath } from "next/cache";
+import { atualizarPendencias } from "@/lib/navegacao/atualizar";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
@@ -21,6 +22,7 @@ export async function decidirCadastro(_anterior: EstadoForm, formData: FormData)
   // Atualiza a lista nos dois casos (inclusive no conflito, para mostrar a situação real).
   revalidatePath("/aprovacoes");
   revalidatePath("/inicio");
+  atualizarPendencias();
 
   if (error) return { erro: traduzirErro(error) };
   return {};
@@ -44,6 +46,7 @@ export async function decidirPedido(_anterior: EstadoForm, formData: FormData): 
   // Atualiza as telas nos dois casos (inclusive no conflito, para mostrar a situação real).
   revalidatePath("/aprovacoes");
   revalidatePath("/inicio");
+  atualizarPendencias();
   revalidatePath("/ministerios", "layout");
 
   return error ? { erro: traduzirErro(error) } : {};

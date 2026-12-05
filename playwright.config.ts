@@ -1,7 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 import { URL_YOUTUBE_FALSO } from "./tests/e2e/ajuda/youtube";
 
-// Testes ponta a ponta em tela de celular (mobile-first, constituição princípio I).
+// Testes ponta a ponta em tela de celular (mobile-first, constituição princípio I) e, só para os arquivos
+// `*.computador.spec.ts`, em tela de computador (funcionalidade 012). Os testes existentes seguem só no celular,
+// para não dobrar o tempo da CI.
 // Exigem o Supabase local rodando (`npx supabase start`) e o app em http://localhost:3000.
 export default defineConfig({
   testDir: "tests/e2e",
@@ -13,7 +15,11 @@ export default defineConfig({
     baseURL: "http://localhost:3000",
     trace: "on-first-retry",
   },
-  projects: [{ name: "celular", use: { ...devices["Pixel 7"] } }],
+  projects: [
+    { name: "celular", use: { ...devices["Pixel 7"] }, testIgnore: /\.computador\.spec\.ts$/ },
+    // Chromium, que já é o navegador instalado na CI: nenhum download novo.
+    { name: "computador", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } }, testMatch: /\.computador\.spec\.ts$/ },
+  ],
   webServer: [
     {
       // Em CI o servidor é o build de produção (o passo "Build" do ci.yml roda antes): mais rápido que o

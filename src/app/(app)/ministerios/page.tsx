@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CartaoMinisterio } from "@/components/CartaoMinisterio";
-import { classesBotao } from "@/components/estilos-botao";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarMinisterios } from "@/lib/ministerios/consultas";
+import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Ministérios" };
 
@@ -20,17 +19,6 @@ export default async function PaginaMinisterios() {
     <>
       <h1 className="text-2xl font-bold">Ministérios</h1>
 
-      <div className="flex flex-col gap-3">
-        {ehAdmin && (
-          <Link href="/ministerios/novo" className={classesBotao("primario")}>
-            Novo ministério
-          </Link>
-        )}
-        <Link href="/meus-ministerios" className={classesBotao("secundario")}>
-          Meus ministérios
-        </Link>
-      </div>
-
       <section aria-labelledby="titulo-ativos" className="flex flex-col gap-3">
         <h2 id="titulo-ativos" className="text-lg font-semibold">
           Ministérios ativos
@@ -42,13 +30,13 @@ export default async function PaginaMinisterios() {
               : "Ainda não há ministérios cadastrados."}
           </p>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <GradeDeCartoes>
             {ativos.map((m) => (
               <li key={m.id}>
                 <CartaoMinisterio ministerio={m} />
               </li>
             ))}
-          </ul>
+          </GradeDeCartoes>
         )}
       </section>
 
@@ -57,13 +45,13 @@ export default async function PaginaMinisterios() {
           <h2 id="titulo-desativados" className="text-lg font-semibold">
             Ministérios desativados
           </h2>
-          <ul className="flex flex-col gap-3">
+          <GradeDeCartoes>
             {desativados.map((m) => (
               <li key={m.id}>
                 <CartaoMinisterio ministerio={m} />
               </li>
             ))}
-          </ul>
+          </GradeDeCartoes>
         </section>
       )}
     </>

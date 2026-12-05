@@ -15,10 +15,10 @@ test.beforeAll(async () => {
 
 const item = (page: import("@playwright/test").Page, titulo: string) => page.getByRole("link", { name: new RegExp(titulo) });
 
-test("o atalho Estudos da tela inicial abre a lista em 1 toque, e abrir um estudo é mais 1 toque", async ({ page }) => {
+test("o destino Estudos da navegação principal abre a lista em 1 toque, e abrir um estudo é mais 1 toque", async ({ page }) => {
   await entrarCom(page, m.atores.PX.email);
   await page.goto("/inicio");
-  await page.getByRole("region", { name: "Estudos" }).getByRole("link", { name: "Estudos" }).click();
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: /^Estudos/ }).click();
   await expect(page).toHaveURL(/\/estudos$/);
   await expect(page.getByRole("heading", { level: 1, name: "Estudos" })).toBeVisible();
   await item(page, m.titulos.G2).click();

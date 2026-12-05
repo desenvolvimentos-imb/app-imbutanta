@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AcoesConsulta } from "@/components/AcoesConsulta";
 import { FormularioAdicionarDatas } from "@/components/FormularioAdicionarDatas";
@@ -30,9 +29,6 @@ export default async function PaginaConsulta({ params }: { params: Promise<{ id:
 
   return (
     <>
-      <Link href={`/ministerios/${id}/disponibilidade`} className="text-base font-medium text-blue-900 underline">
-        ← Disponibilidade
-      </Link>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h1 className="text-2xl font-bold">{consulta.titulo}</h1>
         <SeloConsulta aberta={aberta} motivo={consulta.motivo_fechada} />

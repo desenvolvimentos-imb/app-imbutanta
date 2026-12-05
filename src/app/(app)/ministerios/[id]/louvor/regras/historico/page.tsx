@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ListaVersoes } from "@/components/ListaVersoes";
 import { lerHistoricoRegras } from "@/lib/louvor/dados";
@@ -20,7 +19,6 @@ export default async function PaginaHistoricoRegras({
 
   return (
     <>
-      <Link href={base} className="text-base font-medium text-blue-900 underline">← Regras do Louvor</Link>
       <h1 className="text-2xl font-bold">Histórico das regras</h1>
       {/^\d+$/.test(publicada ?? "") && (
         <p role="status" className="rounded-lg border border-green-900 bg-green-50 p-3 text-base text-green-950">

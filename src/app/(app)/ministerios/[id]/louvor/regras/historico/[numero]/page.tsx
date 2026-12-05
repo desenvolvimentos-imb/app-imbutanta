@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ConjuntoDeRegras } from "@/components/ConjuntoDeRegras";
 import { ListaDiferencas } from "@/components/ListaDiferencas";
@@ -20,12 +19,10 @@ export default async function PaginaVersaoRegras({ params }: { params: Promise<{
   const dados = await lerVersaoRegras(ministerio.id, Number(numero));
   if (!dados) notFound();
   const { versao, anterior } = dados;
-  const base = `/ministerios/${ministerio.id}/louvor/regras`;
   const vigente = versao.numero === conjunto.vigente.numero;
 
   return (
     <>
-      <Link href={`${base}/historico`} className="text-base font-medium text-blue-900 underline">← Histórico</Link>
       <h1 className="text-2xl font-bold">Versão {versao.numero}{vigente ? " (vigente)" : ""}</h1>
       <SeloVersaoRegras numero={versao.numero} publicadaEm={versao.publicadaEm} />
       <p className="text-base">

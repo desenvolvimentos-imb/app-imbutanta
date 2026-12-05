@@ -26,16 +26,9 @@ export default async function PaginaGerarEscalas({
   const ministerio = await obterMinisterio(id);
   if (!ministerio || !(await ministerioTemGeracao(ministerio.id))) notFound();
 
-  const voltar = (
-    <Link href={`/ministerios/${ministerio.id}/louvor`} className="text-base font-medium text-blue-900 underline">
-      ← Escalas automáticas
-    </Link>
-  );
-
   if (!ministerio.ativo) {
     return (
       <>
-        {voltar}
         <h1 className="text-2xl font-bold">Gerar escalas</h1>
         <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">Ministério desativado: não é possível gerar escalas.</p>
       </>
@@ -87,7 +80,6 @@ export default async function PaginaGerarEscalas({
   const consultas = await listarConsultasMinisterio(ministerio.id);
   return (
     <>
-      {voltar}
       <h1 className="text-2xl font-bold">Gerar escalas</h1>
       <p className="text-lg text-slate-800">Escolha a consulta de disponibilidade que serve de base.</p>
       {consultas.length === 0 ? (

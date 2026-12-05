@@ -46,7 +46,6 @@ export default async function PaginaNovaRegra({
 
   return (
     <>
-      <Link href={base} className="text-base font-medium text-blue-900 underline">← Regras do Louvor</Link>
       <h1 className="text-2xl font-bold">Nova regra</h1>
       <p className="text-base text-slate-800">
         Escolha o tipo de regra. Só aparecem para escolher os tipos que o app sabe executar. Um tipo novo exige

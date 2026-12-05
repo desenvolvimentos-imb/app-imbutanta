@@ -17,12 +17,9 @@ export default async function PaginaPublicarRegras({ params }: { params: Promise
   const { id } = await params;
   const { ministerio, conjunto } = await carregarRegras(id, `/ministerios/${id}/louvor/regras/publicar`);
   const base = `/ministerios/${ministerio.id}/louvor/regras`;
-  const voltar = <Link href={base} className="text-base font-medium text-blue-900 underline">← Regras do Louvor</Link>;
-
   if (!conjunto.edicao) {
     return (
       <>
-        {voltar}
         <h1 className="text-2xl font-bold">Publicar as regras</h1>
         <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">
           Não há versão em edição. Para publicar, <Link href={base} className="font-medium text-blue-900 underline">comece uma edição</Link>.
@@ -37,7 +34,6 @@ export default async function PaginaPublicarRegras({ params }: { params: Promise
 
   return (
     <>
-      {voltar}
       <h1 className="text-2xl font-bold">Publicar as regras</h1>
       <p className="text-base text-slate-800">
         Ao publicar, a versão em edição vira a <strong>versão {conjunto.vigente.numero + 1}</strong> e passa a valer para a geração e para a

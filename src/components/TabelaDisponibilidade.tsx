@@ -2,6 +2,7 @@
 // só a tabela rola na horizontal, nunca a página inteira. O `relative` prende os textos só para
 // leitor de tela (`sr-only`, posição absoluta) dentro da área rolável; sem ele, eles ficam fora dela
 // e alargam a página.
+import { TabelaDeTrabalho } from "@/components/padroes/TabelaDeTrabalho";
 import { SeloDisponibilidade } from "@/components/SeloDisponibilidade";
 import type { GradeConsulta } from "@/lib/disponibilidade/consultas";
 import { formatarDataConsulta } from "@/lib/disponibilidade/datas";
@@ -10,7 +11,7 @@ export function TabelaDisponibilidade({ grade, podeCorrigir = false }: { grade: 
   // Funções que aparecem em alguma data, na ordem do banco (nome).
   const funcoes = grade.datas[0]?.por_funcao ?? [];
   return (
-    <div className="relative overflow-x-auto rounded-lg border border-slate-400" tabIndex={0} role="region" aria-label="Grade de disponibilidade">
+    <TabelaDeTrabalho primeiraColunaFixa rotulo="Grade de disponibilidade" className="relative rounded-lg border border-slate-400">
       <table className="min-w-full border-collapse text-left text-base">
         <thead>
           <tr className="bg-slate-100">
@@ -70,6 +71,6 @@ export function TabelaDisponibilidade({ grade, podeCorrigir = false }: { grade: 
           ))}
         </tfoot>
       </table>
-    </div>
+    </TabelaDeTrabalho>
   );
 }

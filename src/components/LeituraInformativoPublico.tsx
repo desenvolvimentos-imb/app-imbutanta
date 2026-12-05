@@ -8,7 +8,7 @@ import { caminhoImagemPublica, CAMINHO_PUBLICO } from "@/lib/informativos/url-pu
 
 export function LeituraInformativoPublico({ informativo: i }: { informativo: InformativoPublico }) {
   return (
-    <article className="flex flex-col gap-4">
+    <article className="flex max-w-prose flex-col gap-4">
       <header className="flex flex-col gap-2">
         <h1 className="break-words text-2xl font-bold text-blue-950">{i.titulo}</h1>
         <p className="text-sm text-slate-700">

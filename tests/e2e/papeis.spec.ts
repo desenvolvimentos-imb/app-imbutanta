@@ -1,4 +1,5 @@
 // T062 (História 6): gerir papéis e acesso. Só o administrador acessa a tela de usuários.
+import { linkDoMenu } from "./ajuda/navegacao";
 import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
@@ -38,7 +39,7 @@ test("administrador promove membro a administrador; a pessoa conectada vê a mud
   const paginaPessoa = await ctxPessoa.newPage();
   await entrarCom(paginaPessoa, pessoa.email);
   await expect(paginaPessoa).toHaveURL(/\/inicio/);
-  await expect(paginaPessoa.getByRole("link", { name: "Gerenciar usuários" })).toHaveCount(0);
+  await expect(await linkDoMenu(paginaPessoa, "Usuários")).toHaveCount(0);
 
   // O administrador muda o papel.
   await entrarCom(page, "admin@teste.local");
@@ -49,7 +50,7 @@ test("administrador promove membro a administrador; a pessoa conectada vê a mud
 
   // Sem sair e entrar de novo, basta atualizar.
   await paginaPessoa.reload();
-  await expect(paginaPessoa.getByRole("link", { name: "Gerenciar usuários" }).first()).toBeVisible();
+  await expect(await linkDoMenu(paginaPessoa, "Usuários")).toBeVisible();
 
   // Volta a membro e a mudança também vale na hora.
   await page.getByLabel(`Papel de ${pessoa.nome}`, { exact: true }).selectOption("membro");

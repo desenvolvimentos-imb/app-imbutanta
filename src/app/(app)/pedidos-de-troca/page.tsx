@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CartaoPedidoTroca } from "@/components/CartaoPedidoTroca";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarPedidosTroca, type PedidoTroca } from "@/lib/escalas/consultas";
+import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Pedidos de troca" };
 
@@ -14,7 +15,7 @@ function Bloco({ id, titulo, vazio, pedidos }: { id: string; titulo: string; vaz
       {pedidos.length === 0 ? (
         <p className="rounded-lg bg-slate-100 p-4 text-base">{vazio}</p>
       ) : (
-        <ul className="flex flex-col gap-3">{pedidos.map((p) => <CartaoPedidoTroca key={p.id} pedido={p} />)}</ul>
+        <GradeDeCartoes>{pedidos.map((p) => <CartaoPedidoTroca key={p.id} pedido={p} />)}</GradeDeCartoes>
       )}
     </section>
   );

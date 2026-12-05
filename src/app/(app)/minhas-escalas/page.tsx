@@ -6,6 +6,7 @@ import { SeloResposta } from "@/components/SeloResposta";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { minhasEscalas } from "@/lib/escalas/consultas";
 import { formatarDataHora } from "@/lib/escalas/datas";
+import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Minhas escalas" };
 
@@ -35,7 +36,7 @@ export default async function PaginaMinhasEscalas({ searchParams }: { searchPara
           {verPassadas ? "Você não tem escalas passadas." : "Você não está escalado em nenhuma escala próxima."}
         </p>
       ) : (
-        <ul className="flex flex-col gap-4">
+        <GradeDeCartoes>
           {escalas.map((e) => (
             <li key={e.escala_id} className="flex flex-col gap-3 rounded-lg border border-slate-400 p-4">
               <Link href={`/ministerios/${e.ministerio_id}/escalas/${e.escala_id}`}
@@ -61,7 +62,7 @@ export default async function PaginaMinhasEscalas({ searchParams }: { searchPara
               )}
             </li>
           ))}
-        </ul>
+        </GradeDeCartoes>
       )}
     </>
   );

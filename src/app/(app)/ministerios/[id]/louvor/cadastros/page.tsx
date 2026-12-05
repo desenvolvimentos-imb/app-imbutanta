@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EditorDependencias } from "@/components/EditorDependencias";
 import { EditorExcecoesAcumulo } from "@/components/EditorExcecoesAcumulo";
@@ -23,9 +22,6 @@ export default async function PaginaCadastrosLouvor({ params }: { params: Promis
 
   return (
     <>
-      <Link href={`/ministerios/${ministerio.id}/louvor`} className="text-base font-medium text-blue-900 underline">
-        ← Escalas automáticas
-      </Link>
       <h1 className="text-2xl font-bold">Cadastros de apoio</h1>
       <p role="note" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">
         Visível apenas a líderes e administradores. Esses dados só são usados para montar as escalas.

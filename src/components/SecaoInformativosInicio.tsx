@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ItemInformativo } from "@/components/ItemInformativo";
 import type { ItemDaLista } from "@/lib/informativos/consultas";
+import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 /** Quantos itens a tela inicial pede (a página lê a lista junto das contagens e entrega os itens aqui). */
 export const LIMITE_INFORMATIVOS_INICIO = 5;
@@ -16,13 +17,13 @@ export function SecaoInformativosInicio({ itens }: { itens: ItemDaLista[] }) {
       {itens.length === 0 ? (
         <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800">Nenhum informativo no momento.</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <GradeDeCartoes>
           {itens.map((item) => (
             <li key={item.id}>
               <ItemInformativo item={item} compacto />
             </li>
           ))}
-        </ul>
+        </GradeDeCartoes>
       )}
       <Link
         href="/informativos"

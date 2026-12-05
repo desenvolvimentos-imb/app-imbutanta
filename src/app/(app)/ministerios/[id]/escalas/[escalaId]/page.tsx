@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AcaoComConfirmacao } from "@/components/AcaoComConfirmacao";
 import { BotoesResposta } from "@/components/BotoesResposta";
@@ -68,9 +67,6 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <Link href={`/ministerios/${id}/escalas`} className="text-base font-medium text-blue-900 underline">
-        ← Escalas
-      </Link>
       <div className="flex items-start justify-between gap-2">
         <h1 className="text-2xl font-bold">{escala.evento}</h1>
         <SeloSituacao situacao={escala.situacao} />

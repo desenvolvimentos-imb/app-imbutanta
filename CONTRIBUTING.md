@@ -138,6 +138,7 @@ Todo PR deve explicar:
 - **README** deve permitir que alguém novo rode o projeto sem ajuda.
 - **Guia de estrutura** ([docs/estrutura.md](docs/estrutura.md)): ao criar uma área, pasta ou documento novo, acrescente-o
   ali, para que quem chega saiba o que ler (e o que não precisa ler) sem abrir o histórico.
+- **Navegação e telas** ([docs/navegacao-e-padroes.md](docs/navegacao-e-padroes.md)): destinos, abas e menu ficam só em `src/lib/navegacao/definicao.ts`; telas novas usam os padrões de `src/components/padroes/` e não definem `max-w-*` próprio (o teste `sem-larguras-proprias` falha). Tela nova precisa passar nos projetos `celular` e `computador` do Playwright.
 
 ## Segredos e dados
 

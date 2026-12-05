@@ -33,7 +33,7 @@ export default async function PaginaInformativosPublicos({
       {itens.length === 0 ? (
         <p className="text-lg text-slate-800">Não há informativos no momento.</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {itens.map((item) => (
             <li key={item.id}>
               <ItemInformativoPublico item={item} />

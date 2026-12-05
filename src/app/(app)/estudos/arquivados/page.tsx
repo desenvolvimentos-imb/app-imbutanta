@@ -6,6 +6,7 @@ import { ItemEstudo } from "@/components/ItemEstudo";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarEstudos, listarMinisteriosDosArquivados } from "@/lib/estudos/consultas";
 import { LIMITE_PADRAO, lerFiltrosDaLista } from "@/lib/estudos/validacao";
+import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Estudos arquivados" };
 
@@ -40,21 +41,18 @@ export default async function PaginaEstudosArquivados({
   return (
     <>
       <h1 className="text-2xl font-bold">Estudos arquivados</h1>
-      <Link href="/estudos" className="text-lg font-semibold text-blue-900 underline">
-        Voltar aos estudos
-      </Link>
       <BuscaEstudos base="/estudos/arquivados" filtro={filtro} busca={busca} />
       <FiltroEstudos base="/estudos/arquivados" filtro={filtro} ministerios={ministerios} busca={busca} />
       {pagina.itens.length === 0 ? (
         <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800">{vazio}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <GradeDeCartoes>
           {pagina.itens.map((item) => (
             <li key={item.id}>
               <ItemEstudo item={item} />
             </li>
           ))}
-        </ul>
+        </GradeDeCartoes>
       )}
       {pagina.temMais && (
         <Link

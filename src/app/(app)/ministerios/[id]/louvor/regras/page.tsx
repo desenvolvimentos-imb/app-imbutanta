@@ -56,9 +56,6 @@ export default async function PaginaRegras({
 
   return (
     <>
-      <Link href={`/ministerios/${ministerio.id}/louvor`} className="text-base font-medium text-blue-900 underline">
-        ← Escalas automáticas
-      </Link>
       <h1 className="text-2xl font-bold">Regras do Louvor</h1>
       <p className="text-base text-slate-800">
         São as regras que o gerador segue. As <strong>obrigatórias</strong> nunca são descumpridas pela geração; as{" "}

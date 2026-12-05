@@ -7,6 +7,7 @@ import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarEscalasMinisterio } from "@/lib/escalas/consultas";
 import { ehGestorDoMinisterio } from "@/lib/escalas/gestao";
 import { listarMinhasParticipacoes, obterMinisterio } from "@/lib/ministerios/consultas";
+import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Escalas do ministério" };
 
@@ -38,9 +39,6 @@ export default async function PaginaEscalas({
 
   return (
     <>
-      <Link href={`/ministerios/${ministerio.id}`} className="text-base font-medium text-blue-900 underline">
-        ← {ministerio.nome}
-      </Link>
       <h1 className="text-2xl font-bold">Escalas</h1>
 
       {gestor && ministerio.ativo && (
@@ -61,11 +59,11 @@ export default async function PaginaEscalas({
           {verPassadas ? "Nenhuma escala passada." : "Nenhuma escala próxima."}
         </p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <GradeDeCartoes>
           {escalas.map((e) => (
             <CartaoEscala key={e.id} ministerioId={ministerio.id} escala={e} />
           ))}
-        </ul>
+        </GradeDeCartoes>
       )}
     </>
   );
