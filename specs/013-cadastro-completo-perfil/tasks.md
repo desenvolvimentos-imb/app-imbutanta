@@ -241,13 +241,13 @@ Projeto único Next.js na raiz do repositório: `src/`, `supabase/`, `tests/`, `
 
 ### Testes (devem falhar primeiro)
 
-- [ ] T063 [P] [US6] Escrever `tests/integration/dados-pessoais-api.test.ts`: com o token de cada ator da matriz, chamar `from("dados_pessoais")` (negado), `listar_contatos_ministerio` e `listar_contatos_aprovados` e conferir o resultado da [matriz-permissoes.md](contracts/matriz-permissoes.md) §2 e §3; pedir contatos de ministério alheio devolve zero linhas **sem revelar** nada; `listar_participantes` e `buscar_pessoas` não trazem sexo nem telefone
-- [ ] T064 [P] [US6] Escrever `tests/unit/perfil/sem-vazamento.test.ts`: varredura do código-fonte que **falha** se `telefone` ou `sexo` aparecerem junto de `nome` em `src/lib/louvor/relatorio.ts`, `prompt-ia.ts`, `arquivo-regras.ts` e nos módulos de exportação, ou se qualquer arquivo fora de `src/lib/perfil/`, das telas de conta, participantes e Usuários chamar `listar_contatos_*` (sabotagem S10)
-- [ ] T065 [P] [US6] Escrever `tests/e2e/dados-pessoais-acesso.spec.ts`: participante comum e membro sem ministério não veem sexo nem telefone de colegas em nenhuma tela; líder de X não vê quem só está em Y; líder rebaixado deixa de ver; pessoa removida do ministério some para o líder; pendente e recusada não aparecem para o líder
+- [X] T063 [P] [US6] Escrever `tests/integration/dados-pessoais-api.test.ts`: com o token de cada ator da matriz, chamar `from("dados_pessoais")` (negado), `listar_contatos_ministerio` e `listar_contatos_aprovados` e conferir o resultado da [matriz-permissoes.md](contracts/matriz-permissoes.md) §2 e §3; pedir contatos de ministério alheio devolve zero linhas **sem revelar** nada; `listar_participantes` e `buscar_pessoas` não trazem sexo nem telefone
+- [X] T064 [P] [US6] Escrever `tests/unit/perfil/sem-vazamento.test.ts`: varredura do código-fonte que **falha** se `telefone` ou `sexo` aparecerem junto de `nome` em `src/lib/louvor/relatorio.ts`, `prompt-ia.ts`, `arquivo-regras.ts` e nos módulos de exportação, ou se qualquer arquivo fora de `src/lib/perfil/`, das telas de conta, participantes e Usuários chamar `listar_contatos_*` (sabotagem S10)
+- [X] T065 [P] [US6] Escrever `tests/e2e/dados-pessoais-acesso.spec.ts`: participante comum e membro sem ministério não veem sexo nem telefone de colegas em nenhuma tela; líder de X não vê quem só está em Y; líder rebaixado deixa de ver; pessoa removida do ministério some para o líder; pendente e recusada não aparecem para o líder
 
 ### Verificação
 
-- [ ] T066 [US6] Rodar T063, T064, T065 e a bateria `116`; **executar as sabotagens S1 a S5 e S7 a S10** de [matriz-permissoes.md](contracts/matriz-permissoes.md) §5 uma a uma (aplicar, ver vermelho, desfazer) e registrar o resultado no PR
+- [X] T066 [US6] Rodar T063, T064, T065 e a bateria `116`; **executar as sabotagens S1 a S5 e S7 a S10** de [matriz-permissoes.md](contracts/matriz-permissoes.md) §5 uma a uma (aplicar, ver vermelho, desfazer) e registrar o resultado no PR — **feito**: S1–S10 vermelhas e desfeitas; S2/S3 só ficaram vermelhas após o teste 122 (chama `pode_ver_dados_de` direto, pois as listas filtram por conta própria)
 
 ---
 
