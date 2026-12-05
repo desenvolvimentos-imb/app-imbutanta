@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AcaoComConfirmacao } from "@/components/AcaoComConfirmacao";
 import { BotaoPedirEntrada } from "@/components/AcoesPedido";
@@ -7,7 +6,7 @@ import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarConsultasMinisterio } from "@/lib/disponibilidade/consultas";
 import { ministerioTemGeracao } from "@/lib/louvor/dados";
 import { contarEscalasComVagasAbertas, contarEscalasFuturas } from "@/lib/escalas/consultas";
-import { classesBotao } from "@/components/estilos-botao";
+import { CentralDeArea } from "@/components/padroes/CentralDeArea";
 import { BuscaPessoa } from "@/components/BuscaPessoa";
 import { ListaParticipantes } from "@/components/ListaParticipantes";
 import { PedidosDeEntrada } from "@/app/(app)/aprovacoes/pedidos";
@@ -94,48 +93,47 @@ export default async function PaginaMinisterio({
         </p>
       )}
 
-      {podeGerir && (
-        <section aria-labelledby="titulo-gestao-escalas" className="flex flex-col gap-3">
-          <h2 id="titulo-gestao-escalas" className="text-lg font-semibold">
-            Escalas
-          </h2>
-          {vagasAbertas > 0 && (
-            <p role="status" className="rounded-lg border border-orange-800 bg-orange-50 p-3 text-base text-orange-950">
-              {vagasAbertas === 1 ? "1 escala tem vagas em aberto." : `${vagasAbertas} escalas têm vagas em aberto.`}
-            </p>
-          )}
-          <Link href={`/ministerios/${ministerio.id}/escalas`} className={classesBotao("primario")}>
-            Escalas
-          </Link>
-          <Link href={`/ministerios/${ministerio.id}/funcoes`} className={classesBotao("secundario")}>
-            Funções e aptidões
-          </Link>
-          {consultasAbertas > 0 && (
-            <p role="status" className="rounded-lg border border-blue-900 bg-blue-50 p-3 text-base text-blue-950">
-              {consultasAbertas === 1 ? "1 consulta de disponibilidade aberta." : `${consultasAbertas} consultas de disponibilidade abertas.`}
-            </p>
-          )}
-          <Link href={`/ministerios/${ministerio.id}/disponibilidade`} className={classesBotao("secundario")}>
-            Disponibilidade
-          </Link>
-          {temGeracao && (
-            <Link href={`/ministerios/${ministerio.id}/louvor`} className={classesBotao("secundario")}>
-              Louvor: escalas automáticas
-            </Link>
-          )}
-        </section>
+      {/* Central do ministério: poucas opções, agrupadas por finalidade, só as que a pessoa pode usar (as MESMAS condições de
+          antes: gestão = administrador ou líder deste ministério ativo; ver escalas = participante ativo). */}
+      {podeGerir && vagasAbertas > 0 && (
+        <p role="status" className="rounded-lg border border-orange-800 bg-orange-50 p-3 text-base text-orange-950">
+          {vagasAbertas === 1 ? "1 escala tem vagas em aberto." : `${vagasAbertas} escalas têm vagas em aberto.`}
+        </p>
       )}
-
-      {ministerio.ativo && participa && !podeGerir && (
-        <section aria-labelledby="titulo-escalas-participante" className="flex flex-col gap-3">
-          <h2 id="titulo-escalas-participante" className="text-lg font-semibold">
-            Escalas
-          </h2>
-          <Link href={`/ministerios/${ministerio.id}/escalas`} className={classesBotao("secundario")}>
-            Ver escalas do ministério
-          </Link>
-        </section>
+      {podeGerir && consultasAbertas > 0 && (
+        <p role="status" className="rounded-lg border border-blue-900 bg-blue-50 p-3 text-base text-blue-950">
+          {consultasAbertas === 1 ? "1 consulta de disponibilidade aberta." : `${consultasAbertas} consultas de disponibilidade abertas.`}
+        </p>
       )}
+      <CentralDeArea
+        grupos={[
+          {
+            id: "escalas",
+            titulo: "Escalas",
+            opcoes: podeGerir
+              ? [
+                  { rotulo: "Escalas", href: `/ministerios/${ministerio.id}/escalas`, destaque: true },
+                  { rotulo: "Nova escala", href: `/ministerios/${ministerio.id}/escalas/nova` },
+                  { rotulo: "Funções e aptidões", href: `/ministerios/${ministerio.id}/funcoes` },
+                  { rotulo: "Disponibilidade", href: `/ministerios/${ministerio.id}/disponibilidade` },
+                ]
+              : ministerio.ativo && participa
+                ? [{ rotulo: "Ver escalas do ministério", href: `/ministerios/${ministerio.id}/escalas` }]
+                : [],
+          },
+          {
+            id: "escalas-automaticas",
+            titulo: "Escalas automáticas",
+            opcoes:
+              podeGerir && temGeracao
+                ? [
+                    { rotulo: "Gerar escalas", href: `/ministerios/${ministerio.id}/louvor/gerar` },
+                    { rotulo: "Louvor: escalas automáticas", href: `/ministerios/${ministerio.id}/louvor` },
+                  ]
+                : [],
+          },
+        ]}
+      />
 
       {ministerio.ativo && !participa && (
         <section aria-labelledby="titulo-entrar" className="flex flex-col gap-3">

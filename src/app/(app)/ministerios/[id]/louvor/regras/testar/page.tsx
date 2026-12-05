@@ -21,12 +21,9 @@ export default async function PaginaTestarRegras({
   const { consulta: consultaId } = await searchParams;
   const { ministerio, conjunto } = await carregarRegras(id, `/ministerios/${id}/louvor/regras/testar`);
   const base = `/ministerios/${ministerio.id}/louvor/regras`;
-  const voltar = <Link href={base} className="text-base font-medium text-blue-900 underline">← Regras do Louvor</Link>;
-
   if (!conjunto.edicao) {
     return (
       <>
-        {voltar}
         <h1 className="text-2xl font-bold">Testar as regras</h1>
         <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">
           Não há versão em edição. Para testar, <Link href={base} className="font-medium text-blue-900 underline">comece uma edição</Link>.
@@ -41,7 +38,6 @@ export default async function PaginaTestarRegras({
   if (erros.length > 0) {
     return (
       <>
-        {voltar}
         <h1 className="text-2xl font-bold">Testar as regras</h1>
         <p className="text-base">A versão em edição tem erros e não pode ser testada. Corrija-os primeiro.</p>
         <ListaErrosRegras erros={erros} />
@@ -65,7 +61,6 @@ export default async function PaginaTestarRegras({
   const consultas = await listarConsultasMinisterio(ministerio.id);
   return (
     <>
-      {voltar}
       <h1 className="text-2xl font-bold">Testar as regras</h1>
       <p className="text-lg text-slate-800">
         Escolha a consulta de disponibilidade que serve de base. O teste usa as regras em edição e mostra o resultado ao lado do

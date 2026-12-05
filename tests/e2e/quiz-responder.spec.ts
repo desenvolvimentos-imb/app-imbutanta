@@ -32,7 +32,7 @@ async function responderTudo(page: Page, marcar: number[] = [2, 3, 1]) {
 test("o bloco Quiz aparece no fim do estudo e se chega nele em 3 toques a partir do início", async ({ page }) => {
   await entrarCom(page, m.atores.PX.email);
   await page.goto("/inicio");
-  await page.getByRole("region", { name: "Estudos" }).getByRole("link", { name: "Estudos" }).click(); // 1
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: /^Estudos/ }).click(); // 1
   await page.getByRole("link", { name: new RegExp(m.titulos.G2) }).click(); // 2
   const bloco = page.getByTestId("bloco-quiz");
   await expect(bloco).toContainText("Quiz");

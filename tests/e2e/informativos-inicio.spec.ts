@@ -27,15 +27,15 @@ test.beforeEach(async () => {
 
 const secao = (page: import("@playwright/test").Page) => page.getByRole("region", { name: "Informativos" });
 
-test("sem informativos legíveis: mensagem amigável e o acesso à lista completa; 'Estudos' é cartão, não mais 'Em breve'", async ({ page }) => {
+test("sem informativos legíveis: mensagem amigável e o acesso à lista completa; 'Estudos' é destino da navegação, não mais 'Em breve'", async ({ page }) => {
   await criarInformativoDireto({ ministerioId: Y.id, titulo: `Só do Y ${sufixo}` }); // o participante de X não o lê
   await entrarCom(page, px.email);
   await page.goto("/inicio");
   await expect(secao(page).getByText("Nenhum informativo no momento.")).toBeVisible();
   await expect(secao(page).getByRole("link", { name: "Ver todos" })).toBeVisible();
-  // Os estudos (010) deixaram o espaço reservado: viraram um cartão que leva à lista.
+  // Os estudos são um destino da navegação principal (012); não há mais espaço reservado "Em breve" no início.
   await expect(page.getByRole("region", { name: "Em breve" })).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Estudos" }).getByRole("link", { name: "Estudos" })).toHaveAttribute("href", "/estudos");
+  await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: /^Estudos/ })).toHaveAttribute("href", "/estudos");
 });
 
 test("mostra no máximo 5: os fixados primeiro, depois os mais recentes; com escopo e 'Novo'; só o que a pessoa lê", async ({ page }) => {
@@ -86,21 +86,21 @@ test("conta pendente não vê a seção: vai para 'aguardando aprovação'", asy
   await expect(page.getByText(`Geral ${sufixo}`)).toHaveCount(0);
 });
 
-test("administrador e líder veem 'Gerenciar informativos' no bloco Gestão; o membro comum não", async ({ page }) => {
-  const gestao = () => page.getByRole("region", { name: "Gestão" }).getByRole("link", { name: "Gerenciar informativos" });
+test("administrador e líder veem 'Gerenciar' dentro de Informativos; o membro comum não", async ({ page }) => {
+  const gestao = () => page.getByRole("link", { name: "Gerenciar", exact: true });
   await entrarCom(page, adm.email);
-  await page.goto("/inicio");
+  await page.goto("/informativos");
   await expect(gestao()).toBeVisible();
   await page.goto("/conta");
   await page.getByRole("button", { name: "Sair" }).click();
 
   await entrarCom(page, lx.email);
-  await page.goto("/inicio");
+  await page.goto("/informativos");
   await expect(gestao()).toBeVisible();
   await page.goto("/conta");
   await page.getByRole("button", { name: "Sair" }).click();
 
   await entrarCom(page, px.email);
-  await page.goto("/inicio");
-  await expect(page.getByRole("link", { name: "Gerenciar informativos" })).toHaveCount(0);
+  await page.goto("/informativos");
+  await expect(gestao()).toHaveCount(0);
 });

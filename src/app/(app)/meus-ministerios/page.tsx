@@ -9,6 +9,7 @@ import {
   listarParticipantes,
   pedidosRelevantes,
 } from "@/lib/ministerios/consultas";
+import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Meus ministérios" };
 
@@ -81,7 +82,7 @@ export default async function PaginaMeusMinisterios() {
           <h2 id="titulo-meus-pedidos" className="text-lg font-semibold">
             Meus pedidos
           </h2>
-          <ul className="flex flex-col gap-3">
+          <GradeDeCartoes>
             {pedidos.map((p) => (
               <li key={p.id} className="flex flex-col gap-2 rounded-lg border border-slate-400 p-4">
                 <div className="flex items-center justify-between gap-2">
@@ -95,7 +96,7 @@ export default async function PaginaMeusMinisterios() {
                 )}
               </li>
             ))}
-          </ul>
+          </GradeDeCartoes>
         </section>
       )}
 
@@ -106,7 +107,7 @@ export default async function PaginaMeusMinisterios() {
         {disponiveis.length === 0 ? (
           <p className="rounded-lg bg-slate-100 p-4 text-base">Não há outros ministérios disponíveis para pedir agora.</p>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <GradeDeCartoes>
             {disponiveis.map((m) => (
               <li key={m.id} className="flex flex-col gap-2 rounded-lg border border-slate-400 p-4">
                 <p className="text-lg font-semibold">{m.nome}</p>
@@ -114,7 +115,7 @@ export default async function PaginaMeusMinisterios() {
                 <BotaoPedirEntrada ministerioId={m.id} nome={m.nome} />
               </li>
             ))}
-          </ul>
+          </GradeDeCartoes>
         )}
       </section>
     </>

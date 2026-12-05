@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ListaConferencia } from "@/components/ListaConferencia";
 import { classesBotao } from "@/components/estilos-botao";
@@ -43,9 +42,6 @@ export default async function PaginaConferencia({
 
   return (
     <>
-      <Link href={`/ministerios/${ministerio.id}/louvor`} className="text-base font-medium text-blue-900 underline">
-        ← Escalas automáticas
-      </Link>
       <h1 className="text-2xl font-bold">Conferência do mês</h1>
       <form method="get" className="flex flex-col gap-2">
         <label htmlFor="mes" className="text-base font-medium">Mês</label>

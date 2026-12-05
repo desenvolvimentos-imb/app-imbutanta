@@ -5,6 +5,7 @@ import { ItemInformativo } from "@/components/ItemInformativo";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarInformativos, listarMinisteriosDoFiltro } from "@/lib/informativos/consultas";
 import { LIMITE_PADRAO, lerFiltrosDaLista } from "@/lib/informativos/validacao";
+import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Informativos" };
 
@@ -33,20 +34,17 @@ export default async function PaginaInformativos({
   return (
     <>
       <h1 className="text-2xl font-bold">Informativos</h1>
-      <Link href="/informativos/arquivados" className="text-lg font-semibold text-blue-900 underline">
-        Arquivados
-      </Link>
       <FiltroInformativos base="/informativos" filtro={filtro} ministerios={ministerios} />
       {pagina.itens.length === 0 ? (
         <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800">{vazio}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <GradeDeCartoes>
           {pagina.itens.map((item) => (
             <li key={item.id}>
               <ItemInformativo item={item} />
             </li>
           ))}
-        </ul>
+        </GradeDeCartoes>
       )}
       {pagina.temMais && (
         <Link

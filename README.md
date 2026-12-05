@@ -216,7 +216,9 @@ docs/decisions/   registros de decisão (ADR)
 docs/auditoria/   relatório e medições da auditoria de desempenho
 ```
 
-O [guia de estrutura](docs/estrutura.md) diz onde fica cada área e o que ler para cada tipo de tarefa.
+O [guia de estrutura](docs/estrutura.md) diz onde fica cada área e o que ler para cada tipo de tarefa. O [guia de navegação e padrões de tela](docs/navegacao-e-padroes.md) diz onde cada tela nova entra e qual padrão usar.
+
+Os testes e2e rodam em dois projetos do Playwright: `celular` (Pixel 7) e `computador` (1280×800, arquivos `*.computador.spec.ts`).
 
 ## Primeiro administrador
 

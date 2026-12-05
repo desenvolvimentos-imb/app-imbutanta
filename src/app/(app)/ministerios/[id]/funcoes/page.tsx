@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EditorAptidoes } from "@/components/EditorAptidoes";
 import { EditorFuncoes } from "@/components/EditorFuncoes";
@@ -28,9 +27,6 @@ export default async function PaginaFuncoes({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <Link href={`/ministerios/${ministerio.id}`} className="text-base font-medium text-blue-900 underline">
-        ← {ministerio.nome}
-      </Link>
       <h1 className="text-2xl font-bold">Funções e aptidões</h1>
       {!ministerio.ativo && (
         <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">

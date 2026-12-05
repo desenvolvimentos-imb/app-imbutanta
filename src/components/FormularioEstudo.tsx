@@ -3,6 +3,11 @@
 // `lib/estudos/editor.ts`); a gravação é uma Server Action que recebe o conteúdo inteiro. Por isso NADA se perde em erro:
 // título, resumo e blocos continuam na tela, com a mensagem no topo e junto do campo. "Salvar" só liga quando algo mudou, e
 // `AvisoSair` pergunta antes de abandonar o que não foi salvo.
+import {
+  AcoesDoFormulario,
+  FormularioEmSecoes,
+  SecaoDeFormulario,
+} from "@/components/padroes/FormularioEmSecoes";
 import { useReducer, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AvisoSair } from "@/components/AvisoSair";
@@ -10,19 +15,42 @@ import { CampoCapa } from "@/components/CampoCapa";
 import { EditorBlocos } from "@/components/EditorBlocos";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { classesBotao } from "@/components/estilos-botao";
-import { editarCampo, marcarSalvo, trocarIdsDeImagens, type EstadoEditor } from "@/lib/estudos/editor";
+import {
+  editarCampo,
+  marcarSalvo,
+  trocarIdsDeImagens,
+  type EstadoEditor,
+} from "@/lib/estudos/editor";
 import { MAX_FOTOS_POR_ESTUDO } from "@/lib/estudos/imagem";
-import { MENSAGEM_SEM_CONEXAO, salvarComImagens, type ImagemLocal } from "@/lib/estudos/salvar-cliente";
+import {
+  MENSAGEM_SEM_CONEXAO,
+  salvarComImagens,
+  type ImagemLocal,
+} from "@/lib/estudos/salvar-cliente";
 import { MAX_RESUMO, MAX_TITULO } from "@/lib/estudos/validacao";
-import { enviarImagem, mudarEstado, salvarEstudo } from "@/app/(app)/estudos/gerenciar/acoes";
+import {
+  enviarImagem,
+  mudarEstado,
+  salvarEstudo,
+} from "@/app/(app)/estudos/gerenciar/acoes";
 
 export type OpcaoDeEscopo = { valor: string; nome: string };
 
 type Props =
   | { modo: "criar"; escopos: OpcaoDeEscopo[]; inicial: EstadoEditor }
-  | { modo: "editar"; id: string; escopoNome: string; situacao: "rascunho" | "publicado" | "arquivado"; inicial: EstadoEditor };
+  | {
+      modo: "editar";
+      id: string;
+      escopoNome: string;
+      situacao: "rascunho" | "publicado" | "arquivado";
+      inicial: EstadoEditor;
+    };
 
-type Falha = { mensagem: string; campo?: "escopo" | "titulo" | "resumo" | "capa"; bloco?: number };
+type Falha = {
+  mensagem: string;
+  campo?: "escopo" | "titulo" | "resumo" | "capa";
+  bloco?: number;
+};
 
 const MSG_SEM_CONEXAO = MENSAGEM_SEM_CONEXAO;
 const CAMPO =
@@ -35,11 +63,15 @@ function enviarImagemAoServidor(dados: ImagemLocal) {
   formulario.set("largura", String(dados.largura));
   formulario.set("altura", String(dados.altura));
   formulario.set("leitura", dados.leitura, "leitura.jpg");
-  if (dados.miniatura) formulario.set("miniatura", dados.miniatura, "miniatura.jpg");
+  if (dados.miniatura)
+    formulario.set("miniatura", dados.miniatura, "miniatura.jpg");
   return enviarImagem(formulario);
 }
 
-const aplicarMudanca = (estado: EstadoEditor, mudanca: (e: EstadoEditor) => EstadoEditor) => mudanca(estado);
+const aplicarMudanca = (
+  estado: EstadoEditor,
+  mudanca: (e: EstadoEditor) => EstadoEditor,
+) => mudanca(estado);
 
 type Destino = "ficar" | "previa" | "publicar";
 
@@ -47,7 +79,11 @@ export function FormularioEstudo(props: Props) {
   const { modo } = props;
   const router = useRouter();
   const [estado, aplicar] = useReducer(aplicarMudanca, props.inicial);
-  const [escopo, setEscopo] = useState(props.modo === "criar" && props.escopos.length === 1 ? props.escopos[0].valor : "");
+  const [escopo, setEscopo] = useState(
+    props.modo === "criar" && props.escopos.length === 1
+      ? props.escopos[0].valor
+      : "",
+  );
   const [salvando, setSalvando] = useState(false);
   const [falha, setFalha] = useState<Falha | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -63,16 +99,23 @@ export function FormularioEstudo(props: Props) {
   const podeSalvar = estado.alterado && !salvando && preparando === 0;
   const ocupado = salvando || preparando > 0;
   const fotosUsadas =
-    (estado.capa ? 1 : 0) + estado.blocos.reduce((soma, b) => soma + (b.tipo === "fotos" ? b.fotos.length : 0), 0);
+    (estado.capa ? 1 : 0) +
+    estado.blocos.reduce(
+      (soma, b) => soma + (b.tipo === "fotos" ? b.fotos.length : 0),
+      0,
+    );
   const imagens = {
     registrar: (imagemId: string, imagem: ImagemLocal) => {
       locais.current = { ...locais.current, [imagemId]: imagem };
     },
     esquecer: (imagemId: string) => {
-      locais.current = Object.fromEntries(Object.entries(locais.current).filter(([id]) => id !== imagemId));
+      locais.current = Object.fromEntries(
+        Object.entries(locais.current).filter(([id]) => id !== imagemId),
+      );
     },
     vagas: MAX_FOTOS_POR_ESTUDO - fotosUsadas,
-    aoPreparar: (p: boolean) => setPreparando((n) => Math.max(0, n + (p ? 1 : -1))),
+    aoPreparar: (p: boolean) =>
+      setPreparando((n) => Math.max(0, n + (p ? 1 : -1))),
   };
 
   function mostrarFalha(f: Falha) {
@@ -96,7 +139,11 @@ export function FormularioEstudo(props: Props) {
       });
       enviadas.current = resposta.enviadas;
       if (!resposta.ok) {
-        mostrarFalha({ mensagem: resposta.erro, campo: resposta.campo, bloco: resposta.bloco });
+        mostrarFalha({
+          mensagem: resposta.erro,
+          campo: resposta.campo,
+          bloco: resposta.bloco,
+        });
         return;
       }
       // As imagens novas agora têm o id do servidor; nada mais a enviar.
@@ -108,7 +155,9 @@ export function FormularioEstudo(props: Props) {
         const publicado = await mudarEstado(resposta.id, "publicar");
         if (!publicado.ok) {
           // Salvou, mas não publicou: vai para a edição do estudo (já criado) com o motivo na tela.
-          router.replace(`/estudos/gerenciar/${resposta.id}?erro=${encodeURIComponent(publicado.codigo ?? "erro")}`);
+          router.replace(
+            `/estudos/gerenciar/${resposta.id}?erro=${encodeURIComponent(publicado.codigo ?? "erro")}`,
+          );
           return;
         }
         router.replace(`/estudos/gerenciar/${resposta.id}?aviso=publicado`);
@@ -135,7 +184,9 @@ export function FormularioEstudo(props: Props) {
   const erroTitulo = falha?.campo === "titulo" ? falha.mensagem : undefined;
   const erroResumo = falha?.campo === "resumo" ? falha.mensagem : undefined;
   const erroCapa = falha?.campo === "capa" ? falha.mensagem : undefined;
-  const erroBloco = falha?.bloco ? { posicao: falha.bloco, mensagem: falha.mensagem } : null;
+  const erroBloco = falha?.bloco
+    ? { posicao: falha.bloco, mensagem: falha.mensagem }
+    : null;
 
   return (
     <form
@@ -150,136 +201,205 @@ export function FormularioEstudo(props: Props) {
         <MensagemInfo texto={aviso ?? undefined} />
       </div>
 
-      <p className="rounded-lg border border-amber-700 bg-amber-50 p-3 text-base text-amber-950" data-testid="lembrete-privacidade">
-        Não escreva dados pessoais de membros (nomes, telefones, saúde, família) nos estudos.
+      <p
+        className="rounded-lg border border-amber-700 bg-amber-50 p-3 text-base text-amber-950"
+        data-testid="lembrete-privacidade"
+      >
+        Não escreva dados pessoais de membros (nomes, telefones, saúde, família)
+        nos estudos.
       </p>
 
-      {props.modo === "criar" ? (
-        props.escopos.length === 1 ? (
-          <div>
-            <p className="text-base font-medium text-slate-900">Para quem é</p>
-            <p className="text-base text-slate-900">{props.escopos[0].nome}</p>
-          </div>
-        ) : (
+      <FormularioEmSecoes>
+        <SecaoDeFormulario>
+          {props.modo === "criar" ? (
+            props.escopos.length === 1 ? (
+              <div>
+                <p className="text-base font-medium text-slate-900">
+                  Para quem é
+                </p>
+                <p className="text-base text-slate-900">
+                  {props.escopos[0].nome}
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor="escopo"
+                  className="text-base font-medium text-slate-900"
+                >
+                  Para quem é
+                </label>
+                <select
+                  id="escopo"
+                  required
+                  value={escopo}
+                  onChange={(e) => setEscopo(e.currentTarget.value)}
+                  aria-invalid={erroEscopo ? true : undefined}
+                  aria-describedby={erroEscopo ? "escopo-erro" : undefined}
+                  className={CAMPO}
+                >
+                  <option value="" disabled>
+                    Escolha…
+                  </option>
+                  {props.escopos.map((o) => (
+                    <option key={o.valor} value={o.valor}>
+                      {o.nome}
+                    </option>
+                  ))}
+                </select>
+                {erroEscopo && (
+                  <p
+                    id="escopo-erro"
+                    className="text-sm font-medium text-red-800"
+                  >
+                    {erroEscopo}
+                  </p>
+                )}
+              </div>
+            )
+          ) : (
+            <div>
+              <p className="text-base font-medium text-slate-900">
+                Para quem é
+              </p>
+              <p
+                className="text-base text-slate-900"
+                data-testid="escopo-leitura"
+              >
+                {props.escopoNome}
+              </p>
+              <p className="text-sm text-slate-700">
+                O escopo não muda depois de criado. Para mudar, crie outro
+                estudo.
+              </p>
+            </div>
+          )}
+
           <div className="flex flex-col gap-1">
-            <label htmlFor="escopo" className="text-base font-medium text-slate-900">
-              Para quem é
-            </label>
-            <select
-              id="escopo"
-              required
-              value={escopo}
-              onChange={(e) => setEscopo(e.currentTarget.value)}
-              aria-invalid={erroEscopo ? true : undefined}
-              aria-describedby={erroEscopo ? "escopo-erro" : undefined}
-              className={CAMPO}
+            <label
+              htmlFor="titulo"
+              className="text-base font-medium text-slate-900"
             >
-              <option value="" disabled>
-                Escolha…
-              </option>
-              {props.escopos.map((o) => (
-                <option key={o.valor} value={o.valor}>
-                  {o.nome}
-                </option>
-              ))}
-            </select>
-            {erroEscopo && (
-              <p id="escopo-erro" className="text-sm font-medium text-red-800">
-                {erroEscopo}
+              Título
+            </label>
+            <input
+              id="titulo"
+              type="text"
+              required
+              maxLength={MAX_TITULO}
+              value={estado.titulo}
+              onChange={(e) => {
+                // Lê o valor AGORA: o React limpa `currentTarget` antes de a mudança ser aplicada ao estado.
+                const valor = e.currentTarget.value;
+                aplicar((s) => editarCampo(s, "titulo", valor));
+              }}
+              aria-invalid={erroTitulo ? true : undefined}
+              aria-describedby={erroTitulo ? "titulo-erro" : "titulo-contador"}
+              className={CAMPO}
+            />
+            <p
+              id="titulo-contador"
+              className="text-sm text-slate-700"
+              aria-live="polite"
+            >
+              {estado.titulo.length} de {MAX_TITULO}
+            </p>
+            {erroTitulo && (
+              <p id="titulo-erro" className="text-sm font-medium text-red-800">
+                {erroTitulo}
               </p>
             )}
           </div>
-        )
-      ) : (
-        <div>
-          <p className="text-base font-medium text-slate-900">Para quem é</p>
-          <p className="text-base text-slate-900" data-testid="escopo-leitura">
-            {props.escopoNome}
-          </p>
-          <p className="text-sm text-slate-700">O escopo não muda depois de criado. Para mudar, crie outro estudo.</p>
-        </div>
-      )}
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="titulo" className="text-base font-medium text-slate-900">
-          Título
-        </label>
-        <input
-          id="titulo"
-          type="text"
-          required
-          maxLength={MAX_TITULO}
-          value={estado.titulo}
-          onChange={(e) => {
-            // Lê o valor AGORA: o React limpa `currentTarget` antes de a mudança ser aplicada ao estado.
-            const valor = e.currentTarget.value;
-            aplicar((s) => editarCampo(s, "titulo", valor));
-          }}
-          aria-invalid={erroTitulo ? true : undefined}
-          aria-describedby={erroTitulo ? "titulo-erro" : "titulo-contador"}
-          className={CAMPO}
-        />
-        <p id="titulo-contador" className="text-sm text-slate-700" aria-live="polite">
-          {estado.titulo.length} de {MAX_TITULO}
-        </p>
-        {erroTitulo && (
-          <p id="titulo-erro" className="text-sm font-medium text-red-800">
-            {erroTitulo}
-          </p>
-        )}
-      </div>
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor="resumo"
+              className="text-base font-medium text-slate-900"
+            >
+              Resumo
+            </label>
+            <textarea
+              id="resumo"
+              required
+              rows={3}
+              maxLength={MAX_RESUMO}
+              value={estado.resumo}
+              onChange={(e) => {
+                // Lê o valor AGORA: o React limpa `currentTarget` antes de a mudança ser aplicada ao estado.
+                const valor = e.currentTarget.value;
+                aplicar((s) => editarCampo(s, "resumo", valor));
+              }}
+              aria-invalid={erroResumo ? true : undefined}
+              aria-describedby={erroResumo ? "resumo-erro" : "resumo-contador"}
+              className={`${CAMPO} py-2`}
+            />
+            <p
+              id="resumo-contador"
+              className="text-sm text-slate-700"
+              aria-live="polite"
+            >
+              {estado.resumo.length} de {MAX_RESUMO}
+            </p>
+            {erroResumo && (
+              <p id="resumo-erro" className="text-sm font-medium text-red-800">
+                {erroResumo}
+              </p>
+            )}
+          </div>
+        </SecaoDeFormulario>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="resumo" className="text-base font-medium text-slate-900">
-          Resumo
-        </label>
-        <textarea
-          id="resumo"
-          required
-          rows={3}
-          maxLength={MAX_RESUMO}
-          value={estado.resumo}
-          onChange={(e) => {
-            // Lê o valor AGORA: o React limpa `currentTarget` antes de a mudança ser aplicada ao estado.
-            const valor = e.currentTarget.value;
-            aplicar((s) => editarCampo(s, "resumo", valor));
-          }}
-          aria-invalid={erroResumo ? true : undefined}
-          aria-describedby={erroResumo ? "resumo-erro" : "resumo-contador"}
-          className={`${CAMPO} py-2`}
-        />
-        <p id="resumo-contador" className="text-sm text-slate-700" aria-live="polite">
-          {estado.resumo.length} de {MAX_RESUMO}
-        </p>
-        {erroResumo && (
-          <p id="resumo-erro" className="text-sm font-medium text-red-800">
-            {erroResumo}
-          </p>
-        )}
-      </div>
+        <SecaoDeFormulario>
+          <CampoCapa
+            capa={estado.capa}
+            aplicar={aplicar}
+            imagens={imagens}
+            erro={erroCapa}
+          />
+        </SecaoDeFormulario>
 
-      <CampoCapa capa={estado.capa} aplicar={aplicar} imagens={imagens} erro={erroCapa} />
+        <SecaoDeFormulario larga>
+          <EditorBlocos
+            blocos={estado.blocos}
+            aplicar={aplicar}
+            erroDoBloco={erroBloco}
+            novoId={() => crypto.randomUUID()}
+            imagens={imagens}
+          />
+        </SecaoDeFormulario>
+      </FormularioEmSecoes>
 
-      <EditorBlocos blocos={estado.blocos} aplicar={aplicar} erroDoBloco={erroBloco} novoId={() => crypto.randomUUID()} imagens={imagens} />
-
-      <div className="flex flex-col gap-3">
-        <button type="button" className={classesBotao("secundario")} disabled={!podeSalvar} onClick={() => salvar("ficar")}>
+      <AcoesDoFormulario>
+        <button
+          type="button"
+          className={classesBotao("secundario")}
+          disabled={!podeSalvar}
+          onClick={() => salvar("ficar")}
+        >
           Salvar
         </button>
         <button
           type="button"
           className={classesBotao("secundario")}
           disabled={ocupado}
-          onClick={() => (modo === "editar" && !estado.alterado ? router.push(`/estudos/gerenciar/${id}/visualizar`) : salvar("previa"))}
+          onClick={() =>
+            modo === "editar" && !estado.alterado
+              ? router.push(`/estudos/gerenciar/${id}/visualizar`)
+              : salvar("previa")
+          }
         >
           Salvar e ver a prévia
         </button>
         {podePublicar && (
-          <button type="button" className={classesBotao("primario")} disabled={ocupado} onClick={() => salvar("publicar")}>
+          <button
+            type="button"
+            className={classesBotao("primario")}
+            disabled={ocupado}
+            onClick={() => salvar("publicar")}
+          >
             Salvar e publicar
           </button>
         )}
-      </div>
+      </AcoesDoFormulario>
     </form>
   );
 }

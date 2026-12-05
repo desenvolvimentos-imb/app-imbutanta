@@ -48,9 +48,6 @@ export default async function PaginaConsultasMinisterio({ params }: { params: Pr
 
   return (
     <>
-      <Link href={`/ministerios/${ministerio.id}`} className="text-base font-medium text-blue-900 underline">
-        ← {ministerio.nome}
-      </Link>
       <h1 className="text-2xl font-bold">Disponibilidade</h1>
       {ministerio.ativo && (
         <Link href={`/ministerios/${ministerio.id}/disponibilidade/nova`} className={classesBotao("primario")}>

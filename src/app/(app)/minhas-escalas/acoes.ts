@@ -2,6 +2,7 @@
 // Confirmar ou recusar a participação (FR-026, FR-027). A regra de verdade (escala publicada, antes
 // do horário de início, pessoa escalada) está na função SQL; aqui validamos e traduzimos os erros.
 import { revalidatePath } from "next/cache";
+import { atualizarPendencias } from "@/lib/navegacao/atualizar";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
@@ -24,6 +25,7 @@ export async function responderEscala(_anterior: EstadoForm, formData: FormData)
   // A resposta aparece em várias telas: lista da pessoa, detalhe da escala (para o líder) e início.
   revalidatePath("/minhas-escalas");
   revalidatePath("/inicio");
+  atualizarPendencias();
   const ministerio = validarId(formData.get("ministerio"));
   if (ministerio.ok) {
     revalidatePath(`/ministerios/${ministerio.valor}/escalas`);

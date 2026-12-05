@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ExportarRegras } from "@/components/ExportarRegras";
 import { arquivoEmTexto, exportarConjunto } from "@/lib/louvor/arquivo-regras";
 import { contextoDeValidacao } from "@/lib/louvor/dados";
@@ -21,7 +20,6 @@ export default async function PaginaExportarRegras({ params }: { params: Promise
 
   return (
     <>
-      <Link href={`/ministerios/${ministerio.id}/louvor/regras`} className="text-base font-medium text-blue-900 underline">← Regras do Louvor</Link>
       <h1 className="text-2xl font-bold">Exportar as regras</h1>
       <p className="text-base text-slate-800">
         Leve as regras a uma inteligência artificial para pedir alterações e traga o resultado de volta em <strong>Importar</strong>.

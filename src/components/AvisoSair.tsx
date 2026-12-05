@@ -5,6 +5,7 @@
 // se a volta continua). Sem alteração este componente não faz nada. A confirmação é um `<dialog>` com os dois botões.
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { JANELA_DE_CONFIRMACAO } from "@/components/padroes/janela";
 
 type Pendente = { tipo: "link"; href: string } | { tipo: "voltar" };
 
@@ -84,7 +85,7 @@ export function AvisoSair({ alterado }: { alterado: boolean }) {
         setPendente(null);
       }}
       aria-labelledby="aviso-sair-titulo"
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-slate-500 bg-white p-5 text-slate-900 shadow-xl backdrop:bg-slate-900/50"
+      className={`${JANELA_DE_CONFIRMACAO} rounded-xl border border-slate-500 bg-white p-5 text-slate-900 shadow-xl backdrop:bg-slate-900/50`}
     >
       <h2 id="aviso-sair-titulo" className="text-xl font-bold text-blue-950">
         Sair sem salvar?

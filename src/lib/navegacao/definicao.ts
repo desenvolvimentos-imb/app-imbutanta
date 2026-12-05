@@ -1,0 +1,169 @@
+// FONTE ÚNICA da navegação do app (funcionalidade 012): destinos, abas, ações de cada área, itens do menu da pessoa
+// e mapa de rotas (área, rótulo e tela-pai). Barra inferior, coluna lateral, cabeçalho, abas, trilha, menu e painel de
+// atenção leem DAQUI; nenhuma tela guarda lista própria. Ver specs/012-navegacao-layout-computador/contracts/navegacao.md.
+//
+// Atenção: esconder uma opção NÃO é segurança. Quem pode ver ou alterar cada coisa é decidido pelo banco (RLS e funções);
+// o que está aqui só escolhe o que mostrar.
+
+export type Papel = "membro" | "administrador";
+
+/** O que a navegação precisa saber da pessoa (vem do perfil lido na sessão). */
+export type Contexto = { papel: Papel; lidera: boolean };
+
+/** Quem decide pedidos de entrada: administrador ou quem lidera ao menos um ministério ativo. */
+export const decide = (c: Contexto): boolean => c.papel === "administrador" || c.lidera;
+/** Quem administra: só o administrador. */
+export const administra = (c: Contexto): boolean => c.papel === "administrador";
+
+export type AreaId = "inicio" | "escalas" | "informativos" | "estudos" | "ministerios";
+
+/** Contagens do que espera ação da pessoa. Derivadas de dados que já existem; nada é guardado. */
+export type Pendencias = {
+  escalasSemResposta: number;
+  trocas: number;
+  consultasAguardando: number;
+  /** Só quem decide recebe valor maior que zero (o banco já filtra). */
+  pedidosEntrada: number;
+  /** Só o administrador recebe valor maior que zero. */
+  contasNovas: number;
+};
+
+export type ChavePendencia = "escalasSemResposta" | "trocas" | "consultasAguardando";
+
+export type Destino = { id: AreaId; rotulo: string; href: string };
+
+/** Os cinco destinos de uso diário: iguais para qualquer papel, sempre nesta ordem. */
+export const DESTINOS: readonly Destino[] = [
+  { id: "inicio", rotulo: "Início", href: "/inicio" },
+  { id: "escalas", rotulo: "Escalas", href: "/minhas-escalas" },
+  { id: "informativos", rotulo: "Informativos", href: "/informativos" },
+  { id: "estudos", rotulo: "Estudos", href: "/estudos" },
+  { id: "ministerios", rotulo: "Ministérios", href: "/meus-ministerios" },
+];
+
+export type Aba = { rotulo: string; href: string; pendencia?: ChavePendencia };
+export type AreaComAbas = Exclude<AreaId, "inicio">;
+
+/** Abas de cada área. Só aparecem nas telas que são, elas mesmas, uma aba. */
+export const ABAS: Record<AreaComAbas, readonly Aba[]> = {
+  escalas: [
+    { rotulo: "Minhas escalas", href: "/minhas-escalas", pendencia: "escalasSemResposta" },
+    { rotulo: "Pedidos de troca", href: "/pedidos-de-troca", pendencia: "trocas" },
+    { rotulo: "Disponibilidade", href: "/disponibilidade", pendencia: "consultasAguardando" },
+  ],
+  ministerios: [
+    { rotulo: "Meus ministérios", href: "/meus-ministerios" },
+    { rotulo: "Todos os ministérios", href: "/ministerios" },
+  ],
+  informativos: [
+    { rotulo: "Informativos", href: "/informativos" },
+    { rotulo: "Arquivados", href: "/informativos/arquivados" },
+  ],
+  estudos: [
+    { rotulo: "Estudos", href: "/estudos" },
+    { rotulo: "Arquivados", href: "/estudos/arquivados" },
+  ],
+};
+
+export type AcaoDaArea = { rotulo: string; href: string; quem: "decide" | "administra" };
+
+/** Ações de criar e gerenciar DENTRO da própria área (RF-014). */
+export const ACOES_DA_AREA: Partial<Record<AreaComAbas, readonly AcaoDaArea[]>> = {
+  informativos: [
+    { rotulo: "Novo informativo", href: "/informativos/gerenciar/novo", quem: "decide" },
+    { rotulo: "Gerenciar", href: "/informativos/gerenciar", quem: "decide" },
+  ],
+  estudos: [
+    { rotulo: "Novo estudo", href: "/estudos/gerenciar/novo", quem: "decide" },
+    { rotulo: "Gerenciar", href: "/estudos/gerenciar", quem: "decide" },
+  ],
+  ministerios: [{ rotulo: "Novo ministério", href: "/ministerios/novo", quem: "administra" }],
+};
+
+export type ItemDoMenu =
+  | { tipo: "link"; id: string; rotulo: string; href: string; quem: "todos" | "decide" | "administra" }
+  | { tipo: "sair"; id: "sair"; rotulo: string; quem: "todos" };
+
+/** Itens do menu da pessoa, na ordem em que aparecem. */
+export const ITENS_DO_MENU: readonly ItemDoMenu[] = [
+  { tipo: "link", id: "conta", rotulo: "Conta", href: "/conta", quem: "todos" },
+  { tipo: "link", id: "aprovacoes", rotulo: "Pedidos e aprovações", href: "/aprovacoes", quem: "decide" },
+  { tipo: "link", id: "usuarios", rotulo: "Usuários", href: "/usuarios", quem: "administra" },
+  { tipo: "link", id: "privacidade", rotulo: "Termos e privacidade", href: "/privacidade", quem: "todos" },
+  { tipo: "sair", id: "sair", rotulo: "Sair", quem: "todos" },
+];
+
+export type RotaDoMapa = {
+  /** Padrão do endereço, com `[nome]` nos trechos que variam. */
+  padrao: string;
+  rotulo: string;
+  /** Área cujo destino fica marcado na navegação; `null` para telas sem destino (conta, aprovações, usuários). */
+  area: AreaId | null;
+  /** Tela do nível acima (voltar e trilha); `null` só no início. */
+  pai: string | null;
+};
+
+const MIN = "/ministerios/[id]";
+const LOUVOR = `${MIN}/louvor`;
+const REGRAS = `${LOUVOR}/regras`;
+
+/** Toda página de `src/app/(app)/` tem uma linha aqui (um teste compara com as pastas). */
+export const ROTAS: readonly RotaDoMapa[] = [
+  { padrao: "/inicio", rotulo: "Início", area: "inicio", pai: null },
+
+  { padrao: "/minhas-escalas", rotulo: "Minhas escalas", area: "escalas", pai: "/inicio" },
+  { padrao: "/pedidos-de-troca", rotulo: "Pedidos de troca", area: "escalas", pai: "/inicio" },
+  { padrao: "/disponibilidade", rotulo: "Disponibilidade", area: "escalas", pai: "/inicio" },
+  { padrao: "/disponibilidade/[consultaId]", rotulo: "Consulta", area: "escalas", pai: "/disponibilidade" },
+
+  { padrao: "/meus-ministerios", rotulo: "Meus ministérios", area: "ministerios", pai: "/inicio" },
+  { padrao: "/ministerios", rotulo: "Todos os ministérios", area: "ministerios", pai: "/inicio" },
+  { padrao: "/ministerios/novo", rotulo: "Novo ministério", area: "ministerios", pai: "/ministerios" },
+  { padrao: MIN, rotulo: "Ministério", area: "ministerios", pai: "/ministerios" },
+  { padrao: `${MIN}/escalas`, rotulo: "Escalas do ministério", area: "escalas", pai: MIN },
+  { padrao: `${MIN}/escalas/nova`, rotulo: "Nova escala", area: "escalas", pai: `${MIN}/escalas` },
+  { padrao: `${MIN}/escalas/[escalaId]`, rotulo: "Escala", area: "escalas", pai: `${MIN}/escalas` },
+  { padrao: `${MIN}/funcoes`, rotulo: "Funções e aptidões", area: "ministerios", pai: MIN },
+  { padrao: `${MIN}/disponibilidade`, rotulo: "Consultas de disponibilidade", area: "escalas", pai: MIN },
+  { padrao: `${MIN}/disponibilidade/nova`, rotulo: "Nova consulta", area: "escalas", pai: `${MIN}/disponibilidade` },
+  { padrao: `${MIN}/disponibilidade/[consultaId]`, rotulo: "Consulta", area: "escalas", pai: `${MIN}/disponibilidade` },
+
+  { padrao: LOUVOR, rotulo: "Louvor", area: "ministerios", pai: MIN },
+  { padrao: `${LOUVOR}/gerar`, rotulo: "Gerar escalas", area: "ministerios", pai: LOUVOR },
+  { padrao: `${LOUVOR}/conferencia`, rotulo: "Conferência do mês", area: "ministerios", pai: LOUVOR },
+  { padrao: `${LOUVOR}/relatorio`, rotulo: "Relatório de participações", area: "ministerios", pai: LOUVOR },
+  { padrao: `${LOUVOR}/limitacoes`, rotulo: "Limitações da última geração", area: "ministerios", pai: LOUVOR },
+  { padrao: `${LOUVOR}/cadastros`, rotulo: "Cadastros de apoio", area: "ministerios", pai: LOUVOR },
+  { padrao: REGRAS, rotulo: "Regras do Louvor", area: "ministerios", pai: LOUVOR },
+  { padrao: `${REGRAS}/nova`, rotulo: "Nova regra", area: "ministerios", pai: REGRAS },
+  { padrao: `${REGRAS}/editar/[codigo]`, rotulo: "Editar regra", area: "ministerios", pai: REGRAS },
+  { padrao: `${REGRAS}/historico`, rotulo: "Histórico", area: "ministerios", pai: REGRAS },
+  { padrao: `${REGRAS}/historico/[numero]`, rotulo: "Versão", area: "ministerios", pai: `${REGRAS}/historico` },
+  { padrao: `${REGRAS}/importar`, rotulo: "Importar regras", area: "ministerios", pai: REGRAS },
+  { padrao: `${REGRAS}/exportar`, rotulo: "Exportar regras", area: "ministerios", pai: REGRAS },
+  { padrao: `${REGRAS}/publicar`, rotulo: "Publicar regras", area: "ministerios", pai: REGRAS },
+  { padrao: `${REGRAS}/testar`, rotulo: "Testar regras", area: "ministerios", pai: REGRAS },
+
+  { padrao: "/informativos", rotulo: "Informativos", area: "informativos", pai: "/inicio" },
+  { padrao: "/informativos/arquivados", rotulo: "Arquivados", area: "informativos", pai: "/inicio" },
+  { padrao: "/informativos/[id]", rotulo: "Informativo", area: "informativos", pai: "/informativos" },
+  { padrao: "/informativos/gerenciar", rotulo: "Gerenciar informativos", area: "informativos", pai: "/informativos" },
+  { padrao: "/informativos/gerenciar/novo", rotulo: "Novo informativo", area: "informativos", pai: "/informativos/gerenciar" },
+  { padrao: "/informativos/gerenciar/[id]", rotulo: "Editar informativo", area: "informativos", pai: "/informativos/gerenciar" },
+  { padrao: "/informativos/gerenciar/[id]/visualizar", rotulo: "Prévia", area: "informativos", pai: "/informativos/gerenciar/[id]" },
+
+  { padrao: "/estudos", rotulo: "Estudos", area: "estudos", pai: "/inicio" },
+  { padrao: "/estudos/arquivados", rotulo: "Arquivados", area: "estudos", pai: "/inicio" },
+  { padrao: "/estudos/[id]", rotulo: "Estudo", area: "estudos", pai: "/estudos" },
+  { padrao: "/estudos/[id]/quiz", rotulo: "Quiz", area: "estudos", pai: "/estudos/[id]" },
+  { padrao: "/estudos/gerenciar", rotulo: "Gerenciar estudos", area: "estudos", pai: "/estudos" },
+  { padrao: "/estudos/gerenciar/novo", rotulo: "Novo estudo", area: "estudos", pai: "/estudos/gerenciar" },
+  { padrao: "/estudos/gerenciar/[id]", rotulo: "Editar estudo", area: "estudos", pai: "/estudos/gerenciar" },
+  { padrao: "/estudos/gerenciar/[id]/visualizar", rotulo: "Prévia", area: "estudos", pai: "/estudos/gerenciar/[id]" },
+  { padrao: "/estudos/gerenciar/[id]/quiz", rotulo: "Quiz do estudo", area: "estudos", pai: "/estudos/gerenciar/[id]" },
+  { padrao: "/estudos/gerenciar/[id]/quiz/previa", rotulo: "Prévia do quiz", area: "estudos", pai: "/estudos/gerenciar/[id]/quiz" },
+
+  { padrao: "/aprovacoes", rotulo: "Pedidos e aprovações", area: null, pai: "/inicio" },
+  { padrao: "/usuarios", rotulo: "Usuários", area: null, pai: "/inicio" },
+  { padrao: "/conta", rotulo: "Conta", area: null, pai: "/inicio" },
+];

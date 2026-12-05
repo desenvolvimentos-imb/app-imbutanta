@@ -3,7 +3,8 @@
 // chega aqui como `lidera = true` (derivado das participações, lido do banco a cada requisição).
 // A interface usa isto só por conveniência; quem garante a segurança é o banco (RLS).
 import { describe, expect, it } from "vitest";
-import { ATALHOS_MINISTERIOS, atalhosPorPapel, destinoPara, rotaDaSituacao } from "@/lib/auth/permissoes";
+import { destinoPara, rotaDaSituacao } from "@/lib/auth/permissoes";
+import { acoesDaArea } from "@/lib/navegacao/menu";
 
 describe("rotaDaSituacao", () => {
   it("mapeia cada situação à sua tela", () => {
@@ -51,25 +52,6 @@ describe("destinoPara (null = pode ficar onde está)", () => {
   it("não confunde prefixos parecidos", () => {
     expect(destinoPara("aprovado", "membro", "/usuarios-falso", false)).toBeNull();
     expect(destinoPara("aprovado", "membro", "/ministerios/novo-falso", false)).toBeNull();
-  });
-});
-
-describe("atalhosPorPapel (gestão)", () => {
-  it("membro sem liderança não tem atalhos de gestão", () => {
-    expect(atalhosPorPapel("membro", false)).toEqual([]);
-  });
-  it("quem lidera um ministério vê Pedidos e aprovações", () => {
-    expect(atalhosPorPapel("membro", true).map((a) => a.href)).toEqual(["/aprovacoes", "/informativos/gerenciar", "/estudos/gerenciar"]);
-  });
-  it("administrador vê aprovações e usuários, lidere ou não", () => {
-    expect(atalhosPorPapel("administrador", false).map((a) => a.href)).toEqual(["/aprovacoes", "/informativos/gerenciar", "/estudos/gerenciar", "/usuarios"]);
-    expect(atalhosPorPapel("administrador", true).map((a) => a.href)).toEqual(["/aprovacoes", "/informativos/gerenciar", "/estudos/gerenciar", "/usuarios"]);
-  });
-});
-
-describe("ATALHOS_MINISTERIOS (para todos)", () => {
-  it("todos têm Meus ministérios e Ministérios", () => {
-    expect(ATALHOS_MINISTERIOS.map((a) => a.href)).toEqual(["/meus-ministerios", "/ministerios"]);
   });
 });
 
@@ -160,17 +142,17 @@ describe("rotas de informativos (007): só a gestão tem regra de rota; a barrei
     expect(destinoPara("aprovado", "membro", "/informativos/gerenciarx", false)).toBeNull();
   });
   it("o atalho da gestão aparece só para administrador e para quem lidera", () => {
-    expect(atalhosPorPapel("administrador", false).map((a) => a.href)).toContain("/informativos/gerenciar");
-    expect(atalhosPorPapel("membro", true).map((a) => a.href)).toContain("/informativos/gerenciar");
-    expect(atalhosPorPapel("membro", false).map((a) => a.href)).not.toContain("/informativos/gerenciar");
+    expect(acoesDaArea("informativos", { papel: "administrador", lidera: false }).map((a) => a.href)).toContain("/informativos/gerenciar");
+    expect(acoesDaArea("informativos", { papel: "membro", lidera: true }).map((a) => a.href)).toContain("/informativos/gerenciar");
+    expect(acoesDaArea("informativos", { papel: "membro", lidera: false }).map((a) => a.href)).not.toContain("/informativos/gerenciar");
   });
 });
 
 describe("atalho Gerenciar estudos (010)", () => {
   it("aparece só para administrador e para quem lidera", () => {
-    expect(atalhosPorPapel("administrador", false).map((a) => a.href)).toContain("/estudos/gerenciar");
-    expect(atalhosPorPapel("membro", true).map((a) => a.href)).toContain("/estudos/gerenciar");
-    expect(atalhosPorPapel("membro", false).map((a) => a.href)).not.toContain("/estudos/gerenciar");
+    expect(acoesDaArea("estudos", { papel: "administrador", lidera: false }).map((a) => a.href)).toContain("/estudos/gerenciar");
+    expect(acoesDaArea("estudos", { papel: "membro", lidera: true }).map((a) => a.href)).toContain("/estudos/gerenciar");
+    expect(acoesDaArea("estudos", { papel: "membro", lidera: false }).map((a) => a.href)).not.toContain("/estudos/gerenciar");
   });
 });
 

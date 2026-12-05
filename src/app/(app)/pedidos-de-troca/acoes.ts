@@ -3,6 +3,7 @@
 // aceitar, aprovar, cancelar; escala publicada e não iniciada; troca atômica); aqui validamos o
 // formato e traduzimos os erros.
 import { revalidatePath } from "next/cache";
+import { atualizarPendencias } from "@/lib/navegacao/atualizar";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
@@ -14,6 +15,7 @@ function atualizar(formData: FormData) {
   revalidatePath("/pedidos-de-troca");
   revalidatePath("/minhas-escalas");
   revalidatePath("/inicio");
+  atualizarPendencias();
   const ministerio = validarId(formData.get("ministerio"));
   const escala = validarId(formData.get("escala"));
   if (ministerio.ok) {

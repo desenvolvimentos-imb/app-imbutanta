@@ -9,8 +9,8 @@ precisar abrir o histórico. Para rodar o projeto, veja o [README](../README.md)
 | Pasta | O que há |
 |---|---|
 | `src/app/` | Telas e rotas (Next.js). Grupos: `(publico)` entrar e cadastrar, `(situacao)` conta pendente ou recusada, `(app)` área logada, `(legal)` termos e privacidade; `informativos-publicos/` é a página aberta a visitantes |
-| `src/lib/` | Regras e consultas ao banco, uma pasta por área (seção 2); `supabase/` guarda os clientes; `auth/` o login, o papel e as permissões |
-| `src/components/` | Componentes de interface, sem pasta por área (o nome diz: `Formulario…`, `Editor…`, `Cartao…`) |
+| `src/lib/` | Regras e consultas ao banco, uma pasta por área (seção 2); `supabase/` guarda os clientes; `auth/` o login, o papel e as permissões; `navegacao/` a definição única de destinos, abas, menu e painel |
+| `src/components/` | Componentes de interface, em geral sem pasta por área (o nome diz: `Formulario…`, `Editor…`, `Cartao…`). Duas pastas são **transversais**: `casco/` (navegação, cabeçalho, menu da pessoa, abas) e `padroes/` (grade, tabela, formulário, leitura, central) |
 | `src/proxy.ts` | Roda em toda requisição: renova a sessão e manda quem não está logado para `/entrar` |
 | `supabase/migrations/` | O banco, **só por migrações novas** (`AAAAMMDDHHMMSS_nome.sql`); `seed.sql` traz o administrador e dados de teste |
 | `supabase/tests/` | Testes de banco (pgTAP), numerados por área (seção 2) |
@@ -34,6 +34,7 @@ precisar abrir o histórico. Para rodar o projeto, veja o [README](../README.md)
 | Informativos | `(app)/informativos` | `informativos/` | 077–090 | specs/007, ADR 0013, 0014, `contracts/matriz-permissoes.md` |
 | Informativos públicos | `informativos-publicos/` | `informativos/publicas.ts`, `url-publica.ts` | 091–096 | specs/008, ADR 0015 |
 | Estudos | `(app)/estudos` (leitura, `arquivados`, `gerenciar`) | `estudos/` (o editor é `editor.ts`; `salvar-cliente.ts` envia as imagens e salva; `youtube.ts` fala com o YouTube pelo servidor) | 097–105 | specs/010, ADR 0017, 0018, `contracts/matriz-permissoes.md` (o cartão **Quiz** da gestão é da área Quiz) |
+| Navegação e telas | `(app)/layout.tsx`, `components/casco/`, `components/padroes/` | `navegacao/` (`definicao.ts` é a fonte única; `pendencias.ts` conta o que espera ação) | — (sem banco) | [docs/navegacao-e-padroes.md](navegacao-e-padroes.md), ADR 0020, specs/012 |
 | Quiz | `(app)/estudos/[id]/quiz` (responder), `(app)/estudos/gerenciar/[id]/quiz` (editor, prévia); o bloco no fim do estudo é `BlocoQuiz.tsx` | `quiz/` (o editor é `editor.ts`; `validacao.ts` e `limites.ts` espelham o banco; `consultas.ts` lê; `rascunho-local.ts` guarda as respostas no aparelho) | 106–114 | specs/011, ADR 0019, `contracts/matriz-permissoes.md` |
 
 Os testes seguem o nome da área: `tests/e2e/escala-*.spec.ts`, `louvor-*`, `regras-*`, `informativos-*`, `estudos-*`, `quiz-*`,
@@ -51,6 +52,7 @@ Os testes seguem o nome da área: `tests/e2e/escala-*.spec.ts`, `louvor-*`, `reg
 | Mudar uma permissão do quiz (a **fonte de verdade é o banco**; o gabarito mora em `gabaritos_quiz`, **sem permissão para ninguém**: objeto novo que o leia exige teste novo) | ADR 0019, `specs/011…/contracts/matriz-permissoes.md` (as tabelas §3 a §7 e as sabotagens da §8), as migrações `2026120512000[1-8]` (**não se editam**, crie uma nova), e os testes (pgTAP 106–114, `tests/integration/quiz-*.test.ts`, `tests/e2e/quiz-*.spec.ts`) | Louvor, escalas, informativos |
 | Mexer no editor de estudos (blocos, fotos, vídeo) | ADR 0017, `src/lib/estudos/editor.ts` (a lógica pura), `salvar-cliente.ts`, `imagem.ts`, `src/components/EditorBlocos.tsx` (o registro `TIPOS_DE_BLOCO` é onde entra um tipo de bloco novo), `BlocoFotosEditor.tsx`, `BlocoVideoEditor.tsx`, `CampoCapa.tsx` e `tests/unit/editor-estudo.test.ts`, `salvar-cliente.test.ts` | Louvor, escalas, informativos |
 | Mudar uma permissão de informativos (a **fonte de verdade é o banco**; `permissoes.ts` só decide quais rotas e atalhos cada papel vê) | ADR 0013, `specs/007…/contracts/matriz-permissoes.md`, a migração `20261202120002_informativos_acesso.sql` (as de escrita, publicação e arquivamento são as `2026120212000[3-8]`; **não se editam**, crie uma nova), `src/lib/auth/permissoes.ts` se a rota mudar, e os testes de acesso (pgTAP 077–090, `tests/integration/informativos-acesso-api.test.ts`) | Louvor, escalas, página pública |
+| Criar uma tela nova, uma aba, um item de menu ou mudar a navegação | [docs/navegacao-e-padroes.md](navegacao-e-padroes.md) (onde mexer e checklist), `src/lib/navegacao/definicao.ts`, o padrão de tela em `src/components/padroes/` | specs de outras áreas |
 | Mudar uma tela ou consulta qualquer | A pasta da área (seção 2), `src/lib/auth/sessao.ts` (a sessão é lida **uma vez** por requisição) | O resto |
 | Mexer em verificações (CI) | `.github/workflows/ci.yml`, `playwright.config.ts`, relatório da auditoria (seção 8) | `src/` |
 | Rodar as medições | `docs/auditoria/relatorio.md` (seção 2), `scripts/auditoria/medir-telas.ts` (cabeçalho) | tudo mais |

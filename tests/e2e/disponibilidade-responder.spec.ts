@@ -13,8 +13,8 @@ test("participante responde, altera e vê a consulta fechada em somente leitura"
 
   // A tela inicial avisa; a partir dela a consulta abre em 2 toques (constitution I: fluxo ≤ 3 toques).
   await page.goto("/inicio");
-  await expect(page.getByText("Consulta aguardando sua resposta")).toBeVisible();
-  await page.getByRole("link", { name: /^Disponibilidade/ }).click();
+  await expect(page.getByText("Consulta de disponibilidade aguardando sua resposta")).toBeVisible();
+  await page.getByRole("link", { name: /Consulta de disponibilidade aguardando/ }).click();
   await expect(page.getByText("4 datas sem resposta")).toBeVisible();
   await page.getByRole("link", { name: new RegExp(c.titulo) }).click();
   await expect(page.getByRole("heading", { name: c.titulo, level: 1 })).toBeVisible();
@@ -31,7 +31,11 @@ test("participante responde, altera e vê a consulta fechada em somente leitura"
   await campos.nth(1).getByRole("radio", { name: "Disponível", exact: true }).check();
   await page.getByLabel("Observação para o líder (opcional)").fill("Prefiro a manhã");
   await expect(page.getByText("15 de 300 caracteres")).toBeVisible();
-  await page.getByRole("button", { name: "Salvar respostas" }).click();
+  // O texto "Faltam 2 datas." já aparece da primeira gravação: espera a resposta desta (ação do servidor) antes de recarregar.
+  await Promise.all([
+    page.waitForResponse((r) => r.request().method() === "POST"),
+    page.getByRole("button", { name: "Salvar respostas" }).click(),
+  ]);
   await expect(page.getByText("Faltam 2 datas.")).toBeVisible();
   await page.reload();
   await expect(campos.nth(1).getByRole("radio", { name: "Disponível", exact: true })).toBeChecked();
@@ -44,7 +48,7 @@ test("participante responde, altera e vê a consulta fechada em somente leitura"
   await page.getByRole("button", { name: "Salvar respostas" }).click();
   await expect(page.getByText("Tudo respondido.")).toBeVisible();
   await page.goto("/inicio");
-  await expect(page.getByText("Consulta aguardando sua resposta")).toHaveCount(0);
+  await expect(page.getByText("Consulta de disponibilidade aguardando sua resposta")).toHaveCount(0);
 
   // Consulta fechada: só leitura.
   await clienteAdmin().from("consultas_disponibilidade").update({ fechada: true }).eq("id", c.consultaId);

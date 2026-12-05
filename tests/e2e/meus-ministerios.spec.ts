@@ -23,8 +23,8 @@ test("quem não participa de nenhum ministério vê a tela vazia, pede entrada, 
   await entrarCom(page, pessoa.email);
   await expect(page).toHaveURL(/\/inicio/);
 
-  // Toque 1: Início → Meus ministérios (estado vazio amigável, sem erro)
-  await page.getByRole("link", { name: "Meus ministérios" }).first().click();
+  // Toque 1: Início → Ministérios (navegação principal) (estado vazio amigável, sem erro)
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: /^Ministérios/ }).click();
   await expect(page).toHaveURL(/\/meus-ministerios/);
   await expect(page.getByRole("heading", { name: "Meus ministérios" })).toBeVisible();
   await expect(page.getByText("Você ainda não participa de nenhum ministério.")).toBeVisible();

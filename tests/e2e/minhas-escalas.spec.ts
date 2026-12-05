@@ -60,9 +60,9 @@ test("a pessoa escalada vê os itens, confirma e recusa no próprio item", async
   const c = await preparar();
   await entrarCom(page, c.pessoa.email);
 
-  // Toque 1: Início → Minhas escalas (o contador mostra as 2 sem resposta)
-  await expect(page.getByRole("link", { name: /Minhas escalas/ })).toContainText("2 sem resposta");
-  await page.getByRole("link", { name: /Minhas escalas/ }).click();
+  // Toque 1: Início → Minhas escalas (o painel de atenção mostra as 2 sem resposta)
+  await expect(page.getByRole("link", { name: /2 escalas esperando sua resposta/ })).toBeVisible(); // painel de atenção
+  await page.getByRole("link", { name: /2 escalas esperando sua resposta/ }).click();
   await expect(page).toHaveURL(/\/minhas-escalas/);
   await expect(page.getByRole("heading", { name: "Minhas escalas" })).toBeVisible();
 

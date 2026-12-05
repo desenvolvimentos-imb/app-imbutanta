@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PainelLouvor, type AtalhoDoPainel } from "@/components/PainelLouvor";
 import { exigirAcesso } from "@/lib/auth/sessao";
@@ -69,23 +68,20 @@ export default async function PaginaPainelLouvor({ params }: { params: Promise<{
   const base = `/ministerios/${ministerio.id}/louvor`;
   const atalhos: AtalhoDoPainel[] = [
     ...(ministerio.ativo
-      ? [{ href: `${base}/gerar`, titulo: "Gerar escalas", descricao: "Cria rascunhos a partir de uma consulta de disponibilidade", destaque: true }]
+      ? [{ href: `${base}/gerar`, titulo: "Gerar escalas", descricao: "Cria rascunhos a partir de uma consulta de disponibilidade", destaque: true, grupo: "montar" as const }]
       : []),
-    { href: `${base}/conferencia`, titulo: "Conferência do mês", descricao: "Regras descumpridas e preferências flexibilizadas, a partir das escalas atuais" },
-    { href: `${base}/limitacoes`, titulo: "Limitações da última geração", descricao: "O que não foi possível preencher, por data, e por quê" },
-    { href: `${base}/relatorio`, titulo: "Relatório de participações", descricao: "Todos os participantes do mês, com observações" },
+    { href: `${base}/conferencia`, titulo: "Conferência do mês", descricao: "Regras descumpridas e preferências flexibilizadas, a partir das escalas atuais", grupo: "montar" },
+    { href: `${base}/limitacoes`, titulo: "Limitações da última geração", descricao: "O que não foi possível preencher, por data, e por quê", grupo: "configurar" },
+    { href: `${base}/relatorio`, titulo: "Relatório de participações", descricao: "Todos os participantes do mês, com observações", grupo: "montar" },
     {
       href: `${base}/regras`, titulo: "Regras do Louvor", selo: conjunto?.edicao ? "Em edição" : undefined,
-      descricao: "As regras que o gerador segue: veja, edite, teste e publique",
+      descricao: "As regras que o gerador segue: veja, edite, teste e publique", grupo: "configurar",
     },
-    { href: `${base}/cadastros`, titulo: "Cadastros de apoio", descricao: "Sexo, grupos familiares, dependências e exceções de acúmulo" },
+    { href: `${base}/cadastros`, titulo: "Cadastros de apoio", descricao: "Sexo, grupos familiares, dependências e exceções de acúmulo", grupo: "configurar" },
   ];
 
   return (
     <>
-      <Link href={`/ministerios/${ministerio.id}`} className="text-base font-medium text-blue-900 underline">
-        ← {ministerio.nome}
-      </Link>
       <h1 className="text-2xl font-bold">Escalas automáticas</h1>
       <p className="text-lg text-slate-800">Gere uma sugestão de escala a partir da disponibilidade e revise como qualquer outra escala.</p>
       {!ministerio.ativo && (

@@ -8,6 +8,7 @@ import { MensagemErro } from "@/components/MensagemErro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import type { Participante } from "@/lib/ministerios/consultas";
 import { alterarPapelNoMinisterio, removerParticipante } from "@/app/(app)/ministerios/[id]/actions";
+import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 const ROTULO_PAPEL = { lider: "Líder", participante: "Participante" } as const;
 
@@ -23,7 +24,7 @@ export function ListaParticipantes({ ministerioId, participantes, podeGerir }: P
   return (
     <>
       <MensagemErro texto={estado.erro} />
-      <ul className="flex flex-col gap-3">
+      <GradeDeCartoes>
         {participantes.map((p) => {
           const ehLider = p.papel === "lider";
           return (
@@ -64,7 +65,7 @@ export function ListaParticipantes({ ministerioId, participantes, podeGerir }: P
             </li>
           );
         })}
-      </ul>
+      </GradeDeCartoes>
     </>
   );
 }

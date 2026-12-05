@@ -1,6 +1,7 @@
 "use server";
 // A própria pessoa responde à consulta (RF-014 a RF-018). Salva em uma única chamada, tudo ou nada.
 import { revalidatePath } from "next/cache";
+import { atualizarPendencias } from "@/lib/navegacao/atualizar";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
@@ -28,6 +29,7 @@ export async function salvarRespostas(_anterior: EstadoForm, formData: FormData)
   revalidatePath("/disponibilidade");
   revalidatePath(`/disponibilidade/${consulta.valor}`);
   revalidatePath("/inicio");
+  atualizarPendencias();
   if (error) return { erro: traduzirErro(error) };
 
   const faltam = (data as { sem_resposta?: number } | null)?.sem_resposta ?? 0;

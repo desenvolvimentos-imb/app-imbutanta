@@ -1,0 +1,78 @@
+# Navegação e padrões de tela
+
+Guia curto para quem vai criar ou mudar uma tela. Detalhes e decisões: [ADR 0020](decisions/0020-navegacao-e-padroes-de-tela.md) e
+[specs/012-navegacao-layout-computador](../specs/012-navegacao-layout-computador/spec.md).
+
+## 1. Os destinos da navegação principal
+
+São **cinco**, iguais para qualquer papel, sempre nesta ordem. Ferramentas de administração **não** ficam aqui.
+
+| Destino | Leva a | Pertencem a ele |
+|---|---|---|
+| Início | `/inicio` | saudação, painel de atenção, informativos recentes |
+| Escalas | `/minhas-escalas` | Minhas escalas, Pedidos de troca, Disponibilidade (abas) e as telas de escalas e consultas de um ministério |
+| Informativos | `/informativos` | lista, arquivados, leitura e a gestão (ações "Novo" e "Gerenciar") |
+| Estudos | `/estudos` | lista, arquivados, leitura, quiz e a gestão |
+| Ministérios | `/meus-ministerios` | Meus ministérios, Todos os ministérios (abas), a central de cada ministério e o Louvor |
+
+Conta, Pedidos e aprovações, Usuários, Termos e privacidade e Sair ficam no **menu da pessoa** (botão com as iniciais, no cabeçalho).
+
+## 2. Onde mexer (fonte única)
+
+Tudo que lista destinos, abas, itens do menu, linhas do painel de atenção e a tela-pai de cada rota está em
+[`src/lib/navegacao/definicao.ts`](../src/lib/navegacao/definicao.ts). **Nenhuma tela guarda lista própria.**
+
+| Quero… | Faço… |
+|---|---|
+| Criar uma tela nova na área logada | Acrescento a linha em `ROTAS` (padrão, rótulo, área, tela-pai). O teste `navegacao-rotas` falha se faltar |
+| Criar uma aba | Acrescento em `ABAS` e a linha em `ROTAS` (com `pai: "/inicio"`) |
+| Criar uma ação de criar/gerenciar na área | `ACOES_DA_AREA` |
+| Mudar o menu da pessoa | `ITENS_DO_MENU` |
+| Acrescentar algo ao painel de atenção | `Pendencias` (`definicao.ts`), `obterPendencias` (`pendencias.ts`) e `linhasDoPainel` (`painel.ts`) |
+
+**Esconder uma opção não é segurança.** Quem pode ver ou alterar cada coisa é decidido pelo banco; a definição só escolhe o que mostrar.
+
+### Regra de agrupamento (cabe onde?)
+
+1. É de uso diário e de toda a igreja? → um dos cinco **destinos** (só se for realmente um sexto destino: antes, discuta).
+2. É uma tela irmã de uma área (a lista e os arquivados)? → **aba** da área.
+3. É uma opção de uma área que só alguns usam (ex.: do ministério)? → **central** da área, num grupo por finalidade.
+4. É sobre a conta ou a administração geral? → **menu da pessoa**.
+5. É criar ou gerenciar o que a própria área mostra? → **ação da área**.
+
+Limites: no máximo **7 opções** no mesmo nível, e nenhuma tela a mais de **2 níveis** abaixo de uma central sem trilha de volta
+(o botão Voltar e a trilha vêm do mapa de rotas, então basta a linha em `ROTAS`).
+
+## 3. Tamanhos de tela
+
+| Nome | Largura | Navegação | Conteúdo |
+|---|---|---|---|
+| Pequena (celular) | < 640 px | barra inferior | uma coluna |
+| Média | 640 a 1023 px | barra inferior | grades de 2 colunas |
+| Larga (tablet na horizontal, computador) | ≥ 1024 px | coluna lateral fixa, sem barra inferior | colunas, tabelas largas; limite de 90 rem |
+
+O comportamento é **só CSS** (`sm:`, `lg:`, `xl:` do Tailwind). **Nunca** troque componentes por JavaScript conforme a largura
+(`matchMedia`): isso remonta a tela e apaga o que a pessoa digitou ao girar o tablet ou redimensionar a janela.
+
+## 4. Padrões de tela (`src/components/padroes/`)
+
+| Padrão | Para quê | Pequena | Média | Larga |
+|---|---|---|---|---|
+| `Pagina` | contêiner (variantes padrão, estreita, leitura) | largura toda | largura toda | centrado, até 90 rem |
+| `GradeDeCartoes` | listas de cartões (informativos, estudos, ministérios, participantes) | 1 coluna | 2 colunas | 3 colunas |
+| `TabelaDeTrabalho` | tabelas e grades de trabalho (disponibilidade, Louvor, relatórios, usuários) | como era | como era | rolagem própria e cabeçalho fixo; `scope` e `caption` |
+| `FormularioEmSecoes` | formulários longos | 1 coluna | 1 coluna | seções lado a lado |
+| `LeituraComLateral` | leitura (informativo, estudo, quiz, termos) | texto, mídia, lateral | idem | texto até 44 rem e coluna ao lado; mídia pode passar do texto |
+| `CentralDeArea` | tela de uma área com opções agrupadas | grupos em coluna | grupos em grade | idem |
+
+Regras: **nenhuma largura de contêiner** (`max-w-sm`…`max-w-7xl`, `max-w-[…]`) fora de `padroes/` e `casco/` (um teste confere);
+`max-w-none`, `max-w-full` e `max-w-prose` são permitidos.
+
+## 5. Checklist de PR para tela nova ou alterada
+
+- [ ] Linha em `ROTAS` (e aba/ação, se for o caso); nada de lista de links escrita à mão.
+- [ ] Usa um padrão de tela, sem largura de contêiner própria.
+- [ ] Conferida em **360 px** e **1280 px** (e 1920 px se for leitura ou tabela), sem rolagem horizontal da página.
+- [ ] Zoom de 200% sem corte; rótulos da navegação inteiros.
+- [ ] Só pelo teclado: ordem lógica, foco visível, sem armadilha.
+- [ ] Teste e2e de celular; se for um fluxo principal da área, também um `*.computador.spec.ts`.

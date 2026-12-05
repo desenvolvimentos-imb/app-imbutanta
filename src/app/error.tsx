@@ -5,6 +5,7 @@
 // ministérios ou qualquer outro dado, e em produção o Next não revela qual foi o erro.
 import { useEffect } from "react";
 import { sair } from "@/app/actions/sair";
+import { PaginaDeEntrada } from "@/components/padroes/PaginaDeEntrada";
 import { BotaoEnviar } from "@/components/Botao";
 
 export default function ErroDoApp({ error, retry }: { error: unknown; retry: () => void }) {
@@ -14,8 +15,7 @@ export default function ErroDoApp({ error, retry }: { error: unknown; retry: () 
   }, [error]);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-4 py-8">
-      <p className="text-center text-2xl font-bold text-blue-900">IM Butantã</p>
+    <PaginaDeEntrada>
       <h1 className="text-2xl font-bold">Não foi possível carregar esta página</h1>
       <div role="alert" className="flex flex-col gap-3 text-lg">
         <p>Algo falhou do nosso lado ao buscar os dados desta página. Isso não é culpa sua.</p>
@@ -31,6 +31,6 @@ export default function ErroDoApp({ error, retry }: { error: unknown; retry: () 
       <form action={sair}>
         <BotaoEnviar variante="secundario">Sair</BotaoEnviar>
       </form>
-    </main>
+    </PaginaDeEntrada>
   );
 }

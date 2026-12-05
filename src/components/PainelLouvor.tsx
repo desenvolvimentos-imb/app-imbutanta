@@ -1,11 +1,13 @@
-// Painel do Louvor: ponto de entrada único das telas da geração automática de escalas (celular:
-// atalhos grandes, um por linha). Os atalhos entram conforme as telas existem.
-import Link from "next/link";
-import { classesBotao } from "@/components/estilos-botao";
+// Central do Louvor: as opções das telas da geração automática de escalas em DOIS grupos (funcionalidade 012): "Montar a
+// escala" (gerar, conferência, relatório) e "Configurar" (regras, limitações, cadastros). As telas de regras mantêm suas
+// ações secundárias (histórico, importar, exportar, publicar, testar) DENTRO delas.
+import { CentralDeArea } from "@/components/padroes/CentralDeArea";
 
-export type AtalhoDoPainel = { href: string; titulo: string; descricao: string; destaque?: boolean; selo?: string };
+export type AtalhoDoPainel = { href: string; titulo: string; descricao: string; destaque?: boolean; selo?: string; grupo: "montar" | "configurar" };
 
 export function PainelLouvor({ atalhos, semSexo }: { atalhos: AtalhoDoPainel[]; semSexo: number }) {
+  const opcoesDo = (grupo: AtalhoDoPainel["grupo"]) =>
+    atalhos.filter((a) => a.grupo === grupo).map((a) => ({ rotulo: a.titulo, descricao: a.descricao, href: a.href, selo: a.selo, destaque: a.destaque }));
   return (
     <div className="flex flex-col gap-4">
       {semSexo > 0 && (
@@ -15,19 +17,12 @@ export function PainelLouvor({ atalhos, semSexo }: { atalhos: AtalhoDoPainel[]; 
             : `${semSexo} participantes com aptidão vocal ou de ministro estão sem sexo informado e não entrarão nas vagas da composição vocal.`}
         </p>
       )}
-      <ul className="flex flex-col gap-3">
-        {atalhos.map((a) => (
-          <li key={a.href}>
-            <Link href={a.href} className={`${classesBotao(a.destaque ? "primario" : "secundario")} !h-auto flex-col items-start !py-3`}>
-              <span className="flex flex-wrap items-center gap-2">
-                {a.titulo}
-                {a.selo && <span className="rounded border border-blue-900 bg-blue-50 px-2 py-0.5 text-sm font-semibold text-blue-950"><span aria-hidden="true">✎ </span>{a.selo}</span>}
-              </span>
-              <span className="text-sm font-normal opacity-90">{a.descricao}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <CentralDeArea
+        grupos={[
+          { id: "montar", titulo: "Montar a escala", opcoes: opcoesDo("montar") },
+          { id: "configurar", titulo: "Configurar", opcoes: opcoesDo("configurar") },
+        ]}
+      />
     </div>
   );
 }

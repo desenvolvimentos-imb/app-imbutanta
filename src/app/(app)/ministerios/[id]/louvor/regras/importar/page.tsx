@@ -15,7 +15,6 @@ export default async function PaginaImportarRegras({ params }: { params: Promise
   if (!ministerio.ativo) notFound();
   return (
     <>
-      <Link href={`/ministerios/${ministerio.id}/louvor/regras`} className="text-base font-medium text-blue-900 underline">← Regras do Louvor</Link>
       <h1 className="text-2xl font-bold">Importar regras</h1>
       <p className="text-base text-slate-800">
         Traga o arquivo de regras que a IA devolveu. O aplicativo confere cada regra e mostra o que muda, em palavras, antes de qualquer coisa
