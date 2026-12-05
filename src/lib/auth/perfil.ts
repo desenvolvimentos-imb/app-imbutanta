@@ -11,6 +11,8 @@ export type PerfilBanco = {
   email: string;
   situacao: Situacao;
   papel: Papel;
+  /** Tem sexo e telefone (marcador não sensível mantido pelo banco; ver ADR 0021). */
+  cadastro_completo: boolean;
 };
 
 // Perfil usado pelo app: a linha do banco + se a pessoa lidera algum ministério ativo (RF-027).

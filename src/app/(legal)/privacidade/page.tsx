@@ -9,7 +9,7 @@ export default function PaginaPrivacidade() {
   return (
     <article className="flex flex-col gap-4 text-base [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1">
       <h1 className="text-3xl font-bold">Política de Privacidade</h1>
-      <p className="text-sm text-slate-700">Última atualização: 19 de novembro de 2026.</p>
+      <p className="text-sm text-slate-700">Última atualização: 5 de dezembro de 2026.</p>
 
       <p>
         Este app é da <strong>Igreja Metodista no Butantã</strong>, responsável pelos dados tratados
@@ -20,7 +20,21 @@ export default function PaginaPrivacidade() {
       <h2>Quais dados guardamos</h2>
       <ul>
         <li>
-          <strong>Seu nome e o email.</strong> São os únicos dados pessoais que pedimos.
+          <strong>Seu nome e o email.</strong> O nome identifica você para os colegas e líderes; o email é o
+          login da conta.
+        </li>
+        <li>
+          <strong>Seu sexo (Masculino ou Feminino).</strong> Usado só para compor as vozes das escalas do Louvor.
+          Você escolhe no cadastro e pode corrigir em <em>Conta</em>.
+        </li>
+        <li>
+          <strong>Seu telefone (WhatsApp)</strong>, brasileiro ou de outro país. Usado só para líderes e
+          administradores entrarem em contato com você sobre escalas. É obrigatório e pode ser corrigido em{" "}
+          <em>Conta</em>.
+        </li>
+        <li>
+          <strong>A confirmação de idade</strong> e a data em que você a fez: que você tem 18 anos ou mais, ou
+          autorização de um responsável para usar o app.
         </li>
         <li>
           <strong>Sua senha</strong>, se você criar a conta com email e senha. Ela fica guardada de
@@ -64,8 +78,17 @@ export default function PaginaPrivacidade() {
         <li>Controlar quem tem acesso e mostrar o conteúdo adequado ao papel de cada pessoa.</li>
         <li>Organizar quem participa de cada ministério e decidir os pedidos de entrada.</li>
         <li>Enviar emails de confirmação do cadastro e de recuperação de senha.</li>
+        <li>Compor as vozes das escalas do Louvor (sexo) e permitir que líderes e administradores falem com você sobre escalas (telefone).</li>
       </ul>
-      <p>Não vendemos os seus dados nem os usamos para propaganda.</p>
+      <p>
+        Não vendemos os seus dados, não os usamos para propaganda e não usamos o sexo nem o telefone para nenhuma
+        outra finalidade além das descritas aqui.
+      </p>
+      <p>
+        <strong>WhatsApp:</strong> o app só abre a conversa no aparelho de quem toca em &ldquo;Abrir conversa no
+        WhatsApp&rdquo;. Ele <strong>não envia mensagens automáticas</strong>. Se um dia enviar, pediremos antes o
+        seu consentimento específico, separado e que você poderá retirar quando quiser.
+      </p>
 
       <h2>Quem pode ver os seus dados</h2>
       <ul>
@@ -81,6 +104,11 @@ export default function PaginaPrivacidade() {
           Administradores veem também o seu <strong>email, o seu papel e os seus ministérios</strong>,
           para gerenciar os acessos.
         </li>
+        <li>
+          Seu <strong>sexo e telefone</strong> aparecem só para você, para os administradores (de contas
+          aprovadas) e para os líderes dos ministérios de que você participa. Quem sai do ministério deixa de
+          ser visto pelos líderes dele. Colegas comuns <strong>não</strong> veem sexo nem telefone, só nome e papel.
+        </li>
       </ul>
 
       <h2>Serviços que ajudam a manter o app</h2>
@@ -94,7 +122,7 @@ export default function PaginaPrivacidade() {
       <h2>Por quanto tempo guardamos</h2>
       <p>
         Guardamos os seus dados enquanto a sua conta existir. Quando você exclui a conta, o seu nome,
-        o email e as credenciais são apagados. Registros técnicos mantidos pelos prestadores (como
+        o email, o sexo, o telefone e as credenciais são apagados. Registros técnicos mantidos pelos prestadores (como
         registros de acesso) seguem as regras deles.
       </p>
 
@@ -102,7 +130,10 @@ export default function PaginaPrivacidade() {
       <p>Você pode, a qualquer momento:</p>
       <ul>
         <li>saber quais dados temos sobre você e pedir uma cópia;</li>
-        <li>pedir a correção de dados incorretos;</li>
+        <li>
+          <strong>corrigir</strong> o nome, o sexo e o telefone sozinho, em <em>Conta</em> (o email é o login e
+          não muda ali; para trocá-lo, <Contato />);
+        </li>
         <li>
           <strong>excluir a sua conta e os seus dados</strong> sozinho, no próprio app, em{" "}
           <em>Conta → Excluir minha conta</em> (também disponível nas telas de aguardando aprovação,

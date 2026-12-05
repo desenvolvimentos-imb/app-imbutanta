@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AcaoComConfirmacao } from "@/components/AcaoComConfirmacao";
 import { BotaoPedirEntrada } from "@/components/AcoesPedido";
 import { exigirAcesso } from "@/lib/auth/sessao";
+import { listarContatosMinisterio } from "@/lib/perfil/consultas";
 import { listarConsultasMinisterio } from "@/lib/disponibilidade/consultas";
 import { ministerioTemGeracao } from "@/lib/louvor/dados";
 import { contarEscalasComVagasAbertas, contarEscalasFuturas } from "@/lib/escalas/consultas";
@@ -49,7 +50,12 @@ export default async function PaginaMinisterio({
   const podeGerir = ministerio.ativo && (ehAdmin || lidero);
 
   // O banco só devolve a lista a administrador, líder e participantes deste ministério.
-  const participantes = await listarParticipantes(ministerio.id);
+  // Quem decide recebe também o telefone (o banco só devolve a quem gere o ministério); as duas consultas andam juntas.
+  // Falha nos contatos não derruba a página: a lista aparece sem telefone.
+  const [participantes, contatos] = await Promise.all([
+    listarParticipantes(ministerio.id),
+    podeGerir ? listarContatosMinisterio(ministerio.id).catch(() => new Map()) : Promise.resolve(new Map()),
+  ]);
   const resultados = podeGerir ? await buscarPessoas(ministerio.id, busca) : [];
   // Pedidos de entrada pendentes DESTE ministério, para quem gere (o banco só entrega a quem pode).
   const pedidosDoMinisterio = podeGerir
@@ -164,7 +170,7 @@ export default async function PaginaMinisterio({
           <h2 id="titulo-participantes" className="text-lg font-semibold">
             Participantes ({participantes.length})
           </h2>
-          <ListaParticipantes ministerioId={ministerio.id} participantes={participantes} podeGerir={podeGerir} />
+          <ListaParticipantes ministerioId={ministerio.id} participantes={participantes} podeGerir={podeGerir} contatos={Object.fromEntries(contatos)} />
           {podeGerir && <BuscaPessoa ministerioId={ministerio.id} termo={busca} resultados={resultados} />}
         </section>
       ) : null}

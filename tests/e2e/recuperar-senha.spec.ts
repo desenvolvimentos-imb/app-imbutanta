@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, esperarEmail, extrairLink, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
+import { DADOS_META } from "./ajuda/dados-pessoais";
 
 const NOVA_SENHA = "NovaSenha5678";
 
@@ -31,7 +32,7 @@ test("redefinir a senha pelo link: nova funciona, antiga não, link não vale du
     email,
     password: SENHA,
     email_confirm: true,
-    user_metadata: { nome: "Pessoa Recupera" },
+    user_metadata: { ...DADOS_META, nome: "Pessoa Recupera" },
   });
   if (error) throw error;
 

@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
+import { DADOS_META } from "./ajuda/dados-pessoais";
 
 const ID_LUCAS = "11111111-1111-1111-1111-111111111102"; // lider@teste.local (seed)
 
@@ -19,7 +20,7 @@ async function criarMinisterioComParticipante() {
   const nome = `Participante Apto ${sufixo}`;
   const email = emailNovo("apto");
   const { data: pessoa, error: erroPessoa } = await admin.auth.admin.createUser({
-    email, password: SENHA, email_confirm: true, user_metadata: { nome },
+    email, password: SENHA, email_confirm: true, user_metadata: { ...DADOS_META, nome },
   });
   if (erroPessoa) throw erroPessoa;
   await admin.from("perfis").update({ situacao: "aprovado" }).eq("id", pessoa.user.id);

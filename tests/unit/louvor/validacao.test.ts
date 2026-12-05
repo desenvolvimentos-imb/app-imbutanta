@@ -1,22 +1,11 @@
 // T024: validação dos formulários de cadastros de apoio do Louvor.
 import { describe, expect, it } from "vitest";
-import { validarDependencia, validarExcecao, validarFormularioGeracao, validarGrupo, validarMinistros, validarRestricoes, validarSexo } from "@/lib/louvor/validacao";
+import { validarDependencia, validarExcecao, validarFormularioGeracao, validarGrupo, validarMinistros, validarRestricoes } from "@/lib/louvor/validacao";
 
 const A = "00000000-0000-4000-8000-00000000000a";
 const B = "00000000-0000-4000-8000-00000000000b";
 const C = "00000000-0000-4000-8000-00000000000c";
 
-describe("validarSexo", () => {
-  it("aceita masculino, feminino e vazio (não informado)", () => {
-    expect(validarSexo("masculino")).toEqual({ ok: true, valor: "masculino" });
-    expect(validarSexo("feminino")).toEqual({ ok: true, valor: "feminino" });
-    expect(validarSexo("")).toEqual({ ok: true, valor: null });
-    expect(validarSexo(null)).toEqual({ ok: true, valor: null });
-  });
-  it("recusa qualquer outro valor", () => {
-    expect(validarSexo("outro").ok).toBe(false);
-  });
-});
 
 describe("validarGrupo", () => {
   it("aceita nome e pelo menos 2 integrantes, sem repetir", () => {

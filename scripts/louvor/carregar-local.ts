@@ -85,7 +85,7 @@ async function principal() {
 
   await inserir("participacoes_ministerio", dados.pessoas.map((p) => ({ ministerio_id: ministerio, perfil_id: pessoa(p.id), papel: "participante" })));
   await inserir("aptidoes", dados.pessoas.flatMap((p) => p.aptidoes.map((a) => ({ funcao_id: funcao(a.funcaoId), perfil_id: pessoa(p.id), tipo: a.tipo }))));
-  await inserir("sexos_participantes", dados.pessoas.filter((p) => p.sexo).map((p) => ({ ministerio_id: ministerio, perfil_id: pessoa(p.id), sexo: p.sexo })));
+  await inserir("dados_pessoais", dados.pessoas.filter((p) => p.sexo).map((p) => ({ perfil_id: pessoa(p.id), sexo: p.sexo })));
 
   // 5) Grupos, dependências e exceções de acúmulo
   for (const g of dados.grupos) {

@@ -17,6 +17,8 @@ São **cinco**, iguais para qualquer papel, sempre nesta ordem. Ferramentas de a
 
 Conta, Pedidos e aprovações, Usuários, Termos e privacidade e Sair ficam no **menu da pessoa** (botão com as iniciais, no cabeçalho).
 
+**Fora do casco**: `/cadastrar` (público) e `/completar-cadastro` (grupo `(situacao)`, sem menu nem abas) não entram em `ROTAS`; `/completar-cadastro` é uma página só com dois modos pela situação da conta (pendente: bloqueante; aprovada: adiável com "Agora não"). O destino de cada conta vem de `destinoPara` em `src/lib/auth/` (feature 013).
+
 ## 2. Onde mexer (fonte única)
 
 Tudo que lista destinos, abas, itens do menu, linhas do painel de atenção e a tela-pai de cada rota está em

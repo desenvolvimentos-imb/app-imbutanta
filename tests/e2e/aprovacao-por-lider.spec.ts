@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
+import { DADOS_META } from "./ajuda/dados-pessoais";
 
 const LOUVOR = "22222222-2222-2222-2222-222222222201";
 const ID_LUCAS = "11111111-1111-1111-1111-111111111102";
@@ -18,7 +19,7 @@ async function criarPendente(prefixo: string, pedirLouvor: boolean) {
     email,
     password: SENHA,
     email_confirm: true,
-    user_metadata: { nome },
+    user_metadata: { ...DADOS_META, nome },
   });
   if (error) throw error;
   if (pedirLouvor) {
@@ -116,7 +117,7 @@ test("promover ou rebaixar um líder vale sem novo login (recarregando a página
   const admin = clienteAdmin();
   const nome = `Pessoa Lider ${Date.now()}`;
   const email = emailNovo("promo");
-  const { data, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { nome } });
+  const { data, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { ...DADOS_META, nome } });
   if (error) throw error;
   await admin.from("perfis").update({ situacao: "aprovado" }).eq("id", data.user.id);
 

@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
+import { DADOS_META } from "./ajuda/dados-pessoais";
 
 const LOUVOR = "22222222-2222-2222-2222-222222222201"; // Lucas lidera, Marta participa
 const RECEPCAO = "22222222-2222-2222-2222-222222222202"; // administradora lidera
@@ -52,7 +53,7 @@ test("participante vê quem faz parte do próprio ministério, sem ações de ge
 test("membro sem vínculo vê só nome e descrição e pode pedir; ministério desativado não existe para ele", async ({ page }) => {
   const email = emailNovo("visib");
   const admin = clienteAdmin();
-  const { data, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { nome: "Sem Vinculo" } });
+  const { data, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { ...DADOS_META, nome: "Sem Vinculo" } });
   if (error) throw error;
   await admin.from("perfis").update({ situacao: "aprovado" }).eq("id", data.user.id);
 

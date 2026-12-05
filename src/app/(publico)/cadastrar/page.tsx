@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BotaoGoogle } from "@/components/BotaoGoogle";
 import { redirecionarSeLogado } from "@/lib/auth/sessao";
 import { listarMinisteriosAtivos } from "@/lib/ministerios/consultas";
+import { listarPaises } from "@/lib/telefone/paises";
 import { FormularioCadastro } from "./formulario";
 
 export const metadata: Metadata = { title: "Criar conta" };
@@ -17,7 +18,7 @@ export default async function PaginaCadastrar() {
       <h1 className="text-2xl font-bold">Criar conta</h1>
       <BotaoGoogle />
       <p className="text-center text-slate-700">ou use o seu email</p>
-      <FormularioCadastro ministerios={ministerios} />
+      <FormularioCadastro ministerios={ministerios} paises={listarPaises()} />
       <p className="text-center text-sm text-slate-700">
         Ao criar a conta, você concorda com os{" "}
         <Link href="/termos" className="font-semibold text-blue-900 underline">

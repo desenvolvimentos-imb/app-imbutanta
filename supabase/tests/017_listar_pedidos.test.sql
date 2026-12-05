@@ -17,6 +17,11 @@ update public.perfis set situacao = 'aprovado', papel = 'administrador' where id
 update public.perfis set situacao = 'aprovado' where id in
   ('00000000-0000-0000-0000-000000003a02', '00000000-0000-0000-0000-000000003a03', '00000000-0000-0000-0000-000000003a07');
 
+-- 013: a fila só lista conta pendente com cadastro completo; as pendentes deste teste (exceto a "sem" 3a09) têm dados fictícios.
+insert into public.dados_pessoais (perfil_id, sexo, telefone_e164, telefone_pais, maioridade_confirmada_em)
+select ('00000000-0000-0000-0000-000000003a0' || n)::uuid, 'feminino', '+551195673200' || n, 'BR', now()
+  from unnest(array[4, 5, 6, 8]) as n;
+
 insert into public.ministerios (id, nome, descricao, ativo, desativado_em) values
   ('00000000-0000-0000-0000-00000000ca0a', 'Teste Listar A', '', true,  null),
   ('00000000-0000-0000-0000-00000000ca0b', 'Teste Listar B', '', true,  null),

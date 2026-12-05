@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom, sairDoApp } from "./ajuda/login";
+import { DADOS_META } from "./ajuda/dados-pessoais";
 
 // Cria uma pessoa pendente já com email confirmado (aparece na fila).
 async function criarPendente(nome: string) {
@@ -12,7 +13,7 @@ async function criarPendente(nome: string) {
     email,
     password: SENHA,
     email_confirm: true,
-    user_metadata: { nome },
+    user_metadata: { ...DADOS_META, nome },
   });
   if (error) throw error;
   return email;
@@ -40,7 +41,7 @@ test("pendente com email não confirmado não aparece na fila", async ({ page })
     email: emailNovo("nv"),
     password: SENHA,
     email_confirm: false,
-    user_metadata: { nome },
+    user_metadata: { ...DADOS_META, nome },
   });
   if (error) throw error;
 

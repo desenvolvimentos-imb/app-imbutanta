@@ -63,6 +63,19 @@ update public.perfis set situacao = 'aprovado', papel = 'membro'
 update public.perfis set situacao = 'recusado'
  where id = '11111111-1111-1111-1111-111111111105';
 
+-- Duas contas aprovadas SEM sexo e telefone (para ver "Complete seu cadastro" com "Agora não") e o
+-- Paulo Pendente também sem dados (cadastro incompleto bloqueante). Números só fictícios.
+select pg_temp.criar_usuario('11111111-1111-1111-1111-111111111106', 'incompleto1@teste.local', 'Iara Incompleta');
+select pg_temp.criar_usuario('11111111-1111-1111-1111-111111111107', 'incompleto2@teste.local', 'Ivo Incompleto');
+update public.perfis set situacao = 'aprovado', papel = 'membro'
+ where id in ('11111111-1111-1111-1111-111111111106', '11111111-1111-1111-1111-111111111107');
+
+-- Sexo e telefone (fictícios) das contas de teste completas: Ana, Lucas e Marta.
+insert into public.dados_pessoais (perfil_id, sexo, telefone_e164, telefone_pais, maioridade_confirmada_em) values
+  ('11111111-1111-1111-1111-111111111101', 'feminino',  '+5511956730101', 'BR', now()),
+  ('11111111-1111-1111-1111-111111111102', 'masculino', '+5511956730102', 'BR', now()),
+  ('11111111-1111-1111-1111-111111111103', 'feminino',  '+5511956730103', 'BR', now());
+
 -- Ministérios de teste (specs/002-ministerios-participantes). "Teatro" está desativado para
 -- validar que o histórico é preservado.
 insert into public.ministerios (id, nome, descricao, ativo, desativado_em) values
@@ -206,17 +219,15 @@ select ('33333333-3333-3333-3333-3333333333' || a.funcao)::uuid,
     ('14', '01', 'principal')
   ) as a(pessoa, funcao, tipo);
 
--- Sexo (só para a composição vocal; visível apenas a líderes e administradores, por função).
-insert into public.sexos_participantes (ministerio_id, perfil_id, sexo)
-select '22222222-2222-2222-2222-222222222201', ('11111111-1111-1111-1111-1111111112' || s.pessoa)::uuid, s.sexo::public.sexo_pessoa
+-- A pessoa informa o próprio sexo e telefone (Pessoa 01 a 14; números fictícios).
+insert into public.dados_pessoais (perfil_id, sexo, telefone_e164, telefone_pais, maioridade_confirmada_em)
+select ('11111111-1111-1111-1111-1111111112' || s.pessoa)::uuid, s.sexo::public.sexo_pessoa,
+       '+5511956731' || lpad(s.pessoa, 3, '0'), 'BR', now()
   from (values
     ('01', 'feminino'), ('02', 'feminino'), ('03', 'feminino'), ('04', 'masculino'), ('05', 'masculino'),
     ('06', 'feminino'), ('07', 'masculino'), ('08', 'feminino'), ('09', 'masculino'), ('10', 'masculino'),
     ('11', 'masculino'), ('12', 'feminino'), ('13', 'masculino'), ('14', 'feminino')
   ) as s(pessoa, sexo);
-insert into public.sexos_participantes (ministerio_id, perfil_id, sexo) values
-  ('22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111102', 'masculino'),
-  ('22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111103', 'feminino');
 
 -- Família Exemplo (Pessoa 12 e 13), dependência (a 13 só é escalada com a 12) e a exceção de acúmulo
 -- da Pessoa 04 (Ministro de Louvor + Guitarra, usando só um instrumento por culto).

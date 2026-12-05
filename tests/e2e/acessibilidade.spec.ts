@@ -34,6 +34,18 @@ test("telas de situação da conta", async ({ page }) => {
   await verificar(page, "/cadastro-recusado");
 });
 
+// Funcionalidade 013: "Complete seu cadastro" nos dois modos (pendente sem dados: bloqueante; aprovada sem dados: adiável).
+test("complete seu cadastro (bloqueante e adiável)", async ({ page }) => {
+  await entrarCom(page, "pendente@teste.local");
+  await expect(page).toHaveURL(/\/completar-cadastro/);
+  await verificar(page, "/completar-cadastro (bloqueante)");
+  await page.context().clearCookies();
+
+  await entrarCom(page, "incompleto1@teste.local");
+  await expect(page).toHaveURL(/\/completar-cadastro/);
+  await verificar(page, "/completar-cadastro (adiável)");
+});
+
 test("telas do app por papel", async ({ page }) => {
   await entrarCom(page, "admin@teste.local");
   for (const rota of ["/inicio", "/aprovacoes", "/usuarios", "/conta"]) {
@@ -139,10 +151,10 @@ test("telas do Louvor (líder), em 360 px", async ({ page }) => {
   const { criarConsultaDeTeste, criarLouvorDeTeste, darAptidoes, domingosDoProximoMes } = await import("./ajuda/louvor");
   const c = await criarLouvorDeTeste(4);
   const [a, b, d] = c.pessoas;
-  await c.admin.from("sexos_participantes").insert([
-    { ministerio_id: c.ministerioId, perfil_id: a.id, sexo: "feminino" },
-    { ministerio_id: c.ministerioId, perfil_id: b.id, sexo: "feminino" },
-    { ministerio_id: c.ministerioId, perfil_id: d.id, sexo: "masculino" },
+  await c.admin.from("dados_pessoais").upsert([
+    { perfil_id: a.id, sexo: "feminino" },
+    { perfil_id: b.id, sexo: "feminino" },
+    { perfil_id: d.id, sexo: "masculino" },
   ]);
   await darAptidoes(c.admin, a.id, [c.funcaoId("Ministro de Louvor"), c.funcaoId("Vocal")]);
   await darAptidoes(c.admin, b.id, [c.funcaoId("Vocal")]);
@@ -185,10 +197,10 @@ test("telas das regras do Louvor (líder), em 360 px", async ({ page }) => {
   const { criarConsultaDeTeste, criarLouvorDeTeste, darAptidoes, domingosDoProximoMes } = await import("./ajuda/louvor");
   const c = await criarLouvorDeTeste(3);
   const [a, b, d] = c.pessoas;
-  await c.admin.from("sexos_participantes").insert([
-    { ministerio_id: c.ministerioId, perfil_id: a.id, sexo: "feminino" },
-    { ministerio_id: c.ministerioId, perfil_id: b.id, sexo: "feminino" },
-    { ministerio_id: c.ministerioId, perfil_id: d.id, sexo: "masculino" },
+  await c.admin.from("dados_pessoais").upsert([
+    { perfil_id: a.id, sexo: "feminino" },
+    { perfil_id: b.id, sexo: "feminino" },
+    { perfil_id: d.id, sexo: "masculino" },
   ]);
   await darAptidoes(c.admin, a.id, [c.funcaoId("Vocal"), c.funcaoId("Áudio")]);
   await darAptidoes(c.admin, b.id, [c.funcaoId("Vocal")]);

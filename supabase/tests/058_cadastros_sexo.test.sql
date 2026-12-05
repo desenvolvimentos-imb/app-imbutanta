@@ -1,7 +1,8 @@
--- T020: definir_sexo e listar_dados_apoio (sexo). Feature 005, História 1.
+-- listar_dados_apoio e o sexo (Feature 005, História 1; reescrito na 013, História 8): o sexo vem SÓ da própria pessoa (dados_pessoais).
+-- O líder o lê (só leitura); a escrita pelo líder não existe mais; sem sexo informado, o campo é nulo.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(12);
 
 -- 5801 líder do Louvor de teste (A), 5802 Ana (F), 5803 Beto (M), 5804 saiu, 5805 admin,
 -- 5806 participante comum que não participa do A, 5807 líder de outro ministério (B)
@@ -27,30 +28,44 @@ insert into public.participacoes_ministerio (ministerio_id, perfil_id, papel) va
   ('00000000-0000-0000-0000-00000058000a', '00000000-0000-0000-0000-000000005804', 'participante'),
   ('00000000-0000-0000-0000-00000058000b', '00000000-0000-0000-0000-000000005807', 'lider');
 
--- Líder grava, corrige e remove --------------------------------------------------------------------
+-- Cada pessoa informa o PRÓPRIO sexo (Ana, Beto e o líder; "Saiu" não informou).
+insert into public.dados_pessoais (perfil_id, sexo) values
+  ('00000000-0000-0000-0000-000000005801', 'masculino'),
+  ('00000000-0000-0000-0000-000000005802', 'feminino'),
+  ('00000000-0000-0000-0000-000000005803', 'masculino');
+
+-- Escrita pelo líder não existe mais -----------------------------------------------------------------
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000005801", "role": "authenticated"}', true);
 set local role authenticated;
-select lives_ok($$select public.definir_sexo('00000000-0000-0000-0000-00000058000a', '00000000-0000-0000-0000-000000005802', 'feminino')$$,
-                'líder grava o sexo de um participante');
-select public.definir_sexo('00000000-0000-0000-0000-00000058000a', '00000000-0000-0000-0000-000000005803', 'masculino');
-select public.definir_sexo('00000000-0000-0000-0000-00000058000a', '00000000-0000-0000-0000-000000005804', 'feminino');
+select throws_ok($$select public.definir_sexo('00000000-0000-0000-0000-00000058000a', '00000000-0000-0000-0000-000000005802', 'masculino')$$,
+                 '42883', null, 'o líder não define o sexo de ninguém: a função não existe mais');
+select throws_ok($$insert into public.dados_pessoais (perfil_id, sexo) values ('00000000-0000-0000-0000-000000005806', 'feminino')$$,
+                 '42501', null, 'nem escreve direto na tabela de dados pessoais');
+select throws_ok($$update public.dados_pessoais set sexo = 'masculino' where perfil_id = '00000000-0000-0000-0000-000000005802'$$,
+                 '42501', null, 'nem corrige o sexo de outra pessoa direto na tabela');
+
+-- Líder lê o sexo informado pela pessoa; quem não informou vem nulo ----------------------------------
 select is((select p ->> 'sexo' from jsonb_array_elements(public.listar_dados_apoio('00000000-0000-0000-0000-00000058000a') -> 'participantes') p
-            where p ->> 'nome' = 'Ana'), 'feminino', 'listar_dados_apoio mostra o sexo gravado');
-select public.definir_sexo('00000000-0000-0000-0000-00000058000a', '00000000-0000-0000-0000-000000005802', 'masculino');
+            where p ->> 'nome' = 'Ana'), 'feminino', 'listar_dados_apoio mostra o sexo informado pela pessoa');
 select is((select p ->> 'sexo' from jsonb_array_elements(public.listar_dados_apoio('00000000-0000-0000-0000-00000058000a') -> 'participantes') p
-            where p ->> 'nome' = 'Ana'), 'masculino', 'líder corrige o sexo');
-select public.definir_sexo('00000000-0000-0000-0000-00000058000a', '00000000-0000-0000-0000-000000005802', null);
+            where p ->> 'nome' = 'Beto'), 'masculino', 'e o do Beto');
 select is((select p -> 'sexo' from jsonb_array_elements(public.listar_dados_apoio('00000000-0000-0000-0000-00000058000a') -> 'participantes') p
-            where p ->> 'nome' = 'Ana'), 'null'::jsonb, 'líder remove o sexo (pedido do titular): volta a não informado');
-select throws_ok($$select public.definir_sexo('00000000-0000-0000-0000-00000058000a', '00000000-0000-0000-0000-000000005806', 'feminino')$$,
-                 'P0001', 'sexo_invalido', 'pessoa que não participa do ministério → sexo_invalido');
-select throws_ok($$select public.definir_sexo('00000000-0000-0000-0000-00000058000b', '00000000-0000-0000-0000-000000005807', 'feminino')$$,
-                 'P0001', 'sem_permissao', 'líder de A não grava em outro ministério');
+            where p ->> 'nome' = 'Saiu'), 'null'::jsonb, 'quem não informou o sexo vem nulo');
 select is(jsonb_array_length(public.listar_dados_apoio('00000000-0000-0000-0000-00000058000a') -> 'participantes'), 4,
           'lista os 4 participantes ativos (líder, Ana, Beto e Saiu)');
+select is((select count(*)::int from jsonb_array_elements(public.listar_dados_apoio('00000000-0000-0000-0000-00000058000a') -> 'participantes') p
+            where p::text ~* 'telefone|\+55'), 0, 'o retrato NUNCA traz telefone');
 reset role;
 
--- Quem saiu do ministério some da lista; ao voltar, o sexo reaparece (não foi apagado)
+-- Quando a pessoa corrige o próprio sexo, o Louvor vê o valor novo (sem cópia) ---------------------
+update public.dados_pessoais set sexo = 'masculino' where perfil_id = '00000000-0000-0000-0000-000000005802';
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000005801", "role": "authenticated"}', true);
+set local role authenticated;
+select is((select p ->> 'sexo' from jsonb_array_elements(public.listar_dados_apoio('00000000-0000-0000-0000-00000058000a') -> 'participantes') p
+            where p ->> 'nome' = 'Ana'), 'masculino', 'a correção feita pela própria pessoa vale na hora');
+reset role;
+
+-- Quem saiu do ministério some da lista ---------------------------------------------------------------
 delete from public.participacoes_ministerio
  where ministerio_id = '00000000-0000-0000-0000-00000058000a' and perfil_id = '00000000-0000-0000-0000-000000005804';
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000005801", "role": "authenticated"}', true);
@@ -58,50 +73,16 @@ set local role authenticated;
 select is(jsonb_array_length(public.listar_dados_apoio('00000000-0000-0000-0000-00000058000a') -> 'participantes'), 3,
           'quem saiu do ministério não aparece na lista');
 reset role;
-insert into public.participacoes_ministerio (ministerio_id, perfil_id, papel) values
-  ('00000000-0000-0000-0000-00000058000a', '00000000-0000-0000-0000-000000005804', 'participante');
-select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000005801", "role": "authenticated"}', true);
-set local role authenticated;
-select is((select p ->> 'sexo' from jsonb_array_elements(public.listar_dados_apoio('00000000-0000-0000-0000-00000058000a') -> 'participantes') p
-            where p ->> 'nome' = 'Saiu'), 'feminino', 'ao voltar ao ministério, o sexo reaparece');
-reset role;
 
--- Quem não é gestor não grava nem lê -------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000005803", "role": "authenticated"}', true);
+-- Quem não gere não recebe nada ------------------------------------------------------------------------
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000005806", "role": "authenticated"}', true);
 set local role authenticated;
-select throws_ok($$select public.definir_sexo('00000000-0000-0000-0000-00000058000a', '00000000-0000-0000-0000-000000005803', 'feminino')$$,
-                 'P0001', 'sem_permissao', 'participante comum não grava');
-select is(public.listar_dados_apoio('00000000-0000-0000-0000-00000058000a'), null, 'participante comum não lê os dados de apoio');
+select is(public.listar_dados_apoio('00000000-0000-0000-0000-00000058000a'), null, 'participante comum de fora não lê os dados de apoio');
 reset role;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000005807", "role": "authenticated"}', true);
 set local role authenticated;
-select is(public.listar_dados_apoio('00000000-0000-0000-0000-00000058000a'), null, 'líder de outro ministério não lê');
+select is(public.listar_dados_apoio('00000000-0000-0000-0000-00000058000a'), null, 'líder de outro ministério também não');
 reset role;
-set local role anon;
-select throws_ok($$select public.definir_sexo('00000000-0000-0000-0000-00000058000a', '00000000-0000-0000-0000-000000005803', 'feminino')$$,
-                 '42501', null, 'anônimo não tem nem permissão de executar');
-reset role;
-
--- Ministério sem regras de geração -----------------------------------------------------------------
-select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000005807", "role": "authenticated"}', true);
-set local role authenticated;
-select throws_ok($$select public.definir_sexo('00000000-0000-0000-0000-00000058000b', '00000000-0000-0000-0000-000000005807', 'feminino')$$,
-                 'P0001', 'geracao_sem_regras', 'ministério sem regras de geração recusa');
-reset role;
-
--- Ministério desativado: escrita recusada; administrador também ------------------------------------
-update public.ministerios set ativo = false, desativado_em = now() where id = '00000000-0000-0000-0000-00000058000a';
-select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000005805", "role": "authenticated"}', true);
-set local role authenticated;
-select throws_ok($$select public.definir_sexo('00000000-0000-0000-0000-00000058000a', '00000000-0000-0000-0000-000000005803', 'feminino')$$,
-                 'P0001', 'ministerio_inativo', 'ministério desativado → ministerio_inativo, até para o administrador');
-reset role;
-update public.ministerios set ativo = true, desativado_em = null where id = '00000000-0000-0000-0000-00000058000a';
-
--- Exclusão de conta (LGPD) apaga o sexo -------------------------------------------------------------
-select is((select count(*)::int from public.sexos_participantes where perfil_id = '00000000-0000-0000-0000-000000005803'), 1, 'Beto tem sexo gravado');
-delete from public.perfis where id = '00000000-0000-0000-0000-000000005803';
-select is((select count(*)::int from public.sexos_participantes where perfil_id = '00000000-0000-0000-0000-000000005803'), 0, 'excluir a conta apaga o sexo');
 
 select * from finish();
 rollback;
