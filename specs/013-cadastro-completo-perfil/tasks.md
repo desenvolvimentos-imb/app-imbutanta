@@ -162,15 +162,15 @@ Projeto único Next.js na raiz do repositório: `src/`, `supabase/`, `tests/`, `
 
 ### Testes (devem falhar primeiro)
 
-- [ ] T040 [P] [US2] Escrever `tests/e2e/telefone-brasileiro.spec.ts` (a máscara ao digitar já passa desde a T030; **devem nascer vermelhos**: colar nos três formatos, recusas com mensagem e exemplo, DDD `20`, fixo, repetidos e teclas de edição): máscara ao digitar; colar `+55 11 95673-2628`, `11 95673 2628` e `(11) 95673-2628`; recusa e mensagem de letras, 10 dígitos, DDD `20`, fixo `(11) 3456-7890` e `(11) 99999-9999` (cada uma com o exemplo); números válidos iguais em duas contas aceitos; Backspace, Delete, setas e Tab funcionam com a máscara
-- [ ] T041 [P] [US2] Escrever `tests/e2e/telefone-acessibilidade.spec.ts` (axe): rótulo do campo, exemplo e erro ligados por `aria-describedby`, `aria-invalid` ao errar, resumo de erros anunciado, uso só com teclado
+- [X] T040 [P] [US2] Escrever `tests/e2e/telefone-brasileiro.spec.ts` (a máscara ao digitar já passa desde a T030; **devem nascer vermelhos**: colar nos três formatos, recusas com mensagem e exemplo, DDD `20`, fixo, repetidos e teclas de edição): máscara ao digitar; colar `+55 11 95673-2628`, `11 95673 2628` e `(11) 95673-2628`; recusa e mensagem de letras, 10 dígitos, DDD `20`, fixo `(11) 3456-7890` e `(11) 99999-9999` (cada uma com o exemplo); números válidos iguais em duas contas aceitos; Backspace, Delete, setas e Tab funcionam com a máscara
+- [X] T041 [P] [US2] Escrever `tests/e2e/telefone-acessibilidade.spec.ts` (axe): rótulo do campo, exemplo e erro ligados por `aria-describedby`, `aria-invalid` ao errar, resumo de erros anunciado, uso só com teclado
 
 ### Implementação
 
-- [ ] T042 [US2] Endurecer `src/components/CampoTelefone.tsx`: tratar colar (`onPaste`) com `normalizar.ts`, preservar a posição do cursor na reformatação, não bloquear teclas de edição nem atalhos (Ctrl/Cmd+A, C, V, Z), `aria-describedby` (exemplo, explicação e erro), `aria-invalid`
-- [ ] T043 [US2] Ligar as mensagens de [telefone.md](contracts/telefone.md) §3 ao retorno de `src/app/(publico)/cadastrar/actions.ts` e de `src/app/(situacao)/completar-cadastro/actions.ts` (cada recusa diz o que corrigir e mostra o exemplo), usando `src/lib/telefone/mensagens.ts`
-- [ ] T044 [US2] Escrever o teste de integração `tests/integration/telefone-api.test.ts`: chamar `salvar_meus_dados` e o `signUp` **direto pela API** com telefone fixo, com letras, com DDD inexistente e todo repetido: nada é gravado (RF-015)
-- [ ] T045 [US2] Rodar T040, T041, T044 e conferir verdes; registrar no PR a conferência manual no celular (teclado numérico) descrita no `quickstart.md`
+- [X] T042 [US2] Endurecer `src/components/CampoTelefone.tsx`: tratar colar (`onPaste`) com `normalizar.ts`, preservar a posição do cursor na reformatação, não bloquear teclas de edição nem atalhos (Ctrl/Cmd+A, C, V, Z), `aria-describedby` (exemplo, explicação e erro), `aria-invalid`
+- [X] T043 [US2] Ligar as mensagens de [telefone.md](contracts/telefone.md) §3 ao retorno de `src/app/(publico)/cadastrar/actions.ts` e de `src/app/(situacao)/completar-cadastro/actions.ts` (cada recusa diz o que corrigir e mostra o exemplo), usando `src/lib/telefone/mensagens.ts`
+- [X] T044 [US2] Escrever o teste de integração `tests/integration/telefone-api.test.ts`: chamar `salvar_meus_dados` e o `signUp` **direto pela API** com telefone fixo, com letras, com DDD inexistente e todo repetido: nada é gravado (RF-015)
+- [X] T045 [US2] Rodar T040, T041, T044 e conferir verdes; registrar no PR a conferência manual no celular (teclado numérico) descrita no `quickstart.md`
 
 ---
 

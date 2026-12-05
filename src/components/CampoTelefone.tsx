@@ -1,7 +1,7 @@
 "use client";
 // Telefone (WhatsApp) brasileiro com máscara (11) 95673-2628. Componente de cliente: NÃO importa a biblioteca de telefones
 // (só a máscara escrita à mão); a validação de verdade é do servidor e do banco.
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { aplicarMascaraBr, posicaoDoCursor, soDigitos } from "@/lib/telefone/mascara-br";
 import { EXEMPLO_BR } from "@/lib/telefone/mensagens";
 import { ExplicacaoDado, TEXTO_TELEFONE } from "./ExplicacaoDado";
@@ -11,6 +11,15 @@ type Props = { erro?: string; defaultValue?: string; idBase?: string };
 export function CampoTelefone({ erro, defaultValue = "", idBase = "telefone" }: Props) {
   const [valor, setValor] = useState(defaultValue ? aplicarMascaraBr(defaultValue.startsWith("+55") ? defaultValue.slice(3) : defaultValue) : "");
   const ref = useRef<HTMLInputElement>(null);
+  // Posição do cursor a restaurar depois de reformatar. Feito no efeito de layout (antes da pintura e da próxima tecla), não em
+  // `requestAnimationFrame`, que podia chegar depois de uma tecla digitada logo em seguida.
+  const cursorPendente = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (cursorPendente.current !== null && ref.current) {
+      ref.current.setSelectionRange(cursorPendente.current, cursorPendente.current);
+      cursorPendente.current = null;
+    }
+  }, [valor]);
   const idErro = `${idBase}-erro`;
   const idDica = `${idBase}-dica`;
   const idExemplo = `${idBase}-exemplo`;
@@ -24,8 +33,7 @@ export function CampoTelefone({ erro, defaultValue = "", idBase = "telefone" }: 
     const semPais = bruto.length > 11 && bruto.startsWith("55") ? bruto.slice(2) : bruto;
     const formatado = aplicarMascaraBr(semPais);
     setValor(formatado);
-    const nova = posicaoDoCursor(formatado, semPais === bruto ? digitosAntes : formatado.length);
-    requestAnimationFrame(() => ref.current?.setSelectionRange(nova, nova));
+    cursorPendente.current = posicaoDoCursor(formatado, semPais === bruto ? digitosAntes : formatado.length);
   }
 
   return (
