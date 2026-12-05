@@ -19,17 +19,20 @@ type Props = {
   /** Mostra a confirmação de idade (conta pendente que ainda não confirmou). */
   comIdade?: boolean;
   textoBotao: string;
+  /** Página para onde ir depois de salvar (só conta aprovada). */
+  voltar?: string;
   /** Campos extras (ex.: ministérios) antes do botão. */
   children?: ReactNode;
   /** Botões extras ao lado do principal (ex.: "Agora não"). */
   extras?: ReactNode;
 };
 
-export function FormularioDadosPessoais({ acao, iniciais, comNome, comIdade, textoBotao, children, extras }: Props) {
+export function FormularioDadosPessoais({ acao, iniciais, comNome, comIdade, textoBotao, voltar, children, extras }: Props) {
   const [estado, enviar] = useActionState<EstadoForm, FormData>(acao, {});
   const v = estado.valores ?? {};
   return (
     <form action={enviar} noValidate className="flex flex-col gap-4">
+      {voltar && <input type="hidden" name="voltar" value={voltar} />}
       <MensagemErro texto={estado.erro} />
       {estado.info && <MensagemInfo texto={estado.info} />}
       {comNome && (

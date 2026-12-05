@@ -2,7 +2,10 @@
 // Completar o cadastro (RF-010 a RF-012): grava sexo, telefone e confirmação de idade pela função `salvar_meus_dados`
 // (a regra de verdade está no banco) e, para a conta pendente que ainda não pediu ministério, os pedidos marcados.
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { COOKIE_ADIAR_CADASTRO, OPCOES_COOKIE_ADIAR, valorDoAdiamento } from "@/lib/auth/adiar-cadastro";
+import { caminhoVoltarSeguro } from "@/lib/auth/redirecionamento";
 import { exigirSessao } from "@/lib/auth/sessao";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import { criarClienteServidor } from "@/lib/supabase/server";
@@ -44,5 +47,13 @@ export async function completarCadastro(_anterior: EstadoForm, formData: FormDat
   }
 
   revalidatePath("/", "layout");
-  redirect(pendente ? "/aguardando-aprovacao" : "/inicio");
+  redirect(pendente ? "/aguardando-aprovacao" : caminhoVoltarSeguro(String(formData.get("voltar") ?? "")));
+}
+
+// "Agora não": só para conta aprovada. Grava um cookie de sessão e leva a pessoa à página que queria abrir (ou ao início).
+export async function agoraNao(formData: FormData): Promise<void> {
+  const perfil = await exigirSessao();
+  if (perfil.situacao !== "aprovado") redirect("/completar-cadastro");
+  (await cookies()).set(COOKIE_ADIAR_CADASTRO, valorDoAdiamento(), OPCOES_COOKIE_ADIAR);
+  redirect(caminhoVoltarSeguro(String(formData.get("voltar") ?? "")));
 }

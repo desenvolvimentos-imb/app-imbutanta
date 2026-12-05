@@ -5,13 +5,15 @@ import { SeletorMinisterios } from "@/components/SeletorMinisterios";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarMeusPedidos, listarMinhasParticipacoes, listarMinisteriosAtivos } from "@/lib/ministerios/consultas";
 import { verMeusDados } from "@/lib/perfil/consultas";
-import { completarCadastro } from "./actions";
+import { BotaoSecundarioEnviar } from "./agora-nao";
+import { agoraNao, completarCadastro } from "./actions";
 
 export const metadata: Metadata = { title: "Complete seu cadastro" };
 
 // Uma página só, dois modos pela situação da conta (contracts/rotas.md): pendente = bloqueante (é a porta para a fila de aprovação);
 // aprovada = adiável (a pessoa continua usando o app).
-export default async function PaginaCompletarCadastro() {
+export default async function PaginaCompletarCadastro({ searchParams }: { searchParams: Promise<{ voltar?: string }> }) {
+  const { voltar } = await searchParams;
   const perfil = await exigirAcesso("/completar-cadastro");
   const pendente = perfil.situacao === "pendente";
 
@@ -35,6 +37,7 @@ export default async function PaginaCompletarCadastro() {
         comIdade={pendente && !dados?.maioridade_confirmada}
         iniciais={{ sexo: dados?.sexo ?? undefined, telefone: dados?.telefone_e164 ?? undefined }}
         textoBotao="Salvar e continuar"
+        voltar={pendente ? undefined : voltar}
       >
         {pendente && !jaTemMinisterio && (
           <SeletorMinisterios
@@ -44,6 +47,13 @@ export default async function PaginaCompletarCadastro() {
           />
         )}
       </FormularioDadosPessoais>
+      {!pendente && (
+        <form action={agoraNao} className="flex flex-col gap-2">
+          <input type="hidden" name="voltar" value={voltar ?? ""} />
+          <BotaoSecundarioEnviar />
+          <p className="text-sm text-slate-700">Você pode usar o app agora e completar depois. Esta tela volta no próximo acesso.</p>
+        </form>
+      )}
     </TelaSituacao>
   );
 }

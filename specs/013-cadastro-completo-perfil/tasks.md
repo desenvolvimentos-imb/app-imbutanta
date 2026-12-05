@@ -145,12 +145,12 @@ Projeto único Next.js na raiz do repositório: `src/`, `supabase/`, `tests/`, `
 
 ### Testes (devem falhar primeiro)
 
-- [ ] T081 [P] [US9] Escrever `tests/e2e/privacidade-dados.spec.ts`: a página lista nome, e-mail, sexo e telefone, cada um com finalidade, quem vê e como corrigir ou apagar; **não** diz mais que nome e e-mail são os "únicos dados"; informa a confirmação de idade e que não há mensagens automáticas por WhatsApp (e que, se vierem, exigirão consentimento próprio, separado e revogável); abre sem login
+- [X] T081 [P] [US9] Escrever `tests/e2e/privacidade-dados.spec.ts`: a página lista nome, e-mail, sexo e telefone, cada um com finalidade, quem vê e como corrigir ou apagar; **não** diz mais que nome e e-mail são os "únicos dados"; informa a confirmação de idade e que não há mensagens automáticas por WhatsApp (e que, se vierem, exigirão consentimento próprio, separado e revogável); abre sem login
 
 ### Implementação
 
-- [ ] T082 [US9] Atualizar `src/app/(legal)/privacidade/page.tsx`: nova lista de dados (nome, e-mail, sexo, telefone, confirmação de idade e a data), finalidade de cada um, quem vê (próprio, administradores, líderes dos ministérios da pessoa; colegas veem só nome e papel), como corrigir (Minha conta) e apagar (exclusão da conta), a nota sobre WhatsApp, e a data da última atualização (2026-12-04); revisar também `src/app/(legal)/termos` se citar os dados
-- [ ] T083 [US9] Rodar T081 e conferir verde
+- [X] T082 [US9] Atualizar `src/app/(legal)/privacidade/page.tsx`: nova lista de dados (nome, e-mail, sexo, telefone, confirmação de idade e a data), finalidade de cada um, quem vê (próprio, administradores, líderes dos ministérios da pessoa; colegas veem só nome e papel), como corrigir (Minha conta) e apagar (exclusão da conta), a nota sobre WhatsApp, e a data da última atualização (2026-12-04); revisar também `src/app/(legal)/termos` se citar os dados
+- [X] T083 [US9] Rodar T081 e conferir verde
 
 ---
 
@@ -202,15 +202,15 @@ Projeto único Next.js na raiz do repositório: `src/`, `supabase/`, `tests/`, `
 
 ### Testes (devem falhar primeiro)
 
-- [ ] T052 [P] [US4] Escrever `tests/e2e/completar-cadastro.spec.ts`: conta aprovada incompleta vê a tela após entrar, com a explicação de cada dado; "Agora não" leva ao app e ler escalas, informativos e estudos funciona; fechar a sessão (novo contexto) e entrar de novo mostra a tela; completar faz a tela sumir e `/completar-cadastro` redireciona a `/inicio`; conta completa nunca a vê; a tela só pede o que falta
-- [ ] T053 [P] [US4] Escrever `tests/unit/completar-cadastro.test.ts` (destino por situação e cookie `adiar_cadastro`, conforme a tabela de [rotas.md](contracts/rotas.md))
+- [X] T052 [P] [US4] Escrever `tests/e2e/completar-cadastro.spec.ts`: conta aprovada incompleta vê a tela após entrar, com a explicação de cada dado; "Agora não" leva ao app e ler escalas, informativos e estudos funciona; fechar a sessão (novo contexto) e entrar de novo mostra a tela; completar faz a tela sumir e `/completar-cadastro` redireciona a `/inicio`; conta completa nunca a vê; a tela só pede o que falta
+- [X] T053 [P] [US4] Escrever `tests/unit/completar-cadastro.test.ts` (destino por situação e cookie `adiar_cadastro`, conforme a tabela de [rotas.md](contracts/rotas.md))
 
 ### Implementação
 
-- [ ] T054 [US4] Acrescentar o modo **adiável** à página `src/app/(situacao)/completar-cadastro/page.tsx` e a `actions.ts` criadas na T033 (conta aprovada: só os campos que faltam, sem confirmação de idade, com `FormularioDadosPessoais` e o botão "Agora não"; conta aprovada **completa** redireciona a `/inicio`; conta recusada ou sem acesso vai à tela da sua situação); a ação "Agora não" grava o cookie `adiar_cadastro` (`httpOnly`, `sameSite=lax`, `path=/`, teto de 12 h) e volta para a página pedida validada por `caminhoVoltarSeguro` ou `/inicio`
-- [ ] T055 [US4] Fazer `src/app/(app)/inicio/page.tsx` redirecionar para `/completar-cadastro` quando a conta é incompleta e **não** há o cookie `adiar_cadastro` (nenhuma outra rota exige a tela, RF-020); `/completar-cadastro` redireciona a `/inicio` quando a conta já está completa (a lógica é a da T054)
-- [ ] T056 [US4] Conferir que a rota `/completar-cadastro` (registrada na T037) **não** entra nas abas nem no menu; rodar `tests/unit/navegacao-rotas.test.ts`
-- [ ] T057 [US4] Rodar T052, T053 e conferir verdes
+- [X] T054 [US4] Acrescentar o modo **adiável** à página `src/app/(situacao)/completar-cadastro/page.tsx` e a `actions.ts` criadas na T033 (conta aprovada: só os campos que faltam, sem confirmação de idade, com `FormularioDadosPessoais` e o botão "Agora não"; conta aprovada **completa** redireciona a `/inicio`; conta recusada ou sem acesso vai à tela da sua situação); a ação "Agora não" grava o cookie `adiar_cadastro` (`httpOnly`, `sameSite=lax`, `path=/`, teto de 12 h) e volta para a página pedida validada por `caminhoVoltarSeguro` ou `/inicio`
+- [X] T055 [US4] Fazer `src/app/(app)/inicio/page.tsx` redirecionar para `/completar-cadastro` quando a conta é incompleta e **não** há o cookie `adiar_cadastro` (nenhuma outra rota exige a tela, RF-020); `/completar-cadastro` redireciona a `/inicio` quando a conta já está completa (a lógica é a da T054)
+- [X] T056 [US4] Conferir que a rota `/completar-cadastro` (registrada na T037) **não** entra nas abas nem no menu; rodar `tests/unit/navegacao-rotas.test.ts`
+- [X] T057 [US4] Rodar T052, T053 e conferir verdes
 
 ---
 
