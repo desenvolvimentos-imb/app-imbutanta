@@ -40,14 +40,23 @@ const REGRAS_DE_ROTA: RegraDeRota[] = [
 
 const corresponde = (rota: string, base: string) => rota === base || rota.startsWith(`${base}/`);
 
+// Tela de "Complete seu cadastro" (funcionalidade 013): UMA página, dois modos. Pendente incompleto: bloqueante. Aprovado incompleto: adiável.
+export const COMPLETAR_CADASTRO = "/completar-cadastro";
+
 // Devolve para onde redirecionar, ou null se a pessoa pode ficar na rota pedida.
-export function destinoPara(situacao: Situacao, papel: Papel, rota: string, lidera: boolean): string | null {
+// `cadastroCompleto` (sexo e telefone informados) é lido junto do perfil; o padrão `true` mantém o comportamento anterior para quem não o informa.
+export function destinoPara(situacao: Situacao, papel: Papel, rota: string, lidera: boolean, cadastroCompleto = true): string | null {
   const telasDeSituacao = Object.values(TELA_DA_SITUACAO);
 
   if (situacao !== "aprovado") {
+    // Conta pendente com o cadastro incompleto só usa a tela de completar (ela é a porta de entrada para a fila de aprovação).
+    if (situacao === "pendente" && !cadastroCompleto) return rota === COMPLETAR_CADASTRO ? null : COMPLETAR_CADASTRO;
     const propria = TELA_DA_SITUACAO[situacao];
     return rota === propria ? null : propria;
   }
+
+  // Aprovado: a tela de completar só vale enquanto falta algo; depois disso, não há o que completar.
+  if (rota === COMPLETAR_CADASTRO) return cadastroCompleto ? INICIO : null;
 
   if (telasDeSituacao.some((t) => corresponde(rota, t))) return INICIO;
 

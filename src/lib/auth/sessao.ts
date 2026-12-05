@@ -3,7 +3,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { destinoPara, rotaDaSituacao } from "./permissoes";
+import { COMPLETAR_CADASTRO, destinoPara, rotaDaSituacao } from "./permissoes";
 import { perfilOuFalha, type Perfil } from "./perfil";
 import { lideraAlgumMinisterio } from "./lideranca";
 
@@ -20,7 +20,7 @@ export const obterSessao = cache(async (): Promise<Perfil | null> => {
   // O perfil e a liderança não dependem um do outro (a função do banco já confere a conta aprovada e o
   // ministério ativo), então são pedidos juntos: uma espera de rede a menos em toda tela logada.
   const [consulta, lideraNoBanco] = await Promise.all([
-    supabase.from("perfis").select("id, nome, email, situacao, papel").eq("id", user.id).maybeSingle(),
+    supabase.from("perfis").select("id, nome, email, situacao, papel, cadastro_completo").eq("id", user.id).maybeSingle(),
     lideraAlgumMinisterio(supabase),
   ]);
 
@@ -41,15 +41,21 @@ export async function exigirSessao(): Promise<Perfil> {
 // Para páginas do grupo (app): exige conta aprovada e o papel permitido para a rota.
 export async function exigirAcesso(rota: string): Promise<Perfil> {
   const perfil = await exigirSessao();
-  const destino = destinoPara(perfil.situacao, perfil.papel, rota, perfil.lidera);
+  const destino = destinoPara(perfil.situacao, perfil.papel, rota, perfil.lidera, perfil.cadastro_completo);
   if (destino) redirect(destino);
   return perfil;
+}
+
+/** Tela certa para quem já está logado: a de situação, ou a de completar o cadastro (pendente incompleto). */
+function rotaDoPerfil(perfil: Perfil): string {
+  if (perfil.situacao === "pendente" && !perfil.cadastro_completo) return COMPLETAR_CADASTRO;
+  return rotaDaSituacao(perfil.situacao);
 }
 
 // Para entrar/cadastrar: quem já está logado vai direto para a tela certa.
 export async function redirecionarSeLogado(): Promise<void> {
   const perfil = await obterSessao();
-  if (perfil) redirect(rotaDaSituacao(perfil.situacao));
+  if (perfil) redirect(rotaDoPerfil(perfil));
 }
 
 /**

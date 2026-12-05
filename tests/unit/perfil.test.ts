@@ -7,7 +7,7 @@ const usuario = { id: "u1", email: "pessoa@exemplo.com" };
 
 describe("perfilOuFalha", () => {
   it("devolve o perfil quando a consulta deu certo", () => {
-    const linha: PerfilBanco = { id: "u1", nome: "Pessoa", email: "pessoa@exemplo.com", situacao: "aprovado", papel: "administrador" };
+    const linha: PerfilBanco = { id: "u1", nome: "Pessoa", email: "pessoa@exemplo.com", situacao: "aprovado", papel: "administrador", cadastro_completo: true };
     expect(perfilOuFalha({ data: linha, error: null }, usuario)).toEqual(linha);
   });
 

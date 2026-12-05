@@ -99,6 +99,13 @@ begin
    where m.idx = 1
   on conflict do nothing;
 
+  -- A própria pessoa informa sexo e telefone (fictícios). Fica no lugar da tabela antiga na etapa do Louvor.
+  insert into public.dados_pessoais (perfil_id, sexo, telefone_e164, telefone_pais, maioridade_confirmada_em)
+  select md5('massa-pessoa-' || n)::uuid, case when n % 2 = 0 then 'feminino' else 'masculino' end::public.sexo_pessoa,
+         '+5511958' || lpad(n::text, 6, '0'), 'BR', now()
+    from generate_series(1, 40) as n
+  on conflict do nothing;
+
   insert into public.restricoes_mes (ministerio_id, mes, tipo, perfil_id, funcao_id)
   select m.id, (date_trunc('month', current_date) + interval '1 month')::date, 'funcao_proibida',
          md5('massa-pessoa-' || n)::uuid, f.id
