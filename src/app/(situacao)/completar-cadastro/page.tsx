@@ -5,6 +5,7 @@ import { SeletorMinisterios } from "@/components/SeletorMinisterios";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarMeusPedidos, listarMinhasParticipacoes, listarMinisteriosAtivos } from "@/lib/ministerios/consultas";
 import { verMeusDados } from "@/lib/perfil/consultas";
+import { listarPaises } from "@/lib/telefone/paises";
 import { BotaoSecundarioEnviar } from "./agora-nao";
 import { agoraNao, completarCadastro } from "./actions";
 
@@ -34,8 +35,9 @@ export default async function PaginaCompletarCadastro({ searchParams }: { search
       </p>
       <FormularioDadosPessoais
         acao={completarCadastro}
+        paises={listarPaises()}
         comIdade={pendente && !dados?.maioridade_confirmada}
-        iniciais={{ sexo: dados?.sexo ?? undefined, telefone: dados?.telefone_e164 ?? undefined }}
+        iniciais={{ sexo: dados?.sexo ?? undefined, telefone: dados?.telefone_e164 ?? undefined, pais: dados?.telefone_pais ?? undefined }}
         textoBotao="Salvar e continuar"
         voltar={pendente ? undefined : voltar}
       >

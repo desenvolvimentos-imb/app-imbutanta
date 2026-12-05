@@ -9,11 +9,14 @@ import { CampoSexo } from "@/components/CampoSexo";
 import { CampoTelefone } from "@/components/CampoTelefone";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
+import type { PaisTelefone } from "@/lib/telefone/tipos";
 
 type Props = {
   acao: (anterior: EstadoForm, formData: FormData) => Promise<EstadoForm>;
   /** Valores já conhecidos (da conta), usados quando a ação ainda não devolveu nada. */
-  iniciais?: { nome?: string; sexo?: string; telefone?: string };
+  iniciais?: { nome?: string; sexo?: string; telefone?: string; pais?: string };
+  /** Lista de países (já pronta, do servidor) para o telefone internacional. */
+  paises: PaisTelefone[];
   /** Mostra o campo do nome (Minha conta). */
   comNome?: boolean;
   /** Mostra a confirmação de idade (conta pendente que ainda não confirmou). */
@@ -27,7 +30,7 @@ type Props = {
   extras?: ReactNode;
 };
 
-export function FormularioDadosPessoais({ acao, iniciais, comNome, comIdade, textoBotao, voltar, children, extras }: Props) {
+export function FormularioDadosPessoais({ acao, iniciais, paises, comNome, comIdade, textoBotao, voltar, children, extras }: Props) {
   const [estado, enviar] = useActionState<EstadoForm, FormData>(acao, {});
   const v = estado.valores ?? {};
   return (
@@ -39,7 +42,12 @@ export function FormularioDadosPessoais({ acao, iniciais, comNome, comIdade, tex
         <Campo nome="nome" rotulo="Nome" autoComplete="name" erro={estado.erros?.nome} defaultValue={v.nome ?? iniciais?.nome} />
       )}
       <CampoSexo erro={estado.erros?.sexo} defaultValue={v.sexo ?? iniciais?.sexo} />
-      <CampoTelefone erro={estado.erros?.telefone} defaultValue={v.telefone ?? iniciais?.telefone} />
+      <CampoTelefone
+        erro={estado.erros?.telefone}
+        erroPais={estado.erros?.telefone_pais}
+        paises={paises}
+        salvo={v.telefone !== undefined ? { digitado: v.telefone, modo: v.telefone_modo, pais: v.telefone_pais } : { e164: iniciais?.telefone, pais: iniciais?.pais }}
+      />
       {children}
       {comIdade && <CaixaIdade erro={estado.erros?.maioridade} marcada={v.maioridade === "on"} />}
       <BotaoEnviar>{textoBotao}</BotaoEnviar>

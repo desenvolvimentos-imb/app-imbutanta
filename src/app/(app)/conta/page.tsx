@@ -4,6 +4,7 @@ import { ExcluirConta } from "@/components/ExcluirConta";
 import { FormularioDadosPessoais } from "@/components/FormularioDadosPessoais";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { verMeusDados } from "@/lib/perfil/consultas";
+import { listarPaises } from "@/lib/telefone/paises";
 import { salvarMinhaConta } from "./actions";
 
 export const metadata: Metadata = { title: "Minha conta" };
@@ -33,8 +34,9 @@ export default async function PaginaConta() {
         </h2>
         <FormularioDadosPessoais
           acao={salvarMinhaConta}
+          paises={listarPaises()}
           comNome
-          iniciais={{ nome: perfil.nome, sexo: dados.sexo ?? undefined, telefone: dados.telefone_e164 ?? undefined }}
+          iniciais={{ nome: perfil.nome, sexo: dados.sexo ?? undefined, telefone: dados.telefone_e164 ?? undefined, pais: dados.telefone_pais ?? undefined }}
           textoBotao="Salvar"
         />
       </section>

@@ -182,15 +182,15 @@ Projeto único Next.js na raiz do repositório: `src/`, `supabase/`, `tests/`, `
 
 ### Testes (devem falhar primeiro)
 
-- [ ] T046 [P] [US3] Escrever `tests/e2e/telefone-internacional.spec.ts` (tudo aqui deve nascer vermelho: o modo internacional só existe a partir da T048): marcar "Meu número é de outro país", ver a lista de países com `+código` (Brasil primeiro), Portugal `912 345 678` aceito, `12345` recusado com o motivo de número, fixo recusado onde o país distingue, alternar para brasileiro e voltar **preserva** o digitado em cada modo, e salvar um número internacional mostra a opção marcada ao reabrir
-- [ ] T047 [P] [US3] Escrever `tests/unit/telefone/internacional.test.ts`: classificação dos motivos (`pais`, `codigo_local`, `numero`, `fixo`), remoção do código do país digitado de novo e a mensagem de país quando o código colado confere com outro país
+- [X] T046 [P] [US3] Escrever `tests/e2e/telefone-internacional.spec.ts` (tudo aqui deve nascer vermelho: o modo internacional só existe a partir da T048): marcar "Meu número é de outro país", ver a lista de países com `+código` (Brasil primeiro), Portugal `912 345 678` aceito, `12345` recusado com o motivo de número, fixo recusado onde o país distingue, alternar para brasileiro e voltar **preserva** o digitado em cada modo, e salvar um número internacional mostra a opção marcada ao reabrir
+- [X] T047 [P] [US3] Escrever `tests/unit/telefone/internacional.test.ts`: classificação dos motivos (`pais`, `codigo_local`, `numero`, `fixo`), remoção do código do país digitado de novo e a mensagem de país quando o código colado confere com outro país
 
 ### Implementação
 
-- [ ] T048 [US3] Estender `src/components/CampoTelefone.tsx` com o modo "Meu número é de outro país": caixa de seleção com rótulo, `<select>` nativo "País do número" (lista vinda do servidor por `src/lib/telefone/paises.ts`), campo do número nacional com exemplo do país escolhido, estado separado por modo para preservar o digitado, foco mantido na caixa ao alternar, E.164 e país em campos ocultos
-- [ ] T049 [US3] Passar a lista de países (já serializada, sem a biblioteca) de `src/app/(publico)/cadastrar/page.tsx` e das telas de completar cadastro e Minha conta ao componente; a validação internacional continua só no servidor (`validar.ts`)
+- [X] T048 [US3] Estender `src/components/CampoTelefone.tsx` com o modo "Meu número é de outro país": caixa de seleção com rótulo, `<select>` nativo "País do número" (lista vinda do servidor por `src/lib/telefone/paises.ts`), campo do número nacional com exemplo do país escolhido, estado separado por modo para preservar o digitado, foco mantido na caixa ao alternar, E.164 e país em campos ocultos
+- [X] T049 [US3] Passar a lista de países (já serializada, sem a biblioteca) de `src/app/(publico)/cadastrar/page.tsx` e das telas de completar cadastro e Minha conta ao componente; a validação internacional continua só no servidor (`validar.ts`)
 - [ ] T050 [US3] Conferir no `next build` que **nenhum** módulo de cliente carrega `libphonenumber-js` (inspecionar o relatório de tamanhos) e registrar no PR o tamanho da rota `/cadastrar` antes e depois
-- [ ] T051 [US3] Rodar T046, T047 e conferir verdes
+- [X] T051 [US3] Rodar T046, T047 e conferir verdes
 
 ---
 
