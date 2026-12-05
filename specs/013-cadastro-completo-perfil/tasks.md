@@ -259,14 +259,14 @@ Projeto único Next.js na raiz do repositório: `src/`, `supabase/`, `tests/`, `
 
 ### Testes (devem falhar primeiro)
 
-- [ ] T067 [P] [US7] Escrever `tests/e2e/whatsapp-lider.spec.ts`: líder vê telefone formatado e a ação em participantes do ministério que lidera (link `https://wa.me/<número>` correto para BR e internacional, sem texto, `target` e `rel` seguros); administrador vê na lista de qualquer ministério e no cartão em Usuários; participante comum não vê telefone nem ação; o telefone **não** aparece em escalas, listas gerais nem relatórios
-- [ ] T068 [P] [US7] Escrever `tests/e2e/whatsapp-computador.spec.ts` (projeto de computador do Playwright): mesma lista em 1440 px sem rolagem horizontal e com a ação alcançável por teclado
+- [X] T067 [P] [US7] Escrever `tests/e2e/whatsapp-lider.spec.ts`: líder vê telefone formatado e a ação em participantes do ministério que lidera (link `https://wa.me/<número>` correto para BR e internacional, sem texto, `target` e `rel` seguros); administrador vê na lista de qualquer ministério e no cartão em Usuários; participante comum não vê telefone nem ação; o telefone **não** aparece em escalas, listas gerais nem relatórios
+- [X] T068 [P] [US7] Escrever `tests/e2e/whatsapp.computador.spec.ts` (projeto de computador do Playwright): mesma lista em 1440 px sem rolagem horizontal e com a ação alcançável por teclado
 
 ### Implementação
 
-- [ ] T069 [P] [US7] Criar `src/components/AcaoWhatsApp.tsx` (link "Abrir conversa no WhatsApp", `nomeAcessivel` com o nome da pessoa, `target="_blank"`, `rel="noopener noreferrer"`)
-- [ ] T070 [US7] Atualizar `src/components/ListaParticipantes.tsx` e `src/app/(app)/ministerios/[id]/page.tsx`: para quem decide, chamar `listarContatosMinisterio` **em paralelo** com `listarParticipantes` e mostrar o telefone formatado e a `AcaoWhatsApp` em cada cartão; quem não decide **não** faz a chamada nem vê nada
-- [ ] T071 [US7] Atualizar `src/app/(app)/usuarios/page.tsx` e `lista.tsx`: o administrador vê sexo e telefone (e a ação) no cartão das pessoas **aprovadas** (`listarContatosAprovados`, em paralelo à lista); pendentes e recusadas sem esses dados
+- [X] T069 [P] [US7] Criar `src/components/AcaoWhatsApp.tsx` (link "Abrir conversa no WhatsApp", `nomeAcessivel` com o nome da pessoa, `target="_blank"`, `rel="noopener noreferrer"`)
+- [X] T070 [US7] Atualizar `src/components/ListaParticipantes.tsx` e `src/app/(app)/ministerios/[id]/page.tsx`: para quem decide, chamar `listarContatosMinisterio` **em paralelo** com `listarParticipantes` e mostrar o telefone formatado e a `AcaoWhatsApp` em cada cartão; quem não decide **não** faz a chamada nem vê nada
+- [X] T071 [US7] Atualizar `src/app/(app)/usuarios/page.tsx` e `lista.tsx`: o administrador vê sexo e telefone (e a ação) no cartão das pessoas **aprovadas** (`listarContatosAprovados`, em paralelo à lista); pendentes e recusadas sem esses dados
 - [ ] T072 [US7] Rodar T067, T068 e conferir verdes; repetir a medição da 009 (`scripts/auditoria`) nas telas `/ministerios/<id>` e `/usuarios` e registrar no PR (critério: sem piora acima da variação medida)
 
 ---

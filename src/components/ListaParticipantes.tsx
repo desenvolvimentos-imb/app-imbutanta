@@ -9,12 +9,16 @@ import type { EstadoForm } from "@/lib/auth/estado-form";
 import type { Participante } from "@/lib/ministerios/consultas";
 import { alterarPapelNoMinisterio, removerParticipante } from "@/app/(app)/ministerios/[id]/actions";
 import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
+import { AcaoWhatsApp } from "@/components/AcaoWhatsApp";
 
 const ROTULO_PAPEL = { lider: "Líder", participante: "Participante" } as const;
 
-type Props = { ministerioId: string; participantes: Participante[]; podeGerir: boolean };
+/** Telefone formatado e link do WhatsApp por pessoa: só chega a quem decide (o banco entrega apenas a eles). */
+export type ContatoDaLista = { telefone: string | null; whatsapp: string | null };
 
-export function ListaParticipantes({ ministerioId, participantes, podeGerir }: Props) {
+type Props = { ministerioId: string; participantes: Participante[]; podeGerir: boolean; contatos?: Record<string, ContatoDaLista> };
+
+export function ListaParticipantes({ ministerioId, participantes, podeGerir, contatos = {} }: Props) {
   const [estado, acaoPapel] = useActionState<EstadoForm, FormData>(alterarPapelNoMinisterio, {});
 
   if (participantes.length === 0) {
@@ -37,6 +41,10 @@ export function ListaParticipantes({ ministerioId, participantes, podeGerir }: P
                   {ROTULO_PAPEL[p.papel]}
                 </span>
               </div>
+
+              {contatos[p.perfil_id]?.telefone && contatos[p.perfil_id]?.whatsapp && (
+                <AcaoWhatsApp nome={p.nome} telefone={contatos[p.perfil_id].telefone!} whatsapp={contatos[p.perfil_id].whatsapp!} />
+              )}
 
               {podeGerir && (
                 <div className="grid gap-3">
