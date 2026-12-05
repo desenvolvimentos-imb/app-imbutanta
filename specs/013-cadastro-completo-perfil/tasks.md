@@ -222,14 +222,14 @@ Projeto único Next.js na raiz do repositório: `src/`, `supabase/`, `tests/`, `
 
 ### Testes (devem falhar primeiro)
 
-- [ ] T058 [P] [US5] Escrever `supabase/tests/121_exclusao_dados_pessoais.test.sql`: `excluir_minha_conta` apaga a linha de `dados_pessoais` (cascata) e o perfil; o único administrador continua sem poder se excluir
-- [ ] T059 [P] [US5] Escrever `tests/e2e/minha-conta-dados.spec.ts`: ver nome, sexo, telefone preenchidos e e-mail e papel só leitura, com o aviso "O e-mail é o login da conta e não pode ser alterado aqui."; salvar mostra confirmação clara e os valores persistem ao recarregar; telefone inválido bloqueia **tudo** (nem o nome muda); apagar o telefone é recusado com a explicação da exclusão da conta; número internacional reabre com a opção marcada
+- [X] T058 [P] [US5] Escrever `supabase/tests/121_exclusao_dados_pessoais.test.sql`: `excluir_minha_conta` apaga a linha de `dados_pessoais` (cascata) e o perfil; o único administrador continua sem poder se excluir
+- [X] T059 [P] [US5] Escrever `tests/e2e/minha-conta-dados.spec.ts`: ver nome, sexo, telefone preenchidos e e-mail e papel só leitura, com o aviso "O e-mail é o login da conta e não pode ser alterado aqui."; salvar mostra confirmação clara e os valores persistem ao recarregar; telefone inválido bloqueia **tudo** (nem o nome muda); apagar o telefone é recusado com a explicação da exclusão da conta; número internacional reabre com a opção marcada
 
 ### Implementação
 
-- [ ] T060 [US5] Reescrever `src/app/(app)/conta/page.tsx` e criar `src/app/(app)/conta/actions.ts`: carregar `verMeusDados()`, mostrar `FormularioDadosPessoais` (nome, sexo e telefone editáveis) e o e-mail e o papel apenas para leitura com o aviso do e-mail; `salvar_meus_dados` pela ação, mensagem de sucesso por `role="status"`, layout de formulário em computador (padrão da 012)
-- [ ] T061 [US5] Atualizar `src/components/ExcluirConta.tsx` (texto avisa que sexo e telefone também são apagados) e conferir que `src/app/actions/excluir-conta.ts` não muda
-- [ ] T062 [US5] Atualizar `tests/e2e/excluir-conta.spec.ts` para conferir a mensagem nova e rodar T058 e T059 verdes
+- [X] T060 [US5] Reescrever `src/app/(app)/conta/page.tsx` e criar `src/app/(app)/conta/actions.ts`: carregar `verMeusDados()`, mostrar `FormularioDadosPessoais` (nome, sexo e telefone editáveis) e o e-mail e o papel apenas para leitura com o aviso do e-mail; `salvar_meus_dados` pela ação, mensagem de sucesso por `role="status"`, layout de formulário em computador (padrão da 012)
+- [X] T061 [US5] Atualizar `src/components/ExcluirConta.tsx` (texto avisa que sexo e telefone também são apagados) e conferir que `src/app/actions/excluir-conta.ts` não muda
+- [X] T062 [US5] Atualizar `tests/e2e/excluir-conta.spec.ts` para conferir a mensagem nova e rodar T058 e T059 verdes
 
 ---
 
