@@ -26,6 +26,14 @@ test("membro: início, abas, estudos e menu da pessoa aberto", async ({ page }) 
   await verificar(page, "menu da pessoa aberto (computador)");
 });
 
+test("complete seu cadastro e cadastro público (computador)", async ({ page }) => {
+  await page.goto("/cadastrar");
+  await verificar(page, "/cadastrar (computador)");
+  await entrarCom(page, "incompleto1@teste.local");
+  await expect(page).toHaveURL(/\/completar-cadastro/);
+  await verificar(page, "/completar-cadastro (computador)");
+});
+
 test("administrador e líder: centrais, aprovações, usuários e telas de gestão", async ({ page }) => {
   await entrarCom(page, "admin@teste.local");
   for (const rota of ["/inicio", "/usuarios", "/aprovacoes", `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/louvor`, `/ministerios/${LOUVOR}/louvor/regras`, `/informativos/gerenciar/novo`, "/estudos/gerenciar/novo"]) {

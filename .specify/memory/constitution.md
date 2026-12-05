@@ -27,11 +27,13 @@ Sync Impact Report
   funcionalidades 001 a 011 já estão entregues e não mudam por esta emenda, mas as telas delas
   entram no trabalho de adequação ao computador
 - Follow-up TODOs: funcionalidade de layout para computador (adequar as telas existentes);
-  funcionalidade de cadastro completo e perfil (sexo e telefone, consentimento do WhatsApp,
-  atualização da página de privacidade, que hoje diz que nome e e-mail são os únicos dados);
+  funcionalidade de cadastro completo e perfil (sexo e telefone, atualização da página de
+  privacidade) — ENTREGUE na funcionalidade 013, que também registra a confirmação de 18 anos
+  ou autorização de responsável; pendentes: consentimento específico do WhatsApp (só quando
+  houver mensagens automáticas; hoje o app apenas abre a conversa no aparelho de quem toca);
   revisão jurídica da base legal para dados sensíveis (participação em ministérios pode indicar
-  filiação religiosa); decidir como o cadastro trata menores de 18 anos; integração com WhatsApp
-  só após pesquisa de custo (princípio VI).
+  filiação religiosa); decidir como o cadastro trata menores de 18 anos além da confirmação;
+  integração com WhatsApp só após pesquisa de custo (princípio VI).
 -->
 # IM Butantã Constitution
 

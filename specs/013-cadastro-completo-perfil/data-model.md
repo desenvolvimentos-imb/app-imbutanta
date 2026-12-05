@@ -71,7 +71,7 @@ Quem lê: a sessão do app (`obterSessao`, `destinoPosLogin`) e a fila de aprova
 
 | Caso | Regra | Motivo devolvido |
 |---|---|---|
-| Qualquer | `+` e 8 a 15 dígitos, só números | `formato` |
+| Qualquer | `+` e 7 a 15 dígitos, só números | `formato` |
 | Brasil (`+55`) | DDD existente (lista dos DDDs do Brasil); nacional de 11 dígitos; o 3º dígito é `9`; não são todos iguais | `ddd`, `tamanho`, `fixo`, `repetido` |
 | Outros países | `ddi` existe; tamanho possível; se distingue, casa o padrão de celular | `pais`, `codigo_local`, `numero`, `fixo` |
 

@@ -43,7 +43,7 @@ Cada decisão segue **Decisão / Motivo / Alternativas descartadas**. Nenhuma d�
 - **Decisão**:
   - **App (servidor)**: `libphonenumber-js` com metadados completos. Classifica o problema em *país*, *código local*, *número* ou *fixo*, e devolve mensagem
     em português com exemplo (RF-011, RF-014). Normaliza para E.164.
-  - **Banco**: função `validar_telefone(p_e164 text) → text` (nulo se válido; senão um código de motivo). Regras: formato `+` e 8 a 15 dígitos; se começa
+  - **Banco**: função `validar_telefone(p_e164 text) → text` (nulo se válido; senão um código de motivo). Regras: formato `+` e 7 a 15 dígitos; se começa
     por `+55`, regra brasileira completa (DDD existente, nove dígitos começando por 9, sem todos os dígitos iguais); senão, o código do país precisa existir em
     `paises_telefone`, o tamanho nacional precisa estar entre os possíveis e, quando o país distingue celular de fixo, o número precisa casar o padrão de celular.
   - `salvar_meus_dados` e o gatilho do cadastro chamam `validar_telefone`; um número recusado levanta `telefone_invalido` (nunca é gravado).
