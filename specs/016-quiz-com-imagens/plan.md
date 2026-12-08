@@ -44,8 +44,7 @@ Pontos centrais (detalhes em [research.md](research.md)):
 **Dependências principais**: as da 001 a 015. **Nenhuma dependência nova**: redução da imagem no navegador pelo que já existe
 (`src/lib/informativos/imagem.ts`), ampliação com `<dialog>` nativo, carregamento com `<img>` e `new Image()`.
 
-**Armazenamento**: Supabase Postgres: 2 tabelas novas (`imagens_quiz`, `imagens_pendentes_quiz`), 3 funções novas
-(`guardar_imagem_pendente_quiz`, `ler_imagem_quiz`, ajuste interno de limpeza) e **3 funções existentes redefinidas por migração nova**
+**Armazenamento**: Supabase Postgres: 2 tabelas novas (`imagens_quiz`, `imagens_pendentes_quiz`), (`guardar_imagem_pendente_quiz`, `ler_imagem_quiz`, ajuste interno de limpeza) e **3 funções existentes redefinidas por migração nova**
 (`salvar_quiz`, `ler_quiz_para_edicao`, `validar_quiz_para_publicar`) (ver [data-model.md](data-model.md)). Nada em Storage, nada em disco.
 
 **Testes**: Vitest (editor puro, validação, limites, salvar com imagens, erros), pgTAP via `supabase test db` (141 a 146: tabelas e acesso, salvar, publicar,
