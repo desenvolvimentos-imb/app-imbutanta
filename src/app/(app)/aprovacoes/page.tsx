@@ -24,6 +24,7 @@ export default async function PaginaAprovacoes() {
       .select("id, nome, criado_em")
       .eq("situacao", "pendente")
       .eq("email_verificado", true) // quem não confirmou o email ainda não entra na fila
+      .eq("cadastro_completo", true) // nem quem ainda não informou sexo, telefone e a confirmação de idade
       .order("criado_em", { ascending: true });
     cadastros = (data ?? []) as Pendente[];
   }

@@ -3,6 +3,7 @@
 // Também serve aos testes de integração (`tests/integration`), por isso não importa o Playwright.
 import { clienteAdmin } from "./admin";
 import { emailNovo, SENHA } from "./email";
+import { DADOS_META } from "./dados-pessoais";
 
 export { SENHA };
 
@@ -54,7 +55,7 @@ export async function criarPessoa(
     email,
     password: SENHA,
     email_confirm: true,
-    user_metadata: { nome },
+    user_metadata: { ...DADOS_META, nome },
   });
   if (error) throw error;
   const { situacao = "aprovado", administrador = false } = opcoes;

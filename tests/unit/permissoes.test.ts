@@ -185,3 +185,33 @@ describe("rotas de estudos (010): só a gestão tem regra de rota; a barreira de
     expect(destinoPara("aprovado", "membro", "/estudos/gerenciarx", false)).toBeNull();
   });
 });
+
+// Funcionalidade 013: o cadastro completo (sexo e telefone) decide para onde vai a conta pendente e quando a tela "Complete seu cadastro" vale.
+describe("destinoPara com o cadastro incompleto (013)", () => {
+  const INCOMPLETO = false;
+  it("pendente incompleto só fica em /completar-cadastro (bloqueante)", () => {
+    expect(destinoPara("pendente", "membro", "/inicio", false, INCOMPLETO)).toBe("/completar-cadastro");
+    expect(destinoPara("pendente", "membro", "/aguardando-aprovacao", false, INCOMPLETO)).toBe("/completar-cadastro");
+    expect(destinoPara("pendente", "membro", "/completar-cadastro", false, INCOMPLETO)).toBeNull();
+  });
+  it("pendente com cadastro completo vai para a espera, e /completar-cadastro volta para ela", () => {
+    expect(destinoPara("pendente", "membro", "/aguardando-aprovacao", false, true)).toBeNull();
+    expect(destinoPara("pendente", "membro", "/completar-cadastro", false, true)).toBe("/aguardando-aprovacao");
+    expect(destinoPara("pendente", "membro", "/inicio", false, true)).toBe("/aguardando-aprovacao");
+  });
+  it("aprovado incompleto pode abrir /completar-cadastro e o resto do app (a tela é adiável)", () => {
+    expect(destinoPara("aprovado", "membro", "/completar-cadastro", false, INCOMPLETO)).toBeNull();
+    expect(destinoPara("aprovado", "membro", "/inicio", false, INCOMPLETO)).toBeNull();
+    expect(destinoPara("aprovado", "membro", "/estudos", false, INCOMPLETO)).toBeNull();
+  });
+  it("aprovado com cadastro completo não tem o que completar: vai para o início", () => {
+    expect(destinoPara("aprovado", "membro", "/completar-cadastro", false, true)).toBe("/inicio");
+  });
+  it("recusado e acesso removido continuam nas telas deles, completos ou não", () => {
+    expect(destinoPara("recusado", "membro", "/completar-cadastro", false, INCOMPLETO)).toBe("/cadastro-recusado");
+    expect(destinoPara("acesso_removido", "membro", "/completar-cadastro", false, true)).toBe("/acesso-removido");
+  });
+  it("sem o quinto parâmetro, o comportamento anterior continua (cadastro tratado como completo)", () => {
+    expect(destinoPara("pendente", "membro", "/inicio", false)).toBe("/aguardando-aprovacao");
+  });
+});

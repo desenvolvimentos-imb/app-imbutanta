@@ -13,7 +13,7 @@ async function abrirNovoGrupo(page: Page) {
 
 const ID_MARTA = "11111111-1111-1111-1111-111111111103"; // membro@teste.local (seed)
 
-test("líder cadastra sexo, grupo, dependência e exceção de acúmulo, com os erros claros", async ({ page }) => {
+test("líder cadastra grupo, dependência e exceção de acúmulo, com os erros claros", async ({ page }) => {
   const c = await criarLouvorDeTeste(4);
   const [a, b, d, e] = c.pessoas;
   await darAptidoes(c.admin, a.id, [c.funcaoId("Ministro de Louvor"), c.funcaoId("Guitarra")]);
@@ -26,17 +26,16 @@ test("líder cadastra sexo, grupo, dependência e exceção de acúmulo, com os 
   await page.getByRole("link", { name: /Cadastros de apoio/ }).click();
   await expect(page.getByText("Visível apenas a líderes e administradores.")).toBeVisible();
 
-  // ===== Sexo =====
-  await page.locator(`#sexo-${a.id}`).selectOption("feminino");
-  await page.locator(`#sexo-${b.id}`).selectOption("masculino");
-  await page.getByRole("button", { name: "Salvar sexos" }).click();
-  await expect(page.getByText("Salvas: 2 alterações.")).toBeVisible();
-  await expect(page.locator(`#sexo-${a.id}`)).toHaveValue("feminino");
-  // Voltar para "não informado" remove o dado (pedido do titular)
-  await page.locator(`#sexo-${b.id}`).selectOption("");
-  await page.getByRole("button", { name: "Salvar sexos" }).click();
-  await expect(page.getByText("Salvo: 1 alteração.")).toBeVisible();
-  await expect(page.locator(`#sexo-${b.id}`)).toHaveValue("");
+  // ===== Sexo: só leitura, informado pela PRÓPRIA pessoa (013) =====
+  await expect(page.getByRole("button", { name: "Salvar sexos" })).toHaveCount(0);
+  await expect(page.locator("select[name^='sexo-']")).toHaveCount(0);
+  const secaoSexo = page.getByRole("region", { name: "Sexo dos participantes" });
+  const itemA = secaoSexo.getByRole("listitem").filter({ hasText: a.nome });
+  await expect(itemA.getByText("ainda não informado pela pessoa")).toBeVisible();
+  await c.admin.from("dados_pessoais").upsert({ perfil_id: a.id, sexo: "feminino" });
+  await page.reload();
+  await expect(secaoSexo.getByRole("listitem").filter({ hasText: a.nome }).getByText("Feminino")).toBeVisible();
+  await expect(page.getByText(/informado pela própria pessoa/)).toBeVisible();
 
   // ===== Grupo familiar =====
   await abrirNovoGrupo(page);
@@ -86,7 +85,7 @@ test("líder cadastra sexo, grupo, dependência e exceção de acúmulo, com os 
 
 test("participante comum não vê sexo nem as telas de apoio do Louvor", async ({ page }) => {
   const c = await criarLouvorDeTeste(2);
-  await c.admin.from("sexos_participantes").insert({ ministerio_id: c.ministerioId, perfil_id: c.pessoas[0].id, sexo: "feminino" });
+  await c.admin.from("dados_pessoais").upsert({ perfil_id: c.pessoas[0].id, sexo: "feminino" });
   await c.admin.from("participacoes_ministerio").insert({ ministerio_id: c.ministerioId, perfil_id: ID_MARTA, papel: "participante" });
 
   await entrarCom(page, "membro@teste.local");

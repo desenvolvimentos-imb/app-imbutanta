@@ -4,6 +4,7 @@ import { BotaoEnviar } from "@/components/Botao";
 import { MensagemErro } from "@/components/MensagemErro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import type { Papel, Situacao } from "@/lib/auth/permissoes";
+import { AcaoWhatsApp } from "@/components/AcaoWhatsApp";
 import { alterarPapel, alterarSituacao } from "./actions";
 
 export type Usuario = { id: string; nome: string; email: string; situacao: Situacao; papel: Papel };
@@ -19,7 +20,11 @@ const GRUPOS: { situacao: Exclude<Situacao, "pendente">; titulo: string; vazio: 
   { situacao: "acesso_removido", titulo: "Acesso removido", vazio: "Ninguém com acesso removido." },
 ];
 
-export function ListaDeUsuarios({ usuarios }: { usuarios: Usuario[] }) {
+export type ContatoDoUsuario = { sexo: "masculino" | "feminino" | null; telefone: string | null; whatsapp: string | null };
+
+const ROTULO_SEXO = { masculino: "Masculino", feminino: "Feminino" } as const;
+
+export function ListaDeUsuarios({ usuarios, contatos = {} }: { usuarios: Usuario[]; contatos?: Record<string, ContatoDoUsuario> }) {
   const [estadoPapel, acaoPapel] = useActionState<EstadoForm, FormData>(alterarPapel, {});
   const [estadoSituacao, acaoSituacao] = useActionState<EstadoForm, FormData>(alterarSituacao, {});
   const erro = estadoPapel.erro ?? estadoSituacao.erro;
@@ -56,6 +61,17 @@ export function ListaDeUsuarios({ usuarios }: { usuarios: Usuario[] }) {
 
                   {u.situacao === "aprovado" && (
                     <>
+                      <p className="text-base">
+                        <span className="text-sm text-slate-700">Sexo: </span>
+                        {contatos[u.id]?.sexo ? ROTULO_SEXO[contatos[u.id].sexo!] : "ainda não informado"}
+                      </p>
+                      {contatos[u.id]?.telefone && contatos[u.id]?.whatsapp ? (
+                        <AcaoWhatsApp nome={u.nome} telefone={contatos[u.id].telefone!} whatsapp={contatos[u.id].whatsapp!} />
+                      ) : (
+                        <p className="text-base">
+                          <span className="text-sm text-slate-700">Telefone: </span>ainda não informado
+                        </p>
+                      )}
                       <form action={acaoPapel} className="flex flex-col gap-2">
                         <input type="hidden" name="id" value={u.id} />
                         <label htmlFor={`papel-${u.id}`} className="font-medium">

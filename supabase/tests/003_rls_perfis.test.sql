@@ -24,14 +24,15 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000
 set local role authenticated;
 
 select is((select count(*) from public.perfis), 1::bigint, 'membro enxerga apenas o próprio perfil');
-select lives_ok($$ update public.perfis set nome = 'Mem Novo' where id = '00000000-0000-0000-0000-0000000000c3' $$,
-                'membro pode alterar o próprio nome');
+-- 013: o nome só muda por salvar_meus_dados (transação única com sexo e telefone); o update direto foi revogado.
+select throws_ok($$ update public.perfis set nome = 'Mem Novo' where id = '00000000-0000-0000-0000-0000000000c3' $$,
+                 '42501', null, 'membro NÃO altera o próprio nome direto na tabela (usa salvar_meus_dados)');
 select throws_ok($$ update public.perfis set papel = 'administrador' where id = '00000000-0000-0000-0000-0000000000c3' $$,
                  '42501', null, 'membro NÃO consegue se promover');
 select throws_ok($$ update public.perfis set situacao = 'aprovado' where id = '00000000-0000-0000-0000-0000000000c3' $$,
                  '42501', null, 'membro NÃO consegue alterar a própria situação');
-select lives_ok($$ update public.perfis set nome = 'Invasor' where id = '00000000-0000-0000-0000-0000000000c4' $$,
-                'tentar alterar o perfil de outra pessoa não dá erro, mas não afeta nada');
+select throws_ok($$ update public.perfis set nome = 'Invasor' where id = '00000000-0000-0000-0000-0000000000c4' $$,
+                 '42501', null, 'tentar alterar o nome de outra pessoa direto na tabela também é barrado');
 select throws_ok($$ delete from public.perfis where id = '00000000-0000-0000-0000-0000000000c3' $$,
                  '42501', null, 'ninguém apaga perfil direto pela API');
 select throws_ok($$ insert into public.perfis (id, nome, email) values (gen_random_uuid(), 'X Y', 'x@y.com') $$,

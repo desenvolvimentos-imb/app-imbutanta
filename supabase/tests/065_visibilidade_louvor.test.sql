@@ -3,7 +3,7 @@
 -- comum, líder de OUTRO ministério e visitante autenticado sem ministério. O administrador acessa tudo.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(45);
+select plan(42);
 
 create or replace function public.agora_sp() returns timestamptz language sql stable as
   $$ select '2026-11-10 12:00:00+00'::timestamptz $$;
@@ -33,8 +33,8 @@ insert into public.aptidoes (funcao_id, perfil_id, tipo) values
   ('00000000-0000-0000-0000-00000065f001', '00000000-0000-0000-0000-000000006502', 'principal'),
   ('00000000-0000-0000-0000-00000065f002', '00000000-0000-0000-0000-000000006502', 'principal');
 -- Dados de apoio que NÃO podem vazar
-insert into public.sexos_participantes (ministerio_id, perfil_id, sexo) values
-  ('00000000-0000-0000-0000-00000065000a', '00000000-0000-0000-0000-000000006502', 'feminino');
+insert into public.dados_pessoais (perfil_id, sexo) values
+  ('00000000-0000-0000-0000-000000006502', 'feminino');
 insert into public.grupos_familiares (id, ministerio_id, nome) values
   ('00000000-0000-0000-0000-00000065a001', '00000000-0000-0000-0000-00000065000a', 'Família Exemplo');
 insert into public.integrantes_grupo (grupo_id, ministerio_id, perfil_id) values
@@ -61,7 +61,6 @@ insert into public.limitacoes_geracao (ministerio_id, data, vaga, motivo) values
 create temp table escritas (nome text, chamada text);
 grant select on escritas to authenticated;
 insert into escritas values
-  ('definir_sexo', $$select public.definir_sexo('00000000-0000-0000-0000-00000065000a', '00000000-0000-0000-0000-000000006503', 'masculino')$$),
   ('salvar_grupo_familiar', $$select public.salvar_grupo_familiar('00000000-0000-0000-0000-00000065000a', null, 'Novo', array['00000000-0000-0000-0000-000000006503', '00000000-0000-0000-0000-000000006504']::uuid[])$$),
   ('remover_grupo_familiar', $$select public.remover_grupo_familiar('00000000-0000-0000-0000-00000065a001')$$),
   ('salvar_dependencia', $$select public.salvar_dependencia('00000000-0000-0000-0000-00000065000a', '00000000-0000-0000-0000-000000006503', '00000000-0000-0000-0000-000000006502')$$),
@@ -84,7 +83,7 @@ insert into leituras values
 create temp table resultados (quem text, nome text, valor text);
 grant all on resultados to authenticated;
 
--- Para cada chamador sem acesso: as 10 escritas dão sem_permissao e as 6 leituras dão null/false
+-- Para cada chamador sem acesso: as 9 escritas dão sem_permissao e as 6 leituras dão null/false
 -- (3 chamadores x 16 = 48 verificações)
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000006504", "role": "authenticated"}', true);
 set local role authenticated;
@@ -142,7 +141,7 @@ select isnt(public.listar_dados_apoio('00000000-0000-0000-0000-00000065000a'), n
 select isnt(public.ler_dados_louvor('00000000-0000-0000-0000-00000065000a', '2026-11-01'), null, 'administrador lê o retrato do mês');
 select is(jsonb_array_length(public.ler_ultima_geracao('00000000-0000-0000-0000-00000065000a') -> 'limitacoes'), 1, 'administrador lê a última geração');
 select is(public.ministerio_tem_geracao('00000000-0000-0000-0000-00000065000a'), true, 'administrador vê o atalho do Louvor');
-select lives_ok($$select public.definir_sexo('00000000-0000-0000-0000-00000065000a', '00000000-0000-0000-0000-000000006503', 'masculino')$$, 'administrador grava dados de apoio');
+select throws_ok($$select public.definir_sexo('00000000-0000-0000-0000-00000065000a', '00000000-0000-0000-0000-000000006503', 'masculino')$$, '42883', null, 'ninguém define o sexo de outra pessoa: a função não existe mais (013)');
 reset role;
 
 -- O líder do Louvor também (confirma que a barreira é só para quem não é gestor)

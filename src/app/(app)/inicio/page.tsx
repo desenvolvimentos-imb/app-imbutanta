@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { cadastroAdiado, COOKIE_ADIAR_CADASTRO } from "@/lib/auth/adiar-cadastro";
+import { COMPLETAR_CADASTRO } from "@/lib/auth/permissoes";
 import { LIMITE_INFORMATIVOS_INICIO, SecaoInformativosInicio } from "@/components/SecaoInformativosInicio";
 import { PainelDeAtencao } from "@/components/PainelDeAtencao";
 import { exigirAcesso } from "@/lib/auth/sessao";
@@ -12,6 +16,9 @@ export const metadata: Metadata = { title: "Início" };
 // MESMAS que o casco pede (`obterPendencias` usa `cache`: uma só ida ao banco por requisição) e partem junto com a lista.
 export default async function PaginaInicio() {
   const perfil = await exigirAcesso("/inicio");
+  // Conta aprovada sem sexo ou telefone: a tela "Complete seu cadastro" aparece aqui, a menos que a pessoa tenha tocado "Agora não" nesta
+  // sessão. Nenhuma outra tela exige isso (RF-020): ler escalas, informativos e estudos nunca é bloqueado.
+  if (!perfil.cadastro_completo && !cadastroAdiado((await cookies()).get(COOKIE_ADIAR_CADASTRO)?.value)) redirect(COMPLETAR_CADASTRO);
   const [pendencias, informativos] = await Promise.all([
     obterPendencias(perfil.papel, perfil.lidera),
     listarInformativos({ limite: LIMITE_INFORMATIVOS_INICIO }),

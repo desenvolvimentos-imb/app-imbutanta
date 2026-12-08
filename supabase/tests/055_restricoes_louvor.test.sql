@@ -108,8 +108,8 @@ select lives_ok(
 
 -- Sexo ------------------------------------------------------------------------------------------
 select throws_ok(
-  $$insert into public.sexos_participantes (ministerio_id, perfil_id, sexo) values
-    ('00000000-0000-0000-0000-00000055000a', '00000000-0000-0000-0000-000000005501', 'outro')$$,
+  $$insert into public.dados_pessoais (perfil_id, sexo) values
+    ('00000000-0000-0000-0000-000000005501', 'outro')$$,
   '22P02', null, 'sexo só aceita masculino ou feminino');
 
 -- Geração e limitações: apagar a geração apaga as limitações (cascata) ---------------------------
@@ -122,12 +122,12 @@ select is((select count(*)::int from public.limitacoes_geracao where ministerio_
           0, 'apagar a geração apaga as limitações por cascata');
 
 -- Exclusão de conta (LGPD): apaga sexo, vínculos, restrições e exceções da pessoa; mantém o resto --
-insert into public.sexos_participantes (ministerio_id, perfil_id, sexo) values
-  ('00000000-0000-0000-0000-00000055000a', '00000000-0000-0000-0000-000000005501', 'feminino');
+insert into public.dados_pessoais (perfil_id, sexo) values
+  ('00000000-0000-0000-0000-000000005501', 'feminino');
 insert into public.dependencias_pessoas (ministerio_id, dependente_id, requerida_id) values
   ('00000000-0000-0000-0000-00000055000a', '00000000-0000-0000-0000-000000005502', '00000000-0000-0000-0000-000000005501');
 delete from public.perfis where id = '00000000-0000-0000-0000-000000005501';
-select is((select count(*)::int from public.sexos_participantes where perfil_id = '00000000-0000-0000-0000-000000005501'),
+select is((select count(*)::int from public.dados_pessoais where perfil_id = '00000000-0000-0000-0000-000000005501'),
           0, 'excluir a conta apaga o sexo');
 select is((select count(*)::int from public.integrantes_grupo where perfil_id = '00000000-0000-0000-0000-000000005501')
         + (select count(*)::int from public.dependencias_pessoas where requerida_id = '00000000-0000-0000-0000-000000005501')

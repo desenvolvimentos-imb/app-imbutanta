@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
+import { DADOS_META } from "./ajuda/dados-pessoais";
 
 async function criarMembro(nome: string) {
   const admin = clienteAdmin();
@@ -11,7 +12,7 @@ async function criarMembro(nome: string) {
     email,
     password: SENHA,
     email_confirm: true,
-    user_metadata: { nome },
+    user_metadata: { ...DADOS_META, nome },
   });
   if (error) throw error;
   await admin.from("perfis").update({ situacao: "aprovado", papel: "membro" }).eq("id", data.user.id);
@@ -49,7 +50,7 @@ test("sem confirmar, nada é apagado; confirmando, a conta some e o login falha"
     email,
     password: SENHA,
     email_confirm: true,
-    user_metadata: { nome: "Pessoa Nova" },
+    user_metadata: { ...DADOS_META, nome: "Pessoa Nova" },
   });
   expect(error).toBeNull();
   const { data: perfil } = await admin.from("perfis").select("situacao").eq("id", novo!.user!.id).single();
@@ -63,7 +64,7 @@ test("pendente também pode excluir a conta, pela tela de espera", async ({ page
     email,
     password: SENHA,
     email_confirm: true,
-    user_metadata: { nome: "Pendente Sai" },
+    user_metadata: { ...DADOS_META, nome: "Pendente Sai" },
   });
   if (error) throw error;
 

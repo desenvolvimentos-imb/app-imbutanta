@@ -10,9 +10,9 @@ test("dependência quebrada na conferência; limite de Vocal 3 vira exceção do
   const [a, b] = c.pessoas;
   await darAptidoes(c.admin, a.id, [c.funcaoId("Vocal 3"), c.funcaoId("Áudio")]);
   await darAptidoes(c.admin, b.id, [c.funcaoId("Bateria")]);
-  await c.admin.from("sexos_participantes").insert([
-    { ministerio_id: c.ministerioId, perfil_id: a.id, sexo: "feminino" },
-    { ministerio_id: c.ministerioId, perfil_id: b.id, sexo: "masculino" },
+  await c.admin.from("dados_pessoais").upsert([
+    { perfil_id: a.id, sexo: "feminino" },
+    { perfil_id: b.id, sexo: "masculino" },
   ]);
   const [d1, d2] = domingosDoProximoMes();
   const mes = d1.slice(0, 7);
