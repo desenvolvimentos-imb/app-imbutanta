@@ -215,3 +215,18 @@ describe("destinoPara com o cadastro incompleto (013)", () => {
     expect(destinoPara("pendente", "membro", "/inicio", false)).toBe("/aguardando-aprovacao");
   });
 });
+
+describe("destinoPara: Meus dados (feature 014)", () => {
+  it("qualquer situação de conta pode abrir /meus-dados e as filhas", () => {
+    for (const situacao of ["aprovado", "pendente", "recusado", "acesso_removido"] as const) {
+      expect(destinoPara(situacao, "membro", "/meus-dados", false)).toBeNull();
+      expect(destinoPara(situacao, "membro", "/meus-dados/confirmar", false)).toBeNull();
+    }
+  });
+  it("pendente com cadastro incompleto também pode (o direito de acesso não depende do cadastro)", () => {
+    expect(destinoPara("pendente", "membro", "/meus-dados", false, false)).toBeNull();
+  });
+  it("um endereço parecido não ganha a exceção", () => {
+    expect(destinoPara("recusado", "membro", "/meus-dados-de-outro", false)).toBe("/cadastro-recusado");
+  });
+});

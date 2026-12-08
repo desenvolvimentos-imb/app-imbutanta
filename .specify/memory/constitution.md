@@ -1,39 +1,21 @@
 <!--
 Sync Impact Report
-- Version change: 1.3.0 → 1.4.0 (MINOR: expansão material de dois princípios)
+- Version change: 1.4.0 → 1.5.0 (MINOR: expansão material do princípio V)
 - Modified principles:
-  - I. "Usabilidade Primeiro, Mobile-First" → "Usabilidade Primeiro: Mobile-First e Bom no
-    Computador" (o celular segue como uso principal, mas tablet e computador passam a ser
-    obrigação: layout reorganizado em telas largas, sem coluna de celular centralizada)
-  - V. "Privacidade e Dados Mínimos (LGPD)" → "Privacidade e Dados Necessários (LGPD)" (a lista
-    fixa "nome e login" vira "dados necessários para uma finalidade declarada"; dados de cadastro
-    previstos: nome, login, sexo e telefone; novas regras de visibilidade, dados sensíveis,
-    consentimento para mensagens e integrações, página de privacidade no mesmo PR, e acesso do
-    titular aos próprios dados)
+  - V. "Privacidade e Dados Necessários (LGPD)": o titular passa a poder **baixar uma cópia** dos próprios dados (não só ver e corrigir), e toda
+    funcionalidade que guardar dados de pessoas MUST classificá-los no registro de dados pessoais e, se entram na cópia, na tela "Meus dados", no mesmo PR
 - Added sections: nenhuma
-- Modified sections: Restrições Técnicas e de Dados (Plataforma e Desempenho); Fluxo de
-  Desenvolvimento (quality gates e verificação em celular e computador)
+- Modified sections: nenhuma
 - Removed sections: nenhuma
-- Motivo: (1) o uso em computador é ruim (conteúdo espremido numa coluna estreita no centro) e
-  parte do público, principalmente quem gerencia escalas, informativos e estudos, usa computador;
-  (2) as próximas funcionalidades exigem sexo (composição vocal do Louvor) e telefone de WhatsApp
-  (comunicação futura), e a regra anterior os impediria, embora o sexo já seja guardado hoje
-- Por que MINOR e não MAJOR: nenhum princípio foi removido; o celular continua prioritário e o
-  acesso por papéis, a exclusão a pedido e a proteção de segredos continuam; o princípio V passa a
-  exigir mais transparência (finalidade, consentimento, página de privacidade) do que exigia
-- Impacto em especificações, planos e tarefas: toda tela nova ou alterada MUST ser verificada em
-  celular e computador; toda funcionalidade que colete ou use dado pessoal MUST declarar
-  finalidade, visibilidade e base legal e atualizar a página de privacidade no mesmo PR; as
-  funcionalidades 001 a 011 já estão entregues e não mudam por esta emenda, mas as telas delas
-  entram no trabalho de adequação ao computador
-- Follow-up TODOs: funcionalidade de layout para computador (adequar as telas existentes);
-  funcionalidade de cadastro completo e perfil (sexo e telefone, atualização da página de
-  privacidade) — ENTREGUE na funcionalidade 013, que também registra a confirmação de 18 anos
-  ou autorização de responsável; pendentes: consentimento específico do WhatsApp (só quando
-  houver mensagens automáticas; hoje o app apenas abre a conversa no aparelho de quem toca);
-  revisão jurídica da base legal para dados sensíveis (participação em ministérios pode indicar
-  filiação religiosa); decidir como o cadastro trata menores de 18 anos além da confirmação;
-  integração com WhatsApp só após pesquisa de custo (princípio VI).
+- Motivo: a funcionalidade 014 (Baixar meus dados) entrega o direito de acesso e de portabilidade da LGPD; sem uma regra de governança, as próximas
+  funcionalidades poderiam guardar dados de pessoas fora da cópia sem ninguém decidir isso
+- Por que MINOR e não MAJOR: nenhum princípio foi removido nem redefinido de forma incompatível; o princípio V ganha uma obrigação a mais
+- Impacto em especificações, planos e tarefas: toda funcionalidade futura que guarde dados de pessoas MUST incluir, no plano e nas tarefas, a atualização
+  de `src/lib/meus-dados/registro.ts` (verificada por teste automático), de `meus_dados()` e da tela "Meus dados" quando entrarem na cópia, e da página
+  de privacidade; as funcionalidades 001 a 013 já estão entregues e foram classificadas no registro pela 014
+- Follow-up TODOs: os pendentes da versão 1.4.0 continuam (consentimento específico do WhatsApp quando houver mensagens automáticas; revisão jurídica da
+  base legal para dados sensíveis; decidir o tratamento de menores de 18 anos); revisão jurídica também da classificação do que não entra na cópia
+  (classificações operacionais do Louvor, funções e autoria de atos de gestão)
 -->
 # IM Butantã Constitution
 
@@ -119,7 +101,10 @@ avisados, acesso indevido, nota errada).
   pessoas MUST NOT ser versionados (repositório público).
 - Senhas MUST NOT ser armazenadas em texto puro nem implementadas manualmente; usar o
   serviço de autenticação da plataforma.
-- Titulares MUST poder ver e corrigir seus próprios dados no app, e pedir sua exclusão.
+- Titulares MUST poder ver e corrigir seus próprios dados no app, **baixar uma cópia deles** e pedir sua exclusão.
+- Toda funcionalidade que guardar dados ligados a uma pessoa MUST, no mesmo PR, classificar esses dados no registro de dados pessoais do repositório
+  (`src/lib/meus-dados/registro.ts`) e, quando entrarem na cópia, acrescentá-los à tela "Meus dados". Uma verificação automática MUST falhar se um local de
+  dados ligado a uma pessoa não estiver no registro.
 
 Racional: o app guarda dados de membros de uma comunidade; confiança é essencial, e coletar o
 que é necessário, com transparência, é o que a LGPD pede.
@@ -206,4 +191,4 @@ Racional: o projeto sobreviverá a quem o criou; a memória deve estar no reposi
 - Revisão periódica: a constitution MUST ser revisada a cada novo marco do projeto ou ao
   menos a cada seis meses.
 
-**Version**: 1.4.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-12-04
+**Version**: 1.5.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-12-08

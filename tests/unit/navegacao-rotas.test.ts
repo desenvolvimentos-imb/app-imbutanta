@@ -4,18 +4,20 @@ import { describe, expect, it } from "vitest";
 import { ABAS, DESTINOS, ROTAS } from "@/lib/navegacao/definicao";
 import { abasDe, areaDe, casarRota, nomeDaSecao, normalizar, paiDe, trilhaDe } from "@/lib/navegacao/rotas";
 
-const RAIZ_APP = path.resolve(__dirname, "../../src/app/(app)");
+// As telas logadas vivem em dois grupos: (app), só para conta aprovada, e (titular), para qualquer pessoa logada ("Meus dados", feature 014).
+const RAIZES = ["(app)", "(titular)"].map((g) => path.resolve(__dirname, "../../src/app", g));
 
 // Lista os endereços das páginas reais do grupo (app), trocando pastas `[x]` por padrões, para comparar com o mapa.
-function paginasDoDisco(dir = RAIZ_APP, prefixo = ""): string[] {
+function paginasDe(dir: string, prefixo = ""): string[] {
   const achadas: string[] = [];
   for (const nome of readdirSync(dir)) {
     const caminho = path.join(dir, nome);
-    if (statSync(caminho).isDirectory()) achadas.push(...paginasDoDisco(caminho, `${prefixo}/${nome}`));
+    if (statSync(caminho).isDirectory()) achadas.push(...paginasDe(caminho, `${prefixo}/${nome}`));
     else if (nome === "page.tsx") achadas.push(prefixo || "/");
   }
   return achadas;
 }
+const paginasDoDisco = () => RAIZES.flatMap((r) => paginasDe(r));
 
 describe("mapa de rotas", () => {
   it("toda página de src/app/(app) tem uma linha no mapa", () => {

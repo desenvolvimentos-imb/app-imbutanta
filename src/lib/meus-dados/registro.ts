@@ -1,0 +1,250 @@
+// REGISTRO DE DADOS PESSOAIS (feature 014, ADR 0023): a lista ÚNICA, no repositório, de onde o app guarda dados ligados a uma pessoa e de se cada
+// local entra na cópia de "Meus dados". Todas as tabelas do banco aparecem aqui, em um de dois lugares:
+//   * LOCAIS: a tabela guarda (ou pode guardar) dados de pessoas; TODAS as colunas são classificadas;
+//   * SEM_DADOS_PESSOAIS: a tabela não guarda dados de pessoas (com o motivo).
+// O teste `tests/integration/registro-dados-pessoais.test.ts` compara este arquivo com o catálogo do banco e FALHA se uma tabela ou coluna nova não
+// estiver classificada, de modo que nenhuma funcionalidade futura guarde dados pessoais sem decidir se eles entram na cópia.
+//
+// REGRA PARA QUEM CRIA UMA FUNCIONALIDADE (também no guia `docs/estrutura.md`, no `CONTRIBUTING.md` e na constituição): se ela guarda dados de pessoas,
+// no MESMO PR: (1) classifique a tabela e as colunas aqui; (2) se entram na cópia, acrescente-os em `meus_dados()` (nova migração), em `documento.ts`
+// e em `secoes.ts`; (3) atualize a página de privacidade. Contrato: specs/014-baixar-meus-dados/contracts/registro-dados-pessoais.md
+import type { IdSecao } from "./tipos";
+
+export type Coluna =
+  /** Sai na cópia (direta ou indiretamente). `nota` explica o que sai, quando não é o valor da coluna. */
+  | { entra: true; nota?: string }
+  /** Não sai na cópia; o motivo é obrigatório. */
+  | { entra: false; motivo: string }
+  /** Não é dado de pessoa (identificador, carimbo de controle, conteúdo do ministério). */
+  | { tecnica: true };
+
+export type LocalPessoal = {
+  /** Seção de "Meus dados" que recebe as colunas que entram (obrigatória se alguma entra). */
+  secao?: IdSecao;
+  /** Tabela de um serviço externo (auth.users): só as colunas listadas são conferidas, as demais são do serviço. */
+  parcial?: boolean;
+  colunas: Record<string, Coluna>;
+};
+
+const OPERACIONAL_LOUVOR = "classificação operacional do Louvor registrada por líderes para montar as escalas";
+const OPERACIONAL_MINISTERIO = "classificação operacional registrada pelo líder para montar as escalas do ministério";
+const AUTORIA = "autoria de ato de gestão (quem criou ou decidiu um registro de liderança); não é dado informado pela pessoa nem de uso dela";
+const CREDENCIAL = "credencial ou identificador interno de autenticação; não é entregue por segurança";
+const TEXTO_DE_GESTAO = "texto escrito pelo líder sobre o registro de gestão; pode citar outras pessoas";
+
+const E: Coluna = { entra: true };
+const TEC: Coluna = { tecnica: true };
+const nao = (motivo: string): Coluna => ({ entra: false, motivo });
+/** Várias colunas técnicas de uma vez. */
+const tec = (...nomes: string[]): Record<string, Coluna> => Object.fromEntries(nomes.map((n) => [n, TEC]));
+/** Várias colunas com o mesmo motivo de "não entra". */
+const naoEntram = (motivo: string, ...nomes: string[]): Record<string, Coluna> => Object.fromEntries(nomes.map((n) => [n, nao(motivo)]));
+
+export const LOCAIS: Record<string, LocalPessoal> = {
+  // ---- Conta ----
+  "auth.users": {
+    secao: "conta",
+    parcial: true,
+    colunas: {
+      email: E,
+      created_at: { entra: true, nota: "data de criação da conta" },
+      encrypted_password: nao(CREDENCIAL),
+      raw_user_meta_data: nao("metadados do cadastro (nome, sexo, telefone), já entregues pelas colunas de perfis e dados_pessoais"),
+      last_sign_in_at: nao("registro interno do serviço de autenticação; o app não o usa"),
+    },
+  },
+  perfis: {
+    secao: "conta",
+    colunas: {
+      ...tec("id", "email_verificado", "cadastro_completo"),
+      nome: E,
+      email: E,
+      situacao: E,
+      papel: E,
+      criado_em: E,
+      decidido_por: nao(AUTORIA),
+      decidido_em: nao(AUTORIA),
+    },
+  },
+  dados_pessoais: {
+    secao: "conta",
+    colunas: {
+      perfil_id: TEC,
+      sexo: E,
+      telefone_e164: E,
+      telefone_pais: E,
+      maioridade_confirmada_em: E,
+      ...tec("atualizado_em"),
+    },
+  },
+  downloads_meus_dados: {
+    secao: "conta",
+    colunas: { ...tec("id", "perfil_id", "formato"), baixado_em: { entra: true, nota: "só a data do último download" } },
+  },
+  administradores_iniciais: {
+    colunas: { email: nao("lista de e-mails que viram administrador ao confirmar a conta; configuração do sistema, não dado de uso da pessoa") },
+  },
+
+  // ---- Ministérios ----
+  participacoes_ministerio: {
+    secao: "ministerios",
+    colunas: { ...tec("ministerio_id", "perfil_id"), papel: E, desde: E, adicionado_por: nao(AUTORIA) },
+  },
+  pedidos_entrada_ministerio: {
+    secao: "ministerios",
+    colunas: {
+      ...tec("id", "ministerio_id", "perfil_id", "origem_cadastro"),
+      situacao: E,
+      criado_em: E,
+      decidido_em: E,
+      decidido_por: nao(AUTORIA),
+    },
+  },
+
+  // ---- Escalas ----
+  vagas_escala: {
+    secao: "escalas",
+    colunas: { ...tec("id", "escala_id", "funcao_id", "ordem"), rotulo: E, perfil_id: TEC },
+  },
+  respostas_escala: {
+    secao: "escalas",
+    colunas: { ...tec("escala_id", "perfil_id"), resposta: E, motivo: E, respondida_em: E },
+  },
+  pedidos_troca: {
+    secao: "escalas",
+    colunas: {
+      ...tec("id", "vaga_id", "escala_id", "respondido_em", "decidido_em"),
+      solicitante_id: { entra: true, nota: "só o lado da pessoa (pediu ou foi indicada); a identidade da outra pessoa nunca sai" },
+      indicada_id: { entra: true, nota: "só o lado da pessoa (pediu ou foi indicada); a identidade da outra pessoa nunca sai" },
+      situacao: E,
+      criado_em: E,
+      decidido_por: nao(AUTORIA),
+    },
+  },
+  escalas: {
+    colunas: {
+      ...tec("id", "ministerio_id", "evento", "data", "horario", "situacao", "criada_em", "atualizada_em", "cancelada_em"),
+      observacao: nao(TEXTO_DE_GESTAO),
+      criada_por: nao(AUTORIA),
+    },
+  },
+  funcoes_ministerio: { colunas: { ...tec("id", "ministerio_id", "nome", "ativa", "criada_em", "desativada_em") } },
+  aptidoes: {
+    colunas: { ...tec("funcao_id"), perfil_id: nao(OPERACIONAL_MINISTERIO), tipo: nao(OPERACIONAL_MINISTERIO) },
+  },
+
+  // ---- Disponibilidade ----
+  respostas_disponibilidade: {
+    secao: "disponibilidade",
+    colunas: {
+      ...tec("data_id", "perfil_id"),
+      resposta: E,
+      atualizada_em: E,
+      preenchida_por: { entra: true, nota: "só se foi um líder (sim ou não); quem preencheu nunca sai" },
+    },
+  },
+  observacoes_disponibilidade: {
+    secao: "disponibilidade",
+    colunas: { ...tec("consulta_id", "perfil_id"), texto: E, atualizada_em: E },
+  },
+  consultas_disponibilidade: {
+    colunas: {
+      ...tec("id", "ministerio_id", "titulo", "prazo", "fechada", "criada_em", "atualizada_em"),
+      mensagem: nao(TEXTO_DE_GESTAO),
+      criada_por: nao(AUTORIA),
+    },
+  },
+  datas_consulta: { colunas: { ...tec("id", "consulta_id", "ministerio_id", "data", "rotulo", "criada_em") } },
+
+  // ---- Louvor (classificações operacionais; não entram, spec: definições) ----
+  restricoes_mes: {
+    colunas: {
+      ...tec("id", "ministerio_id", "mes", "funcao_id", "criada_em"),
+      ...naoEntram(OPERACIONAL_LOUVOR, "perfil_id", "tipo", "datas", "limite_preferido", "limite_maximo"),
+      criada_por: nao(AUTORIA),
+    },
+  },
+  excecoes_acumulo: {
+    colunas: { ...tec("id", "ministerio_id"), ...naoEntram(OPERACIONAL_LOUVOR, "perfil_id", "funcao_a", "funcao_b") },
+  },
+  excecoes_do_lider: {
+    colunas: {
+      ...tec("id", "ministerio_id", "escala_id", "criada_em"),
+      ...naoEntram(OPERACIONAL_LOUVOR, "perfil_id", "regra"),
+      criada_por: nao(AUTORIA),
+    },
+  },
+  grupos_familiares: { colunas: { ...tec("id", "ministerio_id"), nome: nao(OPERACIONAL_LOUVOR) } },
+  integrantes_grupo: { colunas: { ...tec("grupo_id", "ministerio_id"), perfil_id: nao(OPERACIONAL_LOUVOR) } },
+  dependencias_pessoas: {
+    colunas: { ...tec("ministerio_id"), dependente_id: nao(OPERACIONAL_LOUVOR), requerida_id: nao(OPERACIONAL_LOUVOR) },
+  },
+  geracoes_escala: {
+    colunas: {
+      ...tec("ministerio_id", "consulta_id", "mes", "datas", "evento", "horario", "gerada_em", "versao_regras_id"),
+      ...naoEntram(OPERACIONAL_LOUVOR, "ministros", "resumo"),
+      gerada_por: nao(AUTORIA),
+    },
+  },
+  limitacoes_geracao: {
+    colunas: { ...tec("id", "ministerio_id", "data", "regra", "gravidade", "ordem"), ...naoEntram(OPERACIONAL_LOUVOR, "vaga", "motivo") },
+  },
+  versoes_regras: {
+    colunas: {
+      ...tec("id", "ministerio_id", "numero", "base_numero", "criada_em", "publicada_em", "revisao"),
+      nota: nao(TEXTO_DE_GESTAO),
+      criada_por: nao(AUTORIA),
+      publicada_por: nao(AUTORIA),
+    },
+  },
+
+  // ---- Conteúdos que a pessoa criou ----
+  informativos: {
+    secao: "conteudos",
+    colunas: {
+      ...tec("id", "ministerio_id", "texto", "situacao", "fixado", "publico", "validade", "publicado_em", "editado_em", "imagem_alt", "imagem_versao", "atualizado_em"),
+      titulo: { entra: true, nota: "só o título e a data de criação; o texto é conteúdo da igreja" },
+      criado_em: E,
+      criado_por: { entra: true, nota: "define quais informativos aparecem como criados pela pessoa" },
+    },
+  },
+  estudos: {
+    secao: "conteudos",
+    colunas: {
+      ...tec("id", "ministerio_id", "titulo_busca", "resumo", "situacao", "publicado_em", "editado_em", "capa_id", "capa_alt", "atualizado_em"),
+      titulo: { entra: true, nota: "só o título e a data de criação; o texto é conteúdo da igreja" },
+      criado_em: E,
+      criado_por: { entra: true, nota: "define quais estudos aparecem como criados pela pessoa" },
+    },
+  },
+  quizzes: {
+    secao: "conteudos",
+    colunas: {
+      ...tec("id", "estudo_id", "situacao", "versao", "atualizado_em"),
+      criado_em: E,
+      criado_por: { entra: true, nota: "define quais quizzes aparecem como criados pela pessoa" },
+    },
+  },
+  imagens_pendentes_estudo: {
+    colunas: { ...tec("id", "papel", "largura", "altura", "leitura", "miniatura", "criado_em"), criado_por: nao("envio temporário de imagem, apagado automaticamente") },
+  },
+
+  // ---- Quiz ----
+  tentativas_quiz: {
+    secao: "quiz",
+    colunas: { ...tec("id", "quiz_id", "pessoa_id", "versao"), acertos: E, total: E, criado_em: E },
+  },
+};
+
+/** Tabelas que NÃO guardam dados de pessoas, cada uma com o motivo. */
+export const SEM_DADOS_PESSOAIS: Record<string, string> = {
+  ministerios: "cadastro dos ministérios (nome e descrição); não identifica pessoas",
+  alternativas_quiz: "alternativas das perguntas dos quizzes; conteúdo da igreja",
+  perguntas_quiz: "perguntas dos quizzes; conteúdo da igreja",
+  gabaritos_quiz: "respostas corretas dos quizzes; conteúdo da igreja (fechada para todos)",
+  blocos_estudo: "blocos de texto e vídeo dos estudos; conteúdo da igreja",
+  imagens_estudo: "imagens dos estudos; conteúdo da igreja",
+  imagens_informativo: "imagens dos informativos; conteúdo da igreja",
+  paises_telefone: "tabela de apoio com códigos e formatos de telefone por país",
+  regras_ministerio: "regras de montagem das escalas (códigos e parâmetros); não identificam pessoas",
+};

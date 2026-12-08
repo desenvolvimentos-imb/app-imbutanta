@@ -166,4 +166,7 @@ export const ROTAS: readonly RotaDoMapa[] = [
   { padrao: "/aprovacoes", rotulo: "Pedidos e aprovações", area: null, pai: "/inicio" },
   { padrao: "/usuarios", rotulo: "Usuários", area: null, pai: "/inicio" },
   { padrao: "/conta", rotulo: "Conta", area: null, pai: "/inicio" },
+  // Feature 014: "Meus dados" vive no grupo `(titular)` (aceita qualquer situação de conta); o casco do app só aparece para conta aprovada.
+  { padrao: "/meus-dados", rotulo: "Meus dados", area: null, pai: "/conta" },
+  { padrao: "/meus-dados/confirmar", rotulo: "Confirmar identidade", area: null, pai: "/meus-dados" },
 ];

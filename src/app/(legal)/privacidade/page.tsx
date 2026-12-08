@@ -9,7 +9,7 @@ export default function PaginaPrivacidade() {
   return (
     <article className="flex flex-col gap-4 text-base [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1">
       <h1 className="text-3xl font-bold">Política de Privacidade</h1>
-      <p className="text-sm text-slate-700">Última atualização: 5 de dezembro de 2026.</p>
+      <p className="text-sm text-slate-700">Última atualização: 8 de dezembro de 2026.</p>
 
       <p>
         Este app é da <strong>Igreja Metodista no Butantã</strong>, responsável pelos dados tratados
@@ -59,6 +59,24 @@ export default function PaginaPrivacidade() {
           propaganda nem ferramentas que acompanham o seu comportamento.
         </li>
       </ul>
+
+      <h2>Seus dados, em sua mão</h2>
+      <p>
+        Em <em>Conta → Meus dados</em> você vê tudo o que o app guarda sobre você, seção por seção, e pode{" "}
+        <strong>baixar uma cópia</strong>: um arquivo para ler e imprimir e outro, estruturado, para levar a outro
+        serviço. A cópia é gerada na hora, <strong>não fica guardada</strong> no app e só você a obtém: nem
+        administradores nem líderes conseguem baixar a cópia de outra pessoa. Por segurança, o app pede que você
+        confirme que é você se a sua entrada não for recente. Guardamos apenas a <strong>data e a hora</strong> em que
+        você baixou a cópia, para você ver quando fez isso, e nunca o conteúdo.
+      </p>
+
+      <h2>Classificações dos líderes</h2>
+      <p>
+        Os líderes dos ministérios, como o Louvor, registram <strong>classificações operacionais</strong> usadas para
+        montar as escalas: funções, restrições do mês, exceções, grupos familiares e dependências. Elas não aparecem
+        em <em>Meus dados</em>, porque são registros de organização feitos pelos líderes, mas você pode{" "}
+        <strong>pedir informações sobre elas</strong> ao líder do ministério ou à igreja (<Contato />).
+      </p>
 
       <h2>Página pública de informativos</h2>
       <p>
@@ -129,7 +147,9 @@ export default function PaginaPrivacidade() {
       <h2>Os seus direitos</h2>
       <p>Você pode, a qualquer momento:</p>
       <ul>
-        <li>saber quais dados temos sobre você e pedir uma cópia;</li>
+        <li>
+          <strong>ver os dados que temos sobre você e baixar uma cópia</strong> sozinho, em <em>Conta → Meus dados</em>;
+        </li>
         <li>
           <strong>corrigir</strong> o nome, o sexo e o telefone sozinho, em <em>Conta</em> (o email é o login e
           não muda ali; para trocá-lo, <Contato />);
