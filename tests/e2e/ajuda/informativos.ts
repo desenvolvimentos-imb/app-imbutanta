@@ -258,6 +258,18 @@ export const COM_IMAGEM: CodigoDeInformativo[] = ["G1", "G2", "X1", "X2", "X3", 
  * pública). Títulos "<prefixo> 001", "<prefixo> 002"...; o 001 é o mais recente (publicado há 1 hora), o último o
  * mais antigo. Metade (os de número ímpar) com imagem. Devolve os ids na ordem de criação.
  */
+/** Insere informativos publicados em lotes de 20: cada publicação gera avisos para todas as contas (feature 015), e um único comando com 200 estoura o limite de tempo do banco. */
+export async function inserirInformativosEmLotes(linhas: Record<string, unknown>[]): Promise<{ id: string; titulo?: string; imagem_alt: string | null }[]> {
+  const admin = clienteAdmin();
+  const todos: { id: string; titulo?: string; imagem_alt: string | null }[] = [];
+  for (let i = 0; i < linhas.length; i += 20) {
+    const { data, error } = await admin.from("informativos").insert(linhas.slice(i, i + 20)).select("id, titulo, imagem_alt");
+    if (error) throw error;
+    todos.push(...((data ?? []) as typeof todos));
+  }
+  return todos;
+}
+
 export async function criarInformativosPublicosEmLote(n: number, prefixo: string, opcoes: { texto?: string } = {}): Promise<string[]> {
   const admin = clienteAdmin();
   const linhas = Array.from({ length: n }, (_, i) => ({
@@ -269,8 +281,7 @@ export async function criarInformativosPublicosEmLote(n: number, prefixo: string
     imagem_alt: i % 2 === 0 ? `Descrição fictícia ${i + 1}` : null,
     imagem_versao: i % 2 === 0 ? new Date().toISOString() : null,
   }));
-  const { data, error } = await admin.from("informativos").insert(linhas).select("id, titulo, imagem_alt");
-  if (error) throw error;
+  const data = await inserirInformativosEmLotes(linhas);
   const jpeg = JPEG_PARA_BYTEA;
   const comImagem = (data ?? []).filter((l) => l.imagem_alt).map((l) => ({ informativo_id: l.id, leitura: jpeg, miniatura: jpeg }));
   if (comImagem.length > 0) {
