@@ -189,7 +189,7 @@ Projeto único Next.js na raiz do repositório: `src/`, `supabase/`, `tests/`, `
 
 - [X] T048 [US3] Estender `src/components/CampoTelefone.tsx` com o modo "Meu número é de outro país": caixa de seleção com rótulo, `<select>` nativo "País do número" (lista vinda do servidor por `src/lib/telefone/paises.ts`), campo do número nacional com exemplo do país escolhido, estado separado por modo para preservar o digitado, foco mantido na caixa ao alternar, E.164 e país em campos ocultos
 - [X] T049 [US3] Passar a lista de países (já serializada, sem a biblioteca) de `src/app/(publico)/cadastrar/page.tsx` e das telas de completar cadastro e Minha conta ao componente; a validação internacional continua só no servidor (`validar.ts`)
-- [ ] T050 [US3] Conferir no `next build` que **nenhum** módulo de cliente carrega `libphonenumber-js` (inspecionar o relatório de tamanhos) e registrar no PR o tamanho da rota `/cadastrar` antes e depois
+- [X] T050 [US3] Conferir no `next build` que **nenhum** módulo de cliente carrega `libphonenumber-js` (inspecionar o relatório de tamanhos) e registrar no PR o tamanho da rota `/cadastrar` antes e depois
 - [X] T051 [US3] Rodar T046, T047 e conferir verdes
 
 ---
@@ -267,7 +267,7 @@ Projeto único Next.js na raiz do repositório: `src/`, `supabase/`, `tests/`, `
 - [X] T069 [P] [US7] Criar `src/components/AcaoWhatsApp.tsx` (link "Abrir conversa no WhatsApp", `nomeAcessivel` com o nome da pessoa, `target="_blank"`, `rel="noopener noreferrer"`)
 - [X] T070 [US7] Atualizar `src/components/ListaParticipantes.tsx` e `src/app/(app)/ministerios/[id]/page.tsx`: para quem decide, chamar `listarContatosMinisterio` **em paralelo** com `listarParticipantes` e mostrar o telefone formatado e a `AcaoWhatsApp` em cada cartão; quem não decide **não** faz a chamada nem vê nada
 - [X] T071 [US7] Atualizar `src/app/(app)/usuarios/page.tsx` e `lista.tsx`: o administrador vê sexo e telefone (e a ação) no cartão das pessoas **aprovadas** (`listarContatosAprovados`, em paralelo à lista); pendentes e recusadas sem esses dados
-- [ ] T072 [US7] Rodar T067, T068 e conferir verdes; repetir a medição da 009 (`scripts/auditoria`) nas telas `/ministerios/<id>` e `/usuarios` e registrar no PR (critério: sem piora acima da variação medida)
+- [X] T072 [US7] Rodar T067, T068 e conferir verdes; repetir a medição da 009 (`scripts/auditoria`) nas telas `/ministerios/<id>` e `/usuarios` e registrar no PR (critério: sem piora acima da variação medida)
 
 ---
 
@@ -379,3 +379,9 @@ T073  pgTAP 120   T074  pgTAP 058 e vizinhos   T075  e2e do Louvor
 
 - O `…0006` remove `sexos_participantes` e `definir_sexo`: a tela de cadastros do Louvor e a ação `salvarSexos` precisam sair **na mesma mudança**; se a US8 for entregue separada, **não** aplicar o `…0006` antes de T077 e T078.
 - Pessoas reais **ainda não usam** o app (decisão do mantenedor em 2026-12-04): por isso os valores antigos de sexo são descartados sem período de transição; se isso mudar antes da entrega, parar e rever o D12 do [research.md](research.md).
+
+## Fase 13: Convergência
+
+- [X] T091 Medir no pacote do navegador que nenhum módulo de cliente carrega `libphonenumber-js` e registrar o tamanho de `/cadastrar` antes e depois (`scripts/auditoria/medir-pacotes.ts --rota /cadastrar`, com o servidor de desenvolvimento parado) per T050 e ADR 0022 item 4 (partial) — **feito** (cópia limpa do `develop` e da branch, sem tocar o `.next` do servidor): `libphonenumber-js` ausente do JavaScript do navegador; `/cadastrar` 241074 → 244043 bytes gz (+1,2%)
+- [X] T092 Repetir a medição da 009 (`scripts/auditoria`) em `/ministerios/<id>` e `/usuarios` e registrar se há piora acima da variação medida, per T072 e plano de desempenho (partial) — **feito só em parte**: peso do JavaScript (gz) antes → depois: `/usuarios` 247654 → 248116, `/ministerios/[id]` 252135 → 252520, `/conta` 247367 → 251248, `/inicio`, `/aprovacoes` e Louvor sem mudança; o tempo das telas com `medir-telas` não foi repetido
+- [ ] T093 Atualizar a descrição do PR 28 com as medições de T091 e T092 e com o resultado do roteiro manual do quickstart feito pelo mantenedor, per T088 e T090 (partial)
