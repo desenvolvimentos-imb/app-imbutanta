@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { COOKIE_ADIAR_CADASTRO } from "./adiar-cadastro";
 import { caminhoVoltarSeguro } from "./redirecionamento";
-import { COMPLETAR_CADASTRO, destinoPara, rotaDaSituacao, type Papel, type Situacao } from "./permissoes";
+import { COMPLETAR_CADASTRO, destinoPara, ehMeusDados, rotaDaSituacao, type Papel, type Situacao } from "./permissoes";
 import { lideraAlgumMinisterio } from "./lideranca";
 
 export async function destinoPosLogin(supabase: SupabaseClient, voltar?: string | null): Promise<string> {
@@ -12,6 +12,10 @@ export async function destinoPosLogin(supabase: SupabaseClient, voltar?: string 
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return "/entrar";
+
+  // Quem entrou de novo só para CONFIRMAR A IDENTIDADE em "Meus dados" volta para lá, em qualquer situação de conta (feature 014).
+  const pedido = caminhoVoltarSeguro(voltar);
+  if (ehMeusDados(pedido)) return pedido;
 
   // Entrar de novo traz a tela "Complete seu cadastro" de volta, mesmo que a pessoa tenha tocado "Agora não" antes.
   (await cookies()).delete(COOKIE_ADIAR_CADASTRO);

@@ -126,6 +126,7 @@ Todo PR deve explicar:
   - [ ] Testes passando (obrigatórios para escalas, login/permissões e quiz)
   - [ ] Lint sem erros
   - [ ] Telas novas verificadas no celular e no computador, e com acessibilidade básica
+  - [ ] Este PR guarda dados de pessoas (tabela, coluna, texto livre)? Então atualizei o registro (`src/lib/meus-dados/registro.ts`), `meus_dados()`, a tela "Meus dados" (se entram na cópia) e a página de privacidade
   - [ ] Documentação atualizada (README, comentários, `docs/decisions/`)
   - [ ] Segue a constituição (desvios justificados)
 
@@ -144,7 +145,7 @@ Todo PR deve explicar:
 
 - Nunca versione senhas, chaves ou tokens. Use variáveis de ambiente e mantenha um arquivo de
   exemplo (`.env.example`) sem valores reais.
-- Colete apenas o necessário das pessoas (nome e login), conforme a LGPD.
+- Colete apenas o necessário das pessoas, com finalidade declarada, conforme a LGPD, e registre cada local de dados pessoais em `src/lib/meus-dados/registro.ts`.
 
 ## Alterando a constituição
 

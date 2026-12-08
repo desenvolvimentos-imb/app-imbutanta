@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { classesBotao } from "@/components/estilos-botao";
 import { BotaoSair } from "@/components/BotaoSair";
 import { ExcluirConta } from "@/components/ExcluirConta";
 import { FormularioDadosPessoais } from "@/components/FormularioDadosPessoais";
@@ -28,9 +30,18 @@ export default async function PaginaConta() {
           <dd>{NOMES_PAPEL[perfil.papel]}</dd>
         </div>
       </dl>
+      <section aria-labelledby="titulo-ver-meus-dados" className="flex flex-col gap-2 rounded-lg border border-slate-300 p-4">
+        <h2 id="titulo-ver-meus-dados" className="text-xl font-semibold">
+          Meus dados
+        </h2>
+        <p className="text-base text-slate-800">Veja tudo o que o app guarda sobre você e baixe uma cópia.</p>
+        <Link href="/meus-dados" className={classesBotao("secundario")}>
+          Ver e baixar meus dados
+        </Link>
+      </section>
       <section aria-labelledby="titulo-meus-dados" className="flex flex-col gap-3">
         <h2 id="titulo-meus-dados" className="text-xl font-semibold">
-          Meus dados
+          Editar meus dados
         </h2>
         <FormularioDadosPessoais
           acao={salvarMinhaConta}
