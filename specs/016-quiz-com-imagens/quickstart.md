@@ -6,7 +6,7 @@ Pré-requisitos: Supabase local no ar (`npx supabase start`), `.env.local` do pr
 ```bash
 npm run test:db
 ```
-Esperado: todos os arquivos pgTAP passam, inclusive `142` a `147` (imagens do quiz); `106` a `114` seguem passando sem alteração.
+Esperado: todos os arquivos pgTAP passam, inclusive `141` a `146` (imagens do quiz); `106` a `114` seguem passando sem alteração.
 
 ## 2. Unitários e integração
 ```bash

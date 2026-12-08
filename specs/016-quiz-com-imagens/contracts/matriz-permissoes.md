@@ -19,20 +19,20 @@ Ninguém escreve direto em `imagens_quiz` nem em `imagens_pendentes_quiz` (sem p
 
 | # | Regra | Camada |
 |---|---|---|
-| I1 | Leitor com acesso lê metadados e bytes da imagem de quiz publicado | pgTAP 142, API |
-| I2 | Leitor **não** lê imagem de quiz em rascunho (mesma resposta de inexistente) | pgTAP 142, API |
-| I3 | Outro ministério, pendente, recusado, desativado: nada, mesma resposta de inexistente | pgTAP 142, API, e2e |
+| I1 | Leitor com acesso lê metadados e bytes da imagem de quiz publicado | pgTAP 141, API |
+| I2 | Leitor **não** lê imagem de quiz em rascunho (mesma resposta de inexistente) | pgTAP 141, API |
+| I3 | Outro ministério, pendente, recusado, desativado: nada, mesma resposta de inexistente | pgTAP 141, API, e2e |
 | I4 | Visitante: mesma resposta de endereço inexistente | API, e2e |
-| I5 | Despublicar, voltar o estudo a rascunho ou arquivá-lo tira o acesso do leitor | pgTAP 145 |
-| I6 | Ninguém escreve direto nas tabelas (insert, update, delete negados, inclusive administrador) | pgTAP 142 |
-| I7 | Quiz publicado: `salvar_quiz` com imagem nova, trocada, removida ou com outra descrição → `quiz_publicado` | pgTAP 143, API |
-| I8 | Nenhuma coluna ou função de imagem contém ou lê o gabarito (varredura das definições) | pgTAP 146, unitário |
+| I5 | Despublicar, voltar o estudo a rascunho ou arquivá-lo tira o acesso do leitor | pgTAP 144 |
+| I6 | Ninguém escreve direto nas tabelas (insert, update, delete negados, inclusive administrador) | pgTAP 141 |
+| I7 | Quiz publicado: `salvar_quiz` com imagem nova, trocada, removida ou com outra descrição → `quiz_publicado` | pgTAP 142, 143, API |
+| I8 | Nenhuma coluna ou função de imagem contém ou lê o gabarito (varredura das definições) | pgTAP 145, unitário |
 | I9 | Alternativa correta e incorreta: metadados e resposta da rota com a **mesma forma e os mesmos cabeçalhos**; ids sem relação com a alternativa | API |
 | I10 | `ler_quiz_para_responder` (consulta do leitor) não traz `correta` nem `explicacao` e a imagem não os traz | unitário, API |
-| I11 | Trocar, remover imagem, remover pergunta/alternativa, excluir quiz ou estudo: **0 linhas órfãs** (contagem) | pgTAP 144, 145 |
-| I12 | Salvar sem mexer na imagem **não a perde** e mantém o mesmo id | pgTAP 143 |
-| I13 | Descrição vazia/espaços, mais de 30 imagens, imagem de outra pessoa, pendente expirada: recusados com o código certo e **nada gravado** | pgTAP 143 |
-| I14 | Publicar recusa descrição em branco ou alvo inexistente, indicando pergunta e campo; quiz sem imagem publica como antes | pgTAP 144 |
+| I11 | Trocar, remover imagem, remover pergunta/alternativa, excluir quiz ou estudo: **0 linhas órfãs** (contagem) | pgTAP 143, 144 |
+| I12 | Salvar sem mexer na imagem **não a perde** e mantém o mesmo id | pgTAP 142 |
+| I13 | Descrição vazia/espaços, mais de 30 imagens, imagem de outra pessoa, pendente expirada: recusados com o código certo e **nada gravado** | pgTAP 142 |
+| I14 | Publicar recusa descrição em branco ou alvo inexistente, indicando pergunta e campo; quiz sem imagem publica como antes | pgTAP 143 |
 
 ## 4. Mudanças no tempo
 - Pessoa respondendo perde acesso ao estudo: a rota passa a 404 e o envio segue as regras atuais (`sem_permissao`/`quiz_mudou`).

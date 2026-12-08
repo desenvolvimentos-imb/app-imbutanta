@@ -48,7 +48,7 @@ Pontos centrais (detalhes em [research.md](research.md)):
 (`guardar_imagem_pendente_quiz`, `ler_imagem_quiz`, ajuste interno de limpeza) e **3 funções existentes redefinidas por migração nova**
 (`salvar_quiz`, `ler_quiz_para_edicao`, `validar_quiz_para_publicar`) (ver [data-model.md](data-model.md)). Nada em Storage, nada em disco.
 
-**Testes**: Vitest (editor puro, validação, limites, salvar com imagens, erros), pgTAP via `supabase test db` (142 a 147: tabelas e acesso, salvar, publicar,
+**Testes**: Vitest (editor puro, validação, limites, salvar com imagens, erros), pgTAP via `supabase test db` (141 a 146: tabelas e acesso, salvar, publicar,
 ciclo de vida, sem pista do gabarito), Vitest com sessões reais (acesso pela rota e pela API, igualdade das respostas), Playwright (editar, responder, ampliar, falha da imagem,
 teclado, celular emulado, axe).
 
@@ -110,7 +110,7 @@ Conceitos (para o mantenedor que está aprendendo, constituição IV), os mesmos
   é assim que se prova que a resposta "não conta nada".
 - **Os testes atuais do quiz rodam sem alteração** (CS-007): a continuidade é a primeira prova.
 
-Camadas: unitários (`tests/unit/quiz-imagens-*.test.ts`), banco (`supabase/tests/142…147`), API/rota (`tests/integration/quiz-imagens-*.test.ts`),
+Camadas: unitários (`tests/unit/quiz-imagens-*.test.ts`), banco (`supabase/tests/141…146`), API/rota (`tests/integration/quiz-imagens-*.test.ts`),
 ponta a ponta (`tests/e2e/quiz-imagens-*.spec.ts`).
 
 ## Complexidade e riscos
