@@ -443,3 +443,11 @@ insert into public.gabaritos_quiz (pergunta_id, alternativa_id, explicacao)
 values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0101', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010102', 'Os Salmos se dividem em cinco livros.'),
        ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0102', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010202', 'São a oração do povo de Deus, de todos os tempos.'),
        ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0103', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010301', null);
+
+-- ===== Avisos e aparelhos (specs/015-notificacoes-avisos) =====
+-- Os avisos de Marta, Lucas e Ana nascem sozinhos dos dados acima (escala publicada, consulta aberta, informativos e estudos publicados): os gatilhos rodam neste
+-- seed. Aqui entram só dois aparelhos FICTÍCIOS de Marta, para os testes e a tela de aparelhos. Os endereços usam um domínio inexistente e as chaves são de mentira:
+-- nenhum aviso chega a lugar nenhum. (Não há pedido de troca no seed de propósito: os testes criam os seus, sem mudar o painel das contas de teste.)
+insert into public.aparelhos_aviso (perfil_id, nome, endpoint, chave_p256dh, chave_auth, ativado_em) values
+  ('11111111-1111-1111-1111-111111111103', 'iPhone, Safari',      'https://push.teste.local/a', 'chave-publica-de-mentira-a', 'segredo-de-mentira-a', now() - interval '10 days'),
+  ('11111111-1111-1111-1111-111111111103', 'Chrome no Windows',   'https://push.teste.local/b', 'chave-publica-de-mentira-b', 'segredo-de-mentira-b', now() - interval '2 days');

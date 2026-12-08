@@ -127,6 +127,7 @@ Todo PR deve explicar:
   - [ ] Lint sem erros
   - [ ] Telas novas verificadas no celular e no computador, e com acessibilidade básica
   - [ ] Este PR guarda dados de pessoas (tabela, coluna, texto livre)? Então atualizei o registro (`src/lib/meus-dados/registro.ts`), `meus_dados()`, a tela "Meus dados" (se entram na cópia) e a página de privacidade
+  - [ ] Este PR cria um acontecimento relevante para alguém (escala, pedido, publicação)? Então ele gera aviso por gatilho que chama `criar_aviso`, com texto **genérico** para o aparelho em `texto-aparelho.ts` (sem títulos nem nomes) e testes
   - [ ] Documentação atualizada (README, comentários, `docs/decisions/`)
   - [ ] Segue a constituição (desvios justificados)
 

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import type { Contexto, Pendencias } from "@/lib/navegacao/definicao";
 import { abasDe, nomeDaSecao, paiDe, trilhaDe } from "@/lib/navegacao/rotas";
 import { MenuDaPessoa } from "./MenuDaPessoa";
+import { SinoDeAvisos } from "./SinoDeAvisos";
 
 export function CabecalhoApp({ nome, contexto, pendencias }: { nome: string; contexto: Contexto; pendencias: Promise<Pendencias | null> }) {
   const caminho = usePathname();
@@ -26,6 +27,7 @@ export function CabecalhoApp({ nome, contexto, pendencias }: { nome: string; con
           </Link>
         )}
         <p className="flex-1 truncate text-lg font-semibold">{nomeDaSecao(caminho)}</p>
+        <SinoDeAvisos pendencias={pendencias} />
         <MenuDaPessoa nome={nome} contexto={contexto} pendencias={pendencias} />
       </div>
       {trilha.length > 1 && (

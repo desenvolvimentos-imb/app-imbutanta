@@ -1,0 +1,26 @@
+// Texto na tela do aparelho (feature 015, RF-036). GENÉRICO e curto: a tela de bloqueio pode ser vista por outras pessoas.
+// A função recebe SÓ o tipo: por construção, título de informativo ou estudo, nome de pessoa e nome de ministério não conseguem chegar aqui.
+import type { TipoAviso } from "./tipos";
+
+const TEXTOS: Record<TipoAviso | "teste", string> = {
+  escala_incluida: "Você foi escalado(a) para uma nova escala",
+  escala_alterada: "Uma escala sua mudou",
+  escala_cancelada: "Uma escala sua foi cancelada",
+  escala_retirada: "Você saiu de uma escala",
+  troca_pedida: "Você recebeu um pedido de troca",
+  troca_resultado: "Seu pedido de troca teve uma resposta",
+  troca_para_aprovar: "Há um pedido de troca para aprovar",
+  lembrete_escala_vespera: "Lembrete: você tem escala amanhã",
+  lembrete_escala_resposta: "Falta você responder a uma escala",
+  consulta_aberta: "Nova consulta de disponibilidade",
+  lembrete_consulta_prazo: "Falta pouco para responder a uma consulta",
+  informativo_novo: "Novo informativo",
+  estudo_novo: "Novo estudo",
+  pedido_entrada: "Há um pedido de entrada em um ministério",
+  conta_nova: "Há uma nova conta para aprovar",
+  teste: "Aviso de teste: está tudo certo",
+};
+
+export function textoDoAparelho(tipo: TipoAviso | "teste"): string {
+  return TEXTOS[tipo];
+}

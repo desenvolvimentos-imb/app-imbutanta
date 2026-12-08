@@ -5,9 +5,9 @@ import { SECOES } from "@/lib/meus-dados/secoes";
 import { respostaFicticia, respostaVazia } from "./resposta-ficticia";
 
 describe("montarDocumento", () => {
-  it("traz as seis seções, na ordem, com os textos de cada uma", () => {
+  it("traz as nove seções, na ordem, com os textos de cada uma", () => {
     const doc = montarDocumento(respostaFicticia());
-    expect(doc.secoes.map((s) => s.id)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "conteudos"]);
+    expect(doc.secoes.map((s) => s.id)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "conteudos", "avisos", "preferencias_avisos", "aparelhos_avisos"]);
     for (const s of doc.secoes) {
       const def = SECOES.find((d) => d.id === s.id)!;
       expect(s.paraQueServe).toBe(def.paraQueServe);

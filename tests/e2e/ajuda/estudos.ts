@@ -278,8 +278,13 @@ export async function criarEstudosEmLote(n: number, prefixo: string, opcoes: { e
     situacao: "publicado",
     publicado_em: new Date(Date.now() - (i + 1) * 3600_000).toISOString(),
   }));
-  const { data, error } = await admin.from("estudos").insert(linhas).select("id, titulo");
-  if (error) throw error;
+  // Em lotes de 20: cada publicação gera avisos para todas as contas (feature 015) e um comando só com muitas linhas estoura o limite de tempo do banco.
+  const data: { id: string; titulo: string }[] = [];
+  for (let i = 0; i < linhas.length; i += 20) {
+    const { data: lote, error } = await admin.from("estudos").insert(linhas.slice(i, i + 20)).select("id, titulo");
+    if (error) throw error;
+    data.push(...((lote ?? []) as typeof data));
+  }
   const ordenados = (data ?? []).sort((a, b) => (a.titulo as string).localeCompare(b.titulo as string));
   const capas = ordenados
     .filter((_, i) => i % 2 === 0)

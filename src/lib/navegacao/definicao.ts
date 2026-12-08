@@ -26,6 +26,8 @@ export type Pendencias = {
   pedidosEntrada: number;
   /** Só o administrador recebe valor maior que zero. */
   contasNovas: number;
+  /** Avisos que a pessoa ainda não leu e que não foram resolvidos (o número do sino; feature 015). */
+  avisosNaoLidos: number;
 };
 
 export type ChavePendencia = "escalasSemResposta" | "trocas" | "consultasAguardando";
@@ -166,6 +168,9 @@ export const ROTAS: readonly RotaDoMapa[] = [
   { padrao: "/aprovacoes", rotulo: "Pedidos e aprovações", area: null, pai: "/inicio" },
   { padrao: "/usuarios", rotulo: "Usuários", area: null, pai: "/inicio" },
   { padrao: "/conta", rotulo: "Conta", area: null, pai: "/inicio" },
+  { padrao: "/avisos", rotulo: "Avisos", area: null, pai: "/inicio" },
+  { padrao: "/avisos/[id]", rotulo: "Aviso", area: null, pai: "/avisos" },
+  { padrao: "/conta/avisos", rotulo: "Preferências de avisos", area: null, pai: "/conta" },
   // Feature 014: "Meus dados" vive no grupo `(titular)` (aceita qualquer situação de conta); o casco do app só aparece para conta aprovada.
   { padrao: "/meus-dados", rotulo: "Meus dados", area: null, pai: "/conta" },
   { padrao: "/meus-dados/confirmar", rotulo: "Confirmar identidade", area: null, pai: "/meus-dados" },

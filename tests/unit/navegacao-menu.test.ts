@@ -6,7 +6,7 @@ import { acoesDaArea, itensDoMenu, pendentesDeDecisao } from "@/lib/navegacao/me
 const membro: Contexto = { papel: "membro", lidera: false };
 const lider: Contexto = { papel: "membro", lidera: true };
 const admin: Contexto = { papel: "administrador", lidera: false };
-const zero: Pendencias = { escalasSemResposta: 0, trocas: 0, consultasAguardando: 0, pedidosEntrada: 0, contasNovas: 0 };
+const zero: Pendencias = { escalasSemResposta: 0, trocas: 0, consultasAguardando: 0, pedidosEntrada: 0, contasNovas: 0, avisosNaoLidos: 0 };
 const rotulos = (c: Contexto, p: Pendencias | null = zero) => itensDoMenu(c, p).map((i) => i.rotulo);
 
 describe("itens do menu da pessoa", () => {

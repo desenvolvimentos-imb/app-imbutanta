@@ -2,6 +2,9 @@
 // MESMO objeto, a cópia é, por construção, o que a tela mostra (RF-010). Função pura: recebe a resposta do banco e os textos das seções.
 // SÓ SERVIDOR (o telefone é formatado com a biblioteca de telefones).
 import { formatarTelefone } from "@/lib/telefone/exibir";
+import { mensagemDoAviso } from "@/lib/avisos/mensagem";
+import { NOME_DA_CATEGORIA } from "@/lib/avisos/tipos";
+import type { DadosDoAviso, TipoAviso } from "@/lib/avisos/tipos";
 import { SECOES } from "./secoes";
 import type { Bloco, Campo, Documento, IdSecao, RespostaMeusDados, SecaoDoc } from "./tipos";
 
@@ -32,6 +35,9 @@ const SITUACAO_TROCA = {
   sem_efeito: "Sem efeito",
 };
 const LADO_TROCA = { pediu: "Você pediu a troca", foi_indicada: "Você foi indicada(o) para a troca" };
+const CANAL_AVISO = { app: "No app", aparelho: "No aparelho" };
+const LEMBRETE_ESCALA = { vespera: "Na véspera", tres_dias: "Três dias antes", ambos: "Na véspera e três dias antes" };
+const ESTADO_APARELHO = { ativo: "Ativo", desativado: "Desativado" };
 const RESPOSTA_DISPONIBILIDADE = { disponivel: "Disponível", indisponivel: "Indisponível" };
 
 type DefCampo = { chave: string; rotulo: string; formato: Formato };
@@ -158,6 +164,46 @@ const BLOCOS: Record<IdSecao, DefBloco[]> = {
       campos: [c("estudo", "Estudo"), c("acertos", "Acertos", "numero"), c("total", "Total de perguntas", "numero"), c("criado_em", "Feita em", "datahora")],
     },
   ],
+  avisos: [
+    {
+      chave: "avisos",
+      titulo: "Seus avisos",
+      tipo: "lista",
+      vazio: "Você não tem avisos.",
+      campos: [
+        c("mensagem", "Aviso"),
+        c("categoria", "Categoria", { rotulos: NOME_DA_CATEGORIA }),
+        c("criado_em", "Recebido em", "datahora"),
+        c("lido_em", "Lido em", "datahora"),
+        c("resolvido_em", "Resolvido em", "datahora"),
+      ],
+    },
+  ],
+  preferencias_avisos: [
+    {
+      chave: "lembrete",
+      titulo: "Lembrete de escala",
+      tipo: "registro",
+      vazio: "Você não mudou nenhuma preferência.",
+      campos: [c("lembrete_escala", "Lembrete de escala", { rotulos: LEMBRETE_ESCALA }), c("convite_recusado", "Disse que não quer o convite", "booleano")],
+    },
+    {
+      chave: "preferencias",
+      titulo: "Categorias que você mudou",
+      tipo: "lista",
+      vazio: "Você não mudou nenhuma preferência.",
+      campos: [c("categoria", "Categoria", { rotulos: NOME_DA_CATEGORIA }), c("canal", "Onde", { rotulos: CANAL_AVISO }), c("ligado", "Ligado", "booleano")],
+    },
+  ],
+  aparelhos_avisos: [
+    {
+      chave: "aparelhos",
+      titulo: "Seus aparelhos",
+      tipo: "lista",
+      vazio: "Você não ativou avisos em nenhum aparelho.",
+      campos: [c("nome", "Aparelho"), c("ativado_em", "Ativado em", "datahora"), c("estado", "Situação", { rotulos: ESTADO_APARELHO })],
+    },
+  ],
   conteudos: [
     {
       chave: "informativos",
@@ -229,7 +275,11 @@ export function montarDocumento(resposta: RespostaMeusDados): Documento {
   const secoes: SecaoDoc[] = SECOES.map((def) => {
     const dadosSecao = (resposta as unknown as Record<string, Record<string, unknown>>)[def.id] ?? {};
     const blocos: Bloco[] = BLOCOS[def.id].map((b) => {
-      const origem = b.tipo === "registro" ? [dadosSecao] : ((dadosSecao[b.chave] as Record<string, unknown>[] | undefined) ?? []);
+      let origem = b.tipo === "registro" ? [dadosSecao] : ((dadosSecao[b.chave] as Record<string, unknown>[] | undefined) ?? []);
+      // A cópia mostra a MESMA frase da tela de Avisos (a mensagem é montada de `tipo` + `dados`, que não têm nome de outra pessoa).
+      if (def.id === "avisos") {
+        origem = origem.map((l) => ({ ...l, mensagem: mensagemDoAviso(l.tipo as TipoAviso, (l.dados ?? {}) as DadosDoAviso) }));
+      }
       return { chave: b.chave, titulo: b.titulo, tipo: b.tipo, vazio: b.vazio, itens: origem.map((l) => paraCampos(l, b.campos)) };
     });
     return {

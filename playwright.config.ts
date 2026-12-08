@@ -32,6 +32,8 @@ export default defineConfig({
       env: {
         YOUTUBE_OEMBED_URL: `${URL_YOUTUBE_FALSO}/oembed`,
         YOUTUBE_IMAGENS_URL: URL_YOUTUBE_FALSO,
+        // Avisos no aparelho (015): o envio é falso (sem rede, sem chaves) e só aceita endereços fictícios.
+        AVISOS_ENVIADOR_DE_TESTE: "1",
       },
     },
     {

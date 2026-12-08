@@ -6,7 +6,7 @@ import { ABAS } from "@/lib/navegacao/definicao";
 const membro: Contexto = { papel: "membro", lidera: false };
 const lider: Contexto = { papel: "membro", lidera: true };
 const admin: Contexto = { papel: "administrador", lidera: false };
-const zero: Pendencias = { escalasSemResposta: 0, trocas: 0, consultasAguardando: 0, pedidosEntrada: 0, contasNovas: 0 };
+const zero: Pendencias = { escalasSemResposta: 0, trocas: 0, consultasAguardando: 0, pedidosEntrada: 0, contasNovas: 0, avisosNaoLidos: 0 };
 
 describe("painel de atenção", () => {
   it("sem pendências mostra a mensagem de vazio", () => {
@@ -41,7 +41,7 @@ describe("painel de atenção", () => {
 });
 
 describe("indicadores", () => {
-  const p: Pendencias = { escalasSemResposta: 2, trocas: 1, consultasAguardando: 1, pedidosEntrada: 0, contasNovas: 0 };
+  const p: Pendencias = { escalasSemResposta: 2, trocas: 1, consultasAguardando: 1, pedidosEntrada: 0, contasNovas: 0, avisosNaoLidos: 0 };
   it("Escalas soma as três abas; os outros destinos não têm indicador", () => {
     expect(contagemDoDestino(p, "escalas")).toBe(4);
     for (const area of ["inicio", "informativos", "estudos", "ministerios"] as const) expect(contagemDoDestino(p, area)).toBe(0);

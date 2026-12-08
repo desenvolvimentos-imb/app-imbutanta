@@ -63,7 +63,7 @@ export async function criarPessoaComEscalaSemResposta(prefixo = "Nav") {
   const { data: f } = await admin.from("funcoes_ministerio").insert({ ministerio_id: m.id, nome: "Vocal" }).select("id").single();
   const { data: e } = await admin.from("escalas").insert({ ministerio_id: m.id, evento: `Culto Nav ${sufixo}`, data: diaEm(3), horario: "19:00", situacao: "publicada" }).select("id").single();
   await admin.from("vagas_escala").insert({ escala_id: e?.id, funcao_id: f?.id, perfil_id: usuario.user.id });
-  return { email, nome, ministerioId: m.id as string };
+  return { id: usuario.user.id as string, email, nome, ministerioId: m.id as string };
 }
 
 /** Pessoa aprovada, sem escala, troca nem consulta: o painel dela fica sem pendências. */
@@ -74,5 +74,5 @@ export async function criarPessoaSemPendencias(prefixo = "Livre") {
   const { data, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { ...DADOS_META, nome } });
   if (error) throw error;
   await admin.from("perfis").update({ situacao: "aprovado" }).eq("id", data.user.id);
-  return { email, nome };
+  return { id: data.user.id as string, email, nome };
 }

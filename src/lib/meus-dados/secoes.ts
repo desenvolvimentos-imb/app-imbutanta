@@ -59,4 +59,25 @@ export const SECOES: DefSecao[] = [
       "Edite ou arquive em Informativos ou Estudos; ou peça a um administrador. Ao excluir a conta, os conteúdos continuam na igreja, sem o seu nome.",
     caminhos: ["/informativos", "/estudos"],
   },
+  {
+    id: "avisos",
+    titulo: "Avisos",
+    paraQueServe: "Registram os avisos que o app criou para você (o tipo, a categoria e quando foi lido), para você acompanhar o que aconteceu. São apagados depois de 90 dias.",
+    comoCorrigirOuApagar: "Os avisos não podem ser editados. Eles somem sozinhos em 90 dias; para apagar agora, use Excluir conta. Para receber menos avisos, mude em Preferências de avisos.",
+    caminhos: ["/avisos"],
+  },
+  {
+    id: "preferencias_avisos",
+    titulo: "Preferências de avisos",
+    paraQueServe: "Guardam de quais categorias você quer ser avisado, no app e no aparelho, e a sua escolha do lembrete de escala.",
+    comoCorrigirOuApagar: "Altere em Minha conta, em Preferências de avisos. Para apagar tudo, use Excluir conta.",
+    caminhos: ["/conta/avisos"],
+  },
+  {
+    id: "aparelhos_avisos",
+    titulo: "Aparelhos com avisos ativados",
+    paraQueServe: "Mostram em quais aparelhos você autorizou receber avisos (o nome e a data). Os dados técnicos de contato ficam guardados, mas não aparecem aqui.",
+    comoCorrigirOuApagar: "Remova um aparelho em Preferências de avisos. Para apagar tudo, use Excluir conta.",
+    caminhos: ["/conta/avisos"],
+  },
 ];

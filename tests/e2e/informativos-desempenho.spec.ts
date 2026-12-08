@@ -4,7 +4,7 @@
 import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { entrarCom } from "./ajuda/login";
-import { criarPessoa, jpegMinimo, limparInformativos, type Pessoa } from "./ajuda/informativos";
+import { criarPessoa, jpegMinimo, inserirInformativosEmLotes, limparInformativos, type Pessoa } from "./ajuda/informativos";
 
 const TOTAL = 200;
 const sufixo = `${Date.now()}`.slice(-8);
@@ -24,8 +24,7 @@ test.beforeAll(async () => {
     imagem_alt: i % 2 === 0 ? `Descrição fictícia ${i + 1}` : null,
     imagem_versao: i % 2 === 0 ? new Date().toISOString() : null,
   }));
-  const { data, error } = await admin.from("informativos").insert(linhas).select("id, imagem_alt");
-  if (error) throw error;
+  const data = await inserirInformativosEmLotes(linhas);
   const jpeg = `\\x${jpegMinimo().toString("hex")}`;
   const comImagem = (data ?? []).filter((l) => l.imagem_alt).map((l) => ({ informativo_id: l.id, leitura: jpeg, miniatura: jpeg }));
   const { error: erroImagens } = await admin.from("imagens_informativo").insert(comImagem);
