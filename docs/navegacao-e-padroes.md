@@ -17,6 +17,8 @@ São **cinco**, iguais para qualquer papel, sempre nesta ordem. Ferramentas de a
 
 Conta, Pedidos e aprovações, Usuários, Termos e privacidade e Sair ficam no **menu da pessoa** (botão com as iniciais, no cabeçalho).
 
+**Sino de avisos**: fica no cabeçalho (celular e computador), é um link para `/avisos` e mostra a contagem de avisos não lidos (`avisosNaoLidos` em `Pendencias`); `/avisos`, `/avisos/[id]` e `/conta/avisos` estão em `ROTAS` (a última é filha de `/conta`).
+
 **Fora do casco**: `/cadastrar` (público) e `/completar-cadastro` (grupo `(situacao)`, sem menu nem abas) não entram em `ROTAS`; `/completar-cadastro` é uma página só com dois modos pela situação da conta (pendente: bloqueante; aprovada: adiável com "Agora não"). O destino de cada conta vem de `destinoPara` em `src/lib/auth/` (feature 013).
 
 ## 2. Onde mexer (fonte única)

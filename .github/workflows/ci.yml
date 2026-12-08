@@ -44,6 +44,19 @@ jobs:
       - name: Testes de banco (pgTAP)
         run: supabase test db
 
+      # Chaves de envio dos avisos (feature 015): geradas AQUI, na hora, só para os testes. Nenhuma chave real
+      # existe no repositório. O segredo e a chave de serviço também são valores de teste do Supabase local.
+      - name: Preparar variáveis dos avisos no aparelho
+        run: |
+          chaves="$(npx web-push generate-vapid-keys --json)"
+          {
+            echo "NEXT_PUBLIC_VAPID_PUBLIC_KEY=$(echo "$chaves" | node -pe 'JSON.parse(require("fs").readFileSync(0)).publicKey')"
+            echo "VAPID_PRIVATE_KEY=$(echo "$chaves" | node -pe 'JSON.parse(require("fs").readFileSync(0)).privateKey')"
+            echo "VAPID_ASSUNTO=mailto:ci@teste.local"
+            echo "SEGREDO_ENVIO_AVISOS=segredo-de-teste-do-ci-$(date +%s)"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(supabase status -o env | grep -E '^(SERVICE_ROLE_KEY|SECRET_KEY)=' | head -n1 | cut -d= -f2- | tr -d '\"')"
+          } > .env.local
+
       - name: Testes de integração (concorrência e regras padrão = banco)
         run: npm run test:integracao
 
@@ -52,7 +65,7 @@ jobs:
           {
             echo "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321"
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(supabase status -o env | grep -E '^(ANON_KEY|PUBLISHABLE_KEY)=' | head -n1 | cut -d= -f2- | tr -d '\"')"
-          } > .env.local
+          } >> .env.local
 
       # Os testes ponta a ponta rodam sobre o build de produção (`npm run start`, ver playwright.config.ts):
       # o servidor de desenvolvimento compila cada rota no primeiro acesso e deixava essa etapa ~2× mais

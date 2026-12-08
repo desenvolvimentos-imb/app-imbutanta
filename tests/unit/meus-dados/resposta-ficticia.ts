@@ -35,6 +35,26 @@ export function respostaFicticia(sobrescrever: Partial<RespostaMeusDados["conta"
       estudos: [],
       quizzes: [],
     },
+    avisos: {
+      avisos: [
+        {
+          categoria: "escalas_trocas",
+          tipo: "escala_incluida",
+          dados: { evento: "Culto de domingo", data: "2026-12-20", horario: "19:00:00", ministerio: "Louvor" },
+          criado_em: "2026-12-06T10:00:00+00:00",
+          lido_em: "2026-12-06T11:00:00+00:00",
+          resolvido_em: null,
+        },
+        { categoria: "informativos", tipo: "informativo_novo", dados: { titulo: "Aviso da semana" }, criado_em: "2026-12-05T10:00:00+00:00", lido_em: null, resolvido_em: null },
+      ],
+    },
+    preferencias_avisos: {
+      lembrete_escala: "vespera",
+      convite_recusado: false,
+      convite_dispensado_em: null,
+      preferencias: [{ categoria: "estudos", canal: "app", ligado: false }],
+    },
+    aparelhos_avisos: { aparelhos: [{ nome: "iPhone, Safari", ativado_em: "2026-12-01T10:00:00+00:00", estado: "ativo" }] },
   };
 }
 
@@ -48,5 +68,8 @@ export function respostaVazia(): RespostaMeusDados {
     disponibilidade: { respostas: [], observacoes: [] },
     quiz: { tentativas: [] },
     conteudos: { informativos: [], estudos: [], quizzes: [] },
+    avisos: { avisos: [] },
+    preferencias_avisos: { lembrete_escala: null, convite_recusado: null, convite_dispensado_em: null, preferencias: [] },
+    aparelhos_avisos: { aparelhos: [] },
   };
 }

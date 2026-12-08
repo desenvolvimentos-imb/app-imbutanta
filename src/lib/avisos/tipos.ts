@@ -1,0 +1,115 @@
+// Tipos e constantes dos avisos (feature 015). ESPELHAM o banco (`tipo_aviso`, `categoria_aviso`, `canal_aviso`, `preferencia_efetiva`); o teste
+// `tests/integration/avisos-padroes.test.ts` confere que os padrões abaixo são iguais aos do banco. Contrato: specs/015-notificacoes-avisos/data-model.md.
+
+export const CATEGORIAS = ["escalas_trocas", "disponibilidade", "informativos", "estudos", "gestao"] as const;
+export type Categoria = (typeof CATEGORIAS)[number];
+
+/** Por onde o aviso chega. WhatsApp entra no futuro como mais um canal, sem mudar a tela (RF-041). */
+export const CANAIS = ["app", "aparelho"] as const;
+export type Canal = (typeof CANAIS)[number];
+
+export const TIPOS = [
+  "escala_incluida",
+  "escala_alterada",
+  "escala_cancelada",
+  "escala_retirada",
+  "troca_pedida",
+  "troca_resultado",
+  "troca_para_aprovar",
+  "lembrete_escala_vespera",
+  "lembrete_escala_resposta",
+  "consulta_aberta",
+  "lembrete_consulta_prazo",
+  "informativo_novo",
+  "estudo_novo",
+  "pedido_entrada",
+  "conta_nova",
+] as const;
+export type TipoAviso = (typeof TIPOS)[number];
+
+export const CATEGORIA_DO_TIPO: Record<TipoAviso, Categoria> = {
+  escala_incluida: "escalas_trocas",
+  escala_alterada: "escalas_trocas",
+  escala_cancelada: "escalas_trocas",
+  escala_retirada: "escalas_trocas",
+  troca_pedida: "escalas_trocas",
+  troca_resultado: "escalas_trocas",
+  troca_para_aprovar: "escalas_trocas",
+  lembrete_escala_vespera: "escalas_trocas",
+  lembrete_escala_resposta: "escalas_trocas",
+  consulta_aberta: "disponibilidade",
+  lembrete_consulta_prazo: "disponibilidade",
+  informativo_novo: "informativos",
+  estudo_novo: "estudos",
+  pedido_entrada: "gestao",
+  conta_nova: "gestao",
+};
+
+/** O aviso pede uma ação da pessoa? Se sim, vira "resolvido" quando ela age (RF-006). */
+export const PEDE_ACAO: Record<TipoAviso, boolean> = {
+  escala_incluida: true,
+  escala_alterada: true,
+  escala_cancelada: false,
+  escala_retirada: false,
+  troca_pedida: true,
+  troca_resultado: false,
+  troca_para_aprovar: true,
+  lembrete_escala_vespera: false,
+  lembrete_escala_resposta: true,
+  consulta_aberta: true,
+  lembrete_consulta_prazo: true,
+  informativo_novo: false,
+  estudo_novo: false,
+  pedido_entrada: false,
+  conta_nova: false,
+};
+
+export const NOME_DA_CATEGORIA: Record<Categoria, string> = {
+  escalas_trocas: "Escalas e trocas",
+  disponibilidade: "Disponibilidade",
+  informativos: "Informativos",
+  estudos: "Estudos",
+  gestao: "Gestão",
+};
+
+/** Frase curta do que cada categoria traz, mostrada em "Preferências de avisos". */
+export const FRASE_DA_CATEGORIA: Record<Categoria, string> = {
+  escalas_trocas: "Quando você é escalado(a), uma escala sua muda ou alguém pede uma troca, e os lembretes das escalas.",
+  disponibilidade: "Quando uma consulta de disponibilidade é aberta e o lembrete do prazo.",
+  informativos: "Quando um informativo novo é publicado para você.",
+  estudos: "Quando um estudo novo é publicado para você.",
+  gestao: "Pedidos de entrada nos ministérios que você lidera e, para administradores, contas novas para aprovar.",
+};
+
+/** Padrões de preferência (RF-024): "No app" ligado em tudo; "No aparelho" ligado em Escalas e trocas, Disponibilidade e Gestão. */
+export const PADRAO_DE_PREFERENCIA: Record<Categoria, Record<Canal, boolean>> = {
+  escalas_trocas: { app: true, aparelho: true },
+  disponibilidade: { app: true, aparelho: true },
+  informativos: { app: true, aparelho: false },
+  estudos: { app: true, aparelho: false },
+  gestao: { app: true, aparelho: true },
+};
+
+/** Fatos mínimos guardados no aviso (nunca nome de pessoa, sexo nem telefone). Espelha o `check` da coluna `dados`. */
+export type DadosDoAviso = { evento?: string; data?: string; horario?: string; ministerio?: string; titulo?: string };
+
+/** Um aviso como a lista o recebe do banco. */
+export type Aviso = {
+  id: string;
+  categoria: Categoria;
+  tipo: TipoAviso;
+  dados: DadosDoAviso;
+  link: string;
+  criado_em: string;
+  lido_em: string | null;
+  resolvido_em: string | null;
+};
+
+export type SituacaoDoAviso = "novo" | "lido" | "resolvido";
+
+/** "Resolvido" vence "lido", que vence "novo". Um aviso nunca volta a não lido. */
+export function situacaoDoAviso(aviso: Pick<Aviso, "lido_em" | "resolvido_em">): SituacaoDoAviso {
+  if (aviso.resolvido_em) return "resolvido";
+  if (aviso.lido_em) return "lido";
+  return "novo";
+}

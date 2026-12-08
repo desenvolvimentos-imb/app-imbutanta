@@ -3,7 +3,9 @@
 // aos componentes de cliente, que a leem dentro de <Suspense>, para os indicadores não atrasarem o conteúdo (R-05).
 import type { Perfil } from "@/lib/auth/perfil";
 import { obterPendencias } from "@/lib/navegacao/pendencias";
+import { SincronizarAparelho } from "@/components/SincronizarAparelho";
 import { AbasDeSecao } from "./AbasDeSecao";
+import { AtualizarAoVoltar } from "./AtualizarAoVoltar";
 import { CabecalhoApp } from "./CabecalhoApp";
 import { NavegacaoPrincipal } from "./NavegacaoPrincipal";
 
@@ -18,6 +20,8 @@ export function CascoApp({ perfil, children }: { perfil: Perfil; children: React
       >
         Pular para o conteúdo
       </a>
+      <AtualizarAoVoltar />
+      <SincronizarAparelho />
       <div className="flex min-h-dvh flex-col lg:flex-row">
         <NavegacaoPrincipal pendencias={pendencias} />
         <div className="flex min-w-0 flex-1 flex-col">

@@ -229,6 +229,47 @@ export const LOCAIS: Record<string, LocalPessoal> = {
     colunas: { ...tec("id", "papel", "largura", "altura", "leitura", "miniatura", "criado_em"), criado_por: nao("envio temporário de imagem, apagado automaticamente") },
   },
 
+  // ---- Avisos (015) ----
+  avisos: {
+    secao: "avisos",
+    colunas: {
+      ...tec("id", "perfil_id", "link", "ministerio_id", "escala_id", "consulta_id", "informativo_id", "estudo_id", "pedido_troca_id", "pedido_entrada_id", "chave"),
+      tipo: E,
+      dados: { entra: true, nota: "só o que a mensagem mostra (datas, rótulos); nunca sexo, telefone nem dado que a pessoa não veja nas telas" },
+      categoria: E,
+      criado_em: E,
+      lido_em: E,
+      resolvido_em: E,
+    },
+  },
+  preferencias_aviso: {
+    secao: "preferencias_avisos",
+    colunas: { ...tec("perfil_id"), categoria: E, canal: E, ligado: E },
+  },
+  configuracoes_aviso: {
+    secao: "preferencias_avisos",
+    colunas: { ...tec("perfil_id"), lembrete_escala: E, convite_dispensado_em: E, convite_recusado: E },
+  },
+  aparelhos_aviso: {
+    secao: "aparelhos_avisos",
+    colunas: {
+      ...tec("id", "perfil_id"),
+      nome: E,
+      ativado_em: E,
+      estado: E,
+      endpoint: nao("endereço técnico de contato do aparelho; funciona como uma chave de envio e não diz nada que a pessoa possa usar"),
+      chave_p256dh: nao("chave técnica de criptografia do aparelho; não é entregue por segurança"),
+      chave_auth: nao("segredo técnico de criptografia do aparelho; não é entregue por segurança"),
+      ultimo_teste_em: nao("controle interno do limite de avisos de teste; não é dado de uso da pessoa"),
+    },
+  },
+  entregas_aviso: {
+    colunas: {
+      ...tec("aviso_id", "enviar_apos", "enviada_em"),
+      canal: nao("controle de envio do aviso no aparelho; o aviso em si já está na cópia"),
+    },
+  },
+
   // ---- Quiz ----
   tentativas_quiz: {
     secao: "quiz",

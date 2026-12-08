@@ -270,3 +270,24 @@ leitor antes do envio nem por acesso direto. Ninguém, nem administrador, vê o 
 acesso pela API, privacidade e envios simultâneos) e `npx playwright test quiz-` (telas, em celular). A matriz de permissões e as
 sabotagens que provam que os testes pegam erro de verdade estão em
 [`specs/011-quiz-estudos/contracts/matriz-permissoes.md`](specs/011-quiz-estudos/contracts/matriz-permissoes.md).
+
+## Avisos, lembretes e avisos no aparelho
+
+Cada pessoa recebe **avisos** dentro do app (sino no cabeçalho e tela **Avisos**) quando é escalada, recebe um pedido de troca, uma consulta é aberta, sai um informativo ou
+estudo, e **lembretes** antes de uma escala (véspera, entre 8h e 10h; três dias antes, se ainda não respondeu) e do prazo de uma consulta. Se quiser, ativa os **avisos no
+aparelho** (Web Push) em **Conta → Preferências de avisos**; o texto na tela de bloqueio é genérico, sem nomes nem títulos. Avisos ficam 90 dias. Decisões no
+[ADR 0024](docs/decisions/0024-avisos-e-aparelhos.md).
+
+**Variáveis** (só os nomes estão em `.env.example`; nunca versione valores): `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_ASSUNTO`,
+`SEGREDO_ENVIO_AVISOS` e `SUPABASE_SERVICE_ROLE_KEY` (esta só a rota de envio usa). Gere as chaves VAPID uma vez por ambiente com `npx web-push generate-vapid-keys`
+(trocar a chave invalida todos os aparelhos ativados).
+
+**Testar localmente**: `npm run build && npm start` (o service worker só registra em produção), ative em *Preferências de avisos*, crie um aviso e chame a rota com o
+segredo local: `curl -X POST -H "Authorization: Bearer $SEGREDO_ENVIO_AVISOS" http://localhost:3000/api/avisos/enviar`. Os testes automáticos usam envio falso
+(`AVISOS_ENVIADOR_DE_TESTE=1`, só no Playwright). Rode `npx supabase db reset` antes de `npm run test:db` se acabou de rodar `npm run test:integracao`.
+
+**Ligar em produção** (uma vez por ambiente, à mão): (1) definir as cinco variáveis na Vercel; (2) no Vault do Supabase, criar os segredos `url_envio_avisos`
+(endereço do app + `/api/avisos/enviar`) e `segredo_envio_avisos` (o mesmo valor de `SEGREDO_ENVIO_AVISOS`), por exemplo com
+`select vault.create_secret('<valor>', 'url_envio_avisos');`; (3) reconferir os limites gratuitos (tabela no ADR 0024) e a pausa do projeto gratuito por inatividade;
+(4) testar com um aparelho real (Android e iPhone com o app instalado na tela inicial) usando "Enviar aviso de teste". Sem o Vault, o agendador não envia nada,
+mas os avisos e lembretes continuam aparecendo no app.

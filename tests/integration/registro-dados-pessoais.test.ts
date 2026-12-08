@@ -127,6 +127,10 @@ const ONDE_ENTRA: Record<string, [string, string | null]> = {
   informativos: ["conteudos", "informativos"],
   estudos: ["conteudos", "estudos"],
   quizzes: ["conteudos", "quizzes"],
+  avisos: ["avisos", "avisos"],
+  preferencias_aviso: ["preferencias_avisos", "preferencias"],
+  configuracoes_aviso: ["preferencias_avisos", null],
+  aparelhos_aviso: ["aparelhos_avisos", "aparelhos"],
 };
 
 describe("cobertura da cópia", () => {
@@ -178,6 +182,10 @@ describe("cobertura da cópia", () => {
     await admin.from("tentativas_quiz").insert({ id: crypto.randomUUID(), quiz_id: quiz, pessoa_id: p.id, versao: crypto.randomUUID(), acertos: 1, total: 2 });
     await admin.from("informativos").insert({ titulo: "Aviso cobertura", texto: "t", criado_por: p.id });
     await admin.from("downloads_meus_dados").insert({ perfil_id: p.id, formato: "leitura" });
+    await admin.from("avisos").insert({ perfil_id: p.id, categoria: "informativos", tipo: "informativo_novo", dados: {}, link: "/informativos", chave: `cob-${tag}` });
+    await admin.from("preferencias_aviso").insert({ perfil_id: p.id, categoria: "estudos", canal: "app", ligado: false });
+    await admin.from("configuracoes_aviso").insert({ perfil_id: p.id, lembrete_escala: "vespera" });
+    await admin.from("aparelhos_aviso").insert({ perfil_id: p.id, nome: "Chrome no Windows", endpoint: `https://push.exemplo.test/${tag}`, chave_p256dh: "x", chave_auth: "y" });
 
     const c = createClient(cfg.url, cfg.anon, opcoes);
     expect((await c.auth.signInWithPassword({ email: p.email, password: SENHA })).error).toBeNull();

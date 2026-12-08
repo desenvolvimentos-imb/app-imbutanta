@@ -30,6 +30,15 @@ export default async function PaginaConta() {
           <dd>{NOMES_PAPEL[perfil.papel]}</dd>
         </div>
       </dl>
+      <section aria-labelledby="titulo-preferencias-avisos" className="flex flex-col gap-2 rounded-lg border border-slate-300 p-4">
+        <h2 id="titulo-preferencias-avisos" className="text-xl font-semibold">
+          Preferências de avisos
+        </h2>
+        <p className="text-base text-slate-800">Escolha de quais avisos você quer ser avisado, no app e no aparelho.</p>
+        <Link href="/conta/avisos" className={classesBotao("secundario")}>
+          Mudar preferências de avisos
+        </Link>
+      </section>
       <section aria-labelledby="titulo-ver-meus-dados" className="flex flex-col gap-2 rounded-lg border border-slate-300 p-4">
         <h2 id="titulo-ver-meus-dados" className="text-xl font-semibold">
           Meus dados

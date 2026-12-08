@@ -9,7 +9,7 @@ export default function PaginaPrivacidade() {
   return (
     <article className="flex flex-col gap-4 text-base [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1">
       <h1 className="text-3xl font-bold">Política de Privacidade</h1>
-      <p className="text-sm text-slate-700">Última atualização: 8 de dezembro de 2026.</p>
+      <p className="text-sm text-slate-700">Última atualização: 9 de dezembro de 2026.</p>
 
       <p>
         Este app é da <strong>Igreja Metodista no Butantã</strong>, responsável pelos dados tratados
@@ -70,6 +70,32 @@ export default function PaginaPrivacidade() {
         você baixou a cópia, para você ver quando fez isso, e nunca o conteúdo.
       </p>
 
+      <h2>Avisos e avisos no aparelho</h2>
+      <p>
+        O app cria <strong>avisos</strong> para você: ser escalado(a), um pedido de troca, uma consulta de disponibilidade,
+        um informativo ou estudo novo e os lembretes das escalas. Guardamos o <strong>tipo</strong> do aviso, uma frase
+        curta com fatos que você já vê nas telas do app (como o dia e o evento), se você o <strong>leu e quando</strong>.
+        Não guardamos por quanto tempo você leu nem outros hábitos de uso, e os avisos não trazem sexo, telefone nem
+        dados de outras pessoas. Só você vê os seus avisos: líderes e administradores não veem os de ninguém. Eles são{" "}
+        <strong>apagados automaticamente depois de 90 dias</strong> e, se você excluir a conta, na hora.
+      </p>
+      <p>
+        Em <em>Conta → Preferências de avisos</em> você escolhe, por categoria, se quer ser avisado(a) no app e no
+        aparelho, e quando quer o lembrete das escalas.
+      </p>
+      <p>
+        Se você quiser, pode <strong>ativar os avisos no aparelho</strong> (celular, tablet ou computador). Isso só
+        acontece depois que você toca em &ldquo;Ativar avisos neste aparelho&rdquo; e autoriza no próprio aparelho:{" "}
+        <strong>a autorização é sua, vale para aquele aparelho e você pode retirá-la a qualquer momento</strong>, removendo
+        o aparelho em <em>Preferências de avisos</em> ou desligando a permissão nas configurações dele. Para enviar o
+        aviso, guardamos dados técnicos de contato do aparelho, uma descrição (por exemplo, &ldquo;iPhone, Safari&rdquo;) e
+        a data de ativação. Os dados técnicos não aparecem em nenhuma tela nem na cópia dos seus dados; a cópia mostra o
+        nome do aparelho e a data. O texto que aparece na tela do aparelho é <strong>genérico</strong> (por exemplo,
+        &ldquo;Novo informativo&rdquo;), sem títulos, nomes de pessoas ou de ministérios, porque a tela de bloqueio pode
+        ser vista por outras pessoas. O aviso passa pelo serviço de entrega do fabricante do seu aparelho ou navegador
+        (Apple, Google, Microsoft ou Mozilla), que o entrega ao aparelho.
+      </p>
+
       <h2>Classificações dos líderes</h2>
       <p>
         Os líderes dos ministérios, como o Louvor, registram <strong>classificações operacionais</strong> usadas para
@@ -96,6 +122,7 @@ export default function PaginaPrivacidade() {
         <li>Controlar quem tem acesso e mostrar o conteúdo adequado ao papel de cada pessoa.</li>
         <li>Organizar quem participa de cada ministério e decidir os pedidos de entrada.</li>
         <li>Enviar emails de confirmação do cadastro e de recuperação de senha.</li>
+        <li>Avisar você, no app e, se você ativar, no aparelho, do que acontece e do que precisa fazer.</li>
         <li>Compor as vozes das escalas do Louvor (sexo) e permitir que líderes e administradores falem com você sobre escalas (telefone).</li>
       </ul>
       <p>
@@ -134,14 +161,16 @@ export default function PaginaPrivacidade() {
         Para funcionar, o app usa prestadores de serviço que guardam ou processam dados em nosso nome:
         o <strong>Supabase</strong> (banco de dados e autenticação), a <strong>Vercel</strong>{" "}
         (hospedagem do app) e o <strong>Google</strong> (login com Google e envio dos emails de
-        confirmação). Alguns desses serviços podem processar dados fora do Brasil.
+        confirmação). Se você ativar os avisos no aparelho, o serviço de entrega do fabricante do aparelho ou do navegador
+        também recebe o aviso. Alguns desses serviços podem processar dados fora do Brasil.
       </p>
 
       <h2>Por quanto tempo guardamos</h2>
       <p>
         Guardamos os seus dados enquanto a sua conta existir. Quando você exclui a conta, o seu nome,
         o email, o sexo, o telefone e as credenciais são apagados. Registros técnicos mantidos pelos prestadores (como
-        registros de acesso) seguem as regras deles.
+        registros de acesso) seguem as regras deles. Os avisos são guardados por até 90 dias; os aparelhos ativados, até
+        você removê-los ou excluir a conta.
       </p>
 
       <h2>Os seus direitos</h2>

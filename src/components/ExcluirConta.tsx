@@ -3,6 +3,7 @@
 // um <details> para não ser acionada sem querer; desistir é só fechar.
 import { useActionState } from "react";
 import { excluirMinhaConta } from "@/app/actions/excluir-conta";
+import { cancelarAssinaturaSemFalhar } from "@/lib/avisos/aparelho-cliente";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import { BotaoEnviar } from "./Botao";
 import { MensagemErro } from "./MensagemErro";
@@ -15,10 +16,10 @@ export function ExcluirConta() {
       <summary className="min-h-12 cursor-pointer py-2 text-lg font-semibold text-red-900">
         Excluir minha conta
       </summary>
-      <form action={acao} noValidate className="mt-3 flex flex-col gap-4">
+      <form action={acao} noValidate className="mt-3 flex flex-col gap-4" onSubmit={() => cancelarAssinaturaSemFalhar()}>
         <p>
           Isto apaga a sua conta e os seus dados pessoais (nome, email, sexo e telefone) do app, junto com os seus
-          vínculos e pedidos de ministério.{" "}
+          vínculos e pedidos de ministério, os seus avisos, as preferências de avisos e os aparelhos ativados.{" "}
           <strong>Não dá para desfazer.</strong> Se quiser voltar depois, será preciso criar uma
           nova conta e aguardar aprovação.
         </p>

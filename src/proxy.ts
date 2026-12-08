@@ -29,6 +29,10 @@ export async function proxy(request: NextRequest) {
   // de autenticação à toa; e renovar a sessão pode gravar `Set-Cookie`, o que impediria o cache da imagem.
   if (ehRotaPublicaDeInformativos(pathname)) return NextResponse.next();
 
+  // Envio de avisos ao aparelho (feature 015): quem chama é o agendador do banco, sem login nem cookie. Não redireciona para /entrar e não toca na sessão;
+  // quem protege a rota é o segredo `SEGREDO_ENVIO_AVISOS` (sem ele, a própria rota responde 401).
+  if (pathname === "/api/avisos/enviar") return NextResponse.next();
+
   const { resposta, usuario } = await renovarSessao(request);
 
   if (!usuario && !ehPublica(pathname)) {
