@@ -4,14 +4,14 @@ Pré-requisitos: Supabase local no ar (`npx supabase start`), `.env.local` do pr
 
 ## 1. Banco
 ```bash
-npx supabase test db
+npm run test:db
 ```
 Esperado: todos os arquivos pgTAP passam, inclusive `142` a `147` (imagens do quiz); `106` a `114` seguem passando sem alteração.
 
 ## 2. Unitários e integração
 ```bash
-npm run test:unit
-npm run test:integration
+npm test
+npm run test:integracao
 ```
 Esperado: verdes; `limites-quiz` confere os números do banco; `registro-dados-pessoais` confere as 2 tabelas novas.
 
