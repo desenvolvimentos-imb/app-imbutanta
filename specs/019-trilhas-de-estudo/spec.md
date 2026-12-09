@@ -290,6 +290,6 @@ No celular, "Trilhas" é aba da área "Estudos", alcançável em até três toqu
 - "Cabe no escopo" segue a regra dos estudos: o ministério pode usar estudos da igreja e os seus; a igreja só usa os da igreja.
 - Se o estudo de um passo mudar de escopo e deixar de caber, o passo deixa de ser válido para quem perde o acesso; quem gerencia vê o passo como indisponível.
 - "Dispensar" o cartão é lembrado no aparelho por uma "assinatura" da trilha marcada (identificação mais a data da última alteração); mudar a trilha muda a assinatura e o cartão volta.
-- Uma trilha publicada precisa manter ao menos um passo; retirar o último passo exige antes arquivá-la ou voltá-la a rascunho.
+- Uma trilha publicada precisa manter ao menos um passo; retirar o último passo exige antes arquivá-la.
 - O app ainda não é usado por pessoas reais; os testes usam apenas dados fictícios.
 - Fora do escopo: inscrição ou atribuição de pessoas a trilhas, lista de participantes, certificados, notas, rankings, metas, lembretes, trilhas para visitantes, relatórios nominais e passos que não sejam estudos.

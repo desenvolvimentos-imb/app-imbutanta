@@ -29,7 +29,7 @@ description: "Lista de tarefas da funcionalidade Trilhas de Estudo"
 | `20261212120001_trilhas_tabelas.sql` | tipo, `trilhas`, `passos_trilha`, RLS, `pode_ler_trilha`, limites | T005 |
 | `20261212120002_trilhas_escrita.sql` | `salvar/publicar/arquivar/reativar/excluir_trilha`, `marcar_comece_por_aqui` | T010 |
 | `20261212120003_trilhas_leitura.sql` | `trilhas_leitura`, `passos_trilha_leitura`, `passos_trilha_gestao`, `trilhas_do_estudo` | T024 |
-| `20261212120004_trilhas_totais.sql` | `totais_conclusao_trilha` | T040 |
+| `20261212120004_trilhas_totais.sql` | `totais_conclusao_trilha` | T042 |
 
 ## Fase 1: Preparação
 
@@ -57,7 +57,7 @@ description: "Lista de tarefas da funcionalidade Trilhas de Estudo"
 **Teste independente**: com administrador e líder fictícios, montar trilhas, ver a prévia, tentar publicar com problemas e publicar.
 
 - [ ] T013 [P] [US1] Criar `src/lib/trilhas/consultas.ts` (leituras de servidor com colunas explícitas: `listarTrilhasDeGestao`, `lerTrilhaParaEditar` com passos e situação do estudo, `listarEstudosParaTrilha(escopo)` só título dos publicados que cabem, `ministeriosParaTrilha`) e `ErroConsultaTrilhas`; nenhuma lê blocos ou texto de estudo
-- [ ] T014 [US1] Criar `src/app/(app)/estudos/trilhas/acoes.ts` (`"use server"`): `salvarTrilha`, `publicarTrilha` com `ResultadoAcao`, validando a forma, repassando ao banco, traduzindo o erro, revalidando `/estudos/trilhas`, `/estudos/trilhas/gerenciar`, `/estudos/[id]` e `/inicio` (sem `arquivar`/`excluir`: T029)
+- [ ] T014 [US1] Criar `src/app/(app)/estudos/trilhas/acoes.ts` (`"use server"`): `salvarTrilha`, `publicarTrilha` com `ResultadoAcao`, validando a forma, repassando ao banco, traduzindo o erro, revalidando `/estudos/trilhas`, `/estudos/trilhas/gerenciar`, `/estudos/[id]` e `/inicio` (`arquivar`, `reativar` e `excluir`: T030)
 - [ ] T015 [P] [US1] Criar `src/components/SeletorEstudosTrilha.tsx` (cliente: lista dos estudos que cabem com busca no cliente, botão "Adicionar" por estudo, já adicionados desabilitados, limite de 30 visível)
 - [ ] T016 [P] [US1] Criar `src/components/ListaPassosTrilha.tsx` (apresentação compartilhada de passos na ordem: título com link, "Concluído" com texto e símbolo, observação, marca "indisponível" quando for para gestão; usada na edição, na prévia e na leitura)
 - [ ] T017 [US1] Criar `src/components/FormularioTrilha.tsx` (cliente): escopo (só na criação), nome, descrição, contadores e limites mostrados, passos com "Subir", "Descer", "Remover" e observação (foco acompanha o item movido, `aria-live` anuncia a nova posição), salvar, estado local que **nunca se perde** em erro
