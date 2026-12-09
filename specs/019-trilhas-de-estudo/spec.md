@@ -194,7 +194,7 @@ No celular, "Trilhas" é aba da área "Estudos", alcançável em até três toqu
 - Estudo excluído enquanto quem gerencia monta a trilha: ao salvar, o app explica que o estudo não está mais disponível.
 - Nome só com espaços, descrição muito longa ou observação muito longa: recusados com mensagem que diz o limite.
 - Pessoa sem acesso a nenhuma trilha: mensagem explicativa na aba.
-- Trilha da igreja cujo estudo da igreja é transformado em estudo de ministério (se isso for possível): o passo deixa de ser válido e passa a indisponível para quem perde o acesso, sem mostrar título.
+- Pessoa que deixa o ministério dono de um estudo usado numa trilha de ministério: o passo some para ela, sem mostrar título. O escopo de um estudo ou de uma trilha não muda depois de criado.
 - Perda de conexão ao salvar uma trilha: falha explicada, nada guardado pela metade.
 - Dispensar o cartão e depois limpar os dados do navegador: o cartão pode voltar; não há nenhum efeito no servidor.
 

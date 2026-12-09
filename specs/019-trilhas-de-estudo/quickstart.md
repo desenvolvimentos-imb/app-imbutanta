@@ -4,10 +4,10 @@ Pré-requisitos: Supabase local (`supabase start`), `npm install`; dados fictíc
 
 ## Automático
 ```bash
-supabase db reset && supabase test db            # pgTAP 154–160 (e as anteriores, sem alteração)
-npm run test:unit                                 # unitários, inclui limites espelhados e registro de dados pessoais
-npm run test:integration                          # acesso pela API e concorrência (trilhas-*.test.ts)
-npx playwright test tests/e2e/trilhas-*.spec.ts   # celular emulado, axe, teclado
+npm run test:db                                   # pgTAP 154–160 (e as anteriores, sem alteração)
+npm test                                          # unitários, inclui limites espelhados e registro de dados pessoais
+npm run test:integracao                          # acesso pela API e concorrência (trilhas-*.test.ts)
+npm run test:e2e -- tests/e2e/trilhas-                # celular emulado, axe, teclado
 node scripts/ci/verificar-mapa.mjs                # a área "trilhas" está no mapa
 ```
 
