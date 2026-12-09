@@ -63,6 +63,7 @@ export const ABAS: Record<AreaComAbas, readonly Aba[]> = {
   ],
   estudos: [
     { rotulo: "Estudos", href: "/estudos" },
+    { rotulo: "Trilhas", href: "/estudos/trilhas" },
     { rotulo: "Meu progresso", href: "/estudos/meu-progresso" },
     { rotulo: "Arquivados", href: "/estudos/arquivados" },
   ],
@@ -79,6 +80,7 @@ export const ACOES_DA_AREA: Partial<Record<AreaComAbas, readonly AcaoDaArea[]>> 
   estudos: [
     { rotulo: "Novo estudo", href: "/estudos/gerenciar/novo", quem: "decide" },
     { rotulo: "Gerenciar", href: "/estudos/gerenciar", quem: "decide" },
+    { rotulo: "Gerenciar trilhas", href: "/estudos/trilhas/gerenciar", quem: "decide" },
   ],
   ministerios: [{ rotulo: "Novo ministério", href: "/ministerios/novo", quem: "administra" }],
 };
@@ -160,6 +162,13 @@ export const ROTAS: readonly RotaDoMapa[] = [
   // Feature 017: o progresso pessoal. É uma aba da área Estudos; a confirmação de "Limpar meu progresso" fica abaixo dela.
   { padrao: "/estudos/meu-progresso", rotulo: "Meu progresso", area: "estudos", pai: "/inicio" },
   { padrao: "/estudos/meu-progresso/limpar", rotulo: "Limpar meu progresso", area: "estudos", pai: "/estudos/meu-progresso" },
+  // Feature 019: trilhas de estudo. A lista é uma aba da área Estudos; a gestão fica abaixo dela.
+  { padrao: "/estudos/trilhas", rotulo: "Trilhas", area: "estudos", pai: "/inicio" },
+  { padrao: "/estudos/trilhas/[id]", rotulo: "Trilha", area: "estudos", pai: "/estudos/trilhas" },
+  { padrao: "/estudos/trilhas/gerenciar", rotulo: "Gerenciar trilhas", area: "estudos", pai: "/estudos/trilhas" },
+  { padrao: "/estudos/trilhas/gerenciar/novo", rotulo: "Nova trilha", area: "estudos", pai: "/estudos/trilhas/gerenciar" },
+  { padrao: "/estudos/trilhas/gerenciar/[id]", rotulo: "Editar trilha", area: "estudos", pai: "/estudos/trilhas/gerenciar" },
+  { padrao: "/estudos/trilhas/gerenciar/[id]/previa", rotulo: "Prévia da trilha", area: "estudos", pai: "/estudos/trilhas/gerenciar/[id]" },
   { padrao: "/estudos/[id]", rotulo: "Estudo", area: "estudos", pai: "/estudos" },
   { padrao: "/estudos/[id]/quiz", rotulo: "Quiz", area: "estudos", pai: "/estudos/[id]" },
   { padrao: "/estudos/gerenciar", rotulo: "Gerenciar estudos", area: "estudos", pai: "/estudos" },
