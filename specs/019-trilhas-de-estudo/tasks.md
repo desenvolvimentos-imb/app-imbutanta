@@ -89,7 +89,7 @@ description: "Lista de tarefas da funcionalidade Trilhas de Estudo"
 - [X] T031 [US2] No `FormularioTrilha.tsx`: aviso **antes de salvar** quando um passo de trilha publicada foi retirado ("muda o progresso de quem já o concluiu"), e tratamento de `conflito_versao` (mensagem "A trilha mudou", mantém o texto digitado, link "Ver a versão atual" em outra aba)
 - [X] T032 [P] [US2] Integração `tests/integration/trilhas-acesso-api.test.ts` com sessões reais (T7): líder A tentando B e igreja, participante, pendente e visitante recusados em todas as funções, por API direta; trilha inexistente e proibida dão o mesmo erro
 - [X] T033 [P] [US2] Integração `tests/integration/trilhas-concorrencia.test.ts` (T6): duas gravações com a mesma versão, uma passa e a outra recebe `conflito_versao`, sem perder dados; 10 `marcar_comece_por_aqui` paralelos deixam uma só marca
-- [ ] T034 [P] [US2] e2e `tests/e2e/trilhas-manter.spec.ts`: editar publicada com aviso, arquivar, reativar, excluir, conflito em duas abas preserva o texto
+- [X] T034 [P] [US2] e2e `tests/e2e/trilhas-manter.spec.ts`: editar publicada com aviso, arquivar, reativar, excluir, conflito em duas abas preserva o texto
 
 ## Fase 6: História 4 — A trilha acompanha mudanças de estudos e acesso (P1)
 
@@ -97,20 +97,20 @@ description: "Lista de tarefas da funcionalidade Trilhas de Estudo"
 
 - [X] T035 [US4] Em `FormularioTrilha.tsx`/`ListaPassosTrilha.tsx`, marcar para quem gerencia o passo "indisponível: estudo em rascunho/arquivado" (via `passos_trilha_gestao`); em `lerTrilhaDoLeitor` e `ItemTrilha` usar só passos disponíveis
 - [X] T036 [P] [US4] pgTAP `supabase/tests/159_trilhas_mudancas_de_acesso.test.sql` (T9, T11): estudo a rascunho/arquivado/excluído, pessoa que sai e volta do ministério (progresso restaura), todos indisponíveis (zero disponíveis), conta de ex-participante sem título
-- [ ] T037 [P] [US4] e2e `tests/e2e/trilhas-mudancas-de-acesso.spec.ts`: estudo volta a rascunho → "2 passos disponíveis"; todos indisponíveis → "sem passos disponíveis"
+- [X] T037 [P] [US4] e2e `tests/e2e/trilhas-mudancas-de-acesso.spec.ts`: estudo volta a rascunho → "2 passos disponíveis"; todos indisponíveis → "sem passos disponíveis"
 
 ## Fase 7: História 5 — "Comece por aqui" na tela inicial (P2)
 
 - [X] T038 [P] [US5] Criar `src/lib/trilhas/dispensar.ts` (`assinaturaDaTrilha(id, versao)`, leitura/gravação em `localStorage["trilha-dispensada"]` sem chamada de rede) e `tests/unit/trilhas-dispensar.test.ts` (T14)
 - [X] T039 [US5] Acrescentar `lerComecePorAqui()` a `consultas.ts` (só se `disponiveis > 0` e `concluidos < disponiveis`; falha vira `null`), `src/components/CartaoComecePorAqui.tsx` (cliente: progresso, "Continuar" em 1 toque, "Dispensar", aparece só após a hidratação) e usá-lo em `src/app/(app)/inicio/page.tsx`; botão "Comece por aqui" (só administrador, trilha da igreja publicada) em `AcoesTrilha.tsx` + `marcarComecePorAqui` em `acoes.ts`
-- [ ] T040 [P] [US5] e2e `tests/e2e/trilhas-comece-por-aqui.spec.ts`: cartão aparece, dispensar some sem requisição de escrita, editar a trilha traz o cartão de volta, concluir tira o cartão, líder não vê o botão
+- [X] T040 [P] [US5] e2e `tests/e2e/trilhas-comece-por-aqui.spec.ts`: cartão aparece, dispensar some sem requisição de escrita, editar a trilha traz o cartão de volta, concluir tira o cartão, líder não vê o botão
 
 ## Fase 8: História 6 — A liderança vê só totais (P2)
 
 - [X] T041 [P] [US6] pgTAP `supabase/tests/160_trilhas_totais_e_sem_pessoas.test.sql` (T12, T13, S5) **antes**: < 5 → só `suficiente:false`; ≥ 5 → números; arquivada → `indisponivel`; líder só as de A; nada devolve nomes; nenhuma coluna de `trilhas`/`passos_trilha` referencia `perfis` ou `auth.users`; `meus_dados()` sem chave nova
 - [X] T042 [US6] Migração `20261212120004_trilhas_totais.sql` (`totais_conclusao_trilha`)
 - [X] T043 [US6] `lerTotaisTrilha` em `consultas.ts` e `src/components/TotaisTrilha.tsx` ("7 de 24 concluíram" ou "poucas pessoas para exibir totais"), usado na tela de gestão da trilha e na lista de gestão
-- [ ] T044 [P] [US6] e2e `tests/e2e/trilhas-totais.spec.ts`: grupo pequeno e grande, líder só as de A, nenhuma tela lista pessoas
+- [X] T044 [P] [US6] e2e `tests/e2e/trilhas-totais.spec.ts`: grupo pequeno e grande, líder só as de A, nenhuma tela lista pessoas
 
 ## Fase 9: História 7 — Privacidade: nada novo sobre pessoas (P1)
 
@@ -121,7 +121,7 @@ description: "Lista de tarefas da funcionalidade Trilhas de Estudo"
 ## Fase 10: História 8 — Celular, computador, acessibilidade e desempenho (P2)
 
 - [X] T048 [P] [US8] e2e `tests/e2e/trilhas-acessibilidade.computador.spec.ts` (axe, teclado, foco lógico, leitor de tela: "Concluído" e barra com texto; computador sem esticar linhas, progresso e passos juntos) e a contagem de toques no celular
-- [ ] T049 [US8] Medir abertura de `/estudos` e `/estudos/[id]` antes/depois (script de `scripts/auditoria/`, margem de +10%, CS-008); nenhuma consulta nova lê blocos
+- [X] T049 [US8] Medir abertura de `/estudos` e `/estudos/[id]` antes/depois (script de `scripts/auditoria/`, margem de +10%, CS-008); nenhuma consulta nova lê blocos
 
 ## Fase 11: Acabamento e documentação
 

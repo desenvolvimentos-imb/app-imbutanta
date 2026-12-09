@@ -27,6 +27,10 @@ describe("trilhas: nada sobre pessoas", () => {
     expect(d).toMatch(/localStorage/);
     expect(d).not.toMatch(/fetch\(|rpc\(|cookies/);
   });
+  it("consultas leves (CS-008): o código não lê blocos, imagens nem texto dos estudos", () => {
+    const infratores = CODIGO.filter((f) => /blocos_estudo|imagens_estudo|\.from\(\s*["']estudos["']/.test(readFileSync(f, "utf-8")));
+    expect(infratores).toEqual([]);
+  });
   it("as tabelas de trilhas não têm coluna de pessoa", () => {
     const sql = MIGRACOES.map((f) => readFileSync(f, "utf-8")).join("\n");
     const tabelas = [...sql.matchAll(/create table public\.(trilhas|passos_trilha)\s*\(([\s\S]*?)\n\);/g)].map((x) => x[2]);
