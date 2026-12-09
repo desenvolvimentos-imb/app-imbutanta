@@ -17,4 +17,4 @@
 - O pgTAP 153 foi editado para acomodar a nova tabela na checagem de usos das conclusões.
 - Pessoa que saiu do ministério mas teve escalas no período continua no equilíbrio daquele período.
 - `bloco=detalhes` com escopo "todos" devolve listas vazias (a visão geral vem no resumo).
-- **Não medido**: tempo do resumo com 12 meses em base grande (T030–T032); nos e2e cada consulta respondeu em cerca de 1 s com a base local.
+- **Desempenho**: `tests/integration/relatorios-tempo.test.ts` confirma resumo de 12 meses e visão geral em até 2 s na base local (não testado com base grande).
