@@ -111,6 +111,19 @@ export default function PaginaPrivacidade() {
         existentes: o app não guarda quem escolheu seguir uma trilha.
       </p>
 
+      <h2>Relatórios para a liderança</h2>
+      <p>
+        Administradores e líderes de ministério veem <strong>relatórios com números do ministério</strong> (escalas
+        preenchidas, respostas, trocas, disponibilidade, pessoas e estudos). São consultas sobre dados que já existem:
+        o app <strong>não guarda nada novo sobre você</strong> por causa deles e <strong>não registra quem consultou
+        qual relatório</strong>. A única informação por pessoa que aparece é o <em>equilíbrio das escalas</em>: uma lista
+        em ordem alfabética com quantas vezes cada pessoa foi escalada no período, usada só para conferir se a
+        distribuição das escalas é justa. Ela é vista apenas por quem já tem acesso a essas escalas, não traz recusas nem
+        faltas, não classifica ninguém e não sai do app: não vai para a planilha nem para a versão impressa. Para saber
+        quantas pessoas saíram de um ministério o app guarda só uma <strong>contagem anônima</strong> (o ministério e a
+        data, sem o seu nome).
+      </p>
+
       <h2>Classificações dos líderes</h2>
       <p>
         Os líderes dos ministérios, como o Louvor, registram <strong>classificações operacionais</strong> usadas para

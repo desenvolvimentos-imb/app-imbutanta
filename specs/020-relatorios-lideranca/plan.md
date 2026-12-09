@@ -96,7 +96,7 @@ supabase/migrations/20261213120002_relatorios_acesso.sql       # exigir_acesso_r
 supabase/migrations/20261213120003_relatorios_escalas.sql      # relatorio_resumo, relatorio_pendencias
 supabase/migrations/20261213120004_relatorios_detalhes.sql     # relatorio_equilibrio, relatorio_disponibilidade, relatorio_estudos
 supabase/migrations/20261213120005_relatorios_visao_geral.sql  # relatorio_visao_geral
-supabase/tests/161…166_*.test.sql
+supabase/tests/161…167_*.test.sql
 src/lib/relatorios/{periodo,tipos,consultas,texto,percentual,csv,escolha}.ts
 src/app/(app)/relatorios/{page.tsx,dados/route.ts,planilha/route.ts,imprimir/page.tsx}
 src/components/{PainelRelatorios,FiltrosRelatorio,CartaoNumero,BarraPercentual,TabelaEmpilhavel,EquilibrioEscalas,VisaoGeralMinisterios,BotoesSaidaRelatorio}.tsx

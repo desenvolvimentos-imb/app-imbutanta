@@ -303,4 +303,5 @@ export const SEM_DADOS_PESSOAIS: Record<string, string> = {
   imagens_informativo: "imagens dos informativos; conteúdo da igreja",
   paises_telefone: "tabela de apoio com códigos e formatos de telefone por país",
   regras_ministerio: "regras de montagem das escalas (códigos e parâmetros); não identificam pessoas",
+  saidas_ministerio: "contagem anônima de saídas de ministério (só o ministério e a data; nenhuma pessoa associada) para o relatório de pessoas (020)",
 };

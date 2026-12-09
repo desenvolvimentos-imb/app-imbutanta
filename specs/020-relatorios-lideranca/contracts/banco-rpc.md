@@ -16,7 +16,7 @@ Todas: `security definer`, `set search_path = public`, `revoke execute … from 
 
 | Função | Parâmetros | Retorno |
 |---|---|---|
-| `relatorio_resumo` | `p_ministerio uuid, p_de date, p_ate date` | `jsonb` `{escalas:{publicadas,canceladas,rascunho}, vagas:{total,preenchidas,sem_pessoa,percentual}, respostas:{confirmadas,pendentes,recusadas,confirmadas_pct,pendentes_pct,recusadas_pct}, trocas:{feitos,resolvidos,em_aberto,recusados}, pessoas:{ativos,pedidos_pendentes,entradas,saidas,saidas_desde}}`; percentuais `null` sem base; `saidas_desde` = menor `saiu_em` registrado ou `null` |
+| `relatorio_resumo` | `p_ministerio uuid, p_de date, p_ate date` | `jsonb` `{escalas:{publicadas,canceladas,rascunho}, vagas:{total,preenchidas,sem_pessoa,percentual}, respostas:{confirmadas,pendentes,recusadas,confirmadas_pct,pendentes_pct,recusadas_pct}, trocas:{feitos,resolvidos,em_aberto,recusados}, pessoas:{ativos,pedidos_pendentes,entradas,saidas}}`; percentuais `null` sem base |
 | `relatorio_pendencias` | `p_ministerio uuid` | linhas `{escala_id, ministerio_id, data, horario, evento, vagas_sem_pessoa, respostas_pendentes}` ordenadas por data e horário, no máximo 100 |
 | `relatorio_disponibilidade` | `p_ministerio uuid, p_de date, p_ate date` | linhas `{consulta_id, titulo, aberta, percentual_respondido, faltam}` (`faltam` nulo nas encerradas), no máximo 100 |
 | `relatorio_estudos` | `p_ministerio uuid` | `jsonb` `{estudos:[{id,titulo,total}], trilhas:[{id,nome,total}], quizzes:[{estudo_id,titulo,total}]}`; `total` = `{suficiente:false}` ou `{suficiente:true, concluiram, com_acesso}` (quiz: `{suficiente:true, pessoas, media_percentual}`); só publicados; no máximo 100 de cada |
