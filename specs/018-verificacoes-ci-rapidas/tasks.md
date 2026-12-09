@@ -14,7 +14,7 @@ Histórias: US1 (PR em metade do tempo), US2 (proteção nunca diminui), US3 (pa
 ## Fase 2: Base (bloqueia todas as histórias)
 
 - [ ] T003 Implementar as funções puras em `scripts/ci/lib/escopo.mjs`: casar caminho × padrão (prefixo, `*`, `**`), classificar um arquivo (global, área, sem efeito, desconhecido), `decidirEscopo({evento, destino, rotulos, arquivos, mapa})` e `particionar(arquivos, duracoes, maxFragmentos)` (guloso por duração, peso padrão para arquivo sem duração) — falha sempre para `completa`
-- [ ] T004 Criar `.github/mapa-de-areas.json` com a fumaça, os globais, os `semEfeito` e as áreas de `docs/estrutura.md` §2 (login e papéis, ministérios, escalas, disponibilidade, Louvor, regras do Louvor, informativos, informativos públicos, estudos, quiz, progresso, meus dados, avisos, perfil e contato, navegação, acessibilidade/centrais, aprovações), ligando cada arquivo de `tests/e2e/**/*.spec.ts` a uma área
+- [ ] T004 Criar `.github/mapa-de-areas.json` com a fumaça, os globais, os `semEfeito` e as áreas de `docs/estrutura.md` §2 (login e papéis, ministérios, escalas, disponibilidade, Louvor, regras do Louvor, informativos, informativos públicos, estudos, quiz, progresso, meus dados, avisos, perfil e contato, navegação, acessibilidade/centrais, aprovações), ligando cada arquivo de `tests/e2e/**/*.spec.ts` a uma área; a fumaça usa testes que já existem (`entrar`, `inicio-painel`, um de escala e um de estudos leitura, escolhidos pelos mais curtos da linha de base); `semEfeito` inclui também `.specify/`, `.claude/`, `.gitignore` e `README.md`
 - [ ] T005 [P] Escrever `tests/unit/ci/escopo.test.ts` cobrindo a tabela de [contracts/decisao-de-escopo.md](contracts/decisao-de-escopo.md): push, PR para `main`, rótulo, global (migração, package.json, Playwright, CI, casco, navegação, auth), arquivo desconhecido, lista vazia, renomeação, só documentação, uma área, duas áreas
 - [ ] T006 [P] Escrever `tests/unit/ci/particao.test.ts`: todo arquivo aparece exatamente uma vez, fragmentos sem arquivo não são criados, arquivo sem duração entra, desvio entre fragmentos ≤ 20% nos dados reais
 - [ ] T007 Criar `scripts/ci/verificar-mapa.mjs` (nomes únicos, padrões que não casam arquivo existente, e2e sem área, fumaça inexistente, global × área) e `tests/unit/ci/mapa.test.ts` que o executa no `npm test`
@@ -52,7 +52,7 @@ Histórias: US1 (PR em metade do tempo), US2 (proteção nunca diminui), US3 (pa
 
 - [ ] T020 [P] [US4] No `ci.yml`: cache do Chromium (chave = versão do `@playwright/test`) com `install-deps` na batida do cache, e cache de `.next/cache` (chave = lockfile + hash de `src/`, `restore-keys` pelo lockfile)
 - [ ] T021 [P] [US4] Implementar o reaproveitamento de `push` em `main` (árvore idêntica ao PR verde) em `scripts/ci/lib/escopo.mjs` (`podeReaproveitar`, pura, com teste em `tests/unit/ci/escopo.test.ts`) e em `decidir-escopo.mjs` (consulta `gh api`; qualquer erro → roda tudo)
-- [ ] T022 [US4] Registrar em `specs/018-verificacoes-ci-rapidas/research.md` as medições reais de cache (com e sem) e confirmar ou ajustar D5 ("o que não compensa")
+- [ ] T022 [US4] Registrar em `specs/018-verificacoes-ci-rapidas/research.md` as medições reais de cache (com e sem) e confirmar ou ajustar D5 ("o que não compensa"), incluindo a medição de **build uma vez e compartilhado × build em cada fragmento** (RF-016)
 
 ## Fase 7: História 5 — testes mais baratos
 
@@ -67,7 +67,7 @@ Histórias: US1 (PR em metade do tempo), US2 (proteção nunca diminui), US3 (pa
 
 - [ ] T029 [P] [US6] Criar `scripts/ci/resumo-tempos.mjs` (tempo por job e por etapa via `gh api runs/{id}/jobs`) e chamá-lo no job `verificar` (escreve no resumo da execução)
 - [ ] T030 [P] [US6] Completar `docs/ci/relatorio-tempos.md`: antes, depois, meta, como atualizar e a regra "o que fazer quando uma funcionalidade acrescenta muitos testes"
-- [ ] T031 [P] [US6] Criar `docs/decisions/0027-verificacoes-por-area.md` (contexto, decisão: testes por área no PR e suíte completa em `develop`/`main`, consequências, o que não compensou, custo e repositório privado)
+- [ ] T031 [P] [US6] Criar `docs/decisions/0027-verificacoes-por-area.md` (contexto, decisão: testes por área no PR e suíte completa em `develop`/`main`, consequências, o que não compensou, custo, limite de 20 jobs simultâneos e o que muda se o repositório ficar privado — RF-031)
 - [ ] T032 [P] [US6] Atualizar `docs/estrutura.md` (§1 pasta `scripts/ci/`, §3 linha "Mexer em verificações (CI)", nova linha "Criar uma funcionalidade nova: registrar a área no mapa", §5 comandos) e `CONTRIBUTING.md` (seção "Tempo da CI": mapa, quando roda completa, rótulo `suite-completa`)
 - [ ] T033 [P] [US6] Criar `.github/pull_request_template.md` com o checklist (área no mapa, teste de banco/integração antes de e2e, rótulo se quiser tudo) e acrescentar, no guia de tarefas de funcionalidades novas (`.specify/templates/tasks-template.md`), a instrução de registrar a área nova no mapa
 
