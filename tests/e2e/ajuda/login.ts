@@ -45,6 +45,9 @@ async function cookiesDeSessao(email: string, senha: string, baseURL: string) {
  */
 export async function entrarCom(page: Page, email: string, senha = SENHA, esperarSucesso = true) {
   if (esperarSucesso) {
+    // Página já usada (ex.: acabou de tocar em "Sair"): espera os pedidos em andamento terminarem, senão uma saída
+    // ainda a caminho apagaria o cookie que vamos gravar.
+    if (page.url() !== "about:blank") await page.waitForLoadState("networkidle");
     const cookies = await cookiesDeSessao(email, senha, URL_DO_APP);
     if (cookies) {
       await page.context().addCookies(cookies);
