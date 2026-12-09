@@ -26,7 +26,7 @@ Pontos centrais (detalhes em [research.md](research.md)):
   (o `salvar_quiz` apaga e regrava as perguntas, então uma chave estrangeira para elas levaria as imagens junto).
 - **Nada é escrito direto** (D3): envio para a área de espera (`guardar_imagem_pendente_quiz`, só quem gerencia) e gravação **dentro do `salvar_quiz`**, que já recusa
   quiz publicado (RF-008 vale também por acesso direto ao servidor).
-- **Leitura por duas portas fechadas** (D4, D5): metadados (sem bytes) por permissão de coluna e RLS herdada de `quizzes`; bytes por `ler_imagem_quiz`
+- **Leitura por duas portas fechadas** (D4, D5): metadados por permissão de coluna (só `criado_em` é negado) e RLS herdada de `quizzes`; bytes por `ler_imagem_quiz`
   (`security invoker`, nulo para tudo que não pode) e a rota `/estudos/[id]/quiz/imagem/[imagemId]`.
 - **Sem pista do gabarito** (D6): ids aleatórios, mesma redução para todas, mesmo cabeçalho, metadados idênticos em forma, nenhuma função de imagem toca em `gabaritos_quiz`;
   teste de varredura compara a correta com as demais.

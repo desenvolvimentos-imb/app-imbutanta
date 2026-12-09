@@ -16,8 +16,15 @@ export class ErroConsultaQuiz extends Error {
 export type PontuacoesProprias = { ultima: Pontuacao; melhor: Pontuacao; tentativas: number };
 export type BlocoQuizDados = { quizId: string; versao: string; perguntas: number; pontuacoes: PontuacoesProprias | null };
 
-export type AlternativaParaResponder = { id: string; texto: string };
-export type PerguntaParaResponder = { id: string; enunciado: string; alternativas: AlternativaParaResponder[] };
+/** Os metadados de uma imagem (sem bytes): o que o leitor precisa para reservar o espaço, descrever e pedir a imagem pela rota. */
+export type ImagemDoQuiz = { id: string; descricao: string; largura: number; altura: number };
+export type AlternativaParaResponder = { id: string; texto: string; imagem?: ImagemDoQuiz | null };
+export type PerguntaParaResponder = {
+  id: string;
+  enunciado: string;
+  imagem?: ImagemDoQuiz | null;
+  alternativas: AlternativaParaResponder[];
+};
 export type QuizParaResponder = { quizId: string; versao: string; perguntas: PerguntaParaResponder[] };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -98,18 +105,87 @@ export async function lerQuizParaResponder(estudoId: string): Promise<QuizParaRe
         .map((a) => ({ id: a.id, texto: a.texto })),
     }));
   if (perguntas.length === 0) return null;
-  return { quizId: data.id, versao: data.versao, perguntas };
+  return { quizId: data.id, versao: data.versao, perguntas: await comImagens(supabase, data.id, perguntas) };
+}
+
+type ClienteSupabase = Awaited<ReturnType<typeof criarClienteServidor>>;
+
+/**
+ * Junta as imagens (só os metadados, por colunas explícitas) às perguntas e alternativas. A RLS é a mesma do quiz: quem vê o quiz vê
+ * as imagens. Nada aqui distingue a alternativa correta (o gabarito nem é lido) e a ordem vem da posição, não da imagem.
+ */
+async function comImagens(supabase: ClienteSupabase, quizId: string, perguntas: PerguntaParaResponder[]): Promise<PerguntaParaResponder[]> {
+  const { data, error } = await supabase
+    .from("imagens_quiz")
+    .select("id, pergunta_id, alternativa_id, descricao, largura, altura")
+    .eq("quiz_id", quizId);
+  if (error) {
+    console.error("[quiz] falha ao ler as imagens", error.message);
+    throw new ErroConsultaQuiz();
+  }
+  const daPergunta = new Map<string, ImagemDoQuiz>();
+  const daAlternativa = new Map<string, ImagemDoQuiz>();
+  for (const i of data ?? []) {
+    const imagem = { id: i.id, descricao: i.descricao, largura: i.largura, altura: i.altura };
+    if (i.alternativa_id) daAlternativa.set(i.alternativa_id, imagem);
+    else daPergunta.set(i.pergunta_id, imagem);
+  }
+  return perguntas.map((p) => ({
+    ...p,
+    ...(daPergunta.has(p.id) ? { imagem: daPergunta.get(p.id) } : {}),
+    alternativas: p.alternativas.map((a) => ({ ...a, ...(daAlternativa.has(a.id) ? { imagem: daAlternativa.get(a.id) } : {}) })),
+  }));
+}
+
+/**
+ * Os bytes de UMA imagem (`leitura` ou `miniatura`) para a rota de imagem, ou `null` para tudo o que o banco nega ou não encontra
+ * (a resposta é a mesma, por RF-022). Aqui NÃO há regra de acesso: quem decide é a RLS, pela função `ler_imagem_quiz`.
+ */
+export async function lerImagemQuiz(estudoId: string, imagemId: string, tamanho: "leitura" | "miniatura"): Promise<Buffer | null> {
+  const supabase = await criarClienteServidor();
+  const { data: sessao } = await supabase.auth.getSession();
+  const token = sessao.session?.access_token;
+  // Sem sessão não há o que ler (o proxy já manda o visitante para a entrada): mesmo "não encontrado".
+  if (!token) return null;
+  // O `supabase-js` leria o corpo como texto e estragaria o binário: o PostgREST só entrega os bytes crus com
+  // `Accept: application/octet-stream`, por isso a chamada é direta (o mesmo caminho da imagem dos estudos).
+  let resposta: Response;
+  try {
+    resposta = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/ler_imagem_quiz`, {
+      method: "POST",
+      headers: {
+        apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        Accept: "application/octet-stream",
+      },
+      body: JSON.stringify({ p_estudo: estudoId, p_imagem: imagemId, p_tamanho: tamanho }),
+      cache: "no-store",
+    });
+  } catch (erro) {
+    console.error("[quiz] falha ao ler imagem", erro);
+    throw new ErroConsultaQuiz();
+  }
+  if (resposta.status === 401 || resposta.status === 403) return null;
+  if (!resposta.ok) {
+    console.error("[quiz] falha ao ler imagem", resposta.status);
+    throw new ErroConsultaQuiz();
+  }
+  const bytes = Buffer.from(await resposta.arrayBuffer());
+  // Nulo do banco: corpo vazio (204 ou 200 vazio) ou o literal `null`.
+  if (bytes.length === 0 || bytes.toString("utf8") === "null") return null;
+  return bytes;
 }
 
 // ===== Gestão (quem gerencia o estudo) =====
-import type { PerguntaServidor } from "@/lib/quiz/editor";
+import type { PerguntaLida } from "@/lib/quiz/editor";
 
 export type QuizParaEdicao = {
   quizId: string;
   situacao: "rascunho" | "publicado";
   versao: string;
   ministerioAtivo: boolean;
-  perguntas: PerguntaServidor[];
+  perguntas: PerguntaLida[];
 };
 
 /**
@@ -131,7 +207,7 @@ export async function lerQuizParaEdicao(estudoId: string): Promise<QuizParaEdica
     situacao: "rascunho" | "publicado";
     versao: string;
     ministerio_ativo: boolean;
-    perguntas: PerguntaServidor[];
+    perguntas: PerguntaLida[];
   } | null;
   if (!d) return null;
   return { quizId: d.quiz_id, situacao: d.situacao, versao: d.versao, ministerioAtivo: d.ministerio_ativo, perguntas: d.perguntas };

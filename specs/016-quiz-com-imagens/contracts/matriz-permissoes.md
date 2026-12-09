@@ -44,7 +44,7 @@ Ninguém escreve direto em `imagens_quiz` nem em `imagens_pendentes_quiz` (sem p
 ## 6. Sabotagens (teste do teste)
 | # | Estrago | Deve ficar vermelho |
 |---|---|---|
-| S1 | Dar `select (leitura)` a `authenticated` em `imagens_quiz` | I8 / varredura de permissões |
+| S1 | Dar `select (criado_em)` a `authenticated` em `imagens_quiz` | I8 / varredura de permissões |
 | S2 | Trocar a política de `imagens_quiz` por `using (true)` | I2, I3 |
 | S3 | Tirar a checagem `quiz_publicado` de `salvar_quiz` ao tratar imagens | I7 |
 | S4 | Fazer `ler_imagem_quiz` ler `gabaritos_quiz` | I8 |

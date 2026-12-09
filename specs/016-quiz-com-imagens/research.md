@@ -18,7 +18,7 @@ Cada decisão: o que, por quê, alternativas descartadas.
 **Alternativas**: enviar imagens dentro do JSON do `salvar_quiz` (estoura o corpo); rota de upload própria (novo caminho de escrita a proteger).
 
 ## D4 — Leitura de metadados
-**Decisão**: `grant select (id, quiz_id, pergunta_id, alternativa_id, descricao, largura, altura) on imagens_quiz`; política `imagens_quiz_ler` = `exists (select 1 from quizzes q where q.id = quiz_id)` (passa pela RLS de `quizzes`, que passa pela de `estudos`). Bytes **sem** grant de coluna.
+**Decisão**: `grant select (id, quiz_id, pergunta_id, alternativa_id, descricao, largura, altura) on imagens_quiz`; política `imagens_quiz_ler` = `exists (select 1 from quizzes q where q.id = quiz_id)` (passa pela RLS de `quizzes`, que passa pela de `estudos`). Os bytes TAMBÉM têm grant de coluna (a mesma RLS os protege; a função `ler_imagem_quiz` é o caminho usado pela rota); só `criado_em` fica de fora, porque a ordem de envio não pode servir de pista.
 **Por quê**: mesma regra de herança que `perguntas_quiz`; nenhuma regra de ministério copiada.
 
 ## D5 — Leitura dos bytes

@@ -18,7 +18,7 @@ Duas tabelas novas e três funções redefinidas. Tudo nasce **fechado** (RLS li
 
 Índices/unicidade: `unique (pergunta_id) where alternativa_id is null`; `unique (alternativa_id) where alternativa_id is not null`; índice em `(quiz_id)`.
 Limite por quiz (30): conferido em `salvar_quiz`, que é o único escritor.
-**Permissão**: `grant select (id, quiz_id, pergunta_id, alternativa_id, descricao, largura, altura)` para `authenticated`; **nenhum** grant de escrita; `leitura` e `miniatura` só pela função.
+**Permissão**: `grant select (id, quiz_id, pergunta_id, alternativa_id, descricao, largura, altura, leitura, miniatura)` para `authenticated` (só `criado_em` fica de fora); **nenhum** grant de escrita. A rota entrega os bytes pela função `ler_imagem_quiz`; a coluna lida direto pela mesma RLS não revela nada a mais do que a função.
 **Política**: `imagens_quiz_ler` (select): `exists (select 1 from public.quizzes q where q.id = quiz_id)`.
 
 ## `imagens_pendentes_quiz` (área de espera)

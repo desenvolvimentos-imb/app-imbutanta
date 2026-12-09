@@ -7,17 +7,21 @@ import type { Resultado } from "@/lib/auth/validacao";
 import {
   MAX_ALTERNATIVA,
   MAX_ALTERNATIVAS,
+  MAX_DESCRICAO_IMAGEM,
   MAX_ENUNCIADO,
   MAX_EXPLICACAO,
+  MAX_IMAGENS_QUIZ,
   MAX_PERGUNTAS,
 } from "@/lib/quiz/limites";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type AlternativaQuiz = { id: string; texto: string };
+export type ImagemQuiz = { id: string; descricao: string };
+export type AlternativaQuiz = { id: string; texto: string; imagem?: ImagemQuiz | null };
 export type PerguntaQuiz = {
   id: string;
   enunciado: string;
+  imagem?: ImagemQuiz | null;
   explicacao: string | null;
   alternativas: AlternativaQuiz[];
   correta_id: string | null;
@@ -26,14 +30,22 @@ export type RespostaQuiz = { pergunta_id: string; alternativa_id: string };
 
 const esquemaId = z.string("Identificador inválido.").regex(UUID, "Identificador inválido.");
 
+// A imagem é opcional (o formato antigo, sem a chave, continua valendo). Só `id` e `descricao`: o resto o banco já tem.
+const esquemaImagem = z.object({
+  id: esquemaId,
+  descricao: z.string("Descrição inválida.").trim(),
+});
+
 const esquemaAlternativa = z.object({
   id: esquemaId,
   texto: z.string("Texto inválido.").trim(),
+  imagem: esquemaImagem.nullish(),
 });
 
 const esquemaPergunta = z.object({
   id: esquemaId,
   enunciado: z.string("Texto inválido.").trim(),
+  imagem: esquemaImagem.nullish(),
   explicacao: z
     .string("Texto inválido.")
     .trim()
@@ -70,12 +82,28 @@ export function validarPerguntasParaSalvar(entrada: unknown): Resultado<Pergunta
   }
   const ids = new Set<string>();
   const unico = (id: string) => (ids.has(id) ? false : (ids.add(id), true));
+  const imagensVistas = new Set<string>();
+  let totalImagens = 0;
+  // Descrição de uma imagem: obrigatória (RF-002) e de até MAX_DESCRICAO_IMAGEM caracteres; id de imagem não se repete.
+  const conferirImagem = (n: number, onde: string, imagem: ImagemQuiz | null | undefined): string | null => {
+    if (!imagem) return null;
+    totalImagens += 1;
+    if (imagem.descricao === "") return `Pergunta ${n}: a imagem ${onde} precisa de uma descrição (ela serve a quem usa leitor de tela).`;
+    if (imagem.descricao.length > MAX_DESCRICAO_IMAGEM) {
+      return `Pergunta ${n}: a descrição da imagem ${onde} pode ter no máximo ${MAX_DESCRICAO_IMAGEM} caracteres.`;
+    }
+    if (imagensVistas.has(imagem.id)) return `Pergunta ${n}: a mesma imagem foi usada duas vezes. Escolha o arquivo de novo.`;
+    imagensVistas.add(imagem.id);
+    return null;
+  };
   for (const [i, p] of perguntas.entries()) {
     const n = i + 1;
     if (!unico(p.id)) return { ok: false, mensagem: `Pergunta ${n}: identificador repetido.` };
     if (p.enunciado.length > MAX_ENUNCIADO) {
       return { ok: false, mensagem: `Pergunta ${n}: o enunciado pode ter no máximo ${MAX_ENUNCIADO} caracteres.` };
     }
+    const erroImagemPergunta = conferirImagem(n, "da pergunta", p.imagem);
+    if (erroImagemPergunta) return { ok: false, mensagem: erroImagemPergunta };
     if (p.explicacao && p.explicacao.length > MAX_EXPLICACAO) {
       return { ok: false, mensagem: `Pergunta ${n}: a explicação pode ter no máximo ${MAX_EXPLICACAO} caracteres.` };
     }
@@ -90,10 +118,18 @@ export function validarPerguntasParaSalvar(entrada: unknown): Resultado<Pergunta
           mensagem: `Pergunta ${n}: a alternativa ${j + 1} pode ter no máximo ${MAX_ALTERNATIVA} caracteres.`,
         };
       }
+      const erroImagemAlternativa = conferirImagem(n, `da alternativa ${j + 1}`, a.imagem);
+      if (erroImagemAlternativa) return { ok: false, mensagem: erroImagemAlternativa };
     }
     if (p.correta_id !== null && !p.alternativas.some((a) => a.id === p.correta_id)) {
       return { ok: false, mensagem: `Pergunta ${n}: a alternativa correta não é uma das alternativas da pergunta.` };
     }
+  }
+  if (totalImagens > MAX_IMAGENS_QUIZ) {
+    return {
+      ok: false,
+      mensagem: `Um quiz pode ter no máximo ${MAX_IMAGENS_QUIZ} imagens (uma por pergunta e uma por alternativa). Remova uma imagem para acrescentar outra.`,
+    };
   }
   return { ok: true, valor: perguntas };
 }

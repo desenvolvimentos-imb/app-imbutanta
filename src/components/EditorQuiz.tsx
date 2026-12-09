@@ -4,17 +4,24 @@
 // quem pode, versão) é do banco; `validarParaPublicar` só adianta o aviso, com as mesmas regras.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AvisoSair } from "@/components/AvisoSair";
-import { idDoCampo, PerguntaEditor } from "@/components/PerguntaEditor";
-import { mudarEstadoQuiz, salvarQuiz } from "@/app/(app)/estudos/gerenciar/[id]/quiz/acoes";
+import { idDoCampoComErro, PerguntaEditor } from "@/components/PerguntaEditor";
+import { enviarImagemQuiz, mudarEstadoQuiz, salvarQuiz } from "@/app/(app)/estudos/gerenciar/[id]/quiz/acoes";
 import {
   adicionarAlternativa,
   adicionarPergunta,
+  contarImagens,
+  definirImagemAlternativa,
+  definirImagemPergunta,
   marcarCorreta,
+  mudarDescricaoImagem,
+  podeAdicionarImagem,
+  primeiraImagemSemDescricao,
+  trocarIdsDasImagens,
+  type ImagemEditor,
   moverAlternativa,
   moverPergunta,
-  paraSalvar,
   podeAdicionarPergunta,
   proximoEstado,
   removerAlternativa,
@@ -25,7 +32,10 @@ import {
   type SituacaoDoQuiz,
 } from "@/lib/quiz/editor";
 import { mensagemQuizInvalido } from "@/lib/quiz/erros";
-import { MAX_PERGUNTAS } from "@/lib/quiz/limites";
+import { prepararImagemQuiz, type ImagemQuizLocal } from "@/lib/quiz/imagem";
+import { urlDaImagem } from "@/lib/quiz/imagem-leitor";
+import { MAX_IMAGENS_QUIZ, MAX_PERGUNTAS } from "@/lib/quiz/limites";
+import { salvarQuizComImagens } from "@/lib/quiz/salvar-cliente";
 
 const BOTAO_PRIMARIO =
   "inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-blue-900 px-4 text-base font-semibold text-white hover:bg-blue-800 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60";
@@ -59,6 +69,17 @@ export function EditorQuiz({
   const [aviso, setAviso] = useState<string | null>(null);
   const [pedindoSalvarPrevia, setPedindoSalvarPrevia] = useState(false);
   const resumo = useRef<HTMLDivElement>(null);
+  // Imagens NOVAS (escolhidas agora, só no navegador): os arquivos já reduzidos, o endereço local da miniatura e o que já subiu numa
+  // tentativa anterior de salvar. Ficam em refs porque não mudam o desenho sozinhas (o que muda a tela é `quiz`).
+  const locais = useRef<Record<string, ImagemQuizLocal>>({});
+  const previas = useRef<Record<string, string>>({});
+  const enviadas = useRef<Record<string, string>>({});
+  useEffect(() => {
+    const urls = previas.current;
+    return () => {
+      for (const url of Object.values(urls)) URL.revokeObjectURL(url);
+    };
+  }, []);
 
   const somenteLeitura = proximoEstado(situacao, "editar") === "somente-leitura";
   const alterado = !somenteLeitura && temAlteracoes(salvo, quiz);
@@ -76,20 +97,44 @@ export function EditorQuiz({
   /** Salva o rascunho. Devolve `true` se salvou. Em falha, mostra a mensagem e mantém TUDO na tela. */
   async function gravar(): Promise<boolean> {
     setErroGeral(null);
-    let r: Awaited<ReturnType<typeof salvarQuiz>>;
-    try {
-      r = await salvarQuiz(estudoId, paraSalvar(quiz));
-    } catch {
-      // Falha de conexão: o que foi escrito continua na tela.
-      setErroGeral(MSG_SEM_CONEXAO);
+    // Uma imagem nunca é aceita sem descrição (RF-002): aponta a pergunta e o campo antes de ir ao servidor.
+    const semDescricao = primeiraImagemSemDescricao(quiz);
+    if (semDescricao) {
+      mostrarProblema(semDescricao);
       return false;
     }
+    // As imagens novas sobem uma por vez e só então o quiz é salvo; qualquer falha mantém TUDO na tela e o quiz como estava.
+    const r = await salvarQuizComImagens({
+      quiz,
+      locais: locais.current,
+      enviadas: enviadas.current,
+      acoes: {
+        enviarImagem: (dados) => {
+          const formulario = new FormData();
+          formulario.set("largura", String(dados.largura));
+          formulario.set("altura", String(dados.altura));
+          formulario.set("leitura", dados.leitura, "leitura.jpg");
+          formulario.set("miniatura", dados.miniatura, "miniatura.jpg");
+          return enviarImagemQuiz(estudoId, formulario);
+        },
+        salvarQuiz: (perguntas) => salvarQuiz(estudoId, perguntas),
+      },
+    });
+    enviadas.current = r.enviadas;
     if (!r.ok) {
       if (r.pergunta !== undefined && r.campo) mostrarProblema({ pergunta: r.pergunta, campo: r.campo, mensagem: r.erro });
       else setErroGeral(r.erro);
       return false;
     }
-    setSalvo(quiz);
+    // Salvou: as imagens novas passam a ter o id do servidor (a miniatura local segue valendo, sem piscar).
+    for (const [local, servidor] of Object.entries(r.enviadas)) {
+      if (previas.current[local]) previas.current[servidor] = previas.current[local];
+    }
+    const salvoAgora = trocarIdsDasImagens(quiz, r.enviadas);
+    locais.current = {};
+    enviadas.current = {};
+    setQuiz(salvoAgora);
+    setSalvo(salvoAgora);
     setJaExiste(true);
     return true;
   }
@@ -144,6 +189,21 @@ export function EditorQuiz({
     router.push(`/estudos/gerenciar/${estudoId}/quiz/previa`);
   }
 
+  /** Escolhida uma imagem: confere, reduz e coloca na pergunta ou na alternativa. Devolve a recusa (o resto da tela não muda). */
+  async function escolherImagem(perguntaId: string, alternativaId: string | null, arquivo: File): Promise<string | null> {
+    const r = await prepararImagemQuiz(arquivo);
+    if (!r.ok) return r.mensagem;
+    const id = crypto.randomUUID();
+    locais.current[id] = r.imagem;
+    previas.current[id] = URL.createObjectURL(r.imagem.miniatura);
+    // Imagem trocada recomeça SEM descrição: a anterior descrevia outra coisa.
+    const nova: ImagemEditor = { id, descricao: "", largura: r.imagem.largura, altura: r.imagem.altura };
+    mudar((q) => (alternativaId ? definirImagemAlternativa(q, perguntaId, alternativaId, nova) : definirImagemPergunta(q, perguntaId, nova)));
+    return null;
+  }
+  const urlMiniatura = (imagem: ImagemEditor) => previas.current[imagem.id] ?? urlDaImagem(estudoId, imagem.id, "miniatura");
+  const imagensNoQuiz = contarImagens(quiz);
+
   const previaDisponivel = jaExiste && !somenteLeitura;
   const problemasNaTela = problema ? [problema] : [];
 
@@ -159,6 +219,11 @@ export function EditorQuiz({
           Para editar, volte o quiz a rascunho.
         </p>
       )}
+      <p className="text-sm text-slate-700" data-testid="limites-imagens">
+        Imagens: até {MAX_IMAGENS_QUIZ} por quiz (agora {imagensNoQuiz}), uma por pergunta e uma por alternativa, em JPEG, PNG ou WebP de até 10 MB. O app
+        reduz o tamanho antes de guardar. Toda imagem precisa de uma descrição. Fotos de pessoas, principalmente de crianças, só devem ser enviadas com
+        autorização.
+      </p>
       <p className="text-sm text-slate-700">
         Evite dados pessoais de membros nos textos. O quiz não mostra quem acertou ou errou: o resumo só aparece quando ao menos 3 pessoas responderam.
       </p>
@@ -170,7 +235,7 @@ export function EditorQuiz({
             {problemasNaTela.map((p) => (
               <li key={`${p.pergunta}-${p.campo}`}>
                 {p.pergunta > 0 ? (
-                  <a className="underline" href={`#${idDoCampo(p.pergunta, p.campo.startsWith("alternativa") || p.campo.startsWith("repetida") ? `alt-${p.campo.split(":")[1]}` : p.campo === "correta" || p.campo === "alternativas" ? "enunciado" : p.campo)}`}>
+                  <a className="underline" href={`#${idDoCampoComErro(p.pergunta, p.campo)}`}>
                     {p.mensagem || mensagemQuizInvalido(p.pergunta, p.campo)}
                   </a>
                 ) : (
@@ -201,6 +266,8 @@ export function EditorQuiz({
           somenteLeitura={somenteLeitura}
           campoComProblema={problema && problema.pergunta === i + 1 ? problema.campo : null}
           mensagemDoProblema={problema && problema.pergunta === i + 1 ? problema.mensagem : null}
+          urlMiniatura={urlMiniatura}
+          podeAdicionarImagem={podeAdicionarImagem(quiz)}
           acoes={{
             onEnunciado: (t) => mudar((q) => q.map((x) => (x.id === p.id ? { ...x, enunciado: t } : x))),
             onExplicacao: (t) => mudar((q) => q.map((x) => (x.id === p.id ? { ...x, explicacao: t } : x))),
@@ -212,6 +279,12 @@ export function EditorQuiz({
             onAdicionarAlternativa: () => mudar((q) => adicionarAlternativa(q, p.id)),
             onMoverPergunta: (s) => mudar((q) => moverPergunta(q, p.id, s)),
             onRemoverPergunta: () => mudar((q) => removerPergunta(q, p.id)),
+            onImagemPergunta: (arquivo) => escolherImagem(p.id, null, arquivo),
+            onDescricaoImagemPergunta: (d) => mudar((q) => mudarDescricaoImagem(q, p.id, null, d)),
+            onRemoverImagemPergunta: () => mudar((q) => definirImagemPergunta(q, p.id, null)),
+            onImagemAlternativa: (aid, arquivo) => escolherImagem(p.id, aid, arquivo),
+            onDescricaoImagemAlternativa: (aid, d) => mudar((q) => mudarDescricaoImagem(q, p.id, aid, d)),
+            onRemoverImagemAlternativa: (aid) => mudar((q) => definirImagemAlternativa(q, p.id, aid, null)),
           }}
         />
       ))}

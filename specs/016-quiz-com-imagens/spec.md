@@ -220,7 +220,8 @@ A tela de edição mostra miniaturas pequenas; o leitor carrega apenas as imagen
 
 ## Premissas
 
-- Os limites iniciais são: 5 MB por arquivo escolhido (antes da redução), 30 imagens por quiz, uma por pergunta e uma por alternativa; esses números podem ser ajustados no planejamento sem mudar a funcionalidade. O alvo depois da redução segue o das fotos dos estudos.
+- Estudo arquivado: as imagens do quiz seguem a mesma regra das perguntas dele (continuam visíveis a quem já lê o quiz publicado), e o quiz continua respondível, como hoje.
+- Os limites iniciais são: 10 MB por arquivo escolhido (antes da redução; é o mesmo teto das fotos dos estudos), 30 imagens por quiz, uma por pergunta e uma por alternativa; esses números podem ser ajustados no planejamento sem mudar a funcionalidade. O alvo depois da redução segue o das fotos dos estudos.
 - "Formatos comuns" são os mesmos já aceitos nas fotos dos estudos.
 - As imagens seguem o mesmo caminho de armazenamento e redução que as fotos dos estudos, com regras de acesso próprias do quiz para não revelar o gabarito; o desenho técnico fica para o planejamento.
 - Trocar uma imagem de lugar (por exemplo, de uma alternativa para outra) é feito removendo e acrescentando de novo.
