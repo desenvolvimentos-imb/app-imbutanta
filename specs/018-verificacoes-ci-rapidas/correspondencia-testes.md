@@ -46,6 +46,8 @@ Descobertos na 1ª execução da suíte completa em fragmentos (cada fragmento t
 
 ## 4. Instáveis
 
+4ª execução da CI: `acessibilidade.spec.ts` (telas do quiz) falhou nas duas tentativas — corrida entre o `Space` no radio e a hidratação do React, que o login por atalho (tela abre mais cedo) tornou mais provável. Corrigido repetindo foco + `Space` até marcar (`toPass`); 4 repetições locais verdes.
+
 Linha de base local (519 testes): 1 instável (`informativos-inicio`, acima, corrigido). 3ª execução da CI (4 fragmentos): **nenhum** teste instável.
 
 ## 5. Esperas fixas
