@@ -203,9 +203,17 @@ jobs:
       - name: Instalar o Chromium
         if: steps.cache-chromium.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
-      - name: Instalar só as dependências do sistema do Chromium
+      # Com o navegador em cache, só instala os pacotes do sistema SE faltar alguma biblioteca (`ldd`). O `install-deps`
+      # sempre rodado levou de 10 s a 3 min por causa do `apt` (medido na 2ª execução da 018); a imagem do runner já
+      # traz quase tudo que o Chromium usa.
+      - name: Conferir as dependências do sistema do Chromium
         if: steps.cache-chromium.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: |
+          faltando=0
+          for binario in $(find ~/.cache/ms-playwright -type f \( -name chrome -o -name headless_shell \)); do
+            if ldd "$binario" | grep -q "not found"; then faltando=1; fi
+          done
+          if [ "$faltando" = "1" ]; then npx playwright install-deps chromium; else echo "dependências do sistema ok"; fi
 
       - name: Testes ponta a ponta (fragmento ${{ matrix.fragmento }}/${{ matrix.total }})
         env:
