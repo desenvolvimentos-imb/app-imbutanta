@@ -45,14 +45,13 @@ async function cookiesDeSessao(email: string, senha: string, baseURL: string) {
  */
 export async function entrarCom(page: Page, email: string, senha = SENHA, esperarSucesso = true) {
   if (esperarSucesso) {
-    // Página já usada (ex.: acabou de tocar em "Sair"): espera os pedidos em andamento terminarem, senão uma saída
-    // ainda a caminho apagaria o cookie que vamos gravar.
-    if (page.url() !== "about:blank") await page.waitForLoadState("networkidle");
+    // Quem acabou de tocar em "Sair" deve ESPERAR a saída terminar (`sairDoApp` ou `toHaveURL(/entrar/)`) antes de entrar de
+    // novo: uma saída ainda a caminho apagaria o cookie gravado aqui.
     const cookies = await cookiesDeSessao(email, senha, URL_DO_APP);
     if (cookies) {
       await page.context().addCookies(cookies);
-      await page.goto("/");
-      await page.waitForURL((url) => !url.pathname.startsWith("/entrar") && url.pathname !== "/");
+      await page.goto("/"); // a raiz encaminha no servidor: ao terminar o goto, a URL já é a final
+      if (new URL(page.url()).pathname.startsWith("/entrar")) throw new Error(`O atalho de login não deixou ${email} logada (cookie recusado?)`);
       return;
     }
   }

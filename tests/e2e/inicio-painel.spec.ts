@@ -1,7 +1,7 @@
 // Tela inicial (specs/012, História 3): saudação, painel de atenção e informativos; sem blocos de botões.
 import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
-import { criarPessoaComEscalaSemResposta, criarPessoaSemPendencias } from "./ajuda/navegacao";
+import { criarPedidoDeEntradaPendente, criarPessoaComEscalaSemResposta, criarPessoaSemPendencias } from "./ajuda/navegacao";
 
 test("sem pendências: mensagem curta; saudação e informativos presentes; nenhum bloco de botões de acesso", async ({ page }) => {
   const pessoa = await criarPessoaSemPendencias("Painel");
@@ -22,6 +22,7 @@ test("com escala sem resposta: a linha do painel leva a Minhas escalas", async (
 });
 
 test("administrador vê pedidos de entrada e contas novas; membro e líder não veem contas novas", async ({ page }) => {
+  await criarPedidoDeEntradaPendente("Painel"); // não depende de pedidos deixados por outros arquivos
   await entrarCom(page, "admin@teste.local");
   await expect(page.getByRole("link", { name: /para decidir/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /conta.* para aprovar/ })).toBeVisible();

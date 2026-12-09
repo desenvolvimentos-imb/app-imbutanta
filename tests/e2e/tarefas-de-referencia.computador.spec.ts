@@ -2,7 +2,7 @@
 // navegação e o que conclui a ação; não se conta preencher campos (Premissas da spec).
 import { expect, test, type Page } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
-import { criarPessoaComEscalaSemResposta } from "./ajuda/navegacao";
+import { criarPedidoDeEntradaPendente, criarPessoaComEscalaSemResposta } from "./ajuda/navegacao";
 import { criarLouvorDeTeste } from "./ajuda/louvor";
 import { criarInformativoDireto } from "./ajuda/informativos";
 
@@ -82,6 +82,7 @@ test("publicar informativo e estudo: Área → Novo (2) + publicar = 3 (≤ 4)",
 });
 
 test("aprovar pedido de entrada: linha do painel → Aprovar (≤ 4)", async ({ page }) => {
+  await criarPedidoDeEntradaPendente("Tarefa"); // não depende de pedidos deixados por outros arquivos
   await entrarCom(page, "admin@teste.local");
   const n = await cliques(page, [async () => { await page.getByRole("link", { name: /para decidir/ }).click(); }]);
   expect(n).toBeLessThanOrEqual(3);
