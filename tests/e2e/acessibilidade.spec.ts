@@ -452,9 +452,13 @@ test("telas do quiz (leitura, resposta, gestão e prévia), em celular e em comp
   await alvosGrandes("alternativas", '[role="radio"], input[type="radio"] + *, label');
   const escolher = async (n: number, p: number) => {
     const r = page.getByRole("radio", { name: `Alternativa ${n} da pergunta ${p} (A11y)` });
-    await r.focus();
-    await page.keyboard.press("Space");
-    await expect(r).toBeChecked();
+    // Com o login por atalho a tela abre mais rápido que a hidratação do React: um Space antes disso é descartado.
+    // Repete foco + Space até marcar (idempotente: Space num radio já marcado o mantém marcado).
+    await expect(async () => {
+      await r.focus({ timeout: 3000 });
+      await page.keyboard.press("Space");
+      await expect(r).toBeChecked({ timeout: 1500 });
+    }).toPass({ timeout: 15_000, intervals: [250, 500, 1000] });
   };
   const botao = async (nome: string | RegExp) => {
     const b = page.getByRole("button", { name: nome });

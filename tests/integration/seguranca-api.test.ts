@@ -1,8 +1,9 @@
-// T066 (RF-020, CS-004): as regras valem mesmo SEM passar pela interface. Aqui falamos direto
+// T066 (RF-020, CS-004), movido de tests/e2e/seguranca-api.spec.ts na feature 018 (não usava navegador, só a API; ver
+// specs/018-verificacoes-ci-rapidas/correspondencia-testes.md): as regras valem mesmo SEM passar pela interface. Aqui falamos direto
 // com a API do Supabase usando só a chave pública, como um atacante faria.
-import { expect, test } from "@playwright/test";
-import { clientePublico } from "./ajuda/admin";
-import { SENHA } from "./ajuda/email";
+import { expect, it } from "vitest";
+import { clientePublico } from "../e2e/ajuda/admin";
+import { SENHA } from "../e2e/ajuda/email";
 
 async function logadoComo(email: string) {
   const cliente = clientePublico();
@@ -11,7 +12,7 @@ async function logadoComo(email: string) {
   return cliente;
 }
 
-test("sem login, nada de perfis nem de funções", async () => {
+it("sem login, nada de perfis nem de funções", async () => {
   const anonimo = clientePublico();
   const perfis = await anonimo.from("perfis").select("*");
   expect(perfis.error).not.toBeNull();
@@ -28,7 +29,7 @@ test("sem login, nada de perfis nem de funções", async () => {
   expect(iniciais.error).not.toBeNull();
 });
 
-test("membro só lê o próprio perfil e não decide, não promove e não apaga nada", async () => {
+it("membro só lê o próprio perfil e não decide, não promove e não apaga nada", async () => {
   const membro = await logadoComo("membro@teste.local");
 
   const { data } = await membro.from("perfis").select("email");
@@ -56,7 +57,7 @@ test("membro só lê o próprio perfil e não decide, não promove e não apaga 
   expect(exclusao.error).not.toBeNull();
 });
 
-test("quem lidera um ministério não lê perfis alheios (a fila usa funções, não a tabela)", async () => {
+it("quem lidera um ministério não lê perfis alheios (a fila usa funções, não a tabela)", async () => {
   const lider = await logadoComo("lider@teste.local");
   const { data } = await lider.from("perfis").select("email, situacao");
 
@@ -71,7 +72,7 @@ test("quem lidera um ministério não lê perfis alheios (a fila usa funções, 
   expect(gestao.error?.message).toBe("sem_permissao");
 });
 
-test("recusado enxerga só o próprio perfil e não consegue se aprovar", async () => {
+it("recusado enxerga só o próprio perfil e não consegue se aprovar", async () => {
   const recusado = await logadoComo("recusado@teste.local");
   const { data } = await recusado.from("perfis").select("email");
   expect(data).toEqual([{ email: "recusado@teste.local" }]);
@@ -88,7 +89,7 @@ const LOUVOR = "22222222-2222-2222-2222-222222222201";
 const RECEPCAO = "22222222-2222-2222-2222-222222222202";
 const TEATRO = "22222222-2222-2222-2222-222222222203"; // desativado
 
-test("visitante só lê nome e descrição de ministérios ativos, e nada mais", async () => {
+it("visitante só lê nome e descrição de ministérios ativos, e nada mais", async () => {
   const anonimo = clientePublico();
 
   const publico = await anonimo.from("ministerios").select("id, nome, descricao, ativo");
@@ -104,7 +105,7 @@ test("visitante só lê nome e descrição de ministérios ativos, e nada mais",
   expect((await anonimo.rpc("criar_ministerio", { p_nome: "Invasor", p_descricao: "", p_lider: ID_LUCAS })).error).not.toBeNull();
 });
 
-test("membro não lê vínculos alheios, não escreve em ministérios e não decide pedidos", async () => {
+it("membro não lê vínculos alheios, não escreve em ministérios e não decide pedidos", async () => {
   const membro = await logadoComo("membro@teste.local");
 
   // Só as próprias participações (a Marta participa do Louvor); a do Lucas não vem.
@@ -131,9 +132,9 @@ test("membro não lê vínculos alheios, não escreve em ministérios e não dec
   expect((await membro.rpc("listar_pedidos_pendentes")).data).toEqual([]);
 });
 
-test("líder do Louvor não decide pedidos nem gerencia a Recepção", async () => {
+it("líder do Louvor não decide pedidos nem gerencia a Recepção", async () => {
   // Cria (como administrador do ambiente de teste) um pedido pendente para a Recepção.
-  const { clienteAdmin } = await import("./ajuda/admin");
+  const { clienteAdmin } = await import("../e2e/ajuda/admin");
   const admin = clienteAdmin();
   const { data: pedido, error } = await admin
     .from("pedidos_entrada_ministerio")
@@ -158,7 +159,7 @@ test("líder do Louvor não decide pedidos nem gerencia a Recepção", async () 
   await admin.from("pedidos_entrada_ministerio").delete().eq("id", pedido!.id); // limpa o que o teste criou
 });
 
-test("conta pendente (sem acesso aprovado) não gerencia ministérios nem decide pedidos", async () => {
+it("conta pendente (sem acesso aprovado) não gerencia ministérios nem decide pedidos", async () => {
   const pendente = await logadoComo("pendente@teste.local");
   const adicionar = await pendente.rpc("adicionar_participante", { p_ministerio: LOUVOR, p_perfil: ID_MARTA, p_papel: "lider" });
   expect(adicionar.error?.message).toBe("sem_permissao");
@@ -184,7 +185,7 @@ const FUNCOES_DE_ESCRITA = [
   ["decidir_troca_lider", { p_pedido: "99999999-9999-9999-9999-999999999999", p_aprova: true }],
 ] as const;
 
-test("visitante sem login não lê nem escreve nada de escalas", async () => {
+it("visitante sem login não lê nem escreve nada de escalas", async () => {
   const anonimo = clientePublico();
   for (const tabela of TABELAS_DE_ESCALAS) {
     expect((await anonimo.from(tabela).select("*")).error, tabela).not.toBeNull();
@@ -197,7 +198,7 @@ test("visitante sem login não lê nem escreve nada de escalas", async () => {
   expect((await anonimo.rpc("minhas_escalas")).error).not.toBeNull();
 });
 
-test("membro não lê as tabelas de escalas direto e as funções de gestão o recusam", async () => {
+it("membro não lê as tabelas de escalas direto e as funções de gestão o recusam", async () => {
   const membro = await logadoComo("membro@teste.local");
 
   // Leitura direta é negada: tudo passa por funções que escondem o que não é da pessoa.
@@ -223,7 +224,7 @@ test("membro não lê as tabelas de escalas direto e as funções de gestão o r
   expect(candidatos.data ?? []).toEqual([]);
 });
 
-test("o relógio das escalas não pode ser mudado por quem usa a API", async () => {
+it("o relógio das escalas não pode ser mudado por quem usa a API", async () => {
   const membro = await logadoComo("membro@teste.local");
   // `agora_sp` e `hoje_sp` são internas: ninguém as executa pela API.
   expect((await membro.rpc("agora_sp")).error).not.toBeNull();

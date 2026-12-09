@@ -2,7 +2,7 @@
 // os mais recentes), 1 toque para ler (CS-002), "Ver todos", vazio, conta pendente e o atalho de gestão por
 // papel. Só dados fictícios (ADR 0010).
 import { expect, test } from "@playwright/test";
-import { entrarCom } from "./ajuda/login";
+import { entrarCom, sairDoApp } from "./ajuda/login";
 import { criarInformativoDireto, criarMinisterio, criarPessoa, haDias, limparInformativos, vincular, type Pessoa } from "./ajuda/informativos";
 
 const sufixo = `${Date.now()}`.slice(-8);
@@ -91,14 +91,12 @@ test("administrador e líder veem 'Gerenciar' dentro de Informativos; o membro c
   await entrarCom(page, adm.email);
   await page.goto("/informativos");
   await expect(gestao()).toBeVisible();
-  await page.goto("/conta");
-  await page.getByRole("button", { name: "Sair" }).click();
+  await sairDoApp(page); // espera a saída terminar antes de entrar com outra conta (antes: clicar em "Sair" e seguir causava a falha intermitente)
 
   await entrarCom(page, lx.email);
   await page.goto("/informativos");
   await expect(gestao()).toBeVisible();
-  await page.goto("/conta");
-  await page.getByRole("button", { name: "Sair" }).click();
+  await sairDoApp(page);
 
   await entrarCom(page, px.email);
   await page.goto("/informativos");

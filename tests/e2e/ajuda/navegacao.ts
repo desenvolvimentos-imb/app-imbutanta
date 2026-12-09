@@ -76,3 +76,19 @@ export async function criarPessoaSemPendencias(prefixo = "Livre") {
   await admin.from("perfis").update({ situacao: "aprovado" }).eq("id", data.user.id);
   return { id: data.user.id as string, email, nome };
 }
+
+/**
+ * Conta nova pendente COM pedido de entrada no Louvor: o administrador vê "pedido para decidir" e "conta para aprovar".
+ * Cada teste cria a sua; não depende do que outros arquivos deixaram no banco (feature 018: fragmentos não dividem banco).
+ */
+export async function criarPedidoDeEntradaPendente(prefixo = "Pedido") {
+  const admin = clienteAdmin();
+  const nome = `${prefixo} ${Date.now()}${Math.floor(Math.random() * 1000)}`;
+  const email = emailNovo(prefixo.toLowerCase());
+  const { data, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { ...DADOS_META, nome } });
+  if (error) throw error;
+  const LOUVOR = "22222222-2222-2222-2222-222222222201";
+  const r = await admin.from("pedidos_entrada_ministerio").insert({ ministerio_id: LOUVOR, perfil_id: data.user.id });
+  if (r.error) throw r.error;
+  return { id: data.user.id as string, email, nome };
+}

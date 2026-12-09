@@ -1,15 +1,69 @@
-# Integração contínua: roda a cada PR para `develop`/`main` (constituição, quality gates).
-# Sem tudo verde, não há merge.
+# Integração contínua: roda a cada PR para `develop`/`main` e a cada push nelas (constituição, quality gates).
+# Sem tudo verde, não há merge. Desenho da funcionalidade 018 (ADR 0027):
+#
+#   escopo ─┬─ rapidas (lint, tipos, unitários) ───────────┐
+#           ├─ banco   (pgTAP + integração) ───────────────┤
+#           └─ e2e (1 a 4 fragmentos, em paralelo) ────────┴─▶ verificar   (o ÚNICO resultado obrigatório)
+#
+# O que roda nos testes ponta a ponta (e2e) é decidido por `scripts/ci/decidir-escopo.mjs` a partir do mapa
+# `.github/mapa-de-areas.json`: PR para `develop` = fumaça + áreas tocadas; PR para `main`, push, rótulo
+# `suite-completa`, mudança que afeta tudo ou arquivo desconhecido = suíte completa. Na dúvida, completa.
 name: CI
 
 on:
   pull_request:
     branches: [develop, main]
+    # `labeled`/`unlabeled`: pôr o rótulo `suite-completa` refaz a decisão e roda tudo.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [develop, main]
 
+# Commit novo no mesmo PR cancela a execução antiga. Em push (develop/main) nada é cancelado: a última sempre completa.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
 jobs:
-  verificar:
+  # ---------------------------------------------------------------------------------------------------------------
+  # Decide o escopo. Só Node (sem `npm ci`): leva segundos e não atrasa os demais.
+  escopo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      completa: ${{ steps.decidir.outputs.completa }}
+      matriz: ${{ steps.decidir.outputs.matriz }}
+      reaproveitar: ${{ steps.decidir.outputs.reaproveitar }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # o diff do PR precisa do histórico
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Um mapa com erro (e2e sem área, caminho que não existe) REPROVA o PR em vez de reduzir testes em silêncio.
+      - name: Conferir o mapa de áreas
+        run: node scripts/ci/verificar-mapa.mjs
+
+      - name: Decidir o escopo dos testes ponta a ponta
+        id: decidir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ROTULOS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node scripts/ci/decidir-escopo.mjs
+
+  # ---------------------------------------------------------------------------------------------------------------
+  rapidas:
+    needs: escopo
+    if: needs.escopo.outputs.reaproveitar != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +77,22 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # Proteções de acesso aos dados: rodam SEMPRE e inteiras, em qualquer escopo.
+  banco:
+    needs: escopo
+    if: needs.escopo.outputs.reaproveitar != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
 
       # Versão fixa (a mesma do package.json): "latest" consulta a API do GitHub e falha quando o
       # limite de requisições é atingido.
@@ -60,23 +130,163 @@ jobs:
       - name: Testes de integração (concorrência e regras padrão = banco)
         run: npm run test:integracao
 
+      - name: Parar Supabase local
+        if: always()
+        run: supabase stop
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # Testes ponta a ponta em fragmentos: cada um tem o PRÓPRIO Supabase local e o PRÓPRIO build (não compartilham banco).
+  e2e:
+    name: e2e (fragmento ${{ matrix.fragmento }}/${{ matrix.total }})
+    needs: escopo
+    if: needs.escopo.outputs.reaproveitar != 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # um fragmento vermelho não esconde o resultado dos outros
+      matrix: ${{ fromJSON(needs.escopo.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.2.0
+
+      - name: Preparar variáveis do Supabase local
+        run: |
+          printf 'SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=ci-dummy\nSUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=ci-dummy\n' > supabase/.env
+
+      - name: Subir Supabase local
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+
+      # Chaves de teste dos avisos (015) e variáveis do app: geradas AQUI, na hora. Nenhum segredo no repositório.
       - name: Preparar variáveis do app para os testes ponta a ponta
         run: |
+          chaves="$(npx web-push generate-vapid-keys --json)"
           {
+            echo "NEXT_PUBLIC_VAPID_PUBLIC_KEY=$(echo "$chaves" | node -pe 'JSON.parse(require("fs").readFileSync(0)).publicKey')"
+            echo "VAPID_PRIVATE_KEY=$(echo "$chaves" | node -pe 'JSON.parse(require("fs").readFileSync(0)).privateKey')"
+            echo "VAPID_ASSUNTO=mailto:ci@teste.local"
+            echo "SEGREDO_ENVIO_AVISOS=segredo-de-teste-do-ci-$(date +%s)"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(supabase status -o env | grep -E '^(SERVICE_ROLE_KEY|SECRET_KEY)=' | head -n1 | cut -d= -f2- | tr -d '\"')"
             echo "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321"
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(supabase status -o env | grep -E '^(ANON_KEY|PUBLISHABLE_KEY)=' | head -n1 | cut -d= -f2- | tr -d '\"')"
-          } >> .env.local
+          } > .env.local
 
-      # Os testes ponta a ponta rodam sobre o build de produção (`npm run start`, ver playwright.config.ts):
-      # o servidor de desenvolvimento compila cada rota no primeiro acesso e deixava essa etapa ~2× mais
-      # lenta. O build usa as variáveis escritas acima (`NEXT_PUBLIC_*` entram no código na hora do build).
+      # Cache de build do Next (a chave muda com as dependências e com o código; sem batida exata, parte do anterior).
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'next.config.ts') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      # Os testes rodam sobre o build de produção (`npm run start`, ver playwright.config.ts): o servidor de
+      # desenvolvimento compila cada rota no primeiro acesso e deixava essa etapa ~2× mais lenta.
       - name: Build do app para os testes ponta a ponta
         run: npm run build
 
-      - run: npx playwright install --with-deps chromium
-      - name: Testes ponta a ponta
-        run: npm run test:e2e
+      # Chromium do Playwright em cache; a chave é a versão do Playwright. Com cache, só os pacotes do sistema.
+      - id: playwright
+        run: echo "versao=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - id: cache-chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.versao }}
+      - name: Instalar o Chromium
+        if: steps.cache-chromium.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      # Com o navegador em cache, só instala os pacotes do sistema SE faltar alguma biblioteca (`ldd`). O `install-deps`
+      # sempre rodado levou de 10 s a 3 min por causa do `apt` (medido na 2ª execução da 018); a imagem do runner já
+      # traz quase tudo que o Chromium usa.
+      - name: Conferir as dependências do sistema do Chromium
+        if: steps.cache-chromium.outputs.cache-hit == 'true'
+        run: |
+          faltando=0
+          for binario in $(find ~/.cache/ms-playwright -type f \( -name chrome -o -name headless_shell \)); do
+            if ldd "$binario" | grep -q "not found"; then faltando=1; fi
+          done
+          if [ "$faltando" = "1" ]; then npx playwright install-deps chromium; else echo "dependências do sistema ok"; fi
+
+      - name: Testes ponta a ponta (fragmento ${{ matrix.fragmento }}/${{ matrix.total }})
+        env:
+          ARQUIVOS: ${{ matrix.arquivos }} # só caminhos de `tests/e2e/`, gerados por decidir-escopo.mjs
+        run: npx playwright test $ARQUIVOS
+
+      - name: Resumo do fragmento (tempos, 20 mais lentos, instáveis)
+        if: always()
+        run: |
+          if [ -f resultados-ci/resultado.json ]; then
+            node scripts/ci/resumo-e2e.mjs resultados-ci/resultado.json "${{ matrix.fragmento }}" "${{ matrix.total }}" resultados-ci/duracoes.json
+          else
+            echo "::warning::o Playwright não gerou resultados-ci/resultado.json (o fragmento parou antes dos testes)"
+          fi
+
+      - name: Guardar as durações deste fragmento
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: duracoes-fragmento-${{ matrix.fragmento }}
+          path: resultados-ci/duracoes.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # Só em falha: o resultado e os rastros (trace.zip) deste fragmento.
+      - name: Guardar o rastro da falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: falha-fragmento-${{ matrix.fragmento }}
+          path: |
+            resultados-ci/resultado.json
+            test-results/**/trace.zip
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Parar Supabase local
         if: always()
         run: supabase stop
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # O ÚNICO resultado obrigatório (mantém o nome do job antigo para a proteção de branch continuar valendo).
+  # Verde só se tudo passou; "pulado" só vale quando o escopo disse que o trabalho já foi feito (reaproveitar).
+  verificar:
+    needs: [escopo, rapidas, banco, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir os resultados
+        env:
+          ESCOPO: ${{ needs.escopo.result }}
+          RAPIDAS: ${{ needs.rapidas.result }}
+          BANCO: ${{ needs.banco.result }}
+          E2E: ${{ needs.e2e.result }}
+          REAPROVEITAR: ${{ needs.escopo.outputs.reaproveitar }}
+        run: |
+          esperado=success
+          [ "$REAPROVEITAR" = "true" ] && esperado=skipped
+          echo "escopo=$ESCOPO rapidas=$RAPIDAS banco=$BANCO e2e=$E2E (esperado nas três últimas: $esperado)"
+          [ "$ESCOPO" = "success" ] || { echo "::error::a decisão de escopo falhou"; exit 1; }
+          for resultado in "$RAPIDAS" "$BANCO" "$E2E"; do
+            [ "$resultado" = "$esperado" ] || { echo "::error::alguma verificação não passou"; exit 1; }
+          done
+
+  # Só informativo: tempo de cada job e etapa no resumo da execução. Nunca bloqueia nada.
+  tempos:
+    needs: verificar
+    if: always()
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tempo por job e por etapa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/resumo-tempos.mjs

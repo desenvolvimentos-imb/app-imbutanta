@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { DADOS_META, preencherDadosPessoais } from "./ajuda/dados-pessoais";
 import { emailNovo, SENHA } from "./ajuda/email";
-import { entrarCom } from "./ajuda/login";
+import { entrarPelaTela } from "./ajuda/login";
 
 async function contaAprovada(prefixo: string, completa: boolean) {
   const email = emailNovo(prefixo);
@@ -18,7 +18,7 @@ async function contaAprovada(prefixo: string, completa: boolean) {
 }
 
 test("conta aprovada incompleta vê a tela com a explicação; 'Agora não' leva ao app e dá para ler tudo", async ({ page }) => {
-  await entrarCom(page, await contaAprovada("antiga", false));
+  await entrarPelaTela(page, await contaAprovada("antiga", false));
   await expect(page).toHaveURL(/\/completar-cadastro/);
   await expect(page.getByText("Usado para compor as vozes das escalas do Louvor. Só líderes e administradores veem.")).toBeVisible();
   await expect(page.getByText("Líderes e administradores usam para entrar em contato sobre escalas. Só eles veem.")).toBeVisible();
@@ -34,13 +34,13 @@ test("conta aprovada incompleta vê a tela com a explicação; 'Agora não' leva
 
 test("fechar a sessão e entrar de novo mostra a tela outra vez; completar faz a tela sumir", async ({ page, browser }) => {
   const email = await contaAprovada("volta", false);
-  await entrarCom(page, email);
+  await entrarPelaTela(page, email);
   await page.getByRole("button", { name: "Agora não" }).click();
   await expect(page).toHaveURL(/\/inicio/);
 
   const ctx = await browser.newContext();
   const nova = await ctx.newPage();
-  await entrarCom(nova, email);
+  await entrarPelaTela(nova, email);
   await expect(nova).toHaveURL(/\/completar-cadastro/);
 
   await preencherDadosPessoais(nova, { idade: false });
@@ -52,7 +52,7 @@ test("fechar a sessão e entrar de novo mostra a tela outra vez; completar faz a
 });
 
 test("conta completa nunca vê a tela", async ({ page }) => {
-  await entrarCom(page, await contaAprovada("completa", true));
+  await entrarPelaTela(page, await contaAprovada("completa", true));
   await expect(page).toHaveURL(/\/inicio/);
   await page.goto("/completar-cadastro");
   await expect(page).toHaveURL(/\/inicio/);

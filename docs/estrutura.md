@@ -17,10 +17,12 @@ precisar abrir o histórico. Para rodar o projeto, veja o [README](../README.md)
 | `tests/unit/`, `integration/`, `e2e/` | Unitários (Vitest), de integração com o banco (concorrência e API) e ponta a ponta (Playwright, celular) |
 | `scripts/louvor/` | Gerar escalas do Louvor no computador, com dados reais **só locais** |
 | `scripts/auditoria/` | Instrumentos de medição (tempo, chamadas, banco, CI, tamanho) |
+| `scripts/ci/` | A decisão do que a CI roda (`decidir-escopo.mjs`), a conferência do mapa de áreas, os resumos de tempo e instáveis; Node puro, sem dependências |
 | `specs/NNN-nome/` | Uma pasta por funcionalidade: `spec`, `plan`, `research`, `tasks`, `quickstart`, `contracts/` (**histórico**) |
 | `docs/decisions/` | Registros de decisão (ADR 0001 em diante): o **porquê** das escolhas; não se editam, só se acrescentam |
 | `docs/auditoria/` | Relatório da auditoria (009) e as medições em JSON |
-| `.github/workflows/` | `ci.yml` (verificações) e `migracoes.yml` (aplica migrações; produção pede aprovação manual) |
+| `.github/workflows/` | `ci.yml` (verificações: escopo → rápidas, banco e e2e em fragmentos → `verificar`) e `migracoes.yml` (aplica migrações; produção pede aprovação manual) |
+| `.github/` | `mapa-de-areas.json` (**o mapa de áreas**: o que roda em cada PR), `duracoes-e2e.json` (equilibra os fragmentos), `pull_request_template.md` |
 
 ## 2. Onde fica cada área
 
@@ -62,7 +64,8 @@ Os testes seguem o nome da área: `tests/e2e/escala-*.spec.ts`, `louvor-*`, `reg
 | Mexer no envio ao aparelho (Web Push, agendador, aparelhos) | ADR 0024, `specs/015…/contracts/envio-aparelho.md`, `enviar.ts`, `rodada-de-envio.ts`, `api/avisos/enviar/route.ts`, migrações `…0009` e `…0010`, `public/sw.js` | telas de avisos, `mensagem.ts` |
 | Criar uma tela nova, uma aba, um item de menu ou mudar a navegação | [docs/navegacao-e-padroes.md](navegacao-e-padroes.md) (onde mexer e checklist), `src/lib/navegacao/definicao.ts`, o padrão de tela em `src/components/padroes/` | specs de outras áreas |
 | Mudar uma tela ou consulta qualquer | A pasta da área (seção 2), `src/lib/auth/sessao.ts` (a sessão é lida **uma vez** por requisição) | O resto |
-| Mexer em verificações (CI) | `.github/workflows/ci.yml`, `playwright.config.ts`, relatório da auditoria (seção 8) | `src/` |
+| Mexer em verificações (CI) | ADR 0027, `.github/workflows/ci.yml`, `.github/mapa-de-areas.json`, `scripts/ci/lib/escopo.mjs`, `playwright.config.ts`, [docs/ci/relatorio-tempos.md](ci/relatorio-tempos.md) (**mudança na CI roda a suíte completa**) | `src/` |
+| **Criar uma funcionalidade nova** (qualquer área) | **Registre a área no mapa** `.github/mapa-de-areas.json` (`codigo` e `e2e`), rode `node scripts/ci/verificar-mapa.mjs`, prefira teste de banco/integração a e2e, e acrescente a linha na tabela da seção 2 | specs de outras áreas |
 | Rodar as medições | `docs/auditoria/relatorio.md` (seção 2), `scripts/auditoria/medir-telas.ts` (cabeçalho) | tudo mais |
 
 ## 4. Regras que valem em toda mudança
@@ -83,7 +86,8 @@ Os testes seguem o nome da área: `tests/e2e/escala-*.spec.ts`, `louvor-*`, `reg
 | Subir tudo | `npx supabase start`, `npm run dev` (detalhes no README) |
 | Lint, tipos e unitários | `npm run lint`, `npm run typecheck`, `npm test` |
 | Banco e integração | `npm run test:db`, `npm run test:integracao` |
-| Ponta a ponta | `npm run test:e2e` (precisa do Supabase local; em CI roda sobre o build) |
+| Ponta a ponta | `npm run test:e2e` (precisa do Supabase local; em CI roda sobre o build, em fragmentos por área) |
+| O que a CI rodaria para minha mudança | `node scripts/ci/decidir-escopo.mjs --simular --base origin/develop --head HEAD`; o mapa: `node scripts/ci/verificar-mapa.mjs` |
 | Avisos no aparelho, local | `npm run build && npm start` (o service worker só registra em produção) e `specs/015-notificacoes-avisos/quickstart.md`, cenário 5 |
 | pgTAP depois dos testes de integração | `npx supabase db reset` antes de `npm run test:db` (os testes de integração deixam dados que alteram contagens) |
 

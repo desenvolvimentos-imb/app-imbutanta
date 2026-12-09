@@ -95,6 +95,7 @@ test("a pessoa escalada vê os itens, confirma e recusa no próprio item", async
   // O líder vê a recusa e o motivo na escala
   await page.goto("/conta");
   await page.getByRole("button", { name: "Sair" }).click();
+  await expect(page).toHaveURL(/\/entrar/); // espera a saída terminar antes de entrar de novo
   await entrarCom(page, "lider@teste.local");
   await page.goto(`/ministerios/${c.ministerioId}/escalas/${c.escalaA}`);
   await expect(page.getByText("Recusou").first()).toBeVisible();
@@ -103,6 +104,7 @@ test("a pessoa escalada vê os itens, confirma e recusa no próprio item", async
   // A passada fica em "Passadas"
   await page.goto("/conta");
   await page.getByRole("button", { name: "Sair" }).click();
+  await expect(page).toHaveURL(/\/entrar/); // espera a saída terminar antes de entrar de novo
   await entrarCom(page, c.pessoa.email);
   await page.goto("/minhas-escalas?passadas=1");
   await expect(page.getByText(`Culto Passado ${c.sufixo}`)).toBeVisible();

@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, esperarEmail, extrairLink, SENHA } from "./ajuda/email";
-import { entrarCom } from "./ajuda/login";
+import { entrarPelaTela } from "./ajuda/login";
 import { DADOS_META } from "./ajuda/dados-pessoais";
 
 const NOVA_SENHA = "NovaSenha5678";
@@ -62,9 +62,9 @@ test("redefinir a senha pelo link: nova funciona, antiga não, link não vale du
   await expect(page.getByText(/senha foi alterada/i)).toBeVisible();
 
   // A antiga não funciona mais; a nova sim.
-  await entrarCom(page, email, SENHA, false);
+  await entrarPelaTela(page, email, SENHA, false);
   await expect(page.locator("p[role=alert]")).toHaveText("Email ou senha incorretos.");
-  await entrarCom(page, email, NOVA_SENHA);
+  await entrarPelaTela(page, email, NOVA_SENHA);
   await expect(page).toHaveURL(/\/(aguardando-aprovacao|inicio)/);
 
   // Reabrir o mesmo link: expirado/já usado.

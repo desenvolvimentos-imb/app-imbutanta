@@ -61,3 +61,6 @@ supabase/.env
 # AUDITORIA (feature 009): texto das telas, histórico bruto e apoios das medições. Ficam só na máquina de
 # quem mede; o que vai para o repositório é apenas o relatório e os JSON de medição, com dados fictícios.
 /.auditoria-local/
+
+# resultados da CI (feature 018)
+/resultados-ci/

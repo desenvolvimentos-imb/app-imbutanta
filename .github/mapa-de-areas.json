@@ -1,0 +1,450 @@
+{
+ "versao": 1,
+ "fumaca": [
+  "tests/e2e/entrar.spec.ts",
+  "tests/e2e/inicio-painel.spec.ts",
+  "tests/e2e/escala-montar-publicar.spec.ts",
+  "tests/e2e/estudos-leitura.spec.ts"
+ ],
+ "globais": [
+  "supabase/migrations/",
+  "supabase/config.toml",
+  "supabase/seed.sql",
+  "package.json",
+  "package-lock.json",
+  "playwright.config.ts",
+  "next.config.ts",
+  "tsconfig.json",
+  "eslint.config.mjs",
+  "vitest.config.mts",
+  "vitest.integration.config.mts",
+  ".github/",
+  "scripts/ci/",
+  "src/app/layout.tsx",
+  "src/app/globals.css",
+  "src/app/error.tsx",
+  "src/app/manifest.ts",
+  "src/app/(app)/layout.tsx",
+  "src/components/casco/",
+  "src/components/padroes/",
+  "src/lib/navegacao/",
+  "src/lib/auth/",
+  "src/lib/supabase/",
+  "src/proxy.ts",
+  "tests/e2e/ajuda/",
+  "tests/e2e/apoio/",
+  "public/"
+ ],
+ "semEfeito": [
+  "docs/",
+  "specs/",
+  ".specify/",
+  ".claude/",
+  ".gitignore",
+  "README.md",
+  "CONTRIBUTING.md",
+  "AGENTS.md",
+  "scripts/auditoria/",
+  "scripts/louvor/",
+  "tests/unit/auditoria/",
+  "tests/unit/",
+  "tests/integration/",
+  "supabase/tests/"
+ ],
+ "areas": [
+  {
+   "nome": "login-papeis",
+   "obrigatoria": true,
+   "codigo": [
+    "src/app/(publico)/",
+    "src/app/(situacao)/",
+    "src/app/(app)/aprovacoes/",
+    "src/app/(app)/usuarios/",
+    "src/app/auth/",
+    "src/app/actions/",
+    "src/components/BotaoGoogle",
+    "src/components/BotaoSair",
+    "src/components/AvisoSair",
+    "src/components/TelaSituacao",
+    "src/components/ConfirmarIdentidade",
+    "src/components/ExcluirConta",
+    "src/app/(legal)/"
+   ],
+   "banco": [
+    "supabase/tests/001",
+    "supabase/tests/009"
+   ],
+   "e2e": [
+    "tests/e2e/entrar.spec.ts",
+    "tests/e2e/entrar-atalho.spec.ts",
+    "tests/e2e/papeis.spec.ts",
+    "tests/e2e/aprovacao*.spec.ts",
+    "tests/e2e/recuperar-senha.spec.ts",
+    "tests/e2e/excluir-conta.spec.ts",
+    "tests/e2e/cadastro.spec.ts",
+    "tests/e2e/vinculacao-email.spec.ts",
+    "tests/e2e/acessibilidade.spec.ts",
+    "tests/e2e/paginas-legais.spec.ts"
+   ]
+  },
+  {
+   "nome": "ministerios",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/ministerios/page.tsx",
+    "src/app/(app)/ministerios/novo/",
+    "src/app/(app)/ministerios/[id]/page.tsx",
+    "src/app/(app)/ministerios/[id]/actions.ts",
+    "src/app/(app)/ministerios/[id]/formularios.tsx",
+    "src/app/(app)/meus-ministerios/",
+    "src/lib/ministerios/",
+    "src/components/CartaoMinisterio",
+    "src/components/ListaParticipantes",
+    "src/components/SeletorMinisterios",
+    "src/components/BuscaPessoa",
+    "src/components/EditorFuncoes",
+    "src/components/EditorAptidoes",
+    "src/components/EditorGruposFamiliares"
+   ],
+   "e2e": [
+    "tests/e2e/ministerios-admin.spec.ts",
+    "tests/e2e/cadastro-ministerios.spec.ts",
+    "tests/e2e/meus-ministerios.spec.ts",
+    "tests/e2e/participantes.spec.ts",
+    "tests/e2e/funcoes-aptidoes.spec.ts",
+    "tests/e2e/visibilidade-ministerios.spec.ts",
+    "tests/e2e/lider-acompanha.spec.ts"
+   ]
+  },
+  {
+   "nome": "escalas",
+   "obrigatoria": true,
+   "codigo": [
+    "src/app/(app)/ministerios/[id]/escalas/",
+    "src/app/(app)/minhas-escalas/",
+    "src/app/(app)/pedidos-de-troca/",
+    "src/lib/escalas/",
+    "src/components/CartaoEscala",
+    "src/components/FormularioEscala",
+    "src/components/FormularioPedidoTroca",
+    "src/components/CartaoPedidoTroca",
+    "src/components/AcoesPedido",
+    "src/components/SeloTroca",
+    "src/components/PublicarEscala",
+    "src/components/VisaoPorData",
+    "src/components/ListaVagas",
+    "src/components/EditorVagas",
+    "src/components/DestaqueVaga",
+    "src/components/RemoverData",
+    "src/components/SeletorDatas",
+    "src/components/FormularioAdicionarDatas"
+   ],
+   "e2e": [
+    "tests/e2e/escala-*.spec.ts",
+    "tests/e2e/minhas-escalas.spec.ts",
+    "tests/e2e/pedido-de-troca.spec.ts",
+    "tests/e2e/visibilidade-escalas.spec.ts"
+   ]
+  },
+  {
+   "nome": "disponibilidade",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/disponibilidade/",
+    "src/app/(app)/ministerios/[id]/disponibilidade/",
+    "src/lib/disponibilidade/",
+    "src/components/FormularioConsulta",
+    "src/components/AcoesConsulta",
+    "src/components/GradeDisponibilidade",
+    "src/components/TabelaDisponibilidade",
+    "src/components/FormularioResposta",
+    "src/components/PreencherResposta",
+    "src/components/SeloDisponibilidade",
+    "src/components/SeloResposta",
+    "src/components/SeloSituacaoMes"
+   ],
+   "e2e": [
+    "tests/e2e/disponibilidade-*.spec.ts",
+    "tests/e2e/consulta-criar-gerenciar.spec.ts"
+   ]
+  },
+  {
+   "nome": "louvor",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/ministerios/[id]/louvor/",
+    "src/lib/louvor/gerar.ts",
+    "src/lib/louvor/dados.ts",
+    "src/lib/louvor/contexto.ts",
+    "src/lib/louvor/conferencia.ts",
+    "src/lib/louvor/comparar-resultados.ts",
+    "src/lib/louvor/diferencas.ts",
+    "src/lib/louvor/estado.ts",
+    "src/lib/louvor/formato.ts",
+    "src/lib/louvor/mes.ts",
+    "src/lib/louvor/modelo-escala.ts",
+    "src/lib/louvor/nomes-em-texto.ts",
+    "src/lib/louvor/pedido.ts",
+    "src/lib/louvor/relatorio.ts",
+    "src/lib/louvor/textos.ts",
+    "src/lib/louvor/tipos.ts",
+    "src/lib/louvor/validacao.ts",
+    "src/lib/louvor/verificar.ts",
+    "src/lib/louvor/avisos-edicao.ts",
+    "src/components/PainelLouvor",
+    "src/components/FormularioGeracao",
+    "src/components/ResultadoGeracao",
+    "src/components/ListaConferencia",
+    "src/components/ListaDiferencas",
+    "src/components/ListaMinistrosMes",
+    "src/components/TabelaLimitacoes",
+    "src/components/TabelaRelatorio",
+    "src/components/SeloExcecaoDoLider",
+    "src/components/EditorDependencias",
+    "src/components/EditorExcecoesAcumulo",
+    "src/components/EditorRestricoesMes",
+    "src/components/ContagemPorFuncao",
+    "src/components/ListaSexoLeitura"
+   ],
+   "e2e": [
+    "tests/e2e/louvor-*.spec.ts"
+   ]
+  },
+  {
+   "nome": "regras-louvor",
+   "obrigatoria": false,
+   "codigo": [
+    "src/lib/louvor/arquivo-regras.ts",
+    "src/lib/louvor/conjunto-regras.ts",
+    "src/lib/louvor/edicao-regra.ts",
+    "src/lib/louvor/prompt-ia.ts",
+    "src/lib/louvor/regras-padrao.ts",
+    "src/lib/louvor/regras.ts",
+    "src/lib/louvor/teste-regras.ts",
+    "src/lib/louvor/tipos-regra.ts",
+    "src/components/CampoRegra",
+    "src/components/ConjuntoDeRegras",
+    "src/components/ExportarRegras",
+    "src/components/FormularioRegra",
+    "src/components/FormularioRegraNova",
+    "src/components/FormularioTesteRegras",
+    "src/components/ImportarRegras",
+    "src/components/ListaErrosRegras",
+    "src/components/ListaVersoes",
+    "src/components/PublicarRegras",
+    "src/components/RestaurarVersao",
+    "src/components/ResultadoTesteRegras",
+    "src/components/SeloVersaoRegras",
+    "src/components/TextoRegra",
+    "src/components/CampoOrdemDeTermos"
+   ],
+   "e2e": [
+    "tests/e2e/regras-*.spec.ts"
+   ]
+  },
+  {
+   "nome": "informativos",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/informativos/",
+    "src/lib/informativos/",
+    "src/components/AcoesInformativo",
+    "src/components/AcoesDaEdicao",
+    "src/components/AvisoLimiteFixados",
+    "src/components/AvisoAfrouxar",
+    "src/components/FiltroInformativos",
+    "src/components/FormularioInformativo",
+    "src/components/InformativoIndisponivel",
+    "src/components/InformativoNaoEncontrado",
+    "src/components/ItemInformativo.",
+    "src/components/LeituraInformativo.",
+    "src/components/MiniaturaInformativo",
+    "src/components/SecaoInformativosInicio",
+    "src/components/SelosInformativo",
+    "src/components/TextoInformativo"
+   ],
+   "e2e": [
+    "tests/e2e/informativos-*.spec.ts"
+   ]
+  },
+  {
+   "nome": "informativos-publicos",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/informativos-publicos/",
+    "src/components/CabecalhoPublico",
+    "src/components/ItemInformativoPublico",
+    "src/components/LeituraInformativoPublico",
+    "src/components/CopiarLinkPublico",
+    "src/components/ConfirmarPublico"
+   ],
+   "e2e": [
+    "tests/e2e/informativos-publicos-*.spec.ts",
+    "tests/e2e/informativos-publico.spec.ts",
+    "tests/e2e/publicas.computador.spec.ts"
+   ]
+  },
+  {
+   "nome": "estudos",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/estudos/page.tsx",
+    "src/app/(app)/estudos/acoes.ts",
+    "src/app/(app)/estudos/[id]/page.tsx",
+    "src/app/(app)/estudos/arquivados/",
+    "src/app/(app)/estudos/gerenciar/page.tsx",
+    "src/lib/estudos/",
+    "src/components/AcoesEstudo",
+    "src/components/BlocoFotosEditor",
+    "src/components/BlocoTextoEditor",
+    "src/components/BlocoVideo",
+    "src/components/BuscaEstudos",
+    "src/components/CampoCapa",
+    "src/components/CampoImagem.",
+    "src/components/EditorBlocos",
+    "src/components/EditorTexto",
+    "src/components/EstudoIndisponivel",
+    "src/components/FiltroEstudos",
+    "src/components/FiltroGestao",
+    "src/components/FormularioEstudo",
+    "src/components/GaleriaFotos",
+    "src/components/ItemEstudo",
+    "src/components/LeituraEstudo",
+    "src/components/MiniaturaEstudo",
+    "src/components/SelosEstudo",
+    "src/components/TextoEstudo"
+   ],
+   "e2e": [
+    "tests/e2e/estudos-*.spec.ts"
+   ]
+  },
+  {
+   "nome": "quiz",
+   "obrigatoria": true,
+   "codigo": [
+    "src/app/(app)/estudos/[id]/quiz/",
+    "src/app/(app)/estudos/gerenciar/[id]/quiz/",
+    "src/lib/quiz/",
+    "src/components/AcoesQuiz",
+    "src/components/BlocoQuiz",
+    "src/components/BotoesResposta",
+    "src/components/CampoImagemQuiz",
+    "src/components/CartaoQuizGestao",
+    "src/components/ContinuarQuiz",
+    "src/components/EditorQuiz",
+    "src/components/ImagemQuiz",
+    "src/components/PerguntaEditor",
+    "src/components/QuizIndisponivel",
+    "src/components/QuizResponder",
+    "src/components/ResultadoQuiz",
+    "src/components/ResumoQuiz"
+   ],
+   "e2e": [
+    "tests/e2e/quiz-*.spec.ts"
+   ]
+  },
+  {
+   "nome": "progresso",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/estudos/meu-progresso/",
+    "src/lib/progresso/",
+    "src/components/BotaoConclusao",
+    "src/components/FiltroConclusao",
+    "src/components/MarcaConcluido",
+    "src/components/ResumoProgresso",
+    "src/components/TotaisConclusao"
+   ],
+   "e2e": [
+    "tests/e2e/progresso-*.spec.ts"
+   ]
+  },
+  {
+   "nome": "avisos",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/avisos/",
+    "src/app/(app)/conta/avisos/",
+    "src/app/api/avisos/",
+    "src/lib/avisos/",
+    "src/components/AtivarAvisosNoAparelho",
+    "src/components/AvisosVaga",
+    "src/components/ConviteAvisos",
+    "src/components/ListaDeAvisos",
+    "src/components/PreferenciasDeAvisos",
+    "src/components/RegistrarServiceWorker",
+    "src/components/SincronizarAparelho"
+   ],
+   "e2e": [
+    "tests/e2e/avisos*.spec.ts"
+   ]
+  },
+  {
+   "nome": "perfil",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/conta/page.tsx",
+    "src/app/(app)/conta/actions.ts",
+    "src/lib/perfil/",
+    "src/lib/telefone/",
+    "src/lib/contato.ts",
+    "src/components/AcaoWhatsApp",
+    "src/components/CaixaIdade",
+    "src/components/CampoSexo",
+    "src/components/CampoTelefone",
+    "src/components/Contato",
+    "src/components/FormularioDadosPessoais"
+   ],
+   "e2e": [
+    "tests/e2e/cadastro-completo.spec.ts",
+    "tests/e2e/completar-cadastro.spec.ts",
+    "tests/e2e/telefone-*.spec.ts",
+    "tests/e2e/dados-pessoais-acesso.spec.ts",
+    "tests/e2e/minha-conta-dados.spec.ts",
+    "tests/e2e/whatsapp*.spec.ts"
+   ]
+  },
+  {
+   "nome": "meus-dados",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(titular)/",
+    "src/lib/meus-dados/",
+    "src/components/AvisoMeusDados",
+    "src/components/BaixarCopia",
+    "src/components/BotaoBaixar",
+    "src/components/ExplicacaoDado",
+    "src/components/SecaoMeusDados"
+   ],
+   "e2e": [
+    "tests/e2e/meus-dados*.spec.ts",
+    "tests/e2e/privacidade-dados.spec.ts"
+   ]
+  },
+  {
+   "nome": "inicio",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/inicio/",
+    "src/app/page.tsx",
+    "src/components/PainelDeAtencao"
+   ],
+   "e2e": [
+    "tests/e2e/inicio-painel.spec.ts"
+   ]
+  },
+  {
+   "nome": "transversais",
+   "obrigatoria": false,
+   "codigo": [],
+   "e2e": [
+    "tests/e2e/navegacao-*.spec.ts",
+    "tests/e2e/centrais*.spec.ts",
+    "tests/e2e/padroes-de-tela.computador.spec.ts",
+    "tests/e2e/tarefas-de-referencia.computador.spec.ts",
+    "tests/e2e/erro-claro.spec.ts",
+    "tests/e2e/acessibilidade.computador.spec.ts"
+   ]
+  }
+ ]
+}

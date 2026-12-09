@@ -79,7 +79,11 @@ test("depois do toque, o ÚNICO pedido novo ao YouTube é o do player do vídeo 
   await page.getByTestId("bloco-video").filter({ hasText: "Vídeo dois" }).getByRole("button", { name: /^Assistir/ }).click();
   await expect(page.locator("iframe")).toHaveCount(1);
   await expect.poll(() => aoYoutube().length).toBeGreaterThan(0);
-  await page.waitForTimeout(1000); // dá tempo de qualquer outro pedido aparecer
+  // Espera os pedidos ao YouTube ESTABILIZAREM (a mesma contagem em duas leituras seguidas): qualquer pedido extra já teria aparecido.
+  let anterior = -1;
+  await expect
+    .poll(() => { const agora = aoYoutube().length; const estavel = agora === anterior; anterior = agora; return estavel; }, { intervals: [500], timeout: 8000 })
+    .toBe(true);
   const urls = aoYoutube().map((r) => r.url());
   expect(urls).toHaveLength(1);
   expect(urls[0]).toContain(`youtube-nocookie.com/embed/${VIDEO.OK2}`);

@@ -124,12 +124,33 @@ Todo PR deve explicar:
 - **Como testar:** testes automatizados e, para telas visuais, a verificação manual feita.
 - **Checklist:**
   - [ ] Testes passando (obrigatórios para escalas, login/permissões e quiz)
+  - [ ] Funcionalidade ou e2e novo? Então a **área está no mapa** (`.github/mapa-de-areas.json`) e a regra de dados foi para teste de banco/integração antes de e2e
   - [ ] Lint sem erros
   - [ ] Telas novas verificadas no celular e no computador, e com acessibilidade básica
   - [ ] Este PR guarda dados de pessoas (tabela, coluna, texto livre)? Então atualizei o registro (`src/lib/meus-dados/registro.ts`), `meus_dados()`, a tela "Meus dados" (se entram na cópia) e a página de privacidade
   - [ ] Este PR cria um acontecimento relevante para alguém (escala, pedido, publicação)? Então ele gera aviso por gatilho que chama `criar_aviso`, com texto **genérico** para o aparelho em `texto-aparelho.ts` (sem títulos nem nomes) e testes
   - [ ] Documentação atualizada (README, comentários, `docs/decisions/`)
   - [ ] Segue a constituição (desvios justificados)
+
+## Tempo da CI (o que roda em cada PR)
+
+A CI ([ADR 0027](docs/decisions/0027-verificacoes-por-area.md)) roda **sempre** lint, tipos, testes unitários, testes de banco (pgTAP) e de integração. Os testes ponta a ponta (e2e) dependem do PR:
+
+| Situação | e2e que rodam |
+|---|---|
+| PR para `develop` que mexe só em áreas conhecidas | **fumaça** + e2e das **áreas tocadas** |
+| PR para `develop` só com documentação ou testes unitários/banco | só a fumaça |
+| PR para `main`, **push** em `develop` ou `main`, rótulo **`suite-completa`** | **suíte completa** |
+| PR para `develop` que muda migração, `package.json`, Playwright, Next, a CI, o casco, a navegação, a autenticação ou os ajudantes de teste | **suíte completa** |
+| PR com arquivo que o **mapa de áreas** não reconhece | **suíte completa** (na dúvida, tudo) |
+
+- O **mapa de áreas** é `.github/mapa-de-areas.json`: diz quais pastas e quais e2e pertencem a cada área. O PR mostra, no resumo da execução, as áreas detectadas e por que cada grupo rodou.
+- **Para rodar tudo num PR**: ponha o rótulo `suite-completa`.
+- **Funcionalidade nova**: registre a área no mapa (`areas`, com `codigo` e `e2e`) e rode `node scripts/ci/verificar-mapa.mjs`. Um e2e novo que não esteja em nenhuma área **reprova** o PR.
+- **Manter o tempo sob controle**: antes de escrever um e2e, pergunte se a regra cabe num teste de **banco (pgTAP)** ou de **integração**; só o que depende de tela vira e2e. Entre pela tela de login
+  **uma vez por fluxo**; nos demais testes use `entrarCom` (atalho). Nunca use `waitForTimeout`: espere por condição. Teste que passa só na repetição aparece como **instável** no resumo: corrija-o.
+- **Tempos**: cada execução mostra o tempo por etapa e os 20 testes mais lentos; o acompanhamento está em [docs/ci/relatorio-tempos.md](docs/ci/relatorio-tempos.md).
+  Depois de adicionar ou mexer em muitos e2e, refaça `.github/duracoes-e2e.json` (`node scripts/ci/atualizar-duracoes.mjs`, instruções no próprio script) para equilibrar os fragmentos.
 
 ## Documentação
 
