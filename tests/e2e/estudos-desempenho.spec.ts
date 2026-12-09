@@ -96,7 +96,7 @@ test("estudo com 20 fotos e 3 vídeos: o texto abre em até 3 s e as fotos só s
   expect(ms).toBeLessThanOrEqual(ORCAMENTO_MS);
 
   // as 20 fotos estão abaixo de muita rolagem: nenhuma foi pedida (a de bloco é a segunda parte do caminho `/imagem/<id>`)
-  await page.waitForTimeout(1500);
+  await page.waitForLoadState("networkidle"); // espera a página terminar de pedir o que vai pedir (sem tempo fixo)
   const fotosPedidas = await page.evaluate(() =>
     performance.getEntriesByType("resource").filter((e) => /\/imagem\//.test(e.name) && !e.name.includes("t=miniatura")).length,
   );

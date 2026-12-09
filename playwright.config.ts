@@ -10,7 +10,8 @@ export default defineConfig({
   fullyParallel: false, // os testes compartilham o mesmo banco local
   workers: 1,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? "github" : "list",
+  // Em CI: anotações no PR (github) + JSON para o resumo de tempos, dos 20 mais lentos e dos testes instáveis (scripts/ci).
+  reporter: process.env.CI ? [["github"], ["json", { outputFile: "resultados-ci/resultado.json" }]] : "list",
   use: {
     baseURL: "http://localhost:3000",
     trace: "on-first-retry",

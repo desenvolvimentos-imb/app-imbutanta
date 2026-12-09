@@ -152,6 +152,7 @@ Examples of foundational tasks (adjust based on your project):
 **Purpose**: Improvements that affect multiple user stories
 
 - [ ] TXXX [P] Documentation updates in docs/
+- [ ] TXXX Registrar a **área nova no mapa da CI** (`.github/mapa-de-areas.json`: `codigo` e `e2e`) e rodar `node scripts/ci/verificar-mapa.mjs`; preferir teste de banco ou de integração a e2e para regra de dados (ADR 0027)
 - [ ] TXXX Code cleanup and refactoring
 - [ ] TXXX Performance optimization across all stories
 - [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/

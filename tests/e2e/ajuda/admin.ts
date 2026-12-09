@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 
 let cache: { url: string; chave: string; anon: string } | null = null;
 
-function configLocal() {
+export function configLocal() {
   if (cache) return cache;
   const saida = execSync("npx supabase status -o env", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   const pega = (nome: string) => saida.match(new RegExp(`^${nome}="?([^"\\n]+)"?$`, "m"))?.[1] ?? "";
