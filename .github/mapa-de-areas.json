@@ -360,6 +360,28 @@
    ]
   },
   {
+   "nome": "trilhas",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/estudos/trilhas/",
+    "src/lib/trilhas/",
+    "src/components/AcoesTrilha",
+    "src/components/AvisoTrilhas",
+    "src/components/CartaoComecePorAqui",
+    "src/components/FormularioTrilha",
+    "src/components/ItemTrilha",
+    "src/components/LeituraTrilha",
+    "src/components/ListaPassosTrilha",
+    "src/components/ProgressoTrilha",
+    "src/components/SeletorEstudosTrilha",
+    "src/components/TotaisTrilha",
+    "src/components/TrilhaIndisponivel"
+   ],
+   "e2e": [
+    "tests/e2e/trilhas-*.spec.ts"
+   ]
+  },
+  {
    "nome": "avisos",
    "obrigatoria": false,
    "codigo": [

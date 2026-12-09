@@ -297,6 +297,8 @@ export const SEM_DADOS_PESSOAIS: Record<string, string> = {
   gabaritos_quiz: "respostas corretas dos quizzes; conteúdo da igreja (fechada para todos)",
   blocos_estudo: "blocos de texto e vídeo dos estudos; conteúdo da igreja",
   imagens_estudo: "imagens dos estudos; conteúdo da igreja",
+  trilhas: "trilhas de estudo (nome, descrição, escopo); conteúdo da igreja, sem nenhuma pessoa associada (019)",
+  passos_trilha: "estudos de cada trilha e sua ordem; conteúdo da igreja, sem pessoas (019)",
   imagens_quiz: "imagens das perguntas e alternativas dos quizzes; conteúdo da igreja",
   imagens_informativo: "imagens dos informativos; conteúdo da igreja",
   paises_telefone: "tabela de apoio com códigos e formatos de telefone por país",

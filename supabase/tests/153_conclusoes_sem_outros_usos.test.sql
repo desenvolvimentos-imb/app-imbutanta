@@ -9,11 +9,11 @@ select is((select count(*)::int from pg_trigger where tgrelid = 'public.concluso
 select is((select coalesce(array_agg(p.proname::text order by p.proname), '{}')
              from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'public' and p.prosrc ilike '%conclusoes_estudo%'),
-          array['desmarcar_conclusao_estudo', 'limpar_meu_progresso', 'marcar_conclusao_estudo', 'meus_dados', 'totais_conclusao_estudo'],
-          'só as 5 funções do contrato citam a tabela (nenhuma de avisos, relatórios ou ranking)');
+          array['desmarcar_conclusao_estudo', 'limpar_meu_progresso', 'marcar_conclusao_estudo', 'meus_dados', 'totais_conclusao_estudo', 'totais_conclusao_trilha'],
+          'só as funções do contrato (017 e 019) citam a tabela (nenhuma de avisos, relatórios ou ranking)');
 
 select is((select coalesce(array_agg(viewname::text order by viewname), '{}') from pg_views where schemaname = 'public' and definition ilike '%conclusoes_estudo%'),
-          array['estudos_com_progresso'], 'só a visão do progresso lê a tabela');
+          array['estudos_com_progresso', 'passos_trilha_leitura', 'trilhas_leitura'], 'só as visões do progresso (estudos e trilhas) leem a tabela');
 
 select is((select count(*)::int from pg_policies where tablename <> 'conclusoes_estudo' and (qual ilike '%conclusoes_estudo%' or with_check ilike '%conclusoes_estudo%')), 0,
           'nenhuma política de outra tabela depende das conclusões');

@@ -39,8 +39,10 @@ describe("ações de criar e gerenciar dentro da área (RF-014)", () => {
   it("informativos e estudos: só para quem administra ou lidera", () => {
     for (const area of ["informativos", "estudos"] as const) {
       expect(acoesDaArea(area, membro)).toEqual([]);
-      expect(acoesDaArea(area, lider).map((a) => a.href)).toEqual([`/${area}/gerenciar/novo`, `/${area}/gerenciar`]);
-      expect(acoesDaArea(area, admin).map((a) => a.href)).toEqual([`/${area}/gerenciar/novo`, `/${area}/gerenciar`]);
+      // Estudos ganhou "Gerenciar trilhas" (019).
+      const extra = area === "estudos" ? ["/estudos/trilhas/gerenciar"] : [];
+      expect(acoesDaArea(area, lider).map((a) => a.href)).toEqual([`/${area}/gerenciar/novo`, `/${area}/gerenciar`, ...extra]);
+      expect(acoesDaArea(area, admin).map((a) => a.href)).toEqual([`/${area}/gerenciar/novo`, `/${area}/gerenciar`, ...extra]);
     }
   });
   it("novo ministério: só administrador", () => {

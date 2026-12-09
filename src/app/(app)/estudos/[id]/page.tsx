@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { EstudoIndisponivel } from "@/components/EstudoIndisponivel";
+import { AvisoTrilhas } from "@/components/AvisoTrilhas";
 import { LeituraEstudo } from "@/components/LeituraEstudo";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { lerEstudo, listarBlocos, listarImagens } from "@/lib/estudos/consultas";
 import { validarId } from "@/lib/estudos/validacao";
 import { lerConclusao } from "@/lib/progresso/consultas";
 import { lerBlocoQuiz } from "@/lib/quiz/consultas";
+import { lerTrilhasDoEstudo } from "@/lib/trilhas/consultas";
 
 export const metadata: Metadata = { title: "Estudo" };
 
@@ -18,20 +20,25 @@ export default async function PaginaEstudo({ params }: { params: Promise<{ id: s
   const valido = validarId(id);
   const estudo = valido.ok ? await lerEstudo(valido.valor) : null;
   if (!estudo) return <EstudoIndisponivel />;
-  const [blocos, imagens, quiz, concluidoEm] = await Promise.all([
+  const [blocos, imagens, quiz, concluidoEm, trilhas] = await Promise.all([
     listarBlocos(estudo.id),
     listarImagens(estudo.id),
     lerBlocoQuiz(estudo.id),
     // Falha ao ler a conclusão não derruba o estudo: o botão aparece como "Marcar" e a pessoa pode tentar de novo.
     lerConclusao(estudo.id).catch(() => null),
+    // Trilhas (019): o aviso "Faz parte da trilha X". Falha vira lista vazia: o estudo nunca deixa de abrir por causa dele.
+    lerTrilhasDoEstudo(estudo.id),
   ]);
   return (
-    <LeituraEstudo
-      estudo={estudo}
-      blocos={blocos}
-      imagens={imagens}
-      quiz={quiz ? { ...quiz, pessoaId: perfil.id } : null}
-      conclusao={{ concluidoEm }}
-    />
+    <>
+      <AvisoTrilhas trilhas={trilhas} />
+      <LeituraEstudo
+        estudo={estudo}
+        blocos={blocos}
+        imagens={imagens}
+        quiz={quiz ? { ...quiz, pessoaId: perfil.id } : null}
+        conclusao={{ concluidoEm }}
+      />
+    </>
   );
 }

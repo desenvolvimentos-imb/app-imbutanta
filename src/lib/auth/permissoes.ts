@@ -36,6 +36,8 @@ const REGRAS_DE_ROTA: RegraDeRota[] = [
   // Estudos (010): mesma lógica dos informativos. Ler (`/estudos`, `/estudos/<id>`, imagens) vale para toda
   // pessoa aprovada; a barreira de verdade é do banco.
   { base: "/estudos/gerenciar", permite: ADMINISTRADOR_OU_LIDER },
+  // Trilhas de estudo (019): ler vale para toda pessoa aprovada; gerenciar, só para quem administra ou lidera (o banco recusa o resto do mesmo jeito).
+  { base: "/estudos/trilhas/gerenciar", permite: ADMINISTRADOR_OU_LIDER },
 ];
 
 /** Tela do titular (feature 014): fora do grupo `(app)`, aberta a qualquer situação de conta. */

@@ -107,7 +107,8 @@ export default function PaginaPrivacidade() {
         estudo tem cinco ou mais pessoas com acesso, para que não seja possível descobrir quem concluiu. Não usamos as
         conclusões para avisos, relatórios com nomes nem para nenhum outro fim. Você vê essas conclusões em{" "}
         <em>Meus dados</em>, pode desmarcar um estudo, usar <em>Limpar meu progresso</em> (com confirmação) ou excluir a
-        conta, que apaga tudo.
+        conta, que apaga tudo. O progresso nas <strong>trilhas de estudo</strong> é calculado a partir dessas conclusões já
+        existentes: o app não guarda quem escolheu seguir uma trilha.
       </p>
 
       <h2>Classificações dos líderes</h2>
