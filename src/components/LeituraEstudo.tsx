@@ -3,6 +3,8 @@
 // Componente de servidor (o vídeo e a galeria de fotos são componentes de cliente dentro dele). O texto vem primeiro e
 // as imagens carregam sob demanda.
 import { BlocoQuiz } from "@/components/BlocoQuiz";
+import { BotaoConclusao } from "@/components/BotaoConclusao";
+import { MarcaConcluido } from "@/components/MarcaConcluido";
 import type { BlocoQuizDados } from "@/lib/quiz/consultas";
 import { BlocoVideo } from "@/components/BlocoVideo";
 import { GaleriaFotos, type FotoDaGaleria } from "@/components/GaleriaFotos";
@@ -21,12 +23,15 @@ export function LeituraEstudo({
   blocos,
   imagens = [],
   quiz = null,
+  conclusao,
 }: {
   estudo: EstudoLeitura;
   blocos: BlocoDoEstudo[];
   imagens?: ImagemDoEstudo[];
   /** O bloco "Quiz" do fim. Só a leitura real passa isto; a prévia do estudo NÃO (parâmetro explícito). */
   quiz?: (BlocoQuizDados & { pessoaId: string }) | null;
+  /** O botão "Marcar como concluído" (feature 017). Só a leitura real passa isto; a prévia NÃO (parâmetro explícito). `concluidoEm` nulo = não concluído. */
+  conclusao?: { concluidoEm: string | null };
 }) {
   // As fotos de cada bloco de fotos, na ordem, e a lista de TODAS as fotos do estudo (a ampliada passa por elas).
   const fotosDoBloco = new Map<string, FotoDaGaleria[]>();
@@ -113,6 +118,15 @@ export function LeituraEstudo({
             />
           );
         })}
+        {conclusao && estudo.situacao === "publicado" && (
+          <BotaoConclusao estudoId={estudo.id} concluidoEm={conclusao.concluidoEm} editadoEm={estudo.editado_em} />
+        )}
+        {conclusao && estudo.situacao !== "publicado" && conclusao.concluidoEm && (
+          // Arquivado e já concluído: só mostra o estado (não conta mais no progresso, mas a pessoa vê o que marcou).
+          <p className="flex flex-wrap items-center gap-2 text-base text-slate-900">
+            <MarcaConcluido data={formatarDataEstudo(conclusao.concluidoEm)} />
+          </p>
+        )}
         {quiz && quiz.perguntas > 0 && (
           <BlocoQuiz
             estudoId={estudo.id}

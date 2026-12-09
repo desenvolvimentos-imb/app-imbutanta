@@ -124,6 +124,7 @@ const ONDE_ENTRA: Record<string, [string, string | null]> = {
   respostas_disponibilidade: ["disponibilidade", "respostas"],
   observacoes_disponibilidade: ["disponibilidade", "observacoes"],
   tentativas_quiz: ["quiz", "tentativas"],
+  conclusoes_estudo: ["progresso", "conclusoes"],
   informativos: ["conteudos", "informativos"],
   estudos: ["conteudos", "estudos"],
   quizzes: ["conteudos", "quizzes"],
@@ -180,6 +181,7 @@ describe("cobertura da cópia", () => {
     const est = ok(await admin.from("estudos").insert({ titulo: "Estudo cobertura", resumo: "r", criado_por: p.id }).select("id").single()).id as string;
     const quiz = ok(await admin.from("quizzes").insert({ estudo_id: est, criado_por: p.id }).select("id").single()).id as string;
     await admin.from("tentativas_quiz").insert({ id: crypto.randomUUID(), quiz_id: quiz, pessoa_id: p.id, versao: crypto.randomUUID(), acertos: 1, total: 2 });
+    await admin.from("conclusoes_estudo").insert({ estudo_id: est, pessoa_id: p.id });
     await admin.from("informativos").insert({ titulo: "Aviso cobertura", texto: "t", criado_por: p.id });
     await admin.from("downloads_meus_dados").insert({ perfil_id: p.id, formato: "leitura" });
     await admin.from("avisos").insert({ perfil_id: p.id, categoria: "informativos", tipo: "informativo_novo", dados: {}, link: "/informativos", chave: `cob-${tag}` });

@@ -1,6 +1,8 @@
 "use server";
 // Ações de LEITURA de estudos (a gestão tem as suas em `gerenciar/acoes.ts`).
+import { revalidatePath } from "next/cache";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { alternarConclusaoNoBanco, type AcaoConclusao, type ResultadoConclusao } from "@/lib/progresso/alternar";
 import { validarId } from "@/lib/estudos/validacao";
 import { consultarOembed } from "@/lib/estudos/youtube";
 
@@ -25,4 +27,21 @@ export async function verificarVideoParaAssistir(estudoId: string, blocoId: stri
   if (error || !data || data.tipo !== "video" || !data.video_id) return { situacao: "indisponivel" };
   const r = await consultarOembed(data.video_id);
   return { situacao: r.situacao };
+}
+
+/**
+ * Marca ou desmarca a conclusão do estudo para a PESSOA LOGADA (feature 017). A regra de quem pode concluir o quê é do banco
+ * (`marcar_conclusao_estudo`): estudo inexistente, em rascunho, arquivado ou de outro ministério dão o mesmo erro. Nunca devolve
+ * `ok` se o banco não guardou.
+ */
+export async function alternarConclusao(estudoId: string, acao: AcaoConclusao): Promise<ResultadoConclusao> {
+  const supabase = await criarClienteServidor();
+  const r = await alternarConclusaoNoBanco(supabase, estudoId, acao);
+  if (r.ok) {
+    // O resumo "X de Y" e as listas mudaram.
+    revalidatePath("/estudos");
+    revalidatePath("/estudos/meu-progresso");
+    revalidatePath("/inicio");
+  }
+  return r;
 }

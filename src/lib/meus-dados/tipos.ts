@@ -36,6 +36,7 @@ export type RespostaMeusDados = {
     observacoes: { consulta: string; ministerio: string; texto: string; atualizada_em: string }[];
   };
   quiz: { tentativas: { estudo: string; acertos: number; total: number; criado_em: string }[] };
+  progresso: { conclusoes: { estudo: string; concluido_em: string }[] };
   conteudos: {
     informativos: { titulo: string; criado_em: string }[];
     estudos: { titulo: string; criado_em: string }[];
@@ -53,7 +54,7 @@ export type RespostaMeusDados = {
   aparelhos_avisos: { aparelhos: { nome: string; ativado_em: string; estado: string }[] };
 };
 
-export type IdSecao = "conta" | "ministerios" | "escalas" | "disponibilidade" | "quiz" | "conteudos" | "avisos" | "preferencias_avisos" | "aparelhos_avisos";
+export type IdSecao = "conta" | "ministerios" | "escalas" | "disponibilidade" | "quiz" | "progresso" | "conteudos" | "avisos" | "preferencias_avisos" | "aparelhos_avisos";
 
 /** Um dado: `valor` é o texto da tela e do arquivo de leitura; `bruto` é o valor do arquivo estruturado. */
 export type Campo = { chave: string; rotulo: string; valor: string; bruto: string | number | boolean | null };

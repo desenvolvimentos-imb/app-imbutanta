@@ -30,6 +30,7 @@ export function respostaFicticia(sobrescrever: Partial<RespostaMeusDados["conta"
       observacoes: [{ consulta: "Escala de janeiro", ministerio: "Louvor", texto: "Viajo no fim do mês", atualizada_em: "2026-12-04T10:00:00+00:00" }],
     },
     quiz: { tentativas: [{ estudo: "Estudo de Romanos", acertos: 3, total: 5, criado_em: "2026-12-05T10:00:00+00:00" }] },
+    progresso: { conclusoes: [{ estudo: "Estudo de Romanos", concluido_em: "2026-12-05T09:00:00+00:00" }] },
     conteudos: {
       informativos: [{ titulo: "Aviso da semana", criado_em: "2026-11-25T10:00:00+00:00" }],
       estudos: [],
@@ -67,6 +68,7 @@ export function respostaVazia(): RespostaMeusDados {
     escalas: { vagas: [], respostas: [], trocas: [] },
     disponibilidade: { respostas: [], observacoes: [] },
     quiz: { tentativas: [] },
+    progresso: { conclusoes: [] },
     conteudos: { informativos: [], estudos: [], quizzes: [] },
     avisos: { avisos: [] },
     preferencias_avisos: { lembrete_escala: null, convite_recusado: null, convite_dispensado_em: null, preferencias: [] },

@@ -164,6 +164,15 @@ const BLOCOS: Record<IdSecao, DefBloco[]> = {
       campos: [c("estudo", "Estudo"), c("acertos", "Acertos", "numero"), c("total", "Total de perguntas", "numero"), c("criado_em", "Feita em", "datahora")],
     },
   ],
+  progresso: [
+    {
+      chave: "conclusoes",
+      titulo: "Seus estudos concluídos",
+      tipo: "lista",
+      vazio: "Você não marcou nenhum estudo como concluído.",
+      campos: [c("estudo", "Estudo"), c("concluido_em", "Concluído em", "datahora")],
+    },
+  ],
   avisos: [
     {
       chave: "avisos",

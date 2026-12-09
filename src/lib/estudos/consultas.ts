@@ -35,10 +35,14 @@ export type EstudoLeitura = {
   capa_alt: string | null;
   /** Verdadeiro só para quem gerencia o escopo do estudo (a tela de gestão usa). */
   gerenciavel: boolean;
+  /** Quando a PRÓPRIA pessoa concluiu o estudo (feature 017). Só vem das listas (visão `estudos_com_progresso`); ausente na leitura de um estudo. */
+  concluido_em?: string | null;
 };
 
 const COLUNAS =
   "id, ministerio_id, ministerio_nome, titulo, resumo, situacao, publicado_em, editado_em, novo, capa_id, capa_alt, gerenciavel";
+
+const COLUNAS_COM_PROGRESSO = `${COLUNAS}, concluido_em`;
 
 export type PaginaDeEstudos = { itens: EstudoLeitura[]; temMais: boolean };
 
@@ -61,10 +65,15 @@ export async function listarEstudos(opcoes: {
   busca?: string;
   arquivados?: boolean;
   limite?: number;
+  /** Feature 017: só os concluídos (`sim`), só os não concluídos (`nao`) ou todos. */
+  conclusao?: "todos" | "nao" | "sim";
 }): Promise<PaginaDeEstudos> {
-  const { filtro = { tipo: "todos" }, busca = "", arquivados = false, limite = LIMITE_PADRAO } = opcoes;
+  const { filtro = { tipo: "todos" }, busca = "", arquivados = false, limite = LIMITE_PADRAO, conclusao = "todos" } = opcoes;
   const supabase = await criarClienteServidor();
-  let consulta = supabase.from("estudos_leitura").select(COLUNAS).eq("situacao", arquivados ? "arquivado" : "publicado");
+  // A visão `estudos_com_progresso` traz as mesmas colunas de `estudos_leitura` mais a conclusão da PRÓPRIA pessoa (sem blocos nem texto).
+  let consulta = supabase.from("estudos_com_progresso").select(COLUNAS_COM_PROGRESSO).eq("situacao", arquivados ? "arquivado" : "publicado");
+  if (conclusao === "sim") consulta = consulta.not("concluido_em", "is", null);
+  if (conclusao === "nao") consulta = consulta.is("concluido_em", null);
   if (filtro.tipo === "igreja") consulta = consulta.is("ministerio_id", null);
   if (filtro.tipo === "ministerio") consulta = consulta.eq("ministerio_id", filtro.id);
   if (busca.trim()) consulta = consulta.ilike("titulo_busca", padraoDeBusca(busca));

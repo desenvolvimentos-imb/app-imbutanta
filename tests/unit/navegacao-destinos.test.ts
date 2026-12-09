@@ -26,6 +26,6 @@ describe("destinos da navegação principal", () => {
     expect(ABAS.escalas.map((a) => a.href)).toEqual(["/minhas-escalas", "/pedidos-de-troca", "/disponibilidade"]);
     expect(ABAS.ministerios.map((a) => a.href)).toEqual(["/meus-ministerios", "/ministerios"]);
     expect(ABAS.informativos.map((a) => a.href)).toEqual(["/informativos", "/informativos/arquivados"]);
-    expect(ABAS.estudos.map((a) => a.href)).toEqual(["/estudos", "/estudos/arquivados"]);
+    expect(ABAS.estudos.map((a) => a.href)).toEqual(["/estudos", "/estudos/meu-progresso", "/estudos/arquivados"]);
   });
 });
