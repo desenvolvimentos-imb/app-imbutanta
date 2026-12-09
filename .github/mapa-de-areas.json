@@ -382,6 +382,29 @@
    ]
   },
   {
+   "nome": "relatorios",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/relatorios/",
+    "src/app/(impressao)/",
+    "src/lib/relatorios/",
+    "src/components/CartaoNumero",
+    "src/components/BarraPercentual",
+    "src/components/TabelaEmpilhavel",
+    "src/components/EquilibrioEscalas",
+    "src/components/VisaoGeralMinisterios",
+    "src/components/SecoesRelatorio",
+    "src/components/FiltrosRelatorio",
+    "src/components/BotoesSaidaRelatorio",
+    "src/components/BotaoImprimir",
+    "src/components/PainelRelatorios",
+    "src/components/ImpressaoRelatorio"
+   ],
+   "e2e": [
+    "tests/e2e/relatorios-*.spec.ts"
+   ]
+  },
+  {
    "nome": "avisos",
    "obrigatoria": false,
    "codigo": [

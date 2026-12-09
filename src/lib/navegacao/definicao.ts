@@ -93,6 +93,8 @@ export type ItemDoMenu =
 export const ITENS_DO_MENU: readonly ItemDoMenu[] = [
   { tipo: "link", id: "conta", rotulo: "Conta", href: "/conta", quem: "todos" },
   { tipo: "link", id: "aprovacoes", rotulo: "Pedidos e aprovações", href: "/aprovacoes", quem: "decide" },
+  // Relatórios para a liderança (020): quem decide (administrador ou líder). Participante comum nem vê o item; a página responde "não existe" a quem digita o endereço.
+  { tipo: "link", id: "relatorios", rotulo: "Relatórios", href: "/relatorios", quem: "decide" },
   { tipo: "link", id: "usuarios", rotulo: "Usuários", href: "/usuarios", quem: "administra" },
   { tipo: "link", id: "privacidade", rotulo: "Termos e privacidade", href: "/privacidade", quem: "todos" },
   { tipo: "sair", id: "sair", rotulo: "Sair", quem: "todos" },
@@ -180,6 +182,7 @@ export const ROTAS: readonly RotaDoMapa[] = [
 
   { padrao: "/aprovacoes", rotulo: "Pedidos e aprovações", area: null, pai: "/inicio" },
   { padrao: "/usuarios", rotulo: "Usuários", area: null, pai: "/inicio" },
+  { padrao: "/relatorios", rotulo: "Relatórios", area: null, pai: "/inicio" },
   { padrao: "/conta", rotulo: "Conta", area: null, pai: "/inicio" },
   { padrao: "/avisos", rotulo: "Avisos", area: null, pai: "/inicio" },
   { padrao: "/avisos/[id]", rotulo: "Aviso", area: null, pai: "/avisos" },
