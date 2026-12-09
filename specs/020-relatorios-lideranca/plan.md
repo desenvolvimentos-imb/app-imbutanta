@@ -14,7 +14,7 @@ A stack **não muda** (Next.js 16 + Supabase + Vercel), **nenhuma dependência e
 
 Pontos centrais (detalhes em [research.md](research.md)):
 
-- **Só funções de leitura** (D1): 7 funções `relatorio_*`, todas com a mesma porta `exigir_acesso_relatorio`; **nenhuma tabela de relatório**, nenhuma visão materializada, nenhum contador.
+- **Só funções de leitura** (D1): 6 funções `relatorio_*` (mais 2 auxiliares de porta e de período), todas com a mesma porta `exigir_acesso_relatorio`; **nenhuma tabela de relatório**, nenhuma visão materializada, nenhum contador.
 - **Uma única exceção de armazenamento anônimo** (D2): o histórico de **saídas** do ministério não existe hoje (a participação é apagada ao sair). Entra a tabela `saidas_ministerio` com **só o ministério e a data**, preenchida por gatilho, **sem nenhuma coluna de pessoa**; as saídas contam **a partir da ativação** e a tela diz isso.
 - **Resumo primeiro, detalhes depois** (D4): `relatorio_resumo` (cartões) e `relatorio_detalhes` (listas) em duas chamadas; a tela troca os números sem recarregar a página (rota GET + componente cliente com guarda de "último pedido vence").
 - **Equilíbrio separado** (D5): `relatorio_equilibrio` é chamada só pela tela; um teste confirma que o módulo da planilha e a impressão **não a importam**.
@@ -22,7 +22,7 @@ Pontos centrais (detalhes em [research.md](research.md)):
 - **Períodos** (D3): calculados em `America/Sao_Paulo` no servidor (`periodo.ts`), máximo 12 meses, validados de novo no banco.
 - **Escolha lembrada** (D7): `localStorage` (só no aparelho), revalidada contra os escopos permitidos.
 - **Privacidade** (D9): `saidas_ministerio` classificada como **não pessoal** no registro; `meus_dados()` não muda; frase na página de privacidade; nenhum log de consulta.
-- **Prova do acesso em três camadas** (pgTAP 161–166, API, e2e): regras **R-T1 a R-T12** e **5 sabotagens** ([contracts/matriz-permissoes.md](contracts/matriz-permissoes.md)).
+- **Prova do acesso em três camadas** (pgTAP 161–167, API, e2e): regras **R-T1 a R-T12** e **5 sabotagens** ([contracts/matriz-permissoes.md](contracts/matriz-permissoes.md)).
 
 ## Contexto Técnico
 
@@ -32,7 +32,7 @@ Pontos centrais (detalhes em [research.md](research.md)):
 
 **Armazenamento**: 1 tabela nova (`saidas_ministerio`, sem pessoa), 1 gatilho, 9 funções novas (ver [data-model.md](data-model.md)). **5 migrações novas** (`20261213120001` a `…0005`). `meus_dados()` **não** é redefinida.
 
-**Testes**: Vitest (períodos, CSV sem nomes, textos, percentuais sem divisão por zero, escolha lembrada, o módulo da planilha não importa o equilíbrio, registro de dados pessoais), pgTAP via `supabase test db` (161 a 166), Vitest com sessões reais (acesso pela API), Playwright (abrir, trocar período, planilha, impressão, celular emulado, axe, teclado).
+**Testes**: Vitest (períodos, CSV sem nomes, textos, percentuais sem divisão por zero, escolha lembrada, o módulo da planilha não importa o equilíbrio, registro de dados pessoais), pgTAP via `supabase test db` (161 a 167), Vitest com sessões reais (acesso pela API), Playwright (abrir, trocar período, planilha, impressão, celular emulado, axe, teclado).
 
 **Plataforma alvo**: navegadores móveis modernos e desktop; PWA
 
@@ -85,7 +85,7 @@ Conceitos (constituição IV), os mesmos da 017 e 019:
 - **Teste do teste (sabotagem)**: estragar de propósito a porta de acesso e ver o teste ficar vermelho (5 sabotagens).
 - **Teste de igualdade de erro**: participante comum e ministério inexistente recebem o **mesmo** erro.
 
-Camadas: unitários (`tests/unit/relatorios-*.test.ts`), banco (`supabase/tests/161…166`), API (`tests/integration/relatorios-*.test.ts`), ponta a ponta (`tests/e2e/relatorios-*.spec.ts`).
+Camadas: unitários (`tests/unit/relatorios-*.test.ts`), banco (`supabase/tests/161…167`), API (`tests/integration/relatorios-*.test.ts`), ponta a ponta (`tests/e2e/relatorios-*.spec.ts`).
 **CI** (ADR 0027): nova área `relatorios` no mapa (`codigo` e `e2e`); `node scripts/ci/verificar-mapa.mjs`.
 
 ## Estrutura do código
@@ -93,8 +93,8 @@ Camadas: unitários (`tests/unit/relatorios-*.test.ts`), banco (`supabase/tests/
 ```text
 supabase/migrations/20261213120001_relatorios_saidas.sql       # saidas_ministerio + gatilho (sem pessoa) + RLS fechada
 supabase/migrations/20261213120002_relatorios_acesso.sql       # exigir_acesso_relatorio, validar_periodo_relatorio
-supabase/migrations/20261213120003_relatorios_escalas.sql      # relatorio_resumo, relatorio_pendencias, relatorio_equilibrio
-supabase/migrations/20261213120004_relatorios_detalhes.sql     # relatorio_disponibilidade, relatorio_estudos
+supabase/migrations/20261213120003_relatorios_escalas.sql      # relatorio_resumo, relatorio_pendencias
+supabase/migrations/20261213120004_relatorios_detalhes.sql     # relatorio_equilibrio, relatorio_disponibilidade, relatorio_estudos
 supabase/migrations/20261213120005_relatorios_visao_geral.sql  # relatorio_visao_geral
 supabase/tests/161…166_*.test.sql
 src/lib/relatorios/{periodo,tipos,consultas,texto,percentual,csv,escolha}.ts

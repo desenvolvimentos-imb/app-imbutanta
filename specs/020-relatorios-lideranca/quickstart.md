@@ -2,7 +2,7 @@
 
 Pré-requisitos: `npx supabase start`, `npx supabase db reset`, `npm run dev`. Contas de teste do `seed.sql` (administrador) e as criadas pelos testes e2e (`Pessoa NN`, `@teste.local`).
 
-1. **Banco**: `npm run test:db` (pgTAP 161 a 166: acesso, contagens, equilíbrio, estudos, visão geral, sem pessoas).
+1. **Banco**: `npm run test:db` (pgTAP 161 a 167: acesso, contagens, equilíbrio, estudos, visão geral, sem pessoas).
 2. **Unitários**: `npm test` (períodos, CSV, percentuais, escolha lembrada, "planilha não importa equilíbrio").
 3. **API**: `npm run test:integracao` (`relatorios-acesso-api`: participante e líder alheio recusados com sessão real).
 4. **Ponta a ponta**: `npm run test:e2e -- relatorios` (abrir como líder e administrador, trocar período, planilha, impressão, celular 360 px, axe, teclado).
