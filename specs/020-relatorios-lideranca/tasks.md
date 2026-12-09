@@ -140,3 +140,7 @@ Se a execução mostrar que uma migração precisa de ajuste **antes de qualquer
 ## Estratégia
 
 MVP = Fases 1, 2 e 3 (escalas de um ministério), depois US7 e US2 (acesso e equilíbrio), US6 (saídas), e então US3, US4, US5, US8. Cada fase termina com seus testes verdes e um commit `feat:`/`test:` em português.
+
+## Fase 12: Convergência
+
+- [X] T037 Medir o tempo do resumo de 12 meses e da visão geral em `tests/integration/relatorios-tempo.test.ts` (≤ 2 s) per T030–T032 (partial)
