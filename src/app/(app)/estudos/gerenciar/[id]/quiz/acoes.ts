@@ -5,6 +5,7 @@
 import { revalidatePath } from "next/cache";
 import type { ItemCorrecao, RespostaEnvio } from "@/app/(app)/estudos/[id]/quiz/acoes";
 import { lerDetalheQuizInvalido, traduzirErroQuiz } from "@/lib/quiz/erros";
+import { conferirImagemReduzida, MENSAGEM_IMAGEM_INVALIDA } from "@/lib/quiz/imagem";
 import type { ResultadoAcaoQuiz } from "@/lib/quiz/resultado-acao";
 import { validarId, validarPerguntasParaSalvar, validarRespostas } from "@/lib/quiz/validacao";
 import { criarClienteServidor } from "@/lib/supabase/server";
@@ -37,6 +38,50 @@ export async function salvarQuiz(estudoId: string, perguntas: unknown): Promise<
     if (typeof data !== "string") return { ok: false, erro: "Não foi possível salvar o quiz. Tente de novo." };
     atualizarTelas(id.valor);
     return { ok: true, quizId: data };
+  } catch {
+    return { ok: false, erro: SEM_CONEXAO, codigo: "rede" };
+  }
+}
+
+const comoHex = (bytes: Uint8Array) => `\\x${Buffer.from(bytes).toString("hex")}`;
+
+async function lerArquivo(valor: FormDataEntryValue | null): Promise<Uint8Array | null> {
+  if (!(valor instanceof Blob) || valor.size === 0) return null;
+  return new Uint8Array(await valor.arrayBuffer());
+}
+
+const lerLado = (valor: FormDataEntryValue | null): number | null => {
+  const n = typeof valor === "string" ? Number(valor) : NaN;
+  return Number.isInteger(n) && n >= 1 && n <= 4000 ? n : null;
+};
+
+/**
+ * Recebe UMA imagem já reduzida pelo navegador (leitura e miniatura em JPEG), confere a forma (assinatura, tetos, medidas) e a
+ * guarda como PENDENTE; ela só passa a fazer parte do quiz quando `salvarQuiz` a cita. Quem pode (gerenciar o estudo) é do banco.
+ * Nunca lança: o editor não perde o que a pessoa escreveu.
+ */
+export async function enviarImagemQuiz(estudoId: string, formulario: FormData): Promise<ResultadoAcaoQuiz<{ id: string }>> {
+  const id = validarId(estudoId);
+  if (!id.ok) return { ok: false, erro: "Estudo não encontrado." };
+  const largura = lerLado(formulario.get("largura"));
+  const altura = lerLado(formulario.get("altura"));
+  const leitura = await lerArquivo(formulario.get("leitura"));
+  const miniatura = await lerArquivo(formulario.get("miniatura"));
+  if (largura === null || altura === null || !leitura || !miniatura || !conferirImagemReduzida(leitura, miniatura)) {
+    return { ok: false, erro: MENSAGEM_IMAGEM_INVALIDA, codigo: "imagem_invalida" };
+  }
+  try {
+    const supabase = await criarClienteServidor();
+    const { data, error } = await supabase.rpc("guardar_imagem_pendente_quiz", {
+      p_estudo: id.valor,
+      p_largura: largura,
+      p_altura: altura,
+      p_leitura: comoHex(leitura),
+      p_miniatura: comoHex(miniatura),
+    });
+    if (error) return falha(error);
+    if (typeof data !== "string") return { ok: false, erro: MENSAGEM_IMAGEM_INVALIDA, codigo: "imagem_invalida" };
+    return { ok: true, id: data };
   } catch {
     return { ok: false, erro: SEM_CONEXAO, codigo: "rede" };
   }

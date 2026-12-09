@@ -3,9 +3,11 @@
 // CLIENTE, o mesmo do leitor e da prévia (`modo`). As respostas em andamento ficam no aparelho (só ids), a cada toque, e
 // o envio usa sempre o MESMO identificador de tentativa até dar certo (reenviar conta uma vez só).
 import { useEffect, useRef, useState } from "react";
+import { BotaoAmpliarImagem, ImagemDaPergunta, ImagemQuiz } from "@/components/ImagemQuiz";
 import { ResultadoQuiz } from "@/components/ResultadoQuiz";
 import type { RespostaEnvio, ResultadoTentativa } from "@/app/(app)/estudos/[id]/quiz/acoes";
 import type { PerguntaParaResponder } from "@/lib/quiz/consultas";
+import { urlDaImagem } from "@/lib/quiz/imagem-leitor";
 import { textoFaltam } from "@/lib/quiz/pontuacao";
 import { disponivel, gravarRascunho, lerRascunho, limpar } from "@/lib/quiz/rascunho-local";
 import type { RespostaQuiz } from "@/lib/quiz/validacao";
@@ -72,11 +74,29 @@ export function QuizResponder({
     return () => clearTimeout(t);
   }, [guardar, pessoaId, quizId, versao, perguntas]);
 
+  // Só a imagem da pergunta na tela é pedida junto com ela; a da SEGUINTE é só pré-carregada, depois de o texto da atual ser pintado
+  // (RF-014, RF-021). O endereço pré-carregado é o mesmo que a próxima tela usa (pergunta: leitura; alternativas: miniatura).
+  useEffect(() => {
+    const seguinte = perguntas[indice + 1];
+    if (!seguinte || fase !== "respondendo") return;
+    const t = setTimeout(() => {
+      if (seguinte.imagem) new Image().src = urlDaImagem(estudoId, seguinte.imagem.id, "leitura");
+      for (const a of seguinte.alternativas) if (a.imagem) new Image().src = urlDaImagem(estudoId, a.imagem.id, "miniatura");
+    }, 0);
+    return () => clearTimeout(t);
+  }, [estudoId, indice, perguntas, fase]);
+
   const lista = (r: Record<string, string>): RespostaQuiz[] =>
     perguntas.filter((p) => r[p.id]).map((p) => ({ pergunta_id: p.id, alternativa_id: r[p.id] }));
 
   const persistir = (r: Record<string, string>, i: number, t: string) => {
-    if (guardar) gravarRascunho(pessoaId, quizId, { versao, tentativaId: t, respostas: lista(r), indice: i });
+    if (guardar)
+      gravarRascunho(pessoaId, quizId, {
+        versao,
+        tentativaId: t,
+        respostas: lista(r),
+        indice: i,
+      });
   };
 
   const marcar = (perguntaId: string, alternativaId: string) => {
@@ -107,7 +127,11 @@ export function QuizResponder({
       r = await enviar(t, lista(respostas));
     } catch {
       // Falha de conexão: as respostas ficam e o MESMO identificador volta no "Tentar de novo".
-      r = { ok: false, erro: "Não foi possível enviar agora. Suas respostas continuam aqui; toque em \"Tentar de novo\".", codigo: "rede" };
+      r = {
+        ok: false,
+        erro: 'Não foi possível enviar agora. Suas respostas continuam aqui; toque em "Tentar de novo".',
+        codigo: "rede",
+      };
     }
     if (r.ok) {
       if (guardar) limpar(pessoaId, quizId);
@@ -154,7 +178,11 @@ export function QuizResponder({
   return (
     <section className="flex flex-col gap-4" data-testid="quiz-responder">
       {modo === "previa" && (
-        <p role="status" className="rounded-lg border border-amber-800 bg-amber-50 p-3 text-base text-amber-950" data-testid="faixa-previa-quiz">
+        <p
+          role="status"
+          className="rounded-lg border border-amber-800 bg-amber-50 p-3 text-base text-amber-950"
+          data-testid="faixa-previa-quiz"
+        >
           Prévia: esta tentativa não é contada. É assim que o leitor vê o quiz.
         </p>
       )}
@@ -164,11 +192,17 @@ export function QuizResponder({
         </p>
       )}
       {semArmazenamento && (
-        <p className="text-sm text-slate-700">Este aparelho não guarda as respostas em andamento: se fechar a tela, será preciso recomeçar.</p>
+        <p className="text-sm text-slate-700">
+          Este aparelho não guarda as respostas em andamento: se fechar a tela, será preciso recomeçar.
+        </p>
       )}
 
       {erro && (
-        <div role="alert" className="flex flex-col gap-3 rounded-lg border-2 border-red-800 bg-red-50 p-3 text-base text-red-950" data-testid="erro-quiz">
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-lg border-2 border-red-800 bg-red-50 p-3 text-base text-red-950"
+          data-testid="erro-quiz"
+        >
           <p>{erro.texto}</p>
           {mudou && (
             <button type="button" className={BOTAO_PRIMARIO} onClick={() => window.location.reload()}>
@@ -191,7 +225,11 @@ export function QuizResponder({
                 <span className="text-base text-slate-900">
                   Pergunta {i + 1}: {respostas[p.id] ? "Respondida" : "Sem resposta"}
                 </span>
-                <button type="button" className="min-h-11 rounded-lg px-3 text-base font-semibold text-blue-900 underline focus:outline-3 focus:outline-offset-2 focus:outline-blue-700" onClick={() => ir(i)}>
+                <button
+                  type="button"
+                  className="min-h-11 rounded-lg px-3 text-base font-semibold text-blue-900 underline focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+                  onClick={() => ir(i)}
+                >
                   Ir para a pergunta {i + 1}
                 </button>
               </li>
@@ -213,31 +251,59 @@ export function QuizResponder({
             <p aria-live="polite" className="text-base font-semibold text-slate-900" data-testid="progresso-quiz">
               Pergunta {indice + 1} de {perguntas.length}
             </p>
-            <div role="progressbar" aria-label="Progresso do quiz" aria-valuemin={1} aria-valuemax={perguntas.length} aria-valuenow={indice + 1} className="h-2 w-full overflow-hidden rounded bg-slate-300">
+            <div
+              role="progressbar"
+              aria-label="Progresso do quiz"
+              aria-valuemin={1}
+              aria-valuemax={perguntas.length}
+              aria-valuenow={indice + 1}
+              className="h-2 w-full overflow-hidden rounded bg-slate-300"
+            >
               <div className="h-full bg-blue-900" style={{ width: `${((indice + 1) / perguntas.length) * 100}%` }} />
             </div>
           </div>
 
-          <fieldset className="flex flex-col gap-3" key={pergunta.id}>
-            <legend ref={enunciado} tabIndex={-1} className="mb-2 text-xl font-bold text-blue-950 focus:outline-none">
+          <fieldset
+            className={`flex flex-col gap-3 ${pergunta.imagem ? "lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6" : ""}`}
+            key={pergunta.id}
+          >
+            <legend ref={enunciado} tabIndex={-1} className="mb-2 lg:col-span-2 text-xl font-bold text-blue-950 focus:outline-none">
               {pergunta.enunciado}
             </legend>
-            {pergunta.alternativas.map((a) => (
-              <label
-                key={a.id}
-                className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg border-2 border-slate-500 p-3 text-lg text-slate-900 has-[:checked]:border-blue-900 has-[:checked]:bg-blue-50 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-700"
-              >
-                <input
-                  type="radio"
-                  name={`pergunta-${pergunta.id}`}
-                  value={a.id}
-                  checked={respostas[pergunta.id] === a.id}
-                  onChange={() => marcar(pergunta.id, a.id)}
-                  className="size-6 shrink-0 accent-blue-900"
-                />
-                <span className="break-words">{a.texto}</span>
-              </label>
-            ))}
+            {pergunta.imagem && <ImagemDaPergunta estudoId={estudoId} imagem={pergunta.imagem} />}
+            <div className="flex flex-col gap-3">
+              {pergunta.alternativas.map((a, m) => {
+                const rotulo = (
+                  <label
+                    key={a.id}
+                    className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg border-2 border-slate-500 p-3 text-lg text-slate-900 has-[:checked]:border-blue-900 has-[:checked]:bg-blue-50 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-700"
+                  >
+                    <input
+                      type="radio"
+                      name={`pergunta-${pergunta.id}`}
+                      value={a.id}
+                      checked={respostas[pergunta.id] === a.id}
+                      onChange={() => marcar(pergunta.id, a.id)}
+                      className="size-6 shrink-0 accent-blue-900"
+                    />
+                    <span className="flex min-w-0 flex-1 flex-col gap-2">
+                      <span className="break-words">{a.texto}</span>
+                      {a.imagem && <ImagemQuiz estudoId={estudoId} imagem={a.imagem} tamanho="miniatura" classe="!w-48" />}
+                    </span>
+                  </label>
+                );
+                // Alternativa com imagem: o rótulo continua cobrindo a alternativa inteira (um toque marca) e ampliar é um botão
+                // SEPARADO, irmão do rótulo: tocar nele não marca nem desmarca a alternativa (RF-017).
+                return a.imagem ? (
+                  <div key={a.id} className="flex flex-col items-start gap-2" data-testid="alternativa-com-imagem">
+                    {rotulo}
+                    <BotaoAmpliarImagem estudoId={estudoId} imagem={a.imagem} rotulo={`da alternativa ${m + 1}`} />
+                  </div>
+                ) : (
+                  rotulo
+                );
+              })}
+            </div>
           </fieldset>
 
           <div className="flex flex-col gap-3">

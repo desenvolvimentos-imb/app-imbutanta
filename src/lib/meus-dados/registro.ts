@@ -229,6 +229,10 @@ export const LOCAIS: Record<string, LocalPessoal> = {
     colunas: { ...tec("id", "papel", "largura", "altura", "leitura", "miniatura", "criado_em"), criado_por: nao("envio temporário de imagem, apagado automaticamente") },
   },
 
+  imagens_pendentes_quiz: {
+    colunas: { ...tec("id", "largura", "altura", "leitura", "miniatura", "criado_em"), criado_por: nao("envio temporário de imagem do quiz, apagado automaticamente") },
+  },
+
   // ---- Avisos (015) ----
   avisos: {
     secao: "avisos",
@@ -285,6 +289,7 @@ export const SEM_DADOS_PESSOAIS: Record<string, string> = {
   gabaritos_quiz: "respostas corretas dos quizzes; conteúdo da igreja (fechada para todos)",
   blocos_estudo: "blocos de texto e vídeo dos estudos; conteúdo da igreja",
   imagens_estudo: "imagens dos estudos; conteúdo da igreja",
+  imagens_quiz: "imagens das perguntas e alternativas dos quizzes; conteúdo da igreja",
   imagens_informativo: "imagens dos informativos; conteúdo da igreja",
   paises_telefone: "tabela de apoio com códigos e formatos de telefone por país",
   regras_ministerio: "regras de montagem das escalas (códigos e parâmetros); não identificam pessoas",

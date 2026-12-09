@@ -27,7 +27,7 @@ export default async function PaginaPreviaQuiz({ params }: { params: Promise<{ i
       versao={quiz.versao}
       pessoaId={perfil.id}
       modo="previa"
-      perguntas={quiz.perguntas.map((p) => ({ id: p.id, enunciado: p.enunciado, alternativas: p.alternativas }))}
+      perguntas={quiz.perguntas.map((p) => ({ id: p.id, enunciado: p.enunciado, imagem: p.imagem, alternativas: p.alternativas }))}
       enviar={corrigirPrevia.bind(null, valido.valor)}
       voltarHref={`/estudos/gerenciar/${valido.valor}/quiz`}
       voltarTexto="Voltar a editar"

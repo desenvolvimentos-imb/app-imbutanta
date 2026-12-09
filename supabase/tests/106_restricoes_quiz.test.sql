@@ -123,8 +123,9 @@ select is(
   (select string_agg(table_name::text, ',' order by table_name::text) from information_schema.tables
     where table_schema = 'public' and table_type = 'BASE TABLE'
       and (table_name = 'quizzes' or table_name like '%\_quiz')),
-  'alternativas_quiz,gabaritos_quiz,perguntas_quiz,quizzes,tentativas_quiz',
-  'o quiz tem exatamente as 5 tabelas esperadas');
+  -- As duas de imagens entraram na feature 016 (testes 141 a 146); as 5 do quiz seguem as mesmas.
+  'alternativas_quiz,gabaritos_quiz,imagens_pendentes_quiz,imagens_quiz,perguntas_quiz,quizzes,tentativas_quiz',
+  'o quiz tem exatamente as 5 tabelas esperadas (mais as 2 das imagens, da 016)');
 
 -- Tudo nasce fechado: RLS ligada, sem escrita direta e gabarito sem nenhuma leitura ------------------------------
 select is(

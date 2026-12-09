@@ -3,7 +3,8 @@
 // Remover), explicação opcional e os botões da pergunta. Rótulos SEMPRE visíveis (nunca só placeholder); erro junto do campo,
 // ligado por `aria-describedby`. Componente "burro": quem decide é o `EditorQuiz`.
 import { useState } from "react";
-import type { EditorPergunta } from "@/lib/quiz/editor";
+import { CampoImagemQuiz } from "@/components/CampoImagemQuiz";
+import type { EditorPergunta, ImagemEditor } from "@/lib/quiz/editor";
 import { podeAdicionarAlternativa } from "@/lib/quiz/editor";
 import { MAX_ALTERNATIVA, MAX_ENUNCIADO, MAX_EXPLICACAO, MIN_ALTERNATIVAS } from "@/lib/quiz/limites";
 
@@ -22,6 +23,13 @@ export type AcoesDaPergunta = {
   onAdicionarAlternativa: () => void;
   onMoverPergunta: (sentido: "subir" | "descer") => void;
   onRemoverPergunta: () => void;
+  // Imagens (feature 016). `onImagem…` prepara o arquivo e devolve a mensagem de recusa (ou `null` se foi aceito).
+  onImagemPergunta: (arquivo: File) => Promise<string | null>;
+  onDescricaoImagemPergunta: (descricao: string) => void;
+  onRemoverImagemPergunta: () => void;
+  onImagemAlternativa: (alternativaId: string, arquivo: File) => Promise<string | null>;
+  onDescricaoImagemAlternativa: (alternativaId: string, descricao: string) => void;
+  onRemoverImagemAlternativa: (alternativaId: string) => void;
 };
 
 export const idDoCampo = (n: number, campo: string) => `pergunta-${n}-${campo.replace(":", "-")}`;
@@ -33,6 +41,8 @@ export function PerguntaEditor({
   somenteLeitura,
   campoComProblema,
   mensagemDoProblema,
+  urlMiniatura,
+  podeAdicionarImagem,
   acoes,
 }: {
   pergunta: EditorPergunta;
@@ -43,6 +53,10 @@ export function PerguntaEditor({
   /** O campo desta pergunta com erro (`enunciado`, `alternativa:2`, `correta`...), se houver. */
   campoComProblema: string | null;
   mensagemDoProblema: string | null;
+  /** O endereço da miniatura de uma imagem (arquivo local ou rota). */
+  urlMiniatura: (imagem: ImagemEditor) => string;
+  /** Ainda cabe mais uma imagem no quiz? */
+  podeAdicionarImagem: boolean;
   acoes: AcoesDaPergunta;
 }) {
   const [confirmando, setConfirmando] = useState(false);
@@ -81,6 +95,19 @@ export function PerguntaEditor({
         </p>
       </div>
 
+      <CampoImagemQuiz
+        idBase={idDoCampo(numero, "imagem")}
+        rotulo={`da pergunta ${numero}`}
+        imagem={pergunta.imagem ?? null}
+        urlMiniatura={urlMiniatura}
+        somenteLeitura={somenteLeitura}
+        podeAdicionar={podeAdicionarImagem}
+        semDescricao={campoComProblema === "imagem"}
+        aoEscolher={acoes.onImagemPergunta}
+        aoDescricao={acoes.onDescricaoImagemPergunta}
+        aoRemover={acoes.onRemoverImagemPergunta}
+      />
+
       <div role="radiogroup" aria-label={`Alternativas da pergunta ${numero}`} className="flex flex-col gap-3">
         {pergunta.alternativas.map((a, m) => {
           const pos = m + 1;
@@ -105,6 +132,18 @@ export function PerguntaEditor({
               <p className="text-sm text-slate-700">
                 {a.texto.length}/{MAX_ALTERNATIVA}
               </p>
+              <CampoImagemQuiz
+                idBase={idDoCampo(numero, `imagem-${pos}`)}
+                rotulo={`da alternativa ${pos} da pergunta ${numero}`}
+                imagem={a.imagem ?? null}
+                urlMiniatura={urlMiniatura}
+                somenteLeitura={somenteLeitura}
+                podeAdicionar={podeAdicionarImagem}
+                semDescricao={campoComProblema === `imagem:${pos}`}
+                aoEscolher={(arquivo) => acoes.onImagemAlternativa(a.id, arquivo)}
+                aoDescricao={(d) => acoes.onDescricaoImagemAlternativa(a.id, d)}
+                aoRemover={() => acoes.onRemoverImagemAlternativa(a.id)}
+              />
               <label className="flex min-h-11 items-center gap-3 text-base text-slate-900">
                 <input
                   type="radio"
@@ -201,4 +240,14 @@ export function PerguntaEditor({
       )}
     </fieldset>
   );
+}
+
+/** O id do campo que a pessoa deve corrigir para cada `campo` do banco (o resumo de erros leva até ele). */
+export function idDoCampoComErro(pergunta: number, campo: string): string {
+  if (campo === "imagem") return `${idDoCampo(pergunta, "imagem")}-descricao`;
+  const imagem = /^imagem:(\d)$/.exec(campo);
+  if (imagem) return `${idDoCampo(pergunta, `imagem-${imagem[1]}`)}-descricao`;
+  if (campo.startsWith("alternativa") || campo.startsWith("repetida")) return idDoCampo(pergunta, `alt-${campo.split(":")[1]}`);
+  if (campo === "correta" || campo === "alternativas") return idDoCampo(pergunta, "enunciado");
+  return idDoCampo(pergunta, campo);
 }

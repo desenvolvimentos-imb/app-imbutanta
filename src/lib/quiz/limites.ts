@@ -13,3 +13,13 @@ export const MAX_ALTERNATIVA = 150;
 export const MAX_EXPLICACAO = 500;
 /** Pessoas necessárias para o resumo mostrar números (RF-032): abaixo disso ninguém pode ser identificado. */
 export const MIN_PESSOAS_RESUMO = 3;
+
+// Imagens do quiz (feature 016). Os mesmos números existem no banco (migração 20261210120001 e `salvar_quiz`):
+// a `limites-quiz.test.ts` confere os dois lados.
+/** Imagens por quiz, somando as das perguntas e as das alternativas (cada pergunta e cada alternativa tem no máximo uma). */
+export const MAX_IMAGENS_QUIZ = 30;
+/** Descrição da imagem (texto alternativo), em caracteres. */
+export const MAX_DESCRICAO_IMAGEM = 150;
+/** Tetos da imagem JÁ reduzida: leitura 500 KB e miniatura 60 KB. */
+export const MAX_BYTES_IMAGEM_QUIZ = 512000;
+export const MAX_BYTES_MINIATURA_QUIZ = 61440;

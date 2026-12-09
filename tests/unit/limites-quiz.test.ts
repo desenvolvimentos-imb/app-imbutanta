@@ -7,7 +7,11 @@ import {
   MAX_ALTERNATIVA,
   MAX_ALTERNATIVAS,
   MAX_ENUNCIADO,
+  MAX_BYTES_IMAGEM_QUIZ,
+  MAX_BYTES_MINIATURA_QUIZ,
+  MAX_DESCRICAO_IMAGEM,
   MAX_EXPLICACAO,
+  MAX_IMAGENS_QUIZ,
   MAX_PERGUNTAS,
   MIN_ALTERNATIVAS,
   MIN_PESSOAS_RESUMO,
@@ -33,5 +37,13 @@ describe("limites do quiz", () => {
     expect(tabelas).toContain(`char_length(texto) <= ${MAX_ALTERNATIVA}`);
     expect(tabelas).toContain(`char_length(explicacao) <= ${MAX_EXPLICACAO}`);
     expect(tabelas).toContain(`total between 1 and ${MAX_PERGUNTAS}`);
+  });
+
+  it("os limites das imagens batem com as restrições da migração 016", () => {
+    const img = readFileSync("supabase/migrations/20261210120001_quiz_imagens_tabelas.sql", "utf8");
+    expect(img).toContain(`octet_length(leitura) <= ${MAX_BYTES_IMAGEM_QUIZ}`);
+    expect(img).toContain(`octet_length(miniatura) <= ${MAX_BYTES_MINIATURA_QUIZ}`);
+    expect(img).toContain(`between 1 and ${MAX_DESCRICAO_IMAGEM}`);
+    expect(readFileSync("supabase/migrations/20261210120002_quiz_imagens_escrita.sql", "utf8")).toContain(String(MAX_IMAGENS_QUIZ));
   });
 });
