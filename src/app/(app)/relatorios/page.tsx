@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { MensagemErro } from "@/components/MensagemErro";
+import { PainelRelatorios } from "@/components/PainelRelatorios";
+import { exigirAcesso } from "@/lib/auth/sessao";
+import { decide } from "@/lib/navegacao/definicao";
+import { listarEscopos, type EscopoPermitido } from "@/lib/relatorios/consultas";
+import { TEXTOS } from "@/lib/relatorios/texto";
+import { ESCOPO_TODOS } from "@/lib/relatorios/tipos";
+
+export const metadata: Metadata = { title: "Relatórios" };
+
+// Relatórios para a liderança (feature 020). Quem não é administrador nem líder vê a mesma resposta de uma página que não existe (RF-002): `notFound()`, e não um
+// redirecionamento. A barreira de verdade é do banco: cada função de relatório confere quem chama de novo. Esta página só lista os escopos que a pessoa pode escolher.
+export default async function PaginaRelatorios() {
+  const perfil = await exigirAcesso("/relatorios");
+  if (!decide({ papel: perfil.papel, lidera: perfil.lidera })) notFound();
+  const administrador = perfil.papel === "administrador";
+
+  let ministerios: EscopoPermitido[] = [];
+  let falhou = false;
+  try {
+    ministerios = await listarEscopos(administrador);
+  } catch {
+    falhou = true;
+  }
+  const escopos = administrador ? [{ id: ESCOPO_TODOS, nome: "Todos os ministérios" }, ...ministerios] : ministerios;
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold">Relatórios</h1>
+      <p className="max-w-prose text-base text-slate-800">
+        Números do ministério sobre escalas, respostas, trocas, disponibilidade e estudos. São totais calculados na hora a partir do que já existe no app: não avaliam
+        pessoas e não formam ranking.
+      </p>
+      <MensagemErro texto={falhou ? TEXTOS.erroSemNumeros : undefined} />
+      {!falhou && escopos.length === 0 ? (
+        <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800">Não há ministérios para mostrar.</p>
+      ) : (
+        !falhou && <PainelRelatorios escopos={escopos} />
+      )}
+    </>
+  );
+}
