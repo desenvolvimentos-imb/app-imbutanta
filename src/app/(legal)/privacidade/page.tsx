@@ -9,7 +9,7 @@ export default function PaginaPrivacidade() {
   return (
     <article className="flex flex-col gap-4 text-base [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1">
       <h1 className="text-3xl font-bold">Política de Privacidade</h1>
-      <p className="text-sm text-slate-700">Última atualização: 9 de dezembro de 2026.</p>
+      <p className="text-sm text-slate-700">Última atualização: 11 de dezembro de 2026.</p>
 
       <p>
         Este app é da <strong>Igreja Metodista no Butantã</strong>, responsável pelos dados tratados
@@ -94,6 +94,20 @@ export default function PaginaPrivacidade() {
         &ldquo;Novo informativo&rdquo;), sem títulos, nomes de pessoas ou de ministérios, porque a tela de bloqueio pode
         ser vista por outras pessoas. O aviso passa pelo serviço de entrega do fabricante do seu aparelho ou navegador
         (Apple, Google, Microsoft ou Mozilla), que o entrega ao aparelho.
+      </p>
+
+      <h2>Estudos concluídos</h2>
+      <p>
+        Em cada estudo você pode tocar em &ldquo;Marcar como concluído&rdquo;. O app guarda apenas{" "}
+        <strong>qual estudo você concluiu e a data</strong>, para você acompanhar o que já leu e retomar de onde parou.
+        O app <strong>nunca marca sozinho</strong>: nem por rolar a página, nem por tempo, nem por responder ao quiz. O
+        que alguém estuda pode indicar a sua vida de fé; por isso <strong>só você vê</strong> quais estudos concluiu:
+        líderes e administradores não veem o seu progresso nem o de ninguém, e não há ranking nem nota. A liderança
+        enxerga apenas <strong>totais</strong>, sem nomes (por exemplo, &ldquo;9 de 31 concluíram&rdquo;), e só quando o
+        estudo tem cinco ou mais pessoas com acesso, para que não seja possível descobrir quem concluiu. Não usamos as
+        conclusões para avisos, relatórios com nomes nem para nenhum outro fim. Você vê essas conclusões em{" "}
+        <em>Meus dados</em>, pode desmarcar um estudo, usar <em>Limpar meu progresso</em> (com confirmação) ou excluir a
+        conta, que apaga tudo.
       </p>
 
       <h2>Classificações dos líderes</h2>

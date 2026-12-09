@@ -274,6 +274,14 @@ export const LOCAIS: Record<string, LocalPessoal> = {
     },
   },
 
+  // ---- Progresso dos estudos (017) ----
+  // Finalidade: ajudar a própria pessoa a acompanhar o que estudou e permitir à liderança ver só TOTAIS (sem nomes, com 5 ou mais pessoas com acesso).
+  // Só a dona lê; não alimenta avisos, relatórios nominais nem rankings (specs/017-conclusao-progresso-estudos, RF-022 a RF-026).
+  conclusoes_estudo: {
+    secao: "progresso",
+    colunas: { ...tec("estudo_id", "pessoa_id"), concluido_em: { entra: true, nota: "título do estudo (se a pessoa ainda pode lê-lo) e data da conclusão; finalidade: acompanhar os próprios estudos" } },
+  },
+
   // ---- Quiz ----
   tentativas_quiz: {
     secao: "quiz",

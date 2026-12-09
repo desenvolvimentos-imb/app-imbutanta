@@ -13,7 +13,7 @@ describe("arquivo estruturado (JSON)", () => {
     expect(j.formato_versao).toBe(FORMATO_VERSAO);
     expect(j.gerado_em).toBe(GERADO);
     expect(j.aviso).toMatch(/dados pessoais/);
-    expect(Object.keys(j.secoes)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "conteudos", "avisos", "preferencias_avisos", "aparelhos_avisos"]);
+    expect(Object.keys(j.secoes)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "progresso", "conteudos", "avisos", "preferencias_avisos", "aparelhos_avisos"]);
   });
 
   it("a conta é um objeto; o telefone vai em E.164 e a data em ISO", () => {
@@ -29,6 +29,7 @@ describe("arquivo estruturado (JSON)", () => {
     const j = gerar(respostaVazia());
     expect(j.secoes.escalas.dados).toEqual({ vagas: [], respostas: [], trocas: [] });
     expect(j.secoes.quiz.dados).toEqual({ tentativas: [] });
+    expect(j.secoes.progresso.dados).toEqual({ conclusoes: [] });
     expect(j.secoes.conteudos.dados).toEqual({ informativos: [], estudos: [], quizzes: [] });
   });
 

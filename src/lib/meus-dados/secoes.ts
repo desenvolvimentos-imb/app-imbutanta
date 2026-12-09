@@ -52,6 +52,15 @@ export const SECOES: DefSecao[] = [
     caminhos: ["/estudos"],
   },
   {
+    id: "progresso",
+    titulo: "Estudos concluídos",
+    paraQueServe:
+      "Guardam os estudos que você marcou como concluídos e a data, para você acompanhar o que já leu e retomar de onde parou. Só você vê quais estudos concluiu; a liderança vê apenas totais, sem nomes.",
+    comoCorrigirOuApagar:
+      "Desmarque um estudo na página dele ou use Limpar meu progresso em Meu progresso. Para apagar tudo, use Excluir conta.",
+    caminhos: ["/estudos/meu-progresso"],
+  },
+  {
     id: "conteudos",
     titulo: "Conteúdos que você criou",
     paraQueServe: "Indicam os informativos e estudos que você criou (só o título e a data), para saber quem cuida de cada conteúdo.",

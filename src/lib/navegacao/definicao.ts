@@ -63,6 +63,7 @@ export const ABAS: Record<AreaComAbas, readonly Aba[]> = {
   ],
   estudos: [
     { rotulo: "Estudos", href: "/estudos" },
+    { rotulo: "Meu progresso", href: "/estudos/meu-progresso" },
     { rotulo: "Arquivados", href: "/estudos/arquivados" },
   ],
 };
@@ -156,6 +157,9 @@ export const ROTAS: readonly RotaDoMapa[] = [
 
   { padrao: "/estudos", rotulo: "Estudos", area: "estudos", pai: "/inicio" },
   { padrao: "/estudos/arquivados", rotulo: "Arquivados", area: "estudos", pai: "/inicio" },
+  // Feature 017: o progresso pessoal. É uma aba da área Estudos; a confirmação de "Limpar meu progresso" fica abaixo dela.
+  { padrao: "/estudos/meu-progresso", rotulo: "Meu progresso", area: "estudos", pai: "/inicio" },
+  { padrao: "/estudos/meu-progresso/limpar", rotulo: "Limpar meu progresso", area: "estudos", pai: "/estudos/meu-progresso" },
   { padrao: "/estudos/[id]", rotulo: "Estudo", area: "estudos", pai: "/estudos" },
   { padrao: "/estudos/[id]/quiz", rotulo: "Quiz", area: "estudos", pai: "/estudos/[id]" },
   { padrao: "/estudos/gerenciar", rotulo: "Gerenciar estudos", area: "estudos", pai: "/estudos" },

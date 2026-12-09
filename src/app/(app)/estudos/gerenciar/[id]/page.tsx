@@ -7,6 +7,8 @@ import { exigirAcesso } from "@/lib/auth/sessao";
 import { AcoesEstudo } from "@/components/AcoesEstudo";
 import { CartaoQuizGestao } from "@/components/CartaoQuizGestao";
 import { ResumoQuiz } from "@/components/ResumoQuiz";
+import { TotaisConclusao } from "@/components/TotaisConclusao";
+import { lerTotaisConclusao } from "@/lib/progresso/consultas";
 import { AVISOS_ESTUDO } from "@/lib/estudos/avisos";
 import { lerEstudoParaGestao, listarMinisteriosParaEstudo } from "@/lib/estudos/consultas";
 import { estadoDeEstudo } from "@/lib/estudos/editor";
@@ -41,6 +43,8 @@ export default async function PaginaEditarEstudo({
   const { estudo, blocos, imagens } = dados;
   const quiz = await estadoDoQuizParaGestao(estudo.id);
   const resumo = quiz ? await lerResumoQuiz(estudo.id) : null;
+  // Totais de conclusão (feature 017): só para quem gerencia; sem nomes. Falha ou sem permissão: o cartão não aparece.
+  const totais = await lerTotaisConclusao(estudo.id);
   const ministerioAtivo = estudo.ministerio_id === null || (await listarMinisteriosParaEstudo()).some((m) => m.id === estudo.ministerio_id);
 
   return (
@@ -59,6 +63,7 @@ export default async function PaginaEditarEstudo({
         situacao={estudo.situacao}
         inicial={estadoDeEstudo(estudo, blocos, imagens)}
       />
+      {totais && <TotaisConclusao totais={totais} />}
       <CartaoQuizGestao estudoId={estudo.id} quiz={quiz}>
         {quiz && resumo && <ResumoQuiz resumo={resumo} />}
       </CartaoQuizGestao>
