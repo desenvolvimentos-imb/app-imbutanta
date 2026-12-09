@@ -42,7 +42,7 @@ description: "Lista de tarefas da funcionalidade Conclusão e Progresso dos Estu
 
 - [ ] T004 Migração `20261211120001_conclusoes_tabela.sql`: tabela `conclusoes_estudo` conforme [data-model.md](data-model.md) (PK `(estudo_id, pessoa_id)`, `on delete cascade` para estudo e perfil, `concluido_em` default `now()`, índice `(pessoa_id, concluido_em desc)`), RLS ligada, `revoke all`, `grant select`, política `conclusoes_estudo_ler` (`pessoa_id = auth.uid()`), comentários com o porquê
 - [ ] T005 [P] Teste pgTAP `supabase/tests/147_conclusoes_tabelas_e_acesso.test.sql` (C1, C9): atores fictícios (dona, administrador, líder, outra pessoa, visitante) com **controle positivo** (a dona lê a linha), escrita direta negada a todos, política só da dona; ver vermelho antes da T004 e verde depois
-- [ ] T006 [P] Registrar `conclusoes_estudo` em `src/lib/meus-dados/registro.ts` (`secao: "progresso"`, `concluido_em: E`, `estudo_id` e `pessoa_id` técnicas) e acrescentar `"progresso"` a `IdSecao` em `src/lib/meus-dados/tipos.ts`; conferir `tests/integration/registro-dados-pessoais.test.ts` e o teste unitário do registro
+- [ ] T006 [P] Registrar `conclusoes_estudo` em `src/lib/meus-dados/registro.ts` (`secao: "progresso"`, `concluido_em: E` com `nota` declarando a finalidade, `estudo_id` e `pessoa_id` técnicas; RF-023) e acrescentar `"progresso"` a `IdSecao` em `src/lib/meus-dados/tipos.ts`; conferir `tests/integration/registro-dados-pessoais.test.ts` e o teste unitário do registro
 - [ ] T007 [P] Criar `src/lib/progresso/erros.ts` com a tradução dos códigos (`estudo_indisponivel` → "Este estudo não está mais disponível.", `nao_autenticado`, falha de rede, genérico) e `tests/unit/progresso-erros.test.ts`
 
 **Ponto de verificação**: `npm run test:db` verde com 147.
@@ -64,7 +64,7 @@ description: "Lista de tarefas da funcionalidade Conclusão e Progresso dos Estu
 - [ ] T012 [US1] Server Action `alternarConclusao` em `src/app/(app)/estudos/acoes.ts` (ou arquivo novo ao lado, seguindo o padrão do `resultado-acao.ts`): chama as funções do banco, traduz erros com `erros.ts`, `revalidatePath` de `/estudos`, `/estudos/[id]` e `/inicio`
 - [ ] T013 [P] [US1] Unitário `tests/unit/progresso-acao.test.ts` da ação com o cliente simulado: sucesso devolve a data; erro de banco e de rede devolvem mensagem em português sem detalhe técnico
 - [ ] T014 [US1] Componente `src/components/BotaoConclusao.tsx` (cliente, D7): "Marcar como concluído" / "Desmarcar conclusão", "Salvando…" com `aria-busy` e desabilitado, **nunca** "Concluído" antes de guardar, erro em `role="alert"` com o estado anterior mantido, "Concluído em {data}" e o aviso "Editado depois de concluir em {data}" quando `editado_em > concluido_em`; área de toque ≥ 48 px, largura inteira no celular, foco visível; anúncio em `aria-live="polite"`
-- [ ] T015 [US1] Integrar em `src/components/LeituraEstudo.tsx` e `src/app/(app)/estudos/[id]/page.tsx`: o botão entra depois do último bloco e **antes** do `BlocoQuiz`, só na leitura real (parâmetro explícito, não na prévia) e só em estudo `publicado`; o quiz continua independente (RF-003)
+- [ ] T015 [US1] Integrar em `src/components/LeituraEstudo.tsx` e `src/app/(app)/estudos/[id]/page.tsx`: o botão entra depois do último bloco e **antes** do `BlocoQuiz`, só na leitura real (parâmetro explícito, não na prévia) e só em estudo `publicado` (estudo arquivado já concluído mostra só "Concluído em {data}", sem botão); o quiz continua independente (RF-003)
 - [ ] T016 [P] [US1] E2E `tests/e2e/progresso-marcar.spec.ts` (celular emulado): marcar mostra "Concluído em", recarregar mantém, desmarcar volta; toque duplo; falha de rede (rota bloqueada) mostra erro e mantém o botão; responder ao quiz **não** conclui e concluir não exige o quiz; estudo editado depois mostra o aviso
 
 **Ponto de verificação**: pgTAP 147 e 148, unitários e integração de concorrência verdes.
@@ -89,7 +89,7 @@ description: "Lista de tarefas da funcionalidade Conclusão e Progresso dos Estu
 - [ ] T024 [US2] Em `src/app/(app)/estudos/page.tsx`: `ResumoProgresso` no topo, parâmetro `c`, mensagens de lista vazia coerentes com o filtro
 - [ ] T025 [US2] Tela `src/app/(app)/estudos/meu-progresso/page.tsx`: resumo, "Não concluídos" e depois "Concluídos", "Carregar mais", mensagens sem estudo e sem conclusão (acolhedora), `GradeDeCartoes` para usar a largura no computador sem esticar linhas; título e `metadata`
 - [ ] T026 [US2] Navegação: aba "Meu progresso" em `src/lib/navegacao/definicao.ts` (área Estudos) e as rotas `/estudos/meu-progresso` e `/estudos/meu-progresso/limpar` (pais conforme [contracts/rotas.md](contracts/rotas.md)), acesso de conta aprovada em `src/lib/auth/permissoes.ts`; ajustar os testes de navegação existentes que listam as rotas
-- [ ] T027 [US2] Em `src/app/(app)/inicio/page.tsx`: card de resumo (`ResumoProgresso` compacto) com atalho "Continuar" e link "Meu progresso" (≤ 2 toques); falha ao ler o progresso nunca derruba a tela inicial (como o convite de avisos)
+- [ ] T027 [US2] Em `src/app/(app)/inicio/page.tsx`: card de resumo (`ResumoProgresso` compacto) com atalho "Continuar" e link "Meu progresso" (≤ 2 toques); sem estudo não concluído, o atalho "Continuar" não aparece; falha ao ler o progresso nunca derruba a tela inicial (como o convite de avisos)
 - [ ] T028 [P] [US2] E2E `tests/e2e/progresso-ver.spec.ts`: marca "Concluído" na lista, filtros, resumo "X de Y" com barra e texto, Meu progresso (ordem e "Carregar mais"), Continuar abre o não concluído mais recente, sem estudos (sem "0 de 0"), sem conclusão (mensagem acolhedora), estudo novo muda o total, alcançar Meu progresso em ≤ 3 toques desde o início
 
 **Ponto de verificação**: pgTAP 149, unitários e e2e da história verdes.
@@ -133,7 +133,7 @@ description: "Lista de tarefas da funcionalidade Conclusão e Progresso dos Estu
 
 - [ ] T044 [US6] Verificar e ajustar, em largura de celular (360 px, sem rolagem lateral) e de computador (1280 px): botão de concluir, `ResumoProgresso`, marcas, filtros e Meu progresso (colunas, linhas de leitura confortáveis, foco visível, ordem de foco); o resumo "X de Y" independe de cor
 - [ ] T045 [P] [US6] E2E `tests/e2e/progresso-acessibilidade.spec.ts`: axe sem violações nas telas novas e alteradas (estudo, lista, Meu progresso, confirmação, início, gestão); fluxo marcar/desmarcar e filtrar só com teclado; a marca "Concluído" aparece no nome acessível do item
-- [ ] T046 [P] [US6] Desempenho: conferir que a lista de estudos não carrega blocos nem texto para o progresso e medir a abertura da lista antes e depois (CS-007, ≤ +10%); registrar a medição no `relatorio-final.md`; conferir com `explain` que `resumo_progresso` e `totais_conclusao_estudo` usam índice
+- [ ] T046 [P] [US6] Desempenho: conferir que a lista de estudos não carrega blocos nem texto para o progresso e medir a abertura da lista antes e depois (CS-007, ≤ +10%); medir também o tempo até aparecer "Concluído" depois do toque (CS-001, < 1 s); registrar as medições no `relatorio-final.md`; conferir com `explain` que `resumo_progresso` e `totais_conclusao_estudo` usam índice
 
 ## Fase 9: Acabamento e transversais
 
