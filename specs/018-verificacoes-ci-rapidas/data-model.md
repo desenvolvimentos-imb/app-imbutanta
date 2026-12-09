@@ -23,7 +23,7 @@ Nenhuma tabela, coluna ou migração: esta funcionalidade **não toca o banco do
 ```
 
 Regras de validação (`verificar-mapa.mjs`, também no `npm test`): `nome` único; todo `codigo`/`e2e` casa **pelo menos um** arquivo existente; **todo arquivo `tests/e2e/**/*.spec.ts` casa em
-pelo menos uma área**; toda entrada de `fumaca` existe; nenhum caminho global é também de área (evita decisão ambígua).
+pelo menos uma área**; toda entrada de `fumaca` existe.
 
 ## 2. Durações — `.github/duracoes-e2e.json`
 

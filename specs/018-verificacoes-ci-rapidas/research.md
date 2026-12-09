@@ -67,7 +67,7 @@ salvo `skipped` **quando o escopo disse que aquilo não se aplica** (reaproveita
 | Item | Decisão | Medição / motivo |
 |---|---|---|
 | npm (`setup-node` `cache: npm`) | **Já existe, mantém** | `npm ci` leva 11 s com cache. |
-| Chromium do Playwright | **Cache** em `~/.cache/ms-playwright`, chave = versão do `@playwright/test` (do lockfile) | Download ≈ 30 s dos 44 s; na batida do cache só roda `install-deps` (pacotes do sistema). |
+| Chromium do Playwright | **Cache** em `~/.cache/ms-playwright`, chave = versão do `@playwright/test` (do lockfile) | Medido na CI: com cache o navegador sai em ≈ 3 s. **Achado**: rodar `install-deps` sempre levou de 10 s a **3 min** (por causa do `apt`), pior que o download; por isso, com cache, só instala os pacotes do sistema **se `ldd` achar biblioteca faltando** (3ª execução: 0 s). |
 | `.next/cache` | **Cache**, chave = lockfile + hash de `src/`, `next.config.ts`; `restore-keys` pelo lockfile | O build sem cache leva 27 s; com cache espera-se ≈ 12–15 s (medido na CI e registrado no relatório). |
 | Imagens do Supabase | **Não compensa** | `supabase start` (55 s) já baixa só ~9 imagens pequenas do registro da AWS, rápido dentro do GitHub; `docker save`/`load` de ~1 GB leva mais que baixar. |
 | `node_modules` | **Não compensa** | `npm ci` com o cache do npm já leva 11 s. |
@@ -126,3 +126,13 @@ Dados: o que já usa `clienteAdmin()` segue; preparo feito pela tela e que não 
 
 Dentro de um fragmento continua 1 worker e 1 banco; **a independência** é provada de três formas: (a) a execução da suíte completa **em fragmentos** é, por si só, uma ordem diferente da de hoje; (b) o PR de teste do
 `quickstart.md` roda arquivos sozinhos; (c) um arquivo que falhar isolado é corrigido para criar o que precisa (`emailNovo`, `clienteAdmin`). A fumaça e cada área rodam **sem** os arquivos de outras áreas — se dependessem, falhariam já nos PRs de área.
+
+## Medições feitas na implementação (PR #33, 2026-12-09)
+
+| Execução | Total | Notas |
+|---|---|---|
+| 1ª (4 fragmentos) | ≈ 9,5 min | 5 testes dependiam de dados de outros arquivos (corrigidos) |
+| 2ª | ≈ 7,9 min | verde; `install-deps` até 3 min |
+| 3ª | **≈ 4 min 46 s** | verde, sem instáveis; testes 1:55 a 2:44 por fragmento; Supabase 55–65 s; build 6–9 s |
+
+Build compartilhado (D5): com o build em 6–9 s por fragmento, **não compensa** (confirmado). `supabase start` continua sendo a maior etapa de preparo (≈ 1 min) e não tem cache que compense.

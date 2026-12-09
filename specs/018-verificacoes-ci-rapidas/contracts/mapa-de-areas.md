@@ -7,7 +7,7 @@
 | Padrão | Casa |
 |---|---|
 | `src/lib/estudos/` (termina em `/`) | tudo dentro da pasta |
-| `src/components/EditorBlocos.tsx` | exatamente esse arquivo |
+| `src/components/EditorBlocos.tsx` | esse arquivo (sem curinga = prefixo; `src/components/ItemInformativo.` com o ponto evita casar `ItemInformativoPublico`) |
 | `tests/e2e/estudos-*.spec.ts` | `*` = qualquer texto **sem** `/` |
 | `tests/e2e/**/*.ts` | `**` = qualquer texto, inclusive `/` |
 | `src/app/(app)/estudos/` | os parênteses são **literais** (não há grupos de expressão regular) |
@@ -22,11 +22,11 @@ Caminhos usam `/`, relativos à raiz, sem `./`.
 3. Caminho em `semEfeito` → ignorado (só fumaça).
 4. Senão → **não reconhecido → completa** (motivo: "arquivo fora do mapa: `<caminho>`").
 
-Globais têm precedência sobre áreas.
+Ordem real da decisão: **global > sem efeito > área**. Globais têm precedência sobre áreas e sobre `semEfeito`.
 
 ## Como acrescentar uma área nova (feature futura)
 
 1. Acrescente um objeto em `areas` com `nome`, `codigo` (pastas de `src/app`, `src/lib`, componentes) e `e2e` (os arquivos de teste da área).
-2. Rode `node scripts/ci/verificar-mapa.mjs`: ele lista arquivos de e2e sem área e caminhos que não existem.
+2. Rode `node scripts/ci/verificar-mapa.mjs`: ele lista arquivos de e2e sem área, nomes repetidos e padrões que não casam nenhum arquivo existente.
 3. Se a área é de teste obrigatório pela constituição (escalas, permissões e login, quiz), `"obrigatoria": true`.
 4. Preferir teste de **banco ou integração** a e2e para regra de dados (ver CONTRIBUTING, "Tempo da CI").

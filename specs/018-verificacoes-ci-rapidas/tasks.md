@@ -94,3 +94,9 @@ Histórias: US1 (PR em metade do tempo), US2 (proteção nunca diminui), US3 (pa
 1. **MVP** = Fases 1 a 5: filtro por área + fragmentos balanceados + resultado final único. Já entrega a maior parte da meta.
 2. Em seguida cache (Fase 6) e testes mais baratos (Fase 7), medindo depois de cada uma.
 3. Por último, documentação e relatório finais (Fases 8 e 9).
+
+## Phase 10: Convergence
+
+- [x] T036 Registrar em `specs/018-verificacoes-ci-rapidas/research.md` (D5) as medições reais de cache e o achado do `install-deps` (build 27 s → 6–9 s com `.next/cache`; `apt` do Chromium de 10 s a 3 min; troca por checagem `ldd`) per RF-016 e RF-017 (partial)
+- [x] T037 Corrigir `specs/018-verificacoes-ci-rapidas/contracts/mapa-de-areas.md` e `decisao-de-escopo.md`: padrão sem curinga é **prefixo**, a ordem é global > sem efeito > área, e o verificador não checa "global × área" per RF-004 (partial)
+- [ ] T038 (depois do merge) Confirmar no primeiro PR de uma área o tempo real e o desvio entre fragmentos (CS-001 e CS-003) e corrigir `docs/ci/relatorio-tempos.md` se divergir; dividir `acessibilidade.spec.ts` se o desvio passar de 20% per CS-003 (partial)
