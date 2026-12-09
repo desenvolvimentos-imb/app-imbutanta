@@ -5,13 +5,12 @@ import { criarEstudosEmLote, limparEstudos, montarMatrizEstudos, type MatrizEstu
 import { clienteDa, criarTrilha, limparTrilhas } from "./ajuda/trilhas";
 
 let m: MatrizEstudos;
-let extra: string; // segundo estudo publicado da igreja (a matriz só tem um: G2)
 
 test.beforeAll(async () => {
   await limparTrilhas();
   await limparEstudos();
   m = await montarMatrizEstudos();
-  [extra] = await criarEstudosEmLote(1, "Estudo extra de trilha");
+  await criarEstudosEmLote(1, "Estudo extra de trilha"); // segundo estudo publicado da igreja (a matriz só tem G2)
 });
 test.afterAll(limparTrilhas);
 
