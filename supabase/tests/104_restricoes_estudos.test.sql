@@ -179,7 +179,9 @@ select is((select count(*) from public.estudos where id = pg_temp.est('X3')), 1:
 select is((select array_agg(c.relname::text order by c.relname)
              from pg_class c join pg_namespace n on n.oid = c.relnamespace
             where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm') and c.relname ~ 'estudo'
-              and c.relname <> 'estudos_leitura'),
+              and c.relname <> 'estudos_leitura'
+              -- Feature 017: conclusão é marca da própria pessoa (só ela lê), não "quem leu"; testada em 147-153.
+              and c.relname not in ('conclusoes_estudo', 'estudos_com_progresso')),
           array['blocos_estudo', 'estudos', 'imagens_estudo', 'imagens_pendentes_estudo'],
   'CS-010: as tabelas de estudos são exatamente as quatro esperadas (nenhuma de leituras)');
 select is((select count(*) from information_schema.columns
