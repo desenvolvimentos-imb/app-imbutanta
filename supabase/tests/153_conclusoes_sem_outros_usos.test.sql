@@ -22,7 +22,9 @@ select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.
             where n.nspname = 'public' and (p.proname like '%aviso%') and p.prosrc ilike '%conclus%'), 0, 'nenhuma função de avisos cita conclusão');
 
 select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-            where n.nspname = 'public' and (p.proname like '%ranking%' or p.proname like '%relatorio%') and p.prosrc ilike '%conclus%'), 0, 'nenhum ranking ou relatório usa conclusões');
+            where n.nspname = 'public' and (p.proname like '%ranking%' or p.proname like '%relatorio%') and p.prosrc ilike '%conclus%'
+              -- 020: o relatório da liderança só CHAMA as funções de totais (limiar de 5, sem pessoas); nenhuma função lê a tabela (conferido no primeiro teste)
+              and p.proname <> 'relatorio_estudos'), 0, 'nenhum ranking ou relatório usa conclusões (a não ser pelos totais anônimos, na 020)');
 
 select * from finish();
 rollback;
