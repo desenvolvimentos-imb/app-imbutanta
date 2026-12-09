@@ -33,8 +33,21 @@ Resultado: 11 testes passam na integração (verificado em 2026-12-09). Cobertur
 
 ## 3. Independência entre arquivos
 
-(Preenchida durante a primeira execução em fragmentos: cada teste que dependia de ordem ou de dados de outro arquivo, e a correção.)
+Descobertos na 1ª execução da suíte completa em fragmentos (cada fragmento tem o próprio banco):
+
+| Teste | Dependência escondida | Correção |
+|---|---|---|
+| `inicio-painel.spec.ts` (administrador vê pedidos de entrada e contas novas) | pedidos/contas pendentes deixados por outros arquivos | cria o próprio pedido (`criarPedidoDeEntradaPendente`) |
+| `tarefas-de-referencia.computador.spec.ts` (aprovar pedido de entrada) | idem | idem |
+| `minhas-escalas.spec.ts` (sair e entrar com outra conta) | clicava em "Sair" e seguia sem esperar a saída; com o atalho de login a saída atrasada apagava o cookie novo | espera `/entrar` antes de entrar de novo |
+| `informativos-inicio.spec.ts` (3 contas em sequência) | mesma corrida (era a intermitência vista na linha de base local) | usa `sairDoApp` |
+| `erro-claro.spec.ts` | o atalho esperava sair da raiz `/` | o atalho confere a URL final depois do `goto` |
+| `estudos-privacidade.spec.ts` | espera de rede ociosa nunca chegava com o player falso | espera por estabilização da contagem de pedidos (`expect.poll`) |
 
 ## 4. Instáveis
 
-(Lista de testes que falharam e passaram na repetição, com a correção ou o isolamento.)
+Linha de base local (519 testes): 1 instável (`informativos-inicio`, acima, corrigido). 3ª execução da CI (4 fragmentos): **nenhum** teste instável.
+
+## 5. Esperas fixas
+
+`waitForTimeout` em `vinculacao-email`, `estudos-desempenho` e `estudos-privacidade`: trocadas por `toPass` com repetição, `networkidle` e `expect.poll`. Hoje: 0 ocorrências em `tests/`.

@@ -21,7 +21,28 @@ Acompanha o tempo que cada PR espera pelas verificações automáticas (funciona
 
 ## Depois
 
-(Preenchido com as execuções desta funcionalidade, abaixo.)
+Execuções do PR #33 (suíte **completa**, porque o PR muda a própria CI), 4 fragmentos, 2026-12-09:
+
+| Execução | O que mudou | Total | Observação |
+|---|---|---|---|
+| 1ª | primeira CI em fragmentos | ≈ 9,5 min | 5 testes falharam por dependência de ordem/dados (corrigidos) |
+| 2ª | correções + durações | ≈ 7,9 min | verde; `install-deps` do Chromium levou de 10 s a 3 min por causa do `apt` |
+| 3ª | sem `apt` à toa quando o Chromium está em cache | **≈ 4 min 46 s** | verde, **nenhum teste instável** |
+
+Etapas da 3ª execução (fragmento típico): `npm ci` 10 s, Supabase 55–65 s, build **6–9 s** (com `.next/cache`; era 27 s), Chromium do cache 3 s, **testes 1 min 55 s a 2 min 44 s**; jobs `rapidas` 1 min e `banco` 2 min 30 s rodam ao mesmo tempo.
+
+| | Antes | Depois | Meta |
+|---|---|---|---|
+| **Suíte completa** (PR para `main`, push, mudança que afeta tudo) | ≈ 17 min | **≈ 4 min 46 s** (28%) | ≤ 60% do tempo anterior: **atingida** |
+| **PR comum** (uma área + fumaça), estimado | 12 a 17 min | **≈ 3,5 a 4 min** (1 fragmento de ≈ 70 s de testes + preparo ≈ 2 min; o `banco` de 2,5 min corre ao lado) | em torno de metade (≈ 8 min): **atingida na estimativa** |
+
+> **Honestidade sobre a medição do PR comum:** este PR altera a CI, então roda a suíte completa; um PR parcial real só existe depois do merge (a CI de um PR é lida do `develop`, que ainda tem o workflow antigo).
+> O valor "PR comum" acima vem da soma das etapas medidas (preparo do fragmento + estimativa de testes da decisão de escopo). **Confirmar no primeiro PR de uma área depois do merge** e corrigir esta tabela se divergir.
+
+Equilíbrio dos fragmentos (CS-003): na 3ª execução os testes levaram 2:44, 2:27, 1:55 e 2:16 (desvio de 30%, com durações da execução anterior); `.github/duracoes-e2e.json` foi refeito com as medidas desta
+execução (estimativa 129 s por fragmento). O desvio deve cair; se continuar acima de 20%, dividir `acessibilidade.spec.ts` (≈ 68 s, o maior arquivo).
+
+Custo: repositório público, só minutos gratuitos. Uma execução completa usa 8 jobs (limite gratuito de 20 simultâneos).
 
 ## Como atualizar
 
