@@ -87,6 +87,19 @@ Tela que mostra **várias pessoas** usa uma destas peças, nunca uma pilha de ca
 
 Regras: os botões de ação continuam os mesmos componentes de antes (mesmos nomes acessíveis); `acoes(p, { emFolha, prefixo })` recebe um prefixo para os ids de campos; mantenha a lista que passa à peça **estável** entre renderizações (`useMemo`), pois a folha fecha quando a lista muda. Busca, filtro e "Mostrar mais" vivem só na tela (`src/lib/pessoas/lista.ts`). Em teste, use `tests/e2e/ajuda/listas.ts` (`acoesDe`, `linhaDe`, `visivel`). Decisão: [ADR 0031](decisions/0031-listas-de-pessoas-compactas.md).
 
+### Resposta ao toque e carregamento (023)
+
+Toda navegação e toda gravação respondem em até 100 ms. **Uma tela nova herda isto de graça**; o que se faz à mão:
+
+| Sinal | Como funciona | Onde |
+|---|---|---|
+| Marca no item tocado | ouvinte único liga `data-carregando` no link tocado; CSS faz o pressionado e o indicador. `data-sem-marca` exclui um link | `casco/SinalDeNavegacao.tsx`, `globals.css` |
+| Barra de progresso | 3 px no topo, só depois de 150 ms; faixa fixa com "reduzir movimento" | `SinalDeNavegacao.tsx` |
+| Esqueleto | desenhado no navegador na área de conteúdo, com a forma do **destino**; **não crie `loading.tsx`** (o Next passaria a responder 200 onde a tela responde 404; um teste barra) | `padroes/Esqueleto.tsx`, `lib/navegacao/forma-esqueleto.ts` |
+| Botão que grava | `BotaoEnviar` (formulário) ou `BotaoDeAcao` (`useTransition`/estado): indicador, verbo ("Salvando..."), largura estável, segundo toque ignorado | `components/Botao.tsx`, `BotaoDeAcao.tsx` |
+
+Tela de **leitura**, **formulário**, **tabela** ou **números**? Acrescente uma linha em `forma-esqueleto.ts` (o padrão é lista de cartões). Botão que grava nunca usa `<button>` solto com `disabled`: use um dos dois acima. Decisão: [ADR 0032](decisions/0032-resposta-visual-imediata.md).
+
 ## 5. Identidade visual
 
 Cores, fontes, formas e peças de base (`src/components/base/`) seguem o [guia visual](design/guia-visual.md) e o [ADR 0030](decisions/0030-nova-identidade-visual.md). Em resumo: **só tokens** (`bg-superficie`, `text-tinta`, `border-borda`, `bg-marca`…, nunca a paleta padrão do Tailwind), ícones pelo componente `Icone` (nunca emoji), botões por `classesBotao`/`BotaoEnviar`, campos por `Campo`/`CampoSenha`, etiquetas por `Etiqueta`. Telas de topo têm o título desenhado pelo casco (o `<h1>` da página continua no HTML, só oculto à vista).
@@ -98,5 +111,6 @@ Cores, fontes, formas e peças de base (`src/components/base/`) seguem o [guia v
 - [ ] Formulário longo ou leitura: o botão principal fica na `BarraDeAcao` e nenhum campo fica atrás dela (teste com o teclado do aparelho aberto).
 - [ ] Conferida em **360 px** e **1280 px** (e 1920 px se for leitura ou tabela), sem rolagem horizontal da página.
 - [ ] Zoom de 200% sem corte; rótulos da navegação inteiros.
+- [ ] Forma do esqueleto da tela conferida em `src/lib/navegacao/forma-esqueleto.ts`; botões que gravam usam `BotaoEnviar` ou `BotaoDeAcao`.
 - [ ] Só pelo teclado: ordem lógica, foco visível, sem armadilha.
 - [ ] Teste e2e de celular; se for um fluxo principal da área, também um `*.computador.spec.ts`.

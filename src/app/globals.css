@@ -105,3 +105,152 @@
     border: 0;
   }
 }
+
+/*
+ * Resposta visual ao toque (funcionalidade 023, ADR 0032): marca no item tocado, esqueleto da tela e barra de progresso.
+ * Só CSS e os tokens acima; nenhuma cor nova. Movimento lento e suave (sem piscar); com "reduzir movimento" nada se move
+ * (bloco `prefers-reduced-motion` no fim desta seção).
+ */
+@keyframes respirar {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes entrar-esqueleto {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes avancar-barra {
+  from {
+    transform: scaleX(0.04);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+@keyframes completar-barra {
+  0% {
+    transform: scaleX(0.92);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/*
+ * Esqueleto: aparece só quando a navegação passa de ~150 ms (SinalDeNavegacao), esmaecendo; assim uma tela que responde logo
+ * não mostra um esqueleto que só pisca. Enquanto ele aparece, o conteúdo da tela de partida fica escondido (não desmontado).
+ */
+.esqueleto {
+  animation: entrar-esqueleto 200ms ease-out both;
+}
+main[data-esqueleto] > :not([data-testid="esqueleto"]) {
+  display: none;
+}
+.esqueleto-bloco {
+  /* Cinza quente do contorno de controle (3:1 sobre o fundo) bem diluído: visível sem competir com o conteúdo. */
+  background-color: color-mix(in srgb, var(--color-borda-controle) 30%, transparent);
+  animation: respirar 1.8s ease-in-out infinite;
+}
+
+/* Indicador giratório (botão enviando) */
+.girando {
+  display: inline-block;
+  flex-shrink: 0;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: girar 0.9s linear infinite;
+}
+
+/*
+ * Marca de carregando: o ouvinte de SinalDeNavegacao liga `data-carregando` no link tocado. O item fica "pressionado" (fundo mais
+ * escuro) e ganha um indicador pequeno no canto; o indicador é um pseudo-elemento absoluto, então nada muda de tamanho nem de lugar.
+ * `:active` já dá o pressionado durante o toque, antes mesmo do ouvinte.
+ */
+a[data-carregando]:not(.fixed, .absolute, .sticky) {
+  position: relative;
+}
+a[href]:not([data-sem-marca]):active,
+a[data-carregando] {
+  /* Uma película escura SOBRE o fundo que o item já tem (transparente, claro ou de marca): escurece qualquer item sem trocar a cor do texto. */
+  background-image: linear-gradient(color-mix(in srgb, var(--color-tinta) 10%, transparent), color-mix(in srgb, var(--color-tinta) 10%, transparent));
+}
+a[data-carregando]:not([data-sem-marca])::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  /* `currentColor`: o indicador tem o contraste do próprio texto do item (branco no botão de marca, tinta nos demais). */
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  background: transparent;
+  animation: girar 0.9s linear infinite;
+  pointer-events: none;
+}
+
+/* Barra de progresso do topo: 3 px, só aparece depois de ~150 ms (a fase muda por JavaScript; o resto é CSS). */
+.barra-de-navegacao {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
+  background: var(--color-marca);
+  transform-origin: left center;
+  opacity: 0;
+  transform: scaleX(0);
+}
+.barra-de-navegacao[data-fase="avancando"] {
+  opacity: 1;
+  animation: avancar-barra 8s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;
+}
+.barra-de-navegacao[data-fase="completando"] {
+  animation: completar-barra 400ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto,
+  .esqueleto-bloco {
+    animation: none;
+  }
+  .girando,
+  a[data-carregando]:not([data-sem-marca])::after {
+    /* Sem girar: o arco fica parado, mas continua sendo um sinal de FORMA (e há o texto para leitor de tela). */
+    animation: none;
+  }
+  .barra-de-navegacao[data-fase="avancando"] {
+    /* Faixa fixa, sem avanço, enquanto carrega. */
+    animation: none;
+    transform: scaleX(1);
+    opacity: 0.6;
+  }
+  .barra-de-navegacao[data-fase="completando"] {
+    animation: none;
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}

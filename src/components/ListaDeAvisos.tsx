@@ -8,7 +8,7 @@ import { carregarMaisAvisos, marcarTodosComoLidosAcao } from "@/app/(app)/avisos
 import { EstadoVazio } from "@/components/base/EstadoVazio";
 import { Etiqueta } from "@/components/base/Etiqueta";
 import { Icone, type NomeDoIcone } from "@/components/base/Icone";
-import { classesBotao } from "@/components/estilos-botao";
+import { BotaoDeAcao } from "@/components/BotaoDeAcao";
 import { MensagemErro } from "@/components/MensagemErro";
 import { agruparPorDia, horaDoAviso } from "@/lib/avisos/agrupar-por-dia";
 import { mensagemDoAviso } from "@/lib/avisos/mensagem";
@@ -41,6 +41,8 @@ export function ListaDeAvisos({ filtro, avisosIniciais, cursorInicial, naoLidos 
   const [faltam, setFaltam] = useState(naoLidos);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
+  // Qual botão iniciou a ação em andamento: só ele mostra o indicador, os dois ficam sem aceitar toque enquanto ela dura.
+  const [qual, setQual] = useState<"mais" | "todos" | null>(null);
   const grupos = useMemo(() => agruparPorDia(avisos), [avisos]);
 
   function trocarFiltro(novo: FiltroDeAvisos) {
@@ -48,8 +50,9 @@ export function ListaDeAvisos({ filtro, avisosIniciais, cursorInicial, naoLidos 
   }
 
   function carregarMais() {
-    if (!cursor) return;
+    if (!cursor || ocupado) return;
     setErro(null);
+    setQual("mais");
     iniciar(async () => {
       const r = await carregarMaisAvisos(filtro, cursor);
       if (!r.ok) return setErro(r.erro);
@@ -59,7 +62,9 @@ export function ListaDeAvisos({ filtro, avisosIniciais, cursorInicial, naoLidos 
   }
 
   function marcarTodos() {
+    if (ocupado) return;
     setErro(null);
+    setQual("todos");
     iniciar(async () => {
       const r = await marcarTodosComoLidosAcao();
       if (!r.ok) return setErro(r.erro);
@@ -96,9 +101,9 @@ export function ListaDeAvisos({ filtro, avisosIniciais, cursorInicial, naoLidos 
         {botaoFiltro("nao_lidos", "Não lidos")}
       </div>
       <div className="flex justify-end">
-        <button type="button" onClick={marcarTodos} disabled={faltam === 0 || ocupado} className={`${classesBotao("link")} px-2 font-bold no-underline`}>
+        <BotaoDeAcao variante="link" onClick={marcarTodos} disabled={faltam === 0} ocupado={ocupado && qual === "todos"} textoOcupado="Marcando..." className="px-2 font-bold no-underline">
           Marcar todos como lidos
-        </button>
+        </BotaoDeAcao>
       </div>
 
       <MensagemErro texto={erro ?? undefined} />
@@ -147,9 +152,9 @@ export function ListaDeAvisos({ filtro, avisosIniciais, cursorInicial, naoLidos 
       )}
 
       {cursor && (
-        <button type="button" onClick={carregarMais} disabled={ocupado} className={classesBotao("secundario")}>
-          {ocupado ? "Aguarde..." : "Carregar mais"}
-        </button>
+        <BotaoDeAcao variante="secundario" onClick={carregarMais} ocupado={ocupado && qual === "mais"} textoOcupado="Carregando...">
+          Carregar mais
+        </BotaoDeAcao>
       )}
     </div>
   );

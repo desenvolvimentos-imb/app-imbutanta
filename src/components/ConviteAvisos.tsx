@@ -3,14 +3,18 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { dispensarConvite } from "@/app/(app)/conta/avisos/actions";
+import { BotaoDeAcao } from "@/components/BotaoDeAcao";
 import { classesBotao } from "@/components/estilos-botao";
 
 export function ConviteAvisos() {
   const [visivel, setVisivel] = useState(true);
   const [ocupado, iniciar] = useTransition();
+  const [recusou, setRecusou] = useState<boolean | null>(null); // qual botão foi tocado
   if (!visivel) return null;
 
   function dispensar(recusar: boolean) {
+    if (ocupado) return;
+    setRecusou(recusar);
     iniciar(async () => {
       const r = await dispensarConvite(recusar);
       if (r.ok) setVisivel(false);
@@ -27,12 +31,12 @@ export function ConviteAvisos() {
         <Link href="/conta/avisos" className={`${classesBotao("primario")} sm:!w-auto`}>
           Ver como ativar
         </Link>
-        <button type="button" disabled={ocupado} onClick={() => dispensar(false)} className={`${classesBotao("secundario")} sm:!w-auto`}>
+        <BotaoDeAcao variante="secundario" ocupado={ocupado && recusou === false} textoOcupado="Guardando..." disabled={ocupado && recusou === true} onClick={() => dispensar(false)} className="sm:!w-auto">
           Agora não
-        </button>
-        <button type="button" disabled={ocupado} onClick={() => dispensar(true)} className={`${classesBotao("secundario")} sm:!w-auto`}>
+        </BotaoDeAcao>
+        <BotaoDeAcao variante="secundario" ocupado={ocupado && recusou === true} textoOcupado="Guardando..." disabled={ocupado && recusou === false} onClick={() => dispensar(true)} className="sm:!w-auto">
           Não quero
-        </button>
+        </BotaoDeAcao>
       </div>
     </section>
   );

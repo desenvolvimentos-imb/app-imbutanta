@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BotaoEnviar } from "@/components/Botao";
 import { classesBotao } from "@/components/estilos-botao";
 import { BarraDeAcao } from "@/components/padroes/BarraDeAcao";
 import { Pagina } from "@/components/padroes/Pagina";
@@ -20,9 +21,9 @@ export default async function PaginaLimparProgresso() {
       </p>
       <form action={limparProgresso} className="flex flex-col gap-3">
         <BarraDeAcao>
-          <button type="submit" className={classesBotao("perigo", "formulario")}>
+          <BotaoEnviar variante="perigo" tamanho="formulario" textoEnviando="Limpando...">
             Sim, limpar meu progresso
-          </button>
+          </BotaoEnviar>
           <Link href="/estudos/meu-progresso" className={classesBotao("secundario", "formulario")}>
             Cancelar
           </Link>

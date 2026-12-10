@@ -76,14 +76,14 @@ export function ImportarRegras({ ministerioId, textoInicial = "" }: { ministerio
               <span>A versão em edição, que já tem alterações suas, será substituída pelo conteúdo do arquivo. A versão vigente não muda.</span>
             </p>
           )}
-          <BotaoEnviar variante="primario" name="confirmar" value="1" disabled={trabalhando} className="sm:w-fit sm:self-start sm:px-8">Confirmar importação</BotaoEnviar>
+          <BotaoEnviar variante="primario" name="confirmar" value="1" enviando={trabalhando} className="sm:w-fit sm:self-start sm:px-8">Confirmar importação</BotaoEnviar>
           <p className="text-sm text-tinta-suave">A importação só altera a versão em edição. Depois, teste e publique como de costume.</p>
         </section>
       )}
 
       <AcoesDoFormulario>
-        <BotaoEnviar tamanho="formulario" variante={resultadoVale && estado.diferencas ? "secundario" : "primario"} disabled={trabalhando || texto.trim() === ""}>
-          {trabalhando ? "Validando..." : "Validar"}
+        <BotaoEnviar tamanho="formulario" variante={resultadoVale && estado.diferencas ? "secundario" : "primario"} enviando={trabalhando} disabled={texto.trim() === ""}>
+          Validar
         </BotaoEnviar>
       </AcoesDoFormulario>
     </form>

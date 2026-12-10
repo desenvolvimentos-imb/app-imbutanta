@@ -7,7 +7,7 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { alternarConclusao } from "@/app/(app)/estudos/acoes";
 import { Icone } from "@/components/base/Icone";
-import { classesBotao } from "@/components/estilos-botao";
+import { BotaoDeAcao } from "@/components/BotaoDeAcao";
 import { MarcaConcluido } from "@/components/MarcaConcluido";
 import { BarraDeAcao } from "@/components/padroes/BarraDeAcao";
 import { formatarDataEstudo } from "@/lib/estudos/datas";
@@ -86,16 +86,16 @@ export function BotaoConclusao({
         {anuncio}
       </p>
       <BarraDeAcao>
-        <button
-          type="button"
+        <BotaoDeAcao
+          variante={concluido ? "secundario" : "primario"}
+          tamanho="formulario"
           onClick={tocar}
-          aria-disabled={pendente}
-          aria-busy={pendente}
+          ocupado={pendente}
+          textoOcupado="Salvando…"
           data-testid="botao-conclusao"
-          className={`${classesBotao(concluido ? "secundario" : "primario", "formulario")} ${pendente ? "opacity-70" : ""}`}
         >
-          {pendente ? "Salvando…" : concluido ? "Desmarcar conclusão" : "Marcar como concluído"}
-        </button>
+          {concluido ? "Desmarcar conclusão" : "Marcar como concluído"}
+        </BotaoDeAcao>
         {children}
       </BarraDeAcao>
     </>

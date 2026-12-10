@@ -1,0 +1,130 @@
+{
+  "rotulo": "antes",
+  "url": "http://localhost:3001",
+  "repeticoes": 5,
+  "perfil": "Pixel 7, latência 150 ms, 1,6 Mbps, CPU 4x",
+  "resumo": [
+    {
+      "tela": "Estudos",
+      "primeiroSinalMs": 210,
+      "conteudoMs": 210
+    },
+    {
+      "tela": "Informativos",
+      "primeiroSinalMs": 197,
+      "conteudoMs": 197
+    },
+    {
+      "tela": "Ministérios",
+      "primeiroSinalMs": 530,
+      "conteudoMs": 530
+    },
+    {
+      "tela": "Escalas",
+      "primeiroSinalMs": 189,
+      "conteudoMs": 189
+    }
+  ],
+  "medidas": [
+    {
+      "tela": "Estudos",
+      "primeiroSinalMs": 355.09999999403954,
+      "conteudoMs": 355.09999999403954
+    },
+    {
+      "tela": "Estudos",
+      "primeiroSinalMs": 209.90000000596046,
+      "conteudoMs": 209.90000000596046
+    },
+    {
+      "tela": "Estudos",
+      "primeiroSinalMs": 207.2000000178814,
+      "conteudoMs": 207.2000000178814
+    },
+    {
+      "tela": "Estudos",
+      "primeiroSinalMs": 202.7000000178814,
+      "conteudoMs": 202.7000000178814
+    },
+    {
+      "tela": "Estudos",
+      "primeiroSinalMs": 209.69999998807907,
+      "conteudoMs": 209.69999998807907
+    },
+    {
+      "tela": "Informativos",
+      "primeiroSinalMs": 354.90000000596046,
+      "conteudoMs": 354.90000000596046
+    },
+    {
+      "tela": "Informativos",
+      "primeiroSinalMs": 201.89999997615814,
+      "conteudoMs": 201.89999997615814
+    },
+    {
+      "tela": "Informativos",
+      "primeiroSinalMs": 194.40000000596046,
+      "conteudoMs": 194.40000000596046
+    },
+    {
+      "tela": "Informativos",
+      "primeiroSinalMs": 197.2999999821186,
+      "conteudoMs": 197.2999999821186
+    },
+    {
+      "tela": "Informativos",
+      "primeiroSinalMs": 183.19999998807907,
+      "conteudoMs": 183.19999998807907
+    },
+    {
+      "tela": "Ministérios",
+      "primeiroSinalMs": 551.3999999761581,
+      "conteudoMs": 551.3999999761581
+    },
+    {
+      "tela": "Ministérios",
+      "primeiroSinalMs": 530.2000000178814,
+      "conteudoMs": 530.2000000178814
+    },
+    {
+      "tela": "Ministérios",
+      "primeiroSinalMs": 529.5,
+      "conteudoMs": 529.5
+    },
+    {
+      "tela": "Ministérios",
+      "primeiroSinalMs": 544.7999999821186,
+      "conteudoMs": 544.7999999821186
+    },
+    {
+      "tela": "Ministérios",
+      "primeiroSinalMs": 529.2999999821186,
+      "conteudoMs": 529.2999999821186
+    },
+    {
+      "tela": "Escalas",
+      "primeiroSinalMs": 352.80000001192093,
+      "conteudoMs": 352.80000001192093
+    },
+    {
+      "tela": "Escalas",
+      "primeiroSinalMs": 182,
+      "conteudoMs": 182
+    },
+    {
+      "tela": "Escalas",
+      "primeiroSinalMs": 200,
+      "conteudoMs": 200
+    },
+    {
+      "tela": "Escalas",
+      "primeiroSinalMs": 189.30000001192093,
+      "conteudoMs": 189.30000001192093
+    },
+    {
+      "tela": "Escalas",
+      "primeiroSinalMs": 184,
+      "conteudoMs": 184
+    }
+  ]
+}

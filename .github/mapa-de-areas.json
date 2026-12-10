@@ -496,7 +496,8 @@
     "tests/e2e/erro-claro.spec.ts",
     "tests/e2e/acessibilidade.computador.spec.ts",
     "tests/e2e/identidade-visual*.spec.ts",
-    "tests/e2e/filtro-em-folha.spec.ts"
+    "tests/e2e/filtro-em-folha.spec.ts",
+  "tests/e2e/resposta-visual*.spec.ts"
    ]
   }
  ]

@@ -1,0 +1,29 @@
+// Que forma de esqueleto combina com cada tela de destino (funcionalidade 023). O esqueleto NÃO é um `loading.tsx` por rota: um
+// `loading.tsx` faria o Next responder 200 em telas que respondem 404 (acesso negado, item inexistente), e os testes de acesso exigem
+// o 404 de verdade (ver o teste da página pública). Em vez disso, o esqueleto é desenhado no navegador, na área de conteúdo, quando a
+// navegação passa de ~150 ms, com a forma deduzida do ENDEREÇO de destino (função pura, testada). Telas fora da lista são "lista de cartões".
+export type FormaDoEsqueleto = "cartoes" | "tabela" | "leitura" | "formulario" | "numeros";
+
+const ID = "[^/]+";
+// A primeira regra que casar vence; as mais específicas vêm antes.
+const REGRAS: Array<[RegExp, FormaDoEsqueleto]> = [
+  [/^\/relatorios$/, "numeros"],
+  [/^\/usuarios$/, "tabela"],
+  [/^\/(conta|meus-dados)(\/|$)/, "formulario"],
+  [new RegExp(`^/ministerios/(novo|${ID}/(escalas|disponibilidade)/nova|${ID}/funcoes|${ID}/louvor/(regras/(editar|nova|importar|exportar|publicar|testar)|gerar|cadastros|limitacoes))`), "formulario"],
+  [new RegExp(`^/ministerios/${ID}$`), "tabela"], // a página do ministério: participantes
+  [new RegExp(`^/estudos/${ID}/quiz`), "formulario"],
+  [new RegExp(`^/estudos/gerenciar/(novo|${ID})(/|$)`), "formulario"],
+  [new RegExp(`^/estudos/trilhas/gerenciar/(novo|${ID})(/|$)`), "formulario"],
+  [new RegExp(`^/estudos/trilhas/(?!gerenciar$)${ID}$`), "leitura"],
+  [new RegExp(`^/estudos/(?!arquivados$|gerenciar$|meu-progresso$|trilhas$)${ID}$`), "leitura"],
+  [new RegExp(`^/informativos/gerenciar/(novo|${ID})(/|$)`), "formulario"],
+  [new RegExp(`^/informativos/(?!arquivados$|gerenciar$)${ID}$`), "leitura"],
+  [new RegExp(`^/avisos/${ID}$`), "leitura"],
+];
+
+export function formaDoEsqueleto(caminho: string): FormaDoEsqueleto {
+  const limpo = caminho.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+  for (const [regra, forma] of REGRAS) if (regra.test(limpo)) return forma;
+  return "cartoes";
+}

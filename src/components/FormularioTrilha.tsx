@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icone } from "@/components/base/Icone";
+import { BotaoDeAcao } from "@/components/BotaoDeAcao";
 import { classesBotao } from "@/components/estilos-botao";
 import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { BarraDeAcao } from "@/components/padroes/BarraDeAcao";
@@ -42,6 +43,7 @@ export function FormularioTrilha({ modo, id, versao, escopo, escopoNome, situaca
   const [erro, setErro] = useState<string | undefined>();
   const [conflito, setConflito] = useState(false);
   const [ocupado, setOcupado] = useState(false);
+  const [publicando, setPublicando] = useState(false); // qual dos dois botões está salvando (só ele mostra o indicador)
   const [aviso, setAviso] = useState("");
   const [confirmarRetirada, setConfirmarRetirada] = useState(false);
   const foco = useRef<{ estudoId: string; acao: "subir" | "descer" | "remover" } | null>(null);
@@ -90,6 +92,8 @@ export function FormularioTrilha({ modo, id, versao, escopo, escopoNome, situaca
       setErro(undefined);
       return;
     }
+    if (ocupado) return;
+    setPublicando(publicarDepois);
     setOcupado(true);
     setErro(undefined);
     setConflito(false);
@@ -239,13 +243,13 @@ export function FormularioTrilha({ modo, id, versao, escopo, escopoNome, situaca
       )}
 
       <BarraDeAcao>
-        <button type="submit" disabled={ocupado || conflito} className={classesBotao("primario", "formulario")} data-testid="salvar-trilha">
+        <BotaoDeAcao type="submit" tamanho="formulario" disabled={conflito || (ocupado && publicando)} ocupado={ocupado && !publicando} textoOcupado="Salvando..." data-testid="salvar-trilha">
           {confirmarRetirada ? "Salvar mesmo assim" : modo === "criar" ? "Salvar como rascunho" : "Salvar"}
-        </button>
+        </BotaoDeAcao>
         {situacao === "rascunho" && (
-          <button type="button" disabled={ocupado || conflito} onClick={() => void salvar(true)} className={classesBotao("secundario", "formulario")} data-testid="salvar-e-publicar-trilha">
+          <BotaoDeAcao variante="secundario" tamanho="formulario" disabled={conflito || (ocupado && !publicando)} ocupado={ocupado && publicando} textoOcupado="Publicando..." onClick={() => void salvar(true)} data-testid="salvar-e-publicar-trilha">
             Salvar e publicar
-          </button>
+          </BotaoDeAcao>
         )}
       </BarraDeAcao>
     </form>

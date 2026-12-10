@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, Montserrat } from "next/font/google";
 import "./globals.css";
+import { SinalDeNavegacao } from "@/components/casco/SinalDeNavegacao";
 import { RegistrarServiceWorker } from "@/components/RegistrarServiceWorker";
 
 // Fontes da identidade (ADR 0030). O `next/font` baixa os arquivos NO BUILD e os serve junto com o próprio app: o navegador de
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`h-full antialiased ${fonteTitulo.variable} ${fonteCorpo.variable}`}>
       <body className="flex min-h-full flex-col">
         {children}
+        <SinalDeNavegacao />
         <RegistrarServiceWorker />
       </body>
     </html>
