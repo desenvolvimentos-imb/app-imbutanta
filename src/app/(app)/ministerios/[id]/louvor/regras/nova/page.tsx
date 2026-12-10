@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Pagina } from "@/components/padroes/Pagina";
+import { Icone } from "@/components/base/Icone";
+import { classesBotao } from "@/components/estilos-botao";
 import { notFound } from "next/navigation";
 import { FormularioRegraNova } from "@/components/FormularioRegraNova";
 import { contextoDeValidacao } from "@/lib/louvor/dados";
@@ -36,33 +39,33 @@ export default async function PaginaNovaRegra({
     const funcaoInicial = funcoes.find((f) => !comLimite.has(normalizarNome(f))) ?? funcoes[0] ?? "";
     const d = CATALOGO.find((x) => x.chave === escolhido.chave)!;
     return (
-      <>
-        <Link href={`${base}/nova`} className="text-base font-medium text-blue-900 underline">← Escolher outro tipo</Link>
-        <h1 className="text-2xl font-bold">Nova regra: {d.titulo}</h1>
+      <Pagina variante="estreita">
+        <Link href={`${base}/nova`} className={`${classesBotao("link")} gap-1 self-start`}><Icone nome="voltar" tamanho={20} />Escolher outro tipo</Link>
+        <h1 className="text-[28px] leading-tight">Nova regra: {d.titulo}</h1>
         <FormularioRegraNova ministerioId={ministerio.id} chave={d.chave} funcoes={funcoes} funcaoInicial={funcaoInicial} />
-      </>
+      </Pagina>
     );
   }
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Nova regra</h1>
-      <p className="text-base text-slate-800">
+      <h1 className="text-[28px] leading-tight">Nova regra</h1>
+      <p className="text-base text-tinta-suave">
         Escolha o tipo de regra. Só aparecem para escolher os tipos que o app sabe executar. Um tipo novo exige
         desenvolvimento do aplicativo e não pode ser criado por aqui.
       </p>
-      <ul className="flex flex-col gap-3">
+      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {tipos.map((t) => (
-          <li key={t.chave} className="flex flex-col gap-2 rounded-lg border border-slate-400 p-4">
-            <p className="text-lg font-semibold">{t.titulo}</p>
-            <p className="text-base text-slate-800">{t.explicacao}</p>
+          <li key={t.chave} className="flex flex-col gap-2 rounded-cartao border border-borda bg-superficie p-4">
+            <p className="font-titulo text-lg font-extrabold text-tinta">{t.titulo}</p>
+            <p className="text-base text-tinta-suave">{t.explicacao}</p>
             {t.disponivel ? (
-              <Link href={`${base}/nova?tipo=${encodeURIComponent(t.chave)}`} className="inline-flex min-h-11 w-fit items-center text-base font-medium text-blue-900 underline"
+              <Link href={`${base}/nova?tipo=${encodeURIComponent(t.chave)}`} className={classesBotao("link")}
                     aria-label={`Criar uma regra deste tipo: ${t.titulo}`}>
                 Criar uma regra deste tipo
               </Link>
             ) : (
-              <p className="text-base font-medium text-slate-700"><span aria-hidden="true">⏸ </span>{t.motivo}</p>
+              <p className="flex items-start gap-2 text-base font-medium text-tinta-suave"><Icone nome="pausa" tamanho={20} className="mt-0.5" />{t.motivo}</p>
             )}
           </li>
         ))}

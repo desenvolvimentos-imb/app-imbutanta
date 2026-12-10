@@ -3,6 +3,8 @@
 // OBRIGATÓRIA, "Trocar" e "Remover". O estado fica no formulário (`EstadoImagem`) e vai no envio; assim a
 // imagem sobrevive a um erro de validação sem a pessoa precisar escolhê-la de novo.
 import { useEffect, useRef, useState } from "react";
+import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_CAMPO, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { conferirArquivoOriginal, reduzirImagem } from "@/lib/informativos/imagem";
 import { MAX_DESCRICAO_IMAGEM } from "@/lib/informativos/validacao";
 
@@ -16,8 +18,7 @@ export type EstadoImagem = {
 
 export type ImagemAtual = { id: string; alt: string; versao: string } | null;
 
-const BOTAO =
-  "inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-500 bg-white px-4 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
+const BOTAO = `${classesBotao("secundario")} !w-auto min-h-11 px-4`;
 
 export function CampoImagem({
   atual,
@@ -80,8 +81,8 @@ export function CampoImagem({
   const urlDaImagemAtual = atual ? `/informativos/${atual.id}/imagem?t=miniatura&v=${encodeURIComponent(atual.versao)}` : null;
 
   return (
-    <fieldset className="flex flex-col gap-3 rounded-lg border border-slate-400 p-3">
-      <legend className="px-1 text-base font-medium text-slate-900">Imagem (opcional)</legend>
+    <fieldset className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-4">
+      <legend className="px-1 font-titulo text-base font-extrabold text-tinta">Imagem (opcional)</legend>
 
       <input
         ref={entrada}
@@ -95,7 +96,7 @@ export function CampoImagem({
       />
 
       {preparando && (
-        <p role="status" className="text-base text-slate-800">
+        <p role="status" className="text-base text-tinta-suave">
           Preparando a imagem…
         </p>
       )}
@@ -105,13 +106,13 @@ export function CampoImagem({
         <img
           src={previa ?? urlDaImagemAtual ?? undefined}
           alt={valor.alt ? `Prévia: ${valor.alt}` : "Prévia da imagem"}
-          className="max-h-48 w-auto self-start rounded border border-slate-300 object-contain"
+          className="max-h-48 w-auto self-start rounded-controle border border-borda object-contain"
         />
       )}
 
       {temImagem && (
-        <div className="flex flex-col gap-1">
-          <label htmlFor="imagem_alt" className="text-base font-medium text-slate-900">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="imagem_alt" className={CLASSES_ROTULO}>
             Descrição da imagem (para quem usa leitor de tela)
           </label>
           <input
@@ -124,7 +125,7 @@ export function CampoImagem({
             onChange={(e) => aoMudar({ ...valor, alt: e.currentTarget.value })}
             aria-invalid={mensagem ? true : undefined}
             aria-describedby={mensagem ? "imagem-erro" : undefined}
-            className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+            className={CLASSES_CAMPO}
           />
         </div>
       )}
@@ -149,12 +150,12 @@ export function CampoImagem({
       </div>
 
       {valor.acao === "remover" && (
-        <p role="status" className="text-sm text-slate-700">
+        <p role="status" className="text-sm text-tinta-suave">
           A imagem será removida quando você salvar.
         </p>
       )}
       {mensagem && (
-        <p id="imagem-erro" role="alert" className="text-sm font-medium text-red-800">
+        <p id="imagem-erro" role="alert" className={CLASSES_ERRO}>
           {mensagem}
         </p>
       )}

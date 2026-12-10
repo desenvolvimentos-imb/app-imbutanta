@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { classesCartao } from "@/components/base/Cartao";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { Etiqueta, type TomEtiqueta } from "@/components/base/Etiqueta";
+import type { NomeDoIcone } from "@/components/base/Icone";
 import { classesBotao } from "@/components/estilos-botao";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
@@ -10,7 +14,11 @@ import { textoTrilha } from "@/lib/trilhas/texto";
 
 export const metadata: Metadata = { title: "Gerenciar trilhas" };
 
-const SITUACOES = { rascunho: "Rascunho", publicado: "Publicado", arquivado: "Arquivado" } as const;
+const SITUACOES: Record<string, { texto: string; tom: TomEtiqueta; icone: NomeDoIcone }> = {
+  rascunho: { texto: "Rascunho", tom: "neutra", icone: "informacao" },
+  publicado: { texto: "Publicado", tom: "sucesso", icone: "confirmar" },
+  arquivado: { texto: "Arquivado", tom: "atencao", icone: "relogio" },
+};
 const AVISOS: Record<string, string> = { excluida: "Pronto: a trilha foi excluída. Os estudos e as conclusões continuam." };
 
 // Gestão de trilhas (feature 019): tudo o que a pessoa gerencia, em qualquer situação. O banco limita ao escopo dela (administrador: tudo; líder: o ministério).
@@ -29,20 +37,18 @@ export default async function PaginaGerenciarTrilhas({ searchParams }: { searchP
   const nomeDoEscopo = (t: TrilhaLista) => (t.ministerio_id === null ? "Da igreja" : (escopos.find((m) => m.id === t.ministerio_id)?.nome ?? "Ministério"));
   return (
     <>
-      <h1 className="text-2xl font-bold">Gerenciar trilhas</h1>
-      <p className="max-w-prose text-base text-slate-800">
+      <h1 className="text-[28px] leading-tight">Gerenciar trilhas</h1>
+      <p className="max-w-prose text-base text-tinta-suave">
         Até {MAX_TRILHAS_POR_ESCOPO} trilhas para a igreja e para cada ministério, com até {MAX_PASSOS} passos cada. Trilha nova nasce como rascunho.
       </p>
-      <div className="max-w-prose">
-        <Link href="/estudos/trilhas/gerenciar/novo" className={classesBotao("primario")}>
-          Nova trilha
-        </Link>
-      </div>
+      <Link href="/estudos/trilhas/gerenciar/novo" className={`${classesBotao("primario")} sm:!w-auto sm:self-start sm:px-8`}>
+        Nova trilha
+      </Link>
       <MensagemInfo texto={AVISOS[aviso ?? ""]} />
       <MensagemErro texto={falhou ? "Não foi possível carregar as trilhas agora. Tente de novo em instantes." : undefined} />
       {!falhou &&
         (trilhas.length === 0 ? (
-          <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800">Você ainda não tem trilhas. Crie a primeira.</p>
+          <EstadoVazio icone="livro" titulo="Você ainda não tem trilhas. Crie a primeira." texto={"Use o botão \"Nova trilha\" acima."} />
         ) : (
           <GradeDeCartoes rotulo="Trilhas que você gerencia">
             {trilhas.map((t) => {
@@ -52,14 +58,17 @@ export default async function PaginaGerenciarTrilhas({ searchParams }: { searchP
                   <Link
                     href={`/estudos/trilhas/gerenciar/${t.id}`}
                     data-testid="trilha-gestao"
-                    className="flex h-full flex-col gap-2 rounded-lg border-2 border-slate-300 p-4 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+                    className={`${classesCartao("padrao")} flex h-full flex-col gap-2 hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca`}
                   >
-                    <span className="break-words text-lg font-semibold text-blue-950">{t.nome}</span>
-                    <span className="text-sm text-slate-700">
-                      {nomeDoEscopo(t)} · <strong>{SITUACOES[t.situacao]}</strong>
-                      {t.comece_por_aqui ? " · ★ Comece por aqui" : ""}
+                    <span className="break-words text-[17px] font-extrabold leading-snug text-tinta">{t.nome}</span>
+                    <span className="flex flex-wrap items-center gap-2">
+                      <Etiqueta tom={SITUACOES[t.situacao].tom} icone={SITUACOES[t.situacao].icone}>
+                        {SITUACOES[t.situacao].texto}
+                      </Etiqueta>
+                      <Etiqueta tom="neutra">{nomeDoEscopo(t)}</Etiqueta>
+                      {t.comece_por_aqui && <Etiqueta tom="atencao">★ Comece por aqui</Etiqueta>}
                     </span>
-                    <span className="text-sm text-slate-700">{texto.passos}</span>
+                    <span className="text-[13px] text-tinta-suave">{texto.passos}</span>
                   </Link>
                 </li>
               );

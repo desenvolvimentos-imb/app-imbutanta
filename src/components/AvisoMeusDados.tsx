@@ -10,15 +10,15 @@ export function AvisoMeusDados({ texto, tipo }: { texto: string; tipo: "erro" | 
   }, []);
   const classes =
     tipo === "erro"
-      ? "border-red-800 bg-red-50 text-red-900"
-      : "border-blue-900 bg-blue-50 text-blue-950";
+      ? "border-erro bg-erro-fundo text-erro-texto"
+      : "border-marca bg-marca-clara text-marca";
   return (
     <p
       id="aviso-meus-dados"
       ref={ref}
       tabIndex={-1}
       role={tipo === "erro" ? "alert" : "status"}
-      className={`rounded-lg border p-3 text-base focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 ${classes}`}
+      className={`rounded-controle border p-3 text-base focus:outline-3 focus:outline-offset-2 focus:outline-marca ${classes}`}
     >
       {texto}
     </p>

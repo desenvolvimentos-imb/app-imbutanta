@@ -4,13 +4,11 @@
 // fotos do estudo.
 import { useRef, useState } from "react";
 import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_CAMPO, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import type { Aplicar, ImagensDoEditor } from "@/components/EditorBlocos";
 import { definirCapa, type ImagemEditor } from "@/lib/estudos/editor";
 import { conferirArquivoOriginal, reduzirCapa } from "@/lib/estudos/imagem";
 import { MAX_DESCRICAO } from "@/lib/estudos/validacao";
-
-const CAMPO =
-  "min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
 
 export function CampoCapa({ capa, aplicar, imagens, erro }: { capa: ImagemEditor | null; aplicar: Aplicar; imagens: ImagensDoEditor; erro?: string }) {
   const entrada = useRef<HTMLInputElement>(null);
@@ -53,8 +51,8 @@ export function CampoCapa({ capa, aplicar, imagens, erro }: { capa: ImagemEditor
   const semVaga = capa === null && imagens.vagas <= 0;
 
   return (
-    <fieldset className="flex flex-col gap-3 rounded-lg border border-slate-400 p-3">
-      <legend className="px-1 text-base font-medium text-slate-900">Capa (opcional)</legend>
+    <fieldset className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-4">
+      <legend className="px-1 font-titulo text-base font-extrabold text-tinta">Capa (opcional)</legend>
 
       <input
         ref={entrada}
@@ -67,7 +65,7 @@ export function CampoCapa({ capa, aplicar, imagens, erro }: { capa: ImagemEditor
       />
 
       {preparando && (
-        <p role="status" className="text-base text-slate-800">
+        <p role="status" className="text-base text-tinta-suave">
           Preparando a capa…
         </p>
       )}
@@ -79,11 +77,11 @@ export function CampoCapa({ capa, aplicar, imagens, erro }: { capa: ImagemEditor
             <img
               src={capa.previaUrl}
               alt={capa.descricao ? `Prévia da capa: ${capa.descricao}` : "Prévia da capa"}
-              className="max-h-48 w-auto self-start rounded border border-slate-300 object-contain"
+              className="max-h-48 w-auto self-start rounded-controle border border-borda object-contain"
             />
           )}
-          <div className="flex flex-col gap-1">
-            <label htmlFor="capa-descricao" className="text-base font-medium text-slate-900">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="capa-descricao" className={CLASSES_ROTULO}>
               Descrição da capa (para quem usa leitor de tela)
             </label>
             <input
@@ -98,13 +96,13 @@ export function CampoCapa({ capa, aplicar, imagens, erro }: { capa: ImagemEditor
               }}
               aria-invalid={mensagem ? true : undefined}
               aria-describedby={mensagem ? "capa-erro" : undefined}
-              className={CAMPO}
+              className={CLASSES_CAMPO}
             />
           </div>
         </>
       )}
 
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2 sm:flex-row sm:[&>*]:!w-auto sm:[&>*]:px-5">
         <button type="button" className={classesBotao("secundario")} disabled={preparando || semVaga} onClick={() => entrada.current?.click()}>
           {capa ? "Trocar capa" : "Escolher capa"}
         </button>
@@ -122,9 +120,9 @@ export function CampoCapa({ capa, aplicar, imagens, erro }: { capa: ImagemEditor
           </button>
         )}
       </div>
-      {semVaga && <p className="text-sm text-slate-700">O limite de fotos do estudo foi atingido; remova uma foto para usar uma capa.</p>}
+      {semVaga && <p className="text-sm text-tinta-suave">O limite de fotos do estudo foi atingido; remova uma foto para usar uma capa.</p>}
       {mensagem && (
-        <p id="capa-erro" role="alert" className="text-sm font-medium text-red-800">
+        <p id="capa-erro" role="alert" className={CLASSES_ERRO}>
           {mensagem}
         </p>
       )}

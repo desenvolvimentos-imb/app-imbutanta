@@ -14,7 +14,7 @@ export function ComecarEdicao({ ministerioId }: { ministerioId: string }) {
     <form action={acao} className="flex flex-col gap-2">
       <MensagemErro texto={estado.erro} />
       <input type="hidden" name="ministerio" value={ministerioId} />
-      <BotaoEnviar>Começar a editar</BotaoEnviar>
+      <BotaoEnviar className="sm:w-fit sm:self-start sm:px-8">Começar a editar</BotaoEnviar>
     </form>
   );
 }

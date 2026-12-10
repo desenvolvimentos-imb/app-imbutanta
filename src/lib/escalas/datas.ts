@@ -64,3 +64,27 @@ export function formatarHorario(horario: string): string {
 export function formatarDataHora(data: string, horario: string): string {
   return `${formatarData(data)} às ${formatarHorario(horario)}`;
 }
+
+const primeiraMaiuscula = (texto: string) => texto.charAt(0).toLocaleUpperCase("pt-BR") + texto.slice(1);
+
+/** "Domingo, 14 de dezembro": dia da semana, dia e mês por extenso (o cartão da próxima escala). */
+export function formatarDataPorExtenso(data: string): string {
+  const m = REGEX_DATA.exec(data);
+  if (!m) return data;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return primeiraMaiuscula(d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }));
+}
+
+/** "Quinta-feira, 9 de dezembro": o dia de hoje em São Paulo, por extenso (a saudação da tela inicial). */
+export function formatarHojePorExtenso(agora: Date = new Date()): string {
+  return primeiraMaiuscula(agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: FUSO }));
+}
+
+/** O mês abreviado em maiúsculas e o dia, para o quadrado de data: `{ mes: "DEZ", dia: "14" }`. */
+export function partesDaData(data: string): { mes: string; dia: string } | null {
+  const m = REGEX_DATA.exec(data);
+  if (!m) return null;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  const mes = d.toLocaleDateString("pt-BR", { month: "short", timeZone: "UTC" }).replace(".", "").toLocaleUpperCase("pt-BR");
+  return { mes, dia: String(Number(m[3])) };
+}

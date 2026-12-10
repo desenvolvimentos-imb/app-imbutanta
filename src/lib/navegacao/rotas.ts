@@ -89,6 +89,12 @@ export function trilhaDe(caminho: string): PassoDaTrilha[] {
   return passos;
 }
 
+/** Nome que o leitor de tela lê numa aba: SEMPRE o rótulo completo, mesmo quando a tela mostra o curto. */
+export const nomeAcessivelDaAba = (aba: Aba): string => aba.rotulo;
+
+/** Texto que aparece na tela: o rótulo curto quando existe (cabe no celular), senão o completo. */
+export const rotuloVisivelDaAba = (aba: Aba): string => aba.rotuloCurto ?? aba.rotulo;
+
 /** Abas da tela, só quando a própria tela é uma aba (nas telas internas, voltar e trilha fazem esse papel). */
 export function abasDe(caminho: string): { area: AreaComAbas; abas: readonly Aba[] } | null {
   const normal = normalizar(caminho);

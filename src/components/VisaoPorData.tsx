@@ -1,5 +1,7 @@
 // Visão da grade por data: um cartão por data, com os totais, a contagem por função e as pessoas
 // em três grupos. É a visão padrão no celular (sem rolagem horizontal da página).
+import { classesCartao } from "@/components/base/Cartao";
+import { Etiqueta } from "@/components/base/Etiqueta";
 import { ContagemPorFuncao } from "@/components/ContagemPorFuncao";
 import { SeloDisponibilidade } from "@/components/SeloDisponibilidade";
 import type { GradeConsulta, SituacaoNaData } from "@/lib/disponibilidade/consultas";
@@ -13,17 +15,17 @@ const GRUPOS: { situacao: SituacaoNaData; titulo: string }[] = [
 
 export function VisaoPorData({ grade, podeCorrigir = false }: { grade: GradeConsulta; podeCorrigir?: boolean }) {
   return (
-    <ul className="flex flex-col gap-4">
+    <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {grade.datas.map((d) => (
-        <li key={d.id} className="flex flex-col gap-3 rounded-lg border border-slate-400 p-4">
+        <li key={d.id} className={`${classesCartao("padrao")} flex flex-col gap-3`}>
           <div>
-            <p className="text-lg font-semibold">
+            <p className="text-[17px] font-extrabold">
               {formatarDataConsulta(d.data)}
-              {d.rotulo && <span className="font-normal text-slate-800"> · {d.rotulo}</span>}
+              {d.rotulo && <span className="font-normal text-tinta-suave"> · {d.rotulo}</span>}
             </p>
             <p className="text-base">
               {d.disponiveis} {d.disponiveis === 1 ? "disponível" : "disponíveis"}
-              {d.passada && <span className="text-slate-700"> · já passou</span>}
+              {d.passada && <span className="text-tinta-suave"> · já passou</span>}
             </p>
           </div>
           <ContagemPorFuncao itens={d.por_funcao} />
@@ -31,9 +33,9 @@ export function VisaoPorData({ grade, podeCorrigir = false }: { grade: GradeCons
             const pessoas = grade.participantes.filter((p) => (p.respostas[d.id]?.resposta ?? "sem_resposta") === g.situacao);
             return (
               <div key={g.situacao} className="flex flex-col gap-1">
-                <p className="text-sm font-semibold text-slate-800">{g.titulo} ({pessoas.length})</p>
+                <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-tinta-suave">{g.titulo} ({pessoas.length})</p>
                 {pessoas.length === 0 ? (
-                  <p className="text-base text-slate-600">Ninguém.</p>
+                  <p className="text-base text-tinta-suave">Ninguém.</p>
                 ) : (
                   <ul className="flex flex-col gap-1">
                     {pessoas.map((p) => (
@@ -41,10 +43,10 @@ export function VisaoPorData({ grade, podeCorrigir = false }: { grade: GradeCons
                         {p.nome}
                         {podeCorrigir && (
                           <a href={`#corrigir-${p.perfil_id}`} aria-label={`Corrigir respostas de ${p.nome}`}
-                             className="inline-flex min-h-11 items-center px-1 text-base font-medium text-blue-900 underline">Corrigir</a>
+                             className="inline-flex min-h-11 items-center rounded-md px-1 text-base font-bold text-marca underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca">Corrigir</a>
                         )}
                         {p.nao_respondeu && g.situacao === "sem_resposta" && (
-                          <span className="rounded border border-amber-800 bg-amber-50 px-1.5 text-sm font-semibold text-amber-950">Ainda não respondeu</span>
+                          <Etiqueta tom="atencao" icone="ajuda">Ainda não respondeu</Etiqueta>
                         )}
                         {p.respostas[d.id]?.preenchida_pelo_lider && (
                           <SeloDisponibilidade situacao={g.situacao} preenchidaPeloLider />

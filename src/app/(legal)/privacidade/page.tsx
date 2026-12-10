@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { LeituraComLateral } from "@/components/padroes/LeituraComLateral";
 import { Contato } from "@/components/Contato";
+import { NavegacaoLegal } from "@/components/RodapeLegal";
 
 export const metadata: Metadata = { title: "Política de Privacidade" };
 
@@ -7,9 +9,10 @@ export const metadata: Metadata = { title: "Política de Privacidade" };
 // Se o app passar a coletar algo novo, atualize esta página junto (constituição, princípio V).
 export default function PaginaPrivacidade() {
   return (
-    <article className="flex flex-col gap-4 text-base [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1">
-      <h1 className="text-3xl font-bold">Política de Privacidade</h1>
-      <p className="text-sm text-slate-700">Última atualização: 11 de dezembro de 2026.</p>
+    <LeituraComLateral lateral={<NavegacaoLegal atual="privacidade" />}>
+    <article className="flex flex-col gap-4 [&_h2]:mt-4 [&_h2]:text-[21px] [&_h2]:leading-snug [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1">
+      <h1 className="text-[28px] leading-tight sm:text-[32px]">Política de Privacidade</h1>
+      <p className="text-sm text-tinta-suave">Última atualização: 11 de dezembro de 2026.</p>
 
       <p>
         Este app é da <strong>Igreja Metodista no Butantã</strong>, responsável pelos dados tratados
@@ -225,11 +228,12 @@ export default function PaginaPrivacidade() {
       <h2>Mudanças nesta política</h2>
       <p>
         Se mudarmos algo importante, atualizaremos esta página e a data no topo. Veja também os{" "}
-        <a href="/termos" className="font-semibold text-blue-900 underline">
+        <a href="/termos" className="font-semibold text-marca underline">
           Termos de Uso
         </a>
         .
       </p>
     </article>
+    </LeituraComLateral>
   );
 }

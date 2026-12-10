@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Cartao } from "@/components/base/Cartao";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { Icone } from "@/components/base/Icone";
+import { classesBotao } from "@/components/estilos-botao";
 import { notFound } from "next/navigation";
 import { FormularioTesteRegras } from "@/components/FormularioTesteRegras";
 import { ListaErrosRegras } from "@/components/ListaErrosRegras";
@@ -24,10 +28,10 @@ export default async function PaginaTestarRegras({
   if (!conjunto.edicao) {
     return (
       <>
-        <h1 className="text-2xl font-bold">Testar as regras</h1>
-        <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">
-          Não há versão em edição. Para testar, <Link href={base} className="font-medium text-blue-900 underline">comece uma edição</Link>.
-        </p>
+        <h1 className="text-[28px] leading-tight">Testar as regras</h1>
+        <div role="status" className="rounded-controle border-2 border-marca bg-marca-clara p-3 text-base text-tinta">
+          Não há versão em edição. Para testar, <Link href={base} className="font-bold text-marca underline">comece uma edição</Link>.
+        </div>
       </>
     );
   }
@@ -38,8 +42,8 @@ export default async function PaginaTestarRegras({
   if (erros.length > 0) {
     return (
       <>
-        <h1 className="text-2xl font-bold">Testar as regras</h1>
-        <p className="text-base">A versão em edição tem erros e não pode ser testada. Corrija-os primeiro.</p>
+        <h1 className="text-[28px] leading-tight">Testar as regras</h1>
+        <p className="text-base text-tinta">A versão em edição tem erros e não pode ser testada. Corrija-os primeiro.</p>
         <ListaErrosRegras erros={erros} />
       </>
     );
@@ -50,8 +54,8 @@ export default async function PaginaTestarRegras({
   if (grade) {
     return (
       <>
-        <Link href={`${base}/testar`} className="text-base font-medium text-blue-900 underline">← Escolher outra consulta</Link>
-        <h1 className="text-2xl font-bold">Testar as regras</h1>
+        <Link href={`${base}/testar`} className={`${classesBotao("link")} gap-1 self-start`}><Icone nome="voltar" tamanho={20} />Escolher outra consulta</Link>
+        <h1 className="text-[28px] leading-tight">Testar as regras</h1>
         <FormularioTesteRegras ministerioId={ministerio.id} consulta={{ id: grade.consulta.id, titulo: grade.consulta.titulo }}
                                datas={grade.datas.map((d) => ({ data: d.data, rotulo: d.rotulo, passada: d.passada }))} />
       </>
@@ -61,26 +65,27 @@ export default async function PaginaTestarRegras({
   const consultas = await listarConsultasMinisterio(ministerio.id);
   return (
     <>
-      <h1 className="text-2xl font-bold">Testar as regras</h1>
-      <p className="text-lg text-slate-800">
+      <h1 className="text-[28px] leading-tight">Testar as regras</h1>
+      <p className="text-base text-tinta-suave">
         Escolha a consulta de disponibilidade que serve de base. O teste usa as regras em edição e mostra o resultado ao lado do
         das regras vigentes, <strong>sem criar escalas nem mudar nada</strong>.
       </p>
       {consultas.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg">Ainda não há consulta de disponibilidade para o teste.</p>
+        <EstadoVazio icone="calendario" titulo="Ainda não há consulta de disponibilidade para o teste." />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
           {consultas.map((c) => (
             <li key={c.id}>
-              <Link href={`${base}/testar?consulta=${c.id}`} className="flex flex-col gap-2 rounded-lg border border-slate-400 p-4 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-lg font-semibold">{c.titulo}</p>
-                  <SeloConsulta aberta={c.aberta} motivo={c.motivo_fechada} />
-                </div>
-                <p className="text-base text-slate-800">
-                  {c.total_datas} {c.total_datas === 1 ? "data" : "datas"}{c.prazo && ` · prazo ${formatarDataCompleta(c.prazo)}`}
-                </p>
-              </Link>
+              <Cartao como="a" href={`${base}/testar?consulta=${c.id}`} variante="acao" className="h-full">
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="font-titulo text-lg font-extrabold">{c.titulo}</span>
+                  <span className="text-base text-tinta-suave">
+                    {c.total_datas} {c.total_datas === 1 ? "data" : "datas"}{c.prazo && ` · prazo ${formatarDataCompleta(c.prazo)}`}
+                  </span>
+                </span>
+                <SeloConsulta aberta={c.aberta} motivo={c.motivo_fechada} />
+                <Icone nome="seta" tamanho={20} className="text-tinta-suave" />
+              </Cartao>
             </li>
           ))}
         </ul>

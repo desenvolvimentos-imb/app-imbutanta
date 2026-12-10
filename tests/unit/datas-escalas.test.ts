@@ -1,6 +1,6 @@
 // T010: datas das escalas sempre no fuso de São Paulo (FR-007, FR-027, FR-037).
 import { describe, expect, it } from "vitest";
-import { dataValida, formatarData, formatarDataHora, formatarHorario, hoje, jaComecou, somenteLeitura } from "@/lib/escalas/datas";
+import { dataValida, formatarData, formatarDataHora, formatarDataPorExtenso, formatarHojePorExtenso, formatarHorario, hoje, jaComecou, partesDaData, somenteLeitura } from "@/lib/escalas/datas";
 
 // São Paulo é UTC-3 o ano todo (sem horário de verão desde 2019).
 const meiaNoiteMenos30EmSp = new Date("2026-12-10T02:30:00Z"); // 23:30 de 9/12 em SP
@@ -54,5 +54,24 @@ describe("formatação pt-BR", () => {
   });
   it("não quebra com texto inesperado", () => {
     expect(formatarData("qualquer")).toBe("qualquer");
+  });
+});
+
+describe("datas por extenso (tela inicial e cartões de escala)", () => {
+  it("escreve o dia da semana, o dia e o mês, com a primeira letra maiúscula", () => {
+    expect(formatarDataPorExtenso("2026-12-13")).toBe("Domingo, 13 de dezembro");
+    expect(formatarDataPorExtenso("2026-01-04")).toBe("Domingo, 4 de janeiro");
+  });
+  it("devolve o texto original quando a data não é válida", () => {
+    expect(formatarDataPorExtenso("14/12")).toBe("14/12");
+  });
+  it("a saudação usa o dia de São Paulo, mesmo quando em UTC já é o dia seguinte", () => {
+    expect(formatarHojePorExtenso(new Date("2026-12-10T02:30:00Z"))).toBe("Quarta-feira, 9 de dezembro");
+    expect(formatarHojePorExtenso(new Date("2026-12-10T03:30:00Z"))).toBe("Quinta-feira, 10 de dezembro");
+  });
+  it("o quadrado de data traz o mês abreviado em maiúsculas e o dia sem zero à esquerda", () => {
+    expect(partesDaData("2026-12-04")).toEqual({ mes: "DEZ", dia: "4" });
+    expect(partesDaData("2026-03-21")).toEqual({ mes: "MAR", dia: "21" });
+    expect(partesDaData("hoje")).toBeNull();
   });
 });

@@ -5,15 +5,15 @@ import type { FixadoDoEscopo } from "@/lib/informativos/estado";
 
 export function AvisoLimiteFixados({ fixados }: { fixados: FixadoDoEscopo[] }) {
   return (
-    <section role="alert" aria-labelledby="titulo-limite-fixados" className="flex flex-col gap-2 rounded-lg border border-red-800 bg-red-50 p-3">
-      <h2 id="titulo-limite-fixados" className="text-base font-semibold text-red-950">
+    <section role="alert" aria-labelledby="titulo-limite-fixados" className="flex flex-col gap-2 rounded-lg border border-erro bg-erro-fundo p-3">
+      <h2 id="titulo-limite-fixados" className="text-base font-semibold text-erro-texto">
         Já há 3 informativos fixados neste escopo
       </h2>
-      <p className="text-base text-red-950">Desafixe um deles para fixar este:</p>
+      <p className="text-base text-erro-texto">Desafixe um deles para fixar este:</p>
       <ul className="flex flex-col gap-1">
         {fixados.map((f) => (
           <li key={f.id}>
-            <Link href={`/informativos/gerenciar/${f.id}`} className="break-words text-base font-semibold text-blue-900 underline">
+            <Link href={`/informativos/gerenciar/${f.id}`} className="break-words text-base font-semibold text-marca underline">
               Editar “{f.titulo}”
             </Link>
           </li>

@@ -1,6 +1,8 @@
 "use client";
 import { useActionState } from "react";
 import { BotaoEnviar } from "@/components/Botao";
+import { classesCartao } from "@/components/base/Cartao";
+import { CirculoDeIniciais, iniciaisDePessoa } from "@/components/base/CirculoDeIniciais";
 import { MensagemErro } from "@/components/MensagemErro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import { decidirCadastro } from "./actions";
@@ -32,7 +34,7 @@ export function FilaDeAprovacao({ pendentes }: { pendentes: Pendente[] }) {
     return (
       <>
         <MensagemErro texto={estado.erro} />
-        <p className="rounded-lg bg-slate-100 p-4 text-lg">Ninguém aguardando aprovação no momento.</p>
+        <p className={`${classesCartao()} text-base text-tinta-suave`}>Ninguém aguardando aprovação no momento.</p>
       </>
     );
   }
@@ -40,14 +42,17 @@ export function FilaDeAprovacao({ pendentes }: { pendentes: Pendente[] }) {
   return (
     <>
       <MensagemErro texto={estado.erro} />
-      <ul className="flex flex-col gap-4">
+      <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
         {pendentes.map((p) => (
-          <li key={p.id} className="flex flex-col gap-3 rounded-lg border border-slate-400 p-4">
-            <div>
-              <p className="text-lg font-semibold">{p.nome}</p>
-              <p className="text-sm text-slate-700">Cadastro em {formatarData(p.criado_em)}</p>
+          <li key={p.id} className={`${classesCartao()} flex flex-col gap-3.5`}>
+            <div className="flex items-center gap-3">
+              <CirculoDeIniciais texto={iniciaisDePessoa(p.nome)} tom="logo" tamanho={44} />
+              <div className="min-w-0">
+                <p className="break-words text-base font-extrabold leading-snug">{p.nome}</p>
+                <p className="text-sm text-tinta-suave">Cadastro em {formatarData(p.criado_em)}</p>
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2.5">
               <form action={acao}>
                 <Decisao id={p.id} decisao="aprovar" nome={p.nome} />
               </form>

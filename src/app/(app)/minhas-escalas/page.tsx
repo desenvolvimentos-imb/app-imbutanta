@@ -1,16 +1,70 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BotoesResposta } from "@/components/BotoesResposta";
+import { Segmentado } from "@/components/base/Segmentado";
+import { classesCartao } from "@/components/base/Cartao";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { Etiqueta } from "@/components/base/Etiqueta";
+import { DataEmQuadrado } from "@/components/DataEmQuadrado";
 import { classesBotao } from "@/components/estilos-botao";
 import { SeloResposta } from "@/components/SeloResposta";
 import { exigirAcesso } from "@/lib/auth/sessao";
-import { minhasEscalas } from "@/lib/escalas/consultas";
+import { minhasEscalas, type MinhaEscala } from "@/lib/escalas/consultas";
 import { formatarDataHora } from "@/lib/escalas/datas";
 import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Minhas escalas" };
 
+const ROTULO_SECAO = "text-xs font-extrabold uppercase tracking-[0.08em] text-tinta-suave";
+
+function CartaoMinhaEscala({ e }: { e: MinhaEscala }) {
+  return (
+    <li className={`${classesCartao("padrao")} flex flex-col gap-3`}>
+      <Link href={`/ministerios/${e.ministerio_id}/escalas/${e.escala_id}`} className="flex gap-3.5 rounded-controle focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca">
+        <DataEmQuadrado data={e.data} />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-[13px] font-bold text-tinta-suave">{e.ministerio}</span>
+          <span className="break-words font-titulo text-[17px] font-extrabold leading-snug text-tinta">{e.evento}</span>
+          <span className="text-[15px] text-tinta">{formatarDataHora(e.data, e.horario)}</span>
+          <span className="text-[15px] text-tinta-suave">Função: {e.funcoes.join(", ")}</span>
+        </span>
+      </Link>
+      {e.situacao === "cancelada" ? (
+        <p role="status">
+          <Etiqueta tom="erro" icone="fechar">
+            Cancelada
+          </Etiqueta>
+        </p>
+      ) : (
+        <div className="flex flex-col items-start gap-1.5">
+          <SeloResposta resposta={e.minha_resposta} />
+          {e.minha_resposta === "recusado" && e.motivo && <p className="text-[15px] text-tinta-suave">Motivo: {e.motivo}</p>}
+        </div>
+      )}
+      {e.pode_responder && <BotoesResposta escalaId={e.escala_id} ministerioId={e.ministerio_id} evento={e.evento} atual={e.minha_resposta} />}
+    </li>
+  );
+}
+
+function Secao({ id, titulo, escalas }: { id: string; titulo: string; escalas: MinhaEscala[] }) {
+  if (escalas.length === 0) return null;
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-3">
+      <h2 id={id} className={ROTULO_SECAO}>
+        {titulo}
+      </h2>
+      <GradeDeCartoes>
+        {escalas.map((e) => (
+          <CartaoMinhaEscala key={e.escala_id} e={e} />
+        ))}
+      </GradeDeCartoes>
+    </section>
+  );
+}
+
 // "Minhas escalas": a tela existe para todos, inclusive para quem não está escalado (FR-021).
+// Nas próximas, o que espera resposta vem primeiro (guia, princípio 2): "Precisam da sua resposta", depois "Próximas confirmadas" e,
+// por fim, o que já não pede ação (recusadas, canceladas e as que já começaram sem resposta).
 // Em Next.js 16, `searchParams` é uma Promise e precisa de await.
 export default async function PaginaMinhasEscalas({ searchParams }: { searchParams: Promise<{ passadas?: string }> }) {
   const { passadas } = await searchParams;
@@ -18,51 +72,59 @@ export default async function PaginaMinhasEscalas({ searchParams }: { searchPara
   await exigirAcesso("/minhas-escalas");
   const escalas = await minhasEscalas(verPassadas);
 
+  const precisam = escalas.filter((e) => e.situacao !== "cancelada" && e.minha_resposta === "pendente" && e.pode_responder);
+  const confirmadas = escalas.filter((e) => e.situacao !== "cancelada" && e.minha_resposta === "confirmado");
+  const jaTratadas = new Set([...precisam, ...confirmadas].map((e) => e.escala_id));
+  const outras = escalas.filter((e) => !jaTratadas.has(e.escala_id));
+
   return (
     <>
-      <h1 className="text-2xl font-bold">Minhas escalas</h1>
+      <h1 className="text-[28px] leading-tight">Minhas escalas</h1>
 
-      <nav aria-label="Período" className="grid grid-cols-2 gap-2">
-        <Link href="/minhas-escalas" aria-current={verPassadas ? undefined : "page"} className={classesBotao(verPassadas ? "secundario" : "primario")}>
-          Próximas
-        </Link>
-        <Link href="/minhas-escalas?passadas=1" aria-current={verPassadas ? "page" : undefined} className={classesBotao(verPassadas ? "primario" : "secundario")}>
-          Passadas
-        </Link>
-      </nav>
+      <Segmentado
+        rotuloDoGrupo="Período"
+        opcoes={[
+          { rotulo: "Próximas", href: "/minhas-escalas", atual: !verPassadas },
+          { rotulo: "Passadas", href: "/minhas-escalas?passadas=1", atual: verPassadas },
+        ]}
+      />
 
       {escalas.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg">
-          {verPassadas ? "Você não tem escalas passadas." : "Você não está escalado em nenhuma escala próxima."}
-        </p>
-      ) : (
+        verPassadas ? (
+          <EstadoVazio
+            icone="calendario"
+            titulo="Você não tem escalas passadas."
+            texto="As escalas em que você serviu aparecem aqui depois que o dia passa."
+            acao={
+              <Link href="/minhas-escalas" className={classesBotao("primario")}>
+                Ver próximas escalas
+              </Link>
+            }
+          />
+        ) : (
+          <EstadoVazio
+            icone="calendario"
+            titulo="Você não está escalado em nenhuma escala próxima."
+            texto="Quando um líder colocar você em uma escala, ela aparece aqui e você recebe um aviso."
+            acao={
+              <Link href="/meus-ministerios" className={classesBotao("primario")}>
+                Ver meus ministérios
+              </Link>
+            }
+          />
+        )
+      ) : verPassadas ? (
         <GradeDeCartoes>
           {escalas.map((e) => (
-            <li key={e.escala_id} className="flex flex-col gap-3 rounded-lg border border-slate-400 p-4">
-              <Link href={`/ministerios/${e.ministerio_id}/escalas/${e.escala_id}`}
-                    className="flex flex-col gap-1 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700">
-                <p className="text-sm font-medium text-slate-700">{e.ministerio}</p>
-                <p className="text-lg font-semibold">{e.evento}</p>
-                <p className="text-base">{formatarDataHora(e.data, e.horario)}</p>
-                <p className="text-base text-slate-800">Função: {e.funcoes.join(", ")}</p>
-              </Link>
-              {e.situacao === "cancelada" ? (
-                <p role="status" className="rounded-lg border border-red-800 bg-red-50 p-2 text-base font-semibold text-red-950">
-                  Cancelada
-                </p>
-              ) : (
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm text-slate-800">Sua resposta</p>
-                  <div><SeloResposta resposta={e.minha_resposta} /></div>
-                  {e.minha_resposta === "recusado" && e.motivo && <p className="text-base text-slate-800">Motivo: {e.motivo}</p>}
-                </div>
-              )}
-              {e.pode_responder && (
-                <BotoesResposta escalaId={e.escala_id} ministerioId={e.ministerio_id} evento={e.evento} atual={e.minha_resposta} />
-              )}
-            </li>
+            <CartaoMinhaEscala key={e.escala_id} e={e} />
           ))}
         </GradeDeCartoes>
+      ) : (
+        <>
+          <Secao id="titulo-precisam" titulo="Precisam da sua resposta" escalas={precisam} />
+          <Secao id="titulo-confirmadas" titulo="Próximas confirmadas" escalas={confirmadas} />
+          <Secao id="titulo-outras" titulo="Outras escalas" escalas={outras} />
+        </>
       )}
     </>
   );

@@ -6,6 +6,9 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { aplicarMascaraBr, posicaoDoCursor, soDigitos } from "@/lib/telefone/mascara-br";
 import { EXEMPLO_BR } from "@/lib/telefone/mensagens";
 import type { PaisTelefone } from "@/lib/telefone/tipos";
+import { Icone } from "@/components/base/Icone";
+import { Opcao } from "@/components/base/Opcao";
+import { CLASSES_CAMPO, CLASSES_ERRO, CLASSES_ROTULO } from "./estilos-campo";
 import { ExplicacaoDado, TEXTO_TELEFONE } from "./ExplicacaoDado";
 
 type Props = {
@@ -19,8 +22,7 @@ type Props = {
   idBase?: string;
 };
 
-const CLASSE_CAMPO =
-  "min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
+const CLASSE_CAMPO = CLASSES_CAMPO;
 
 function inicial(salvo: Props["salvo"], paises: PaisTelefone[]) {
   const e164 = salvo?.e164 ?? "";
@@ -79,8 +81,8 @@ export function CampoTelefone({ erro, erroPais, paises = [], salvo, idBase = "te
       <input type="hidden" name="telefone_modo" value={internacional ? "internacional" : "br"} />
 
       {internacional && (
-        <div className="flex flex-col gap-1">
-          <label htmlFor={idPais} className="text-base font-medium text-slate-900">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={idPais} className={CLASSES_ROTULO}>
             País do número
           </label>
           <select
@@ -101,15 +103,16 @@ export function CampoTelefone({ erro, erroPais, paises = [], salvo, idBase = "te
             ))}
           </select>
           {erroPais && (
-            <p id={idErroPais} className="text-sm font-medium text-red-800">
+            <p id={idErroPais} className={CLASSES_ERRO}>
+              <Icone nome="alerta" className="size-[18px]" />
               {erroPais}
             </p>
           )}
         </div>
       )}
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor={idBase} className="text-base font-medium text-slate-900">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={idBase} className={CLASSES_ROTULO}>
           Telefone (WhatsApp)
         </label>
         {internacional ? (
@@ -146,27 +149,20 @@ export function CampoTelefone({ erro, erroPais, paises = [], salvo, idBase = "te
             className={CLASSE_CAMPO}
           />
         )}
-        <p id={idExemplo} className="text-sm text-slate-700">
+        <p id={idExemplo} className="text-sm text-tinta-suave">
           {internacional ? (exemplo ? `Exemplo neste país: ${exemplo}. Digite o número completo, com o código local quando houver.` : "Escolha o país para ver um exemplo. Digite o número completo, com o código local quando houver.") : `Exemplo: ${EXEMPLO_BR}`}
         </p>
         <ExplicacaoDado id={idDica} texto={TEXTO_TELEFONE} />
         {erro && (
-          <p id={idErro} className="text-sm font-medium text-red-800">
+          <p id={idErro} className={CLASSES_ERRO}>
+            <Icone nome="alerta" className="size-[18px]" />
             {erro}
           </p>
         )}
       </div>
 
       {paises.length > 0 && (
-        <label className="flex min-h-12 items-center gap-3 text-base text-slate-900">
-          <input
-            type="checkbox"
-            checked={internacional}
-            onChange={(e) => setInternacional(e.target.checked)}
-            className="size-6 shrink-0 accent-blue-900"
-          />
-          Meu número é de outro país
-        </label>
+        <Opcao tipo="caixa" checked={internacional} onChange={(e) => setInternacional(e.target.checked)} rotulo="Meu número é de outro país" />
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { classesCartao } from "@/components/base/Cartao";
 import { AcoesConsulta } from "@/components/AcoesConsulta";
 import { FormularioAdicionarDatas } from "@/components/FormularioAdicionarDatas";
 import { FormularioConsulta } from "@/components/FormularioConsulta";
@@ -29,21 +30,23 @@ export default async function PaginaConsulta({ params }: { params: Promise<{ id:
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h1 className="text-2xl font-bold">{consulta.titulo}</h1>
-        <SeloConsulta aberta={aberta} motivo={consulta.motivo_fechada} />
+      <div className="flex flex-col gap-2">
+        <h1 className="text-[28px] leading-tight">{consulta.titulo}</h1>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[15px] text-tinta-suave">
+          <SeloConsulta aberta={aberta} motivo={consulta.motivo_fechada} />
+          <span>
+            {consulta.ministerio}
+            {consulta.prazo && ` · prazo ${formatarDataCompleta(consulta.prazo)}`}
+          </span>
+        </p>
       </div>
-      <p className="text-base text-slate-800">
-        {consulta.ministerio}
-        {consulta.prazo && ` · prazo ${formatarDataCompleta(consulta.prazo)}`}
-      </p>
-      {consulta.mensagem && <p className="rounded-lg bg-slate-50 p-3 text-base">{consulta.mensagem}</p>}
+      {consulta.mensagem && <p className="rounded-cartao border border-borda bg-superficie p-4 text-base">{consulta.mensagem}</p>}
 
       <GradeDisponibilidade grade={grade} hrefFuncoes={`/ministerios/${id}/funcoes`} podeCorrigir={ministerioAtivo} />
 
       <section aria-labelledby="titulo-preencher" className="flex flex-col gap-3">
-        <h2 id="titulo-preencher" className="text-lg font-semibold">Preencher ou corrigir respostas</h2>
-        <p className="text-base text-slate-800">Para quem respondeu por outro meio. Vale também com a consulta fechada.</p>
+        <h2 id="titulo-preencher" className="font-titulo text-xl font-extrabold text-tinta">Preencher ou corrigir respostas</h2>
+        <p className="text-base text-tinta-suave">Para quem respondeu por outro meio. Vale também com a consulta fechada.</p>
         {ministerioAtivo ? (
           <div className="flex flex-col gap-3">
             {grade.participantes.map((p) => (
@@ -52,13 +55,13 @@ export default async function PaginaConsulta({ params }: { params: Promise<{ id:
             ))}
           </div>
         ) : (
-          <p className="rounded-lg bg-slate-100 p-3 text-base">O ministério está desativado: as respostas não podem mais ser alteradas.</p>
+          <p className="rounded-cartao border border-borda bg-superficie p-4 text-base">O ministério está desativado: as respostas não podem mais ser alteradas.</p>
         )}
       </section>
 
       {ministerioAtivo && (
         <section aria-labelledby="titulo-situacao" className="flex flex-col gap-3">
-          <h2 id="titulo-situacao" className="text-lg font-semibold">{aberta ? "Situação" : "Reabrir"}</h2>
+          <h2 id="titulo-situacao" className="font-titulo text-xl font-extrabold text-tinta">{aberta ? "Situação" : "Reabrir"}</h2>
           <AcoesConsulta ministerioId={id} consultaId={consulta.id} aberta={aberta}
                          prazoVencido={prazoVencido(consulta.prazo, hojeSp)} hoje={hojeSp}
                          fechar={fecharConsulta} reabrir={reabrirConsulta} />
@@ -68,20 +71,20 @@ export default async function PaginaConsulta({ params }: { params: Promise<{ id:
       {ministerioAtivo && aberta && (
         <>
           <section aria-labelledby="titulo-editar" className="flex flex-col gap-3">
-            <h2 id="titulo-editar" className="text-lg font-semibold">Editar consulta</h2>
+            <h2 id="titulo-editar" className="font-titulo text-xl font-extrabold text-tinta">Editar consulta</h2>
             <FormularioConsulta acao={editarConsulta} ministerioId={id} consultaId={consulta.id} hoje={hojeSp}
                                 inicial={{ titulo: consulta.titulo, mensagem: consulta.mensagem, prazo: consulta.prazo }}
                                 rotuloBotao="Salvar alterações" />
           </section>
 
           <section aria-labelledby="titulo-datas" className="flex flex-col gap-3">
-            <h2 id="titulo-datas" className="text-lg font-semibold">Datas</h2>
+            <h2 id="titulo-datas" className="font-titulo text-xl font-extrabold text-tinta">Datas</h2>
             <ul className="flex flex-col gap-3">
               {grade.datas.map((d) => (
-                <li key={d.id} className="flex flex-col gap-2 rounded-lg border border-slate-400 p-3">
-                  <p className="text-base font-semibold">
+                <li key={d.id} className={`${classesCartao("padrao")} flex flex-col gap-2`}>
+                  <p className="text-base font-extrabold">
                     {formatarDataConsulta(d.data)}
-                    {d.rotulo && <span className="font-normal text-slate-800"> · {d.rotulo}</span>}
+                    {d.rotulo && <span className="font-normal text-tinta-suave"> · {d.rotulo}</span>}
                   </p>
                   {grade.datas.length > 1 && (
                     <RemoverData acao={removerData} ministerioId={id} consultaId={consulta.id} dataId={d.id} data={d.data} />

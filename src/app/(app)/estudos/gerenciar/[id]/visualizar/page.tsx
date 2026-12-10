@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icone } from "@/components/base/Icone";
+import { classesBotao } from "@/components/estilos-botao";
 import { EstudoIndisponivel } from "@/components/EstudoIndisponivel";
 import { ItemEstudo } from "@/components/ItemEstudo";
 import { LeituraEstudo } from "@/components/LeituraEstudo";
@@ -22,23 +24,28 @@ export default async function PaginaVisualizarEstudo({ params }: { params: Promi
 
   return (
     <section className="flex flex-col gap-6">
-      <p role="status" className="rounded-lg border border-amber-800 bg-amber-50 p-3 text-base text-amber-950" data-testid="faixa-previa">
-        {naoPublicado ? "Prévia: os leitores ainda não veem este estudo." : "Prévia: é assim que os leitores veem este estudo."}
+      <p
+        role="status"
+        className="flex items-start gap-2.5 rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base font-medium text-atencao-texto"
+        data-testid="faixa-previa"
+      >
+        <Icone nome="informacao" tamanho={22} className="mt-px" />
+        <span>{naoPublicado ? "Prévia: os leitores ainda não veem este estudo." : "Prévia: é assim que os leitores veem este estudo."}</span>
       </p>
       <Link
         href={`/estudos/gerenciar/${estudo.id}`}
-        className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-lg font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+        className={`${classesBotao("secundario")} sm:!w-auto sm:self-start sm:px-8`}
       >
         Voltar a editar
       </Link>
 
       <div className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold text-slate-900">Na lista</h2>
+        <h2 className="text-[17px] text-tinta">Na lista</h2>
         <ItemEstudo item={estudo} visualizacao />
       </div>
 
       <div className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold text-slate-900">Aberto</h2>
+        <h2 className="text-[17px] text-tinta">Aberto</h2>
         <LeituraEstudo estudo={estudo} blocos={blocos} imagens={imagens} />
       </div>
     </section>

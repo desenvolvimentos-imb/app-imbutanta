@@ -5,10 +5,10 @@
 // Os componentes NÃO sabem qual alternativa é a correta: a imagem é só conteúdo (RF-023). Contrato: specs/016-quiz-com-imagens.
 import { useEffect, useRef, useState } from "react";
 import type { ImagemDoQuiz } from "@/lib/quiz/consultas";
+import { classesBotao } from "@/components/estilos-botao";
 import { estiloDoEspaco, urlDaImagem } from "@/lib/quiz/imagem-leitor";
 
-const BOTAO_TEXTO =
-  "inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-blue-900 bg-white px-3 text-base font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
+const BOTAO_TEXTO = `${classesBotao("secundario")} !w-auto min-h-11 px-4`;
 
 type Estado = "carregando" | "ok" | "falhou";
 
@@ -49,12 +49,12 @@ export function ImagemQuiz({
   if (estado === "falhou") {
     return (
       <div
-        className={`flex w-full flex-col items-start gap-2 rounded-lg border-2 border-slate-500 bg-slate-100 p-3 ${classe}`}
+        className={`flex w-full flex-col items-start gap-2 rounded-controle border-2 border-borda-controle bg-superficie p-3 ${classe}`}
         data-testid="imagem-falhou"
         role="group"
         aria-label="Imagem que não carregou"
       >
-        <p className="text-base text-slate-900">
+        <p className="text-base text-tinta">
           <span className="font-semibold">Imagem: </span>
           {imagem.descricao}
         </p>
@@ -92,7 +92,7 @@ export function ImagemQuiz({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-lg border border-slate-300 bg-slate-200 ${estado === "carregando" ? "animate-pulse motion-reduce:animate-none" : ""} ${classe}`}
+      className={`relative w-full overflow-hidden rounded-controle border border-borda bg-trilho ${estado === "carregando" ? "animate-pulse motion-reduce:animate-none" : ""} ${classe}`}
       style={espaco}
       data-estado={estado}
     >
@@ -101,7 +101,7 @@ export function ImagemQuiz({
           type="button"
           onClick={aoAmpliar}
           aria-label={`Ampliar imagem: ${imagem.descricao}`}
-          className="block h-full w-full cursor-zoom-in focus:outline-3 focus:outline-offset-[-3px] focus:outline-blue-700"
+          className="block h-full w-full cursor-zoom-in focus:outline-3 focus:outline-offset-[-3px] focus:outline-marca"
           data-testid="ampliar-imagem"
         >
           {figura}
@@ -139,7 +139,7 @@ export function DialogoImagemQuiz({
       aria-label={`Imagem ampliada: ${imagem.descricao}`}
       // `close` também dispara com a tecla Esc: o pai volta a "fechado" e o foco volta ao botão que abriu.
       onClose={aoFechar}
-      className="m-auto max-h-[95vh] w-[min(95vw,1100px)] rounded-lg border-2 border-slate-700 bg-white p-3 backdrop:bg-black/70"
+      className="m-auto max-h-[95vh] w-[min(95vw,1100px)] rounded-cartao border-2 border-borda-controle bg-white p-3 backdrop:bg-tinta/70"
       data-testid="dialogo-imagem"
     >
       {aberto && (
@@ -148,7 +148,7 @@ export function DialogoImagemQuiz({
             Fechar imagem
           </button>
           <ImagemQuiz estudoId={estudoId} imagem={imagem} classe="mx-auto" />
-          <p className="text-base text-slate-900">{imagem.descricao}</p>
+          <p className="text-base text-tinta">{imagem.descricao}</p>
         </div>
       )}
     </dialog>

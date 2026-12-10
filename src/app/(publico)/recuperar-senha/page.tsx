@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { classesBotao } from "@/components/estilos-botao";
 import { FormularioRecuperar } from "./formulario";
 
 export const metadata: Metadata = { title: "Recuperar senha" };
@@ -11,15 +12,15 @@ export default async function PaginaRecuperar({ searchParams }: PageProps<"/recu
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Recuperar senha</h1>
+      <h1 className="text-[28px] leading-tight">Recuperar senha</h1>
       <p>Informe o seu email e enviaremos um link para criar uma nova senha.</p>
-      <p className="rounded-lg bg-slate-100 p-3">
+      <p className="rounded-cartao border border-borda bg-superficie p-4 text-base">
         Se você entra com o <strong>Google</strong>, não precisa de senha: recupere o acesso pela
         sua própria conta Google.
       </p>
       <FormularioRecuperar erroInicial={erroInicial} />
-      <p className="text-center">
-        <Link href="/entrar" className="font-semibold text-blue-900 underline">
+      <p className="flex justify-center">
+        <Link href="/entrar" className={classesBotao("link")}>
           Voltar para entrar
         </Link>
       </p>

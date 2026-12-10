@@ -23,7 +23,7 @@ export function desenharInline(filhos: Inline[]): ReactNode[] {
             href={no.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="break-words text-blue-800 underline underline-offset-2 hover:text-blue-950"
+            className="break-words rounded-sm text-marca underline underline-offset-2 hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca"
           >
             {desenharInline(no.filhos)}
             <span className="sr-only"> (abre em nova aba)</span>
@@ -36,7 +36,7 @@ export function desenharInline(filhos: Inline[]): ReactNode[] {
 export function desenharBloco(bloco: Bloco, i: number): ReactNode {
   if (bloco.tipo === "titulo") {
     return (
-      <h2 key={i} className="break-words text-xl font-bold text-blue-900">
+      <h2 key={i} className="mt-2 break-words text-xl leading-snug text-tinta">
         {desenharInline(bloco.filhos)}
       </h2>
     );
@@ -50,7 +50,7 @@ export function desenharBloco(bloco: Bloco, i: number): ReactNode {
   }
   const Lista = bloco.ordenada ? "ol" : "ul";
   return (
-    <Lista key={i} className={`${bloco.ordenada ? "list-decimal" : "list-disc"} flex flex-col gap-1 pl-6`}>
+    <Lista key={i} className={`${bloco.ordenada ? "list-decimal" : "list-disc"} flex flex-col gap-1.5 pl-6 marker:text-marca`}>
       {bloco.itens.map((item, j) => (
         <li key={j} className="break-words">
           {desenharInline(item)}
@@ -61,5 +61,5 @@ export function desenharBloco(bloco: Bloco, i: number): ReactNode {
 }
 
 export function TextoInformativo({ texto }: { texto: string }) {
-  return <div className="flex flex-col gap-3 text-lg leading-relaxed text-slate-900">{interpretarTexto(texto).map(desenharBloco)}</div>;
+  return <div className="flex flex-col gap-4 text-[17px] leading-[27px] text-tinta">{interpretarTexto(texto).map(desenharBloco)}</div>;
 }

@@ -4,13 +4,11 @@
 // verificação: só vale o vídeo que foi verificado.
 import { useState } from "react";
 import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { editarVideo, type BlocoEditor } from "@/lib/estudos/editor";
 import { MAX_TITULO_VIDEO } from "@/lib/estudos/validacao";
 import { consultarVideo } from "@/app/(app)/estudos/gerenciar/acoes";
 import type { Aplicar } from "@/components/EditorBlocos";
-
-const CAMPO =
-  "min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
 
 type Video = Extract<BlocoEditor, { tipo: "video" }>;
 
@@ -40,8 +38,8 @@ export function BlocoVideoEditor({ bloco, numero, aplicar, erro }: { bloco: Vide
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <label htmlFor={idLink} className="text-base font-medium text-slate-900">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={idLink} className={CLASSES_ROTULO}>
           Link do vídeo do YouTube (bloco {numero})
         </label>
         <input
@@ -59,13 +57,13 @@ export function BlocoVideoEditor({ bloco, numero, aplicar, erro }: { bloco: Vide
           }}
           aria-invalid={falha ? true : undefined}
           aria-describedby={falha ? `${idLink}-erro` : `${idLink}-ajuda`}
-          className={CAMPO}
+          className={CLASSES_CAMPO}
         />
-        <p id={`${idLink}-ajuda`} className="text-sm text-slate-700">
+        <p id={`${idLink}-ajuda`} className={CLASSES_DICA}>
           Só links do YouTube. O vídeo continua no YouTube; o app não guarda o arquivo.
         </p>
         {falha && (
-          <p id={`${idLink}-erro`} role="alert" className="text-sm font-medium text-red-800">
+          <p id={`${idLink}-erro`} role="alert" className={CLASSES_ERRO}>
             {falha}
           </p>
         )}
@@ -78,12 +76,12 @@ export function BlocoVideoEditor({ bloco, numero, aplicar, erro }: { bloco: Vide
         <div className="flex flex-col gap-3" data-testid="video-verificado">
           {bloco.previaUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- imagem protegida por sessão ou `data:` recém-baixada
-            <img src={bloco.previaUrl} alt={`Pré-visualização do vídeo: ${bloco.titulo}`} className="aspect-video w-full rounded-lg border border-slate-300 object-cover" />
+            <img src={bloco.previaUrl} alt={`Pré-visualização do vídeo: ${bloco.titulo}`} className="aspect-video w-full rounded-cartao border border-borda object-cover" />
           ) : (
-            <p className="rounded-lg bg-slate-100 p-3 text-base text-slate-800">Vídeo verificado. Não foi possível obter uma imagem de pré-visualização; os leitores verão um cartão com o título.</p>
+            <p className="rounded-controle border border-borda bg-superficie p-3 text-base text-tinta-suave">Vídeo verificado. Não foi possível obter uma imagem de pré-visualização; os leitores verão um cartão com o título.</p>
           )}
-          <div className="flex flex-col gap-1">
-            <label htmlFor={idTitulo} className="text-base font-medium text-slate-900">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={idTitulo} className={CLASSES_ROTULO}>
               Título do vídeo
             </label>
             <input
@@ -97,16 +95,16 @@ export function BlocoVideoEditor({ bloco, numero, aplicar, erro }: { bloco: Vide
               }}
               aria-invalid={erro ? true : undefined}
               aria-describedby={erro ? `${idTitulo}-erro` : `${idTitulo}-contador`}
-              className={CAMPO}
+              className={CLASSES_CAMPO}
             />
-            <p id={`${idTitulo}-contador`} className="text-sm text-slate-700" aria-live="polite">
+            <p id={`${idTitulo}-contador`} className={CLASSES_DICA} aria-live="polite">
               {bloco.titulo.length} de {MAX_TITULO_VIDEO}
             </p>
           </div>
         </div>
       )}
       {erro && (
-        <p id={`${idTitulo}-erro`} role="alert" className="text-sm font-medium text-red-800">
+        <p id={`${idTitulo}-erro`} role="alert" className={CLASSES_ERRO}>
           {erro}
         </p>
       )}

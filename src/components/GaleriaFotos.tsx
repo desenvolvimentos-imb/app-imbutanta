@@ -4,11 +4,11 @@
 // setas esquerda e direita passam de foto, e o foco volta para a foto que abriu. As imagens são carregadas sob demanda
 // (`loading="lazy"`), depois do texto. Nada é pedido a terceiros: as fotos vêm do próprio app, pela rota protegida por sessão.
 import { useRef, useState } from "react";
+import { classesBotao } from "@/components/estilos-botao";
 
 export type FotoDaGaleria = { id: string; descricao: string; legenda: string | null };
 
-const BOTAO =
-  "inline-flex min-h-12 items-center justify-center rounded-lg border border-slate-500 bg-white px-4 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-50";
+const BOTAO = classesBotao("secundario");
 
 const enderecoDaFoto = (estudoId: string, fotoId: string) => `/estudos/${estudoId}/imagem/${fotoId}?t=leitura`;
 
@@ -63,7 +63,7 @@ export function GaleriaFotos({
                 type="button"
                 onClick={(e) => abrir(inicio + j, e.currentTarget)}
                 aria-haspopup="dialog"
-                className="block overflow-hidden rounded-lg border border-slate-300 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+                className="block overflow-hidden rounded-cartao border border-borda focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- foto guardada pelo app, servida pela rota autenticada */}
                 <img
@@ -75,7 +75,7 @@ export function GaleriaFotos({
                 />
                 <span className="sr-only">(toque para ampliar)</span>
               </button>
-              {foto.legenda && <figcaption className="break-words text-sm text-slate-800">{foto.legenda}</figcaption>}
+              {foto.legenda && <figcaption className="break-words text-sm text-tinta-suave">{foto.legenda}</figcaption>}
             </figure>
           </li>
         ))}
@@ -100,7 +100,7 @@ export function GaleriaFotos({
             ir(1);
           }
         }}
-        className="m-auto w-[min(100vw-1rem,48rem)] max-w-none rounded-lg border border-slate-400 bg-white p-0 backdrop:bg-black/80"
+        className="m-auto w-[min(100vw-1rem,48rem)] max-w-none rounded-cartao border border-borda bg-white p-0 backdrop:bg-tinta/80"
       >
         {atual && aberta !== null && (
           <div className="flex max-h-[92vh] flex-col gap-3 overflow-y-auto p-3">
@@ -110,10 +110,10 @@ export function GaleriaFotos({
               src={enderecoDaFoto(estudoId, atual.id)}
               alt={atual.descricao}
               data-testid="foto-ampliada"
-              className="h-auto max-h-[65vh] w-full rounded object-contain"
+              className="h-auto max-h-[65vh] w-full rounded-controle object-contain"
             />
-            {atual.legenda && <p className="break-words text-base text-slate-900">{atual.legenda}</p>}
-            <p className="text-center text-base font-medium text-slate-900" aria-live="polite">
+            {atual.legenda && <p className="break-words text-base text-tinta">{atual.legenda}</p>}
+            <p className="text-center text-base font-medium text-tinta" aria-live="polite">
               Foto {aberta + 1} de {todas.length}
             </p>
             <div className="grid grid-cols-3 gap-2">

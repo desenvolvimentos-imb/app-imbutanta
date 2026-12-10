@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Pagina } from "@/components/padroes/Pagina";
 import { FormularioRegra } from "@/components/FormularioRegra";
 import { contextoDeValidacao } from "@/lib/louvor/dados";
 import { tituloDaRegra } from "@/lib/louvor/diferencas";
@@ -17,12 +18,12 @@ export default async function PaginaEditarRegra({ params }: { params: Promise<{ 
   if (!contexto) notFound();
 
   return (
-    <>
-      <h1 className="text-2xl font-bold">{tituloDaRegra(regra)}</h1>
-      <p className="text-base text-slate-800">
+    <Pagina variante="estreita">
+      <h1 className="text-[28px] leading-tight">{tituloDaRegra(regra)}</h1>
+      <p className="text-base text-tinta-suave">
         Você está alterando a <strong>versão em edição</strong>. Nada muda na geração nem na conferência até você publicar.
       </p>
       <FormularioRegra ministerioId={ministerio.id} regra={regra} funcoes={contexto.funcoes.map((f) => f.nome)} />
-    </>
+    </Pagina>
   );
 }

@@ -12,7 +12,7 @@ export default async function PaginaRedefinir() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Criar nova senha</h1>
+      <h1 className="text-[28px] leading-tight">Criar nova senha</h1>
       <FormularioRedefinir />
     </>
   );

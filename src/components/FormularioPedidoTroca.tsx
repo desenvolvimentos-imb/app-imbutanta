@@ -4,6 +4,8 @@
 import { useActionState, useState } from "react";
 import { BotaoEnviar } from "@/components/Botao";
 import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_CAMPO, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
+import { Icone } from "@/components/base/Icone";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import type { Candidata } from "@/lib/escalas/consultas";
@@ -23,7 +25,7 @@ export function FormularioPedidoTroca({ vagaId, escalaId, ministerioId, nomeVaga
   const [aberto, setAberto] = useState(false);
 
   if (candidatas.length === 0) {
-    return <p className="text-base text-slate-800">Não há outra pessoa do ministério disponível para assumir esta vaga.</p>;
+    return <p className="text-base text-tinta-suave">Não há outra pessoa do ministério disponível para assumir esta vaga.</p>;
   }
   if (!aberto) {
     return (
@@ -33,21 +35,27 @@ export function FormularioPedidoTroca({ vagaId, escalaId, ministerioId, nomeVaga
     );
   }
   return (
-    <form action={acao} noValidate className="flex flex-col gap-3 rounded-lg border border-slate-400 p-3">
+    <form action={acao} noValidate className="flex flex-col gap-3 rounded-cartao border border-borda bg-fundo p-4">
       <MensagemErro texto={estado.erro} />
       <MensagemInfo texto={estado.info} />
       <input type="hidden" name="vaga" value={vagaId} />
       <input type="hidden" name="escala" value={escalaId} />
       <input type="hidden" name="ministerio" value={ministerioId} />
-      <div className="flex flex-col gap-1">
-        <label htmlFor={`indicada-${vagaId}`} className="text-base font-medium">Quem vai assumir a vaga</label>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`indicada-${vagaId}`} className={CLASSES_ROTULO}>Quem vai assumir a vaga</label>
         <select id={`indicada-${vagaId}`} name="indicada" defaultValue=""
+                aria-invalid={estado.erros?.indicada ? true : undefined}
                 aria-describedby={estado.erros?.indicada ? `indicada-${vagaId}-erro` : undefined}
-                className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base">
+                className={CLASSES_CAMPO}>
           <option value="" disabled>Escolha uma pessoa</option>
           {candidatas.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
         </select>
-        {estado.erros?.indicada && <p id={`indicada-${vagaId}-erro`} className="text-sm font-medium text-red-800">{estado.erros.indicada}</p>}
+        {estado.erros?.indicada && (
+          <p id={`indicada-${vagaId}-erro`} className={CLASSES_ERRO}>
+            <Icone nome="alerta" className="size-[18px]" />
+            {estado.erros.indicada}
+          </p>
+        )}
       </div>
       <BotaoEnviar aria-label={`Enviar pedido de troca da vaga ${nomeVaga}`}>Enviar pedido</BotaoEnviar>
       <button type="button" onClick={() => setAberto(false)} className={classesBotao("secundario")}>Voltar</button>

@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { classesCartao } from "@/components/base/Cartao";
+import { CirculoDeIniciais, iniciaisDePessoa } from "@/components/base/CirculoDeIniciais";
+import { Etiqueta } from "@/components/base/Etiqueta";
 import { classesBotao } from "@/components/estilos-botao";
 import { BotaoSair } from "@/components/BotaoSair";
 import { ExcluirConta } from "@/components/ExcluirConta";
 import { FormularioDadosPessoais } from "@/components/FormularioDadosPessoais";
+import { Pagina } from "@/components/padroes/Pagina";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { verMeusDados } from "@/lib/perfil/consultas";
 import { listarPaises } from "@/lib/telefone/paises";
@@ -17,39 +21,41 @@ export default async function PaginaConta() {
   const perfil = await exigirAcesso("/conta");
   const dados = await verMeusDados();
   return (
-    <>
-      <h1 className="text-2xl font-bold">Minha conta</h1>
-      <dl className="flex flex-col gap-3 text-lg">
-        <div>
-          <dt className="text-sm text-slate-700">Email</dt>
-          <dd>{perfil.email}</dd>
-          <dd className="text-sm text-slate-700">O e-mail é o login da conta e não pode ser alterado aqui.</dd>
+    <Pagina variante="estreita">
+      <h1 className="text-[28px] leading-tight">Minha conta</h1>
+
+      <div className={`${classesCartao()} flex items-center gap-3.5`}>
+        <CirculoDeIniciais texto={iniciaisDePessoa(perfil.nome)} tamanho={56} />
+        <div className="flex min-w-0 flex-col items-start gap-1">
+          <p className="break-words text-lg font-extrabold leading-snug">{perfil.nome}</p>
+          <p className="break-all text-sm text-tinta-suave">{perfil.email}</p>
+          <Etiqueta tom="neutra">{NOMES_PAPEL[perfil.papel]}</Etiqueta>
         </div>
-        <div>
-          <dt className="text-sm text-slate-700">Papel</dt>
-          <dd>{NOMES_PAPEL[perfil.papel]}</dd>
-        </div>
-      </dl>
-      <section aria-labelledby="titulo-preferencias-avisos" className="flex flex-col gap-2 rounded-lg border border-slate-300 p-4">
-        <h2 id="titulo-preferencias-avisos" className="text-xl font-semibold">
+      </div>
+      <p className="-mt-1 px-1 text-[13px] text-tinta-suave">O e-mail é o login da conta e não pode ser alterado aqui.</p>
+
+      <section className={`${classesCartao()} flex flex-col gap-1.5`} aria-labelledby="titulo-preferencias-avisos">
+        <h2 id="titulo-preferencias-avisos" className="text-[17px] leading-snug">
           Preferências de avisos
         </h2>
-        <p className="text-base text-slate-800">Escolha de quais avisos você quer ser avisado, no app e no aparelho.</p>
-        <Link href="/conta/avisos" className={classesBotao("secundario")}>
+        <p className="text-[15px] leading-snug text-tinta-suave">Escolha de quais avisos você quer ser avisado, no app e no aparelho.</p>
+        <Link href="/conta/avisos" className={`${classesBotao("secundario")} mt-2`}>
           Mudar preferências de avisos
         </Link>
       </section>
-      <section aria-labelledby="titulo-ver-meus-dados" className="flex flex-col gap-2 rounded-lg border border-slate-300 p-4">
-        <h2 id="titulo-ver-meus-dados" className="text-xl font-semibold">
+
+      <section className={`${classesCartao()} flex flex-col gap-1.5`} aria-labelledby="titulo-ver-meus-dados">
+        <h2 id="titulo-ver-meus-dados" className="text-[17px] leading-snug">
           Meus dados
         </h2>
-        <p className="text-base text-slate-800">Veja tudo o que o app guarda sobre você e baixe uma cópia.</p>
-        <Link href="/meus-dados" className={classesBotao("secundario")}>
+        <p className="text-[15px] leading-snug text-tinta-suave">Veja tudo o que o app guarda sobre você e baixe uma cópia.</p>
+        <Link href="/meus-dados" className={`${classesBotao("secundario")} mt-2`}>
           Ver e baixar meus dados
         </Link>
       </section>
-      <section aria-labelledby="titulo-meus-dados" className="flex flex-col gap-3">
-        <h2 id="titulo-meus-dados" className="text-xl font-semibold">
+
+      <section className={`${classesCartao()} flex flex-col gap-4`} aria-labelledby="titulo-meus-dados">
+        <h2 id="titulo-meus-dados" className="text-[17px] leading-snug">
           Editar meus dados
         </h2>
         <FormularioDadosPessoais
@@ -60,8 +66,9 @@ export default async function PaginaConta() {
           textoBotao="Salvar"
         />
       </section>
+
       <BotaoSair />
       <ExcluirConta />
-    </>
+    </Pagina>
   );
 }

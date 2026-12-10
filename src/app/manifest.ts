@@ -10,8 +10,9 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/inicio",
     scope: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#1e3a8a",
+    // Mesmas cores do guia visual: fundo de abertura creme e barra do sistema na cor de marca (ADR 0030).
+    background_color: "#f6f3ee",
+    theme_color: "#2c5663",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

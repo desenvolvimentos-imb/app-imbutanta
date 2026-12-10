@@ -14,11 +14,11 @@ export function PublicarEscala({ ministerioId, escalaId, vagasEmAberto }: { mini
       <input type="hidden" name="ministerio" value={ministerioId} />
       <input type="hidden" name="escala" value={escalaId} />
       {vagasEmAberto > 0 && (
-        <p className="text-base text-slate-800">
+        <p className="text-base text-tinta-suave">
           {vagasEmAberto === 1 ? "Há 1 vaga em aberto" : `Há ${vagasEmAberto} vagas em aberto`}: ela aparecerá como &quot;Em aberto&quot; para os participantes.
         </p>
       )}
-      <BotaoEnviar>Publicar escala</BotaoEnviar>
+      <BotaoEnviar tamanho="formulario" className="lg:w-auto lg:self-start lg:px-8">Publicar escala</BotaoEnviar>
     </form>
   );
 }

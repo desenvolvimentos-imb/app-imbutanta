@@ -11,10 +11,15 @@ import { descreverRegra } from "@/lib/louvor/regras";
 import type { ClassificacaoRegra, RegraDoConjunto } from "@/lib/louvor/tipos";
 import { camposVisiveis, descritorOuNulo, normalizarParametros } from "@/lib/louvor/tipos-regra";
 import { AvisoAfrouxar } from "./AvisoAfrouxar";
+import { AcoesDoFormulario, SecaoDeFormulario } from "@/components/padroes/FormularioEmSecoes";
+import { Icone } from "./base/Icone";
+import { Opcao } from "./base/Opcao";
 import { BotaoEnviar } from "./Botao";
 import { CampoRegra } from "./CampoRegra";
 import { classesBotao } from "./estilos-botao";
+import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ERRO, CLASSES_ROTULO } from "./estilos-campo";
 import { ListaErrosRegras } from "./ListaErrosRegras";
+import { MensagemErro } from "./MensagemErro";
 
 type Props = { ministerioId: string; regra: RegraDoConjunto; funcoes: string[] };
 
@@ -28,7 +33,7 @@ export function FormularioRegra({ ministerioId, regra, funcoes }: Props) {
   const [ativa, setAtiva] = useState(regra.ativa);
   const [observacao, setObservacao] = useState(regra.observacao ?? "");
   const [valores, setValores] = useState<Record<string, unknown>>(() => (d ? normalizarParametros(d, regra.parametros, regra.classificacao) : {}));
-  if (!d) return <p role="alert" className="rounded-lg border border-red-800 bg-red-50 p-3">O tipo desta regra não é conhecido.</p>;
+  if (!d) return <p role="alert" className="rounded-controle border-2 border-erro bg-erro-fundo p-3 text-erro-texto">O tipo desta regra não é conhecido.</p>;
 
   const visiveis = camposVisiveis(d, classificacao);
   const parametrosVisiveis = Object.fromEntries(visiveis.map((c) => [c.nome, valores[c.nome] ?? c.padrao]));
@@ -56,7 +61,7 @@ export function FormularioRegra({ ministerioId, regra, funcoes }: Props) {
   return (
     // `noValidate`: quem valida é o servidor, com mensagens em português apontando o campo (o navegador
     // bloquearia o envio com um aviso próprio).
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-6">
       <input type="hidden" name="ministerio" value={ministerioId} />
       <input type="hidden" name="codigo" value={regra.codigo} />
       <input type="hidden" name="revisao" value={regra.revisao} />
@@ -65,15 +70,18 @@ export function FormularioRegra({ ministerioId, regra, funcoes }: Props) {
       <input type="hidden" name="assinatura" value={assinatura} />
       {regra.essencial && <input type="hidden" name="ativa" value="on" />}
 
-      {estado.erro && <p role="alert" className="rounded-lg border border-red-800 bg-red-50 p-3 text-base text-red-900">{estado.erro}</p>}
+      <MensagemErro texto={estado.erro} />
       <ListaErrosRegras erros={estado.errosDeRegra ?? []} />
 
-      {textoAtual && <p className="rounded-lg bg-slate-100 p-3 text-base"><span className="font-semibold">Como a regra fica: </span>{textoAtual}</p>}
+      {textoAtual && (
+        <p className="rounded-cartao bg-marca-clara p-4 text-base text-tinta">
+          <span className="font-bold text-marca">Como a regra fica: </span>{textoAtual}
+        </p>
+      )}
 
-      <section aria-labelledby="titulo-classificacao" className="flex flex-col gap-2">
-        <h2 id="titulo-classificacao" className="text-lg font-semibold">Classificação</h2>
+      <SecaoDeFormulario titulo="Classificação">
         {fixa ? (
-          <p className="text-base">
+          <p className="text-base text-tinta">
             <strong>Sempre {d.classificacoesPermitidas[0] === "obrigatoria" ? "obrigatória" : "uma preferência"}.</strong>{" "}
             {d.classificacoesPermitidas[0] === "obrigatoria"
               ? "O gerador nunca descumpre esta regra, por isso a classificação não pode ser trocada."
@@ -81,57 +89,59 @@ export function FormularioRegra({ ministerioId, regra, funcoes }: Props) {
           </p>
         ) : (
           <>
-            <label htmlFor="classificacao-escolha" className="text-base font-medium">Esta regra é</label>
-            <select id="classificacao-escolha" value={classificacao} onChange={(e) => setClassificacao(e.target.value as ClassificacaoRegra)}
-                    className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base">
-              {d.classificacoesPermitidas.map((c) => <option key={c} value={c}>{NOME_DA_CLASSIFICACAO[c]}</option>)}
-            </select>
-            <p className="text-sm text-slate-700">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="classificacao-escolha" className={CLASSES_ROTULO}>Esta regra é</label>
+              <select id="classificacao-escolha" value={classificacao} onChange={(e) => setClassificacao(e.target.value as ClassificacaoRegra)}
+                      className={CLASSES_CAMPO}>
+                {d.classificacoesPermitidas.map((c) => <option key={c} value={c}>{NOME_DA_CLASSIFICACAO[c]}</option>)}
+              </select>
+            </div>
+            <p className={CLASSES_DICA}>
               Obrigatória: o limite nunca é ultrapassado. Preferência: o gerador busca o limite, mas pode ultrapassá-lo quando necessário, justificando no relatório.
             </p>
           </>
         )}
-      </section>
+      </SecaoDeFormulario>
 
       {visiveis.length > 0 && (
-        <section aria-labelledby="titulo-ajustes" className="flex flex-col gap-4">
-          <h2 id="titulo-ajustes" className="text-lg font-semibold">Ajustes</h2>
+        <SecaoDeFormulario titulo="Ajustes">
           {visiveis.map((c) => (
             <CampoRegra key={c.nome} campo={c} valor={valores[c.nome] ?? c.padrao} funcoes={funcoes} erro={errosPorCampo.get(c.rotulo)}
                         onChange={(v) => setValores((atual) => ({ ...atual, [c.nome]: v }))} />
           ))}
-        </section>
+        </SecaoDeFormulario>
       )}
 
-      <section aria-labelledby="titulo-ativa" className="flex flex-col gap-2">
-        <h2 id="titulo-ativa" className="text-lg font-semibold">Situação</h2>
+      <SecaoDeFormulario titulo="Situação">
         {regra.essencial ? (
-          <p className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">
-            <strong>Regra essencial: não pode ser desativada.</strong> {d.essencial?.motivo}
+          <p className="flex items-start gap-2.5 rounded-controle border-2 border-borda-controle bg-superficie p-3 text-base text-tinta">
+            <Icone nome="cadeado" tamanho={22} className="mt-px" />
+            <span><strong>Regra essencial: não pode ser desativada.</strong> {d.essencial?.motivo}</span>
           </p>
         ) : (
-          <label className="flex min-h-11 items-center gap-3 text-base">
-            <input type="checkbox" name="ativa" checked={ativa} onChange={(e) => setAtiva(e.target.checked)} className="size-5" />
-            Regra ativa (desmarque para desativar; a regra nunca é apagada)
-          </label>
+          <Opcao tipo="caixa" name="ativa" checked={ativa} onChange={(e) => setAtiva(e.target.checked)}
+                 rotulo="Regra ativa (desmarque para desativar; a regra nunca é apagada)" />
         )}
-      </section>
+      </SecaoDeFormulario>
 
-      <section aria-labelledby="titulo-observacao" className="flex flex-col gap-2">
-        <h2 id="titulo-observacao" className="text-lg font-semibold">Observação (opcional)</h2>
-        <label htmlFor="observacao" className="text-base">Explique, se quiser, por que a regra existe. Não escreva nomes de pessoas.</label>
-        <textarea id="observacao" name="observacao" rows={3} maxLength={500} value={observacao} onChange={(e) => setObservacao(e.target.value)}
-                  aria-invalid={errosPorCampo.has("Observação") ? true : undefined}
-                  className="rounded-lg border border-slate-500 bg-white p-3 text-base focus:outline-3 focus:outline-offset-2 focus:outline-blue-700" />
-        {errosPorCampo.has("Observação") && <p className="text-sm font-medium text-red-800">{errosPorCampo.get("Observação")}</p>}
-      </section>
+      <SecaoDeFormulario titulo="Observação (opcional)">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="observacao" className={CLASSES_ROTULO}>Explique, se quiser, por que a regra existe. Não escreva nomes de pessoas.</label>
+          <textarea id="observacao" name="observacao" rows={3} maxLength={500} value={observacao} onChange={(e) => setObservacao(e.target.value)}
+                    aria-invalid={errosPorCampo.has("Observação") ? true : undefined}
+                    className={`${CLASSES_CAMPO} py-3`} />
+          {errosPorCampo.has("Observação") && (
+            <p className={CLASSES_ERRO}><Icone nome="alerta" className="size-[18px]" />{errosPorCampo.get("Observação")}</p>
+          )}
+        </div>
+      </SecaoDeFormulario>
 
       {avisoVale && <AvisoAfrouxar consequencia={estado.confirmacao!} />}
 
-      <div className="flex flex-col gap-3">
-        <BotaoEnviar disabled={enviando}>{enviando ? "Salvando..." : "Salvar regra"}</BotaoEnviar>
-        <Link href={`/ministerios/${ministerioId}/louvor/regras`} className={classesBotao("secundario")}>Cancelar</Link>
-      </div>
+      <AcoesDoFormulario>
+        <BotaoEnviar tamanho="formulario" disabled={enviando}>{enviando ? "Salvando..." : "Salvar regra"}</BotaoEnviar>
+        <Link href={`/ministerios/${ministerioId}/louvor/regras`} className={classesBotao("secundario", "formulario")}>Cancelar</Link>
+      </AcoesDoFormulario>
     </form>
   );
 }

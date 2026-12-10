@@ -4,6 +4,9 @@
 // O servidor só entrega o cartão a quem ainda não concluiu a trilha. Aparece depois da hidratação, para não piscar em quem já o dispensou.
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { BarraDeProgresso } from "@/components/base/BarraDeProgresso";
+import { classesCartao } from "@/components/base/Cartao";
+import { classesBotao } from "@/components/estilos-botao";
 import { assinaturaDaTrilha, dispensar, foiDispensada } from "@/lib/trilhas/dispensar";
 import { textoTrilha } from "@/lib/trilhas/texto";
 
@@ -24,32 +27,18 @@ export function CartaoComecePorAqui({ id, versao, nome, descricao, disponiveis, 
   if (dispensado) return null;
   const t = textoTrilha({ disponiveis, concluidos });
   return (
-    <section aria-labelledby="titulo-comece-por-aqui" className="flex flex-col gap-2 rounded-lg border-2 border-blue-900 bg-blue-50 p-4" data-testid="comece-por-aqui">
-      <h2 id="titulo-comece-por-aqui" className="text-lg font-semibold text-blue-950">
+    <section aria-labelledby="titulo-comece-por-aqui" className={`${classesCartao("padrao")} flex flex-col gap-3`} data-testid="comece-por-aqui">
+      <h2 id="titulo-comece-por-aqui" className="text-xs font-bold uppercase tracking-[0.08em] text-tinta-suave">
         Comece por aqui
       </h2>
-      <p className="break-words text-xl font-bold text-blue-950">{nome}</p>
-      {descricao && <p className="break-words text-base text-slate-900">{descricao}</p>}
-      <p className="text-base font-semibold text-slate-900" data-testid="comece-por-aqui-progresso">
+      <p className="break-words font-titulo text-xl font-extrabold leading-7 text-tinta">{nome}</p>
+      {descricao && <p className="break-words text-base text-tinta">{descricao}</p>}
+      <p className="text-[15px] font-semibold text-tinta-suave" data-testid="comece-por-aqui-progresso">
         {t.resumo}
       </p>
-      <div
-        role="progressbar"
-        aria-label="Passos concluídos da trilha"
-        aria-valuemin={0}
-        aria-valuemax={disponiveis}
-        aria-valuenow={Math.min(concluidos, disponiveis)}
-        aria-valuetext={t.leitorDeTela}
-        className="h-3 w-full overflow-hidden rounded-full border border-slate-500 bg-white"
-      >
-        <div className="h-full bg-blue-900" style={{ width: `${t.percentual}%` }} />
-      </div>
+      <BarraDeProgresso valor={concluidos} total={disponiveis} rotulo="Passos concluídos da trilha" textoDoValor={t.leitorDeTela} mostrarTexto={false} />
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Link
-          href={`/estudos/trilhas/${id}`}
-          className="inline-flex min-h-12 items-center justify-center rounded-lg bg-blue-900 px-4 text-base font-semibold text-white hover:bg-blue-950 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
-          data-testid="comece-por-aqui-continuar"
-        >
+        <Link href={`/estudos/trilhas/${id}`} className={`${classesBotao("primario")} sm:w-auto sm:px-8`} data-testid="comece-por-aqui-continuar">
           Continuar
         </Link>
         <button
@@ -58,7 +47,7 @@ export function CartaoComecePorAqui({ id, versao, nome, descricao, disponiveis, 
             dispensar(assinatura);
             window.dispatchEvent(new Event(EVENTO));
           }}
-          className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-base font-semibold text-blue-900 hover:bg-white focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className={`${classesBotao("secundario")} sm:w-auto sm:px-8`}
         >
           Dispensar
         </button>

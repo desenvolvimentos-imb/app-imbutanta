@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { MensagemInfo } from "@/components/MensagemErro";
 import { ListaVersoes } from "@/components/ListaVersoes";
 import { lerHistoricoRegras } from "@/lib/louvor/dados";
 import { carregarRegras } from "../acesso";
@@ -19,13 +20,11 @@ export default async function PaginaHistoricoRegras({
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Histórico das regras</h1>
+      <h1 className="text-[28px] leading-tight">Histórico das regras</h1>
       {/^\d+$/.test(publicada ?? "") && (
-        <p role="status" className="rounded-lg border border-green-900 bg-green-50 p-3 text-base text-green-950">
-          <span aria-hidden="true">✓ </span>Versão {publicada} publicada. A geração e a conferência já usam as novas regras.
-        </p>
+        <MensagemInfo texto={`Versão ${publicada} publicada. A geração e a conferência já usam as novas regras.`} />
       )}
-      <p className="text-base text-slate-800">Toque numa versão para ver o que mudou em relação à anterior e, se quiser, restaurá-la.</p>
+      <p className="text-base text-tinta-suave">Toque numa versão para ver o que mudou em relação à anterior e, se quiser, restaurá-la.</p>
       <ListaVersoes versoes={versoes} base={base} />
     </>
   );

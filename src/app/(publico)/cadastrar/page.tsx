@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BotaoGoogle } from "@/components/BotaoGoogle";
+import { SeparadorOu } from "@/components/SeparadorOu";
 import { redirecionarSeLogado } from "@/lib/auth/sessao";
 import { listarMinisteriosAtivos } from "@/lib/ministerios/consultas";
 import { listarPaises } from "@/lib/telefone/paises";
@@ -15,24 +16,31 @@ export default async function PaginaCadastrar() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Criar conta</h1>
-      <BotaoGoogle />
-      <p className="text-center text-slate-700">ou use o seu email</p>
-      <FormularioCadastro ministerios={ministerios} paises={listarPaises()} />
-      <p className="text-center text-sm text-slate-700">
+      <h1 className="text-[28px] leading-tight">Criar conta</h1>
+      <FormularioCadastro
+        ministerios={ministerios}
+        paises={listarPaises()}
+        topoDoPasso1={
+          <>
+            <BotaoGoogle />
+            <SeparadorOu />
+          </>
+        }
+      />
+      <p className="text-center text-sm text-tinta-suave">
         Ao criar a conta, você concorda com os{" "}
-        <Link href="/termos" className="font-semibold text-blue-900 underline">
+        <Link href="/termos" className="font-semibold text-marca underline">
           Termos de Uso
         </Link>{" "}
         e a{" "}
-        <Link href="/privacidade" className="font-semibold text-blue-900 underline">
+        <Link href="/privacidade" className="font-semibold text-marca underline">
           Política de Privacidade
         </Link>
         .
       </p>
       <p className="text-center">
         Já tem conta?{" "}
-        <Link href="/entrar" className="font-semibold text-blue-900 underline">
+        <Link href="/entrar" className="font-semibold text-marca underline">
           Entrar
         </Link>
       </p>

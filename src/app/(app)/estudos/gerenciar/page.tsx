@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { classesCartao } from "@/components/base/Cartao";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { Etiqueta, type TomEtiqueta } from "@/components/base/Etiqueta";
+import type { NomeDoIcone } from "@/components/base/Icone";
 import { AcoesEstudo } from "@/components/AcoesEstudo";
 import { FiltroGestao } from "@/components/FiltroGestao";
 import { MensagemInfo } from "@/components/MensagemErro";
@@ -12,12 +16,11 @@ import { LIMITE_PADRAO, lerFiltrosDaGestao } from "@/lib/estudos/validacao";
 
 export const metadata: Metadata = { title: "Gerenciar estudos" };
 
-const SITUACAO = {
-  rascunho: { texto: "Rascunho", classe: "border-slate-700 bg-slate-100 text-slate-900", icone: "✎" },
-  publicado: { texto: "Publicado", classe: "border-green-800 bg-green-50 text-green-950", icone: "✔" },
-  arquivado: { texto: "Arquivado", classe: "border-amber-800 bg-amber-50 text-amber-950", icone: "▣" },
-} as const;
-const SELO = "inline-flex items-center gap-1 rounded border px-2 py-0.5 text-sm font-semibold";
+const SITUACAO: Record<string, { texto: string; tom: TomEtiqueta; icone: NomeDoIcone }> = {
+  rascunho: { texto: "Rascunho", tom: "neutra", icone: "informacao" },
+  publicado: { texto: "Publicado", tom: "sucesso", icone: "confirmar" },
+  arquivado: { texto: "Arquivado", tom: "atencao", icone: "relogio" },
+};
 
 // A lista de gestão: o que a pessoa GERE, inclusive rascunhos e arquivados. O banco só devolve o que ela pode gerir
 // (administrador: tudo; líder: os dos ministérios que lidera; os demais: nada, e a rota já os leva ao início).
@@ -39,9 +42,9 @@ export default async function PaginaGerenciarEstudos({
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Gerenciar estudos</h1>
+      <h1 className="text-[28px] leading-tight">Gerenciar estudos</h1>
       <MensagemInfo texto={AVISOS_ESTUDO[busca.aviso ?? ""]} />
-      <Link href="/estudos/gerenciar/novo" className={classesBotao("primario")}>
+      <Link href="/estudos/gerenciar/novo" className={`${classesBotao("primario")} sm:!w-auto sm:self-start sm:px-8`}>
         Novo estudo
       </Link>
       <FiltroGestao
@@ -54,25 +57,26 @@ export default async function PaginaGerenciarEstudos({
       />
 
       {pagina.itens.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800">
-          {escopo.tipo === "todos" && !situacao ? "Você ainda não tem estudos para gerenciar." : "Nenhum estudo com estes filtros."}
-        </p>
+        <EstadoVazio
+          icone="livro"
+          titulo={escopo.tipo === "todos" && !situacao ? "Você ainda não tem estudos para gerenciar." : "Nenhum estudo com estes filtros."}
+          texto={escopo.tipo === "todos" && !situacao ? "Use o botão \"Novo estudo\" acima para criar o primeiro." : "Tente outros filtros."}
+        />
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {pagina.itens.map((item) => {
             const s = SITUACAO[item.situacao];
             return (
-              <li key={item.id} className="flex flex-col gap-3 rounded-lg border border-slate-400 p-4" data-testid="item-gestao">
+              <li key={item.id} className={`${classesCartao("padrao")} flex flex-col gap-3 sm:p-5`} data-testid="item-gestao">
                 <div className="flex flex-col gap-2">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className={`${SELO} ${s.classe}`}>
-                      <span aria-hidden="true">{s.icone}</span>
+                    <Etiqueta tom={s.tom} icone={s.icone}>
                       {s.texto}
-                    </span>
-                    <span className={`${SELO} border-blue-900 bg-blue-50 text-blue-950`}>{item.ministerio_nome ?? "Da igreja"}</span>
+                    </Etiqueta>
+                    <Etiqueta tom="neutra">{item.ministerio_nome ?? "Da igreja"}</Etiqueta>
                   </span>
-                  <span className="break-words text-lg font-semibold text-blue-950">{item.titulo}</span>
-                  <span className="text-sm text-slate-700">
+                  <span className="break-words text-[17px] font-extrabold leading-snug text-tinta">{item.titulo}</span>
+                  <span className="text-[13px] text-tinta-suave">
                     {item.publicado_em ? `Publicado em ${formatarDataEstudo(item.publicado_em)}` : "Nunca publicado"}
                     {item.editado_em && <> · Editado em {formatarDataEstudo(item.editado_em)}</>}
                   </span>
@@ -92,7 +96,7 @@ export default async function PaginaGerenciarEstudos({
       {pagina.temMais && (
         <Link
           href={`/estudos/gerenciar?${[...parametros, `limite=${limite + LIMITE_PADRAO}`].join("&")}`}
-          className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-lg font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className={`${classesBotao("secundario")} sm:!w-auto sm:self-center sm:px-8`}
         >
           Carregar mais
         </Link>

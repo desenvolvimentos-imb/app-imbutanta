@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { classesCartao } from "@/components/base/Cartao";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { Etiqueta, type TomEtiqueta } from "@/components/base/Etiqueta";
+import type { NomeDoIcone } from "@/components/base/Icone";
 import { AcoesInformativo } from "@/components/AcoesInformativo";
 import { CopiarLinkPublico } from "@/components/CopiarLinkPublico";
 import { FiltroGestao } from "@/components/FiltroGestao";
@@ -12,13 +16,11 @@ import { LIMITE_PADRAO, lerFiltrosDaGestao } from "@/lib/informativos/validacao"
 
 export const metadata: Metadata = { title: "Gerenciar informativos" };
 
-const SITUACAO = {
-  rascunho: { texto: "Rascunho", classe: "border-slate-700 bg-slate-100 text-slate-900", icone: "✎" },
-  publicado: { texto: "Publicado", classe: "border-green-800 bg-green-50 text-green-950", icone: "✔" },
-  arquivado: { texto: "Arquivado", classe: "border-amber-800 bg-amber-50 text-amber-950", icone: "▣" },
-} as const;
-
-const SELO = "inline-flex items-center gap-1 rounded border px-2 py-0.5 text-sm font-semibold";
+const SITUACAO: Record<string, { texto: string; tom: TomEtiqueta; icone: NomeDoIcone }> = {
+  rascunho: { texto: "Rascunho", tom: "neutra", icone: "informacao" },
+  publicado: { texto: "Publicado", tom: "sucesso", icone: "confirmar" },
+  arquivado: { texto: "Arquivado", tom: "atencao", icone: "relogio" },
+};
 
 function dataDeReferencia(item: ItemDaGestao): string {
   if (item.publicado_em) return `Publicado em ${formatarDataInformativo(item.publicado_em)}`;
@@ -49,40 +51,41 @@ export default async function PaginaGerenciarInformativos({
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Gerenciar informativos</h1>
+      <h1 className="text-[28px] leading-tight">Gerenciar informativos</h1>
       <MensagemInfo texto={busca.aviso === "excluido" ? "Informativo excluído." : undefined} />
-      <Link href="/informativos/gerenciar/novo" className={classesBotao("primario")}>
+      <Link href="/informativos/gerenciar/novo" className={`${classesBotao("primario")} sm:!w-auto sm:self-start sm:px-8`}>
         Novo informativo
       </Link>
       <FiltroGestao escopo={escopo} situacao={situacao} ministerios={ministerios} podeGeral={perfil.papel === "administrador"} />
 
       {pagina.itens.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800">
-          {escopo.tipo === "todos" && !situacao
-            ? "Você ainda não tem informativos para gerenciar."
-            : "Nenhum informativo com estes filtros."}
-        </p>
+        <EstadoVazio
+          icone="informativos"
+          titulo={
+            escopo.tipo === "todos" && !situacao
+              ? "Você ainda não tem informativos para gerenciar."
+              : "Nenhum informativo com estes filtros."
+          }
+          texto={escopo.tipo === "todos" && !situacao ? "Use o botão \"Novo informativo\" acima para criar o primeiro." : "Tente outros filtros."}
+        />
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {pagina.itens.map((item) => {
             const s = SITUACAO[item.situacao_efetiva];
             const vencida = item.validade !== null && item.validade < hoje;
             return (
-              <li key={item.id} className="flex flex-col gap-3 rounded-lg border border-slate-400 p-4" data-testid="item-gestao">
+              <li key={item.id} className={`${classesCartao("padrao")} flex flex-col gap-3 sm:p-5`} data-testid="item-gestao">
                 <div className="flex flex-col gap-2">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className={`${SELO} ${s.classe}`}>
-                      <span aria-hidden="true">{s.icone}</span>
+                    <Etiqueta tom={s.tom} icone={s.icone}>
                       {s.texto}
-                    </span>
-                    <span className={`${SELO} border-blue-900 bg-blue-50 text-blue-950`}>{item.ministerio_nome ?? "Geral"}</span>
-                    {item.fixado && <span className={`${SELO} border-slate-700 bg-slate-100 text-slate-900`}>Fixado</span>}
-                    {item.publico && item.ministerio_id === null && (
-                      <span className={`${SELO} border-purple-900 bg-purple-50 text-purple-950`}>Público</span>
-                    )}
+                    </Etiqueta>
+                    <Etiqueta tom="neutra">{item.ministerio_nome ?? "Geral"}</Etiqueta>
+                    {item.fixado && <Etiqueta tom="neutra">Fixado</Etiqueta>}
+                    {item.publico && item.ministerio_id === null && <Etiqueta tom="sucesso">Público</Etiqueta>}
                   </span>
-                  <span className="break-words text-lg font-semibold text-blue-950">{item.titulo}</span>
-                  <span className="text-sm text-slate-700">
+                  <span className="break-words text-[17px] font-extrabold leading-snug text-tinta">{item.titulo}</span>
+                  <span className="text-[13px] text-tinta-suave">
                     {dataDeReferencia(item)}
                     {item.validade && <> · Validade até {formatarDataInformativo(item.validade)}</>}
                   </span>
@@ -108,7 +111,7 @@ export default async function PaginaGerenciarInformativos({
       {pagina.temMais && (
         <Link
           href={`/informativos/gerenciar?${[...parametros, `limite=${limite + LIMITE_PADRAO}`].join("&")}`}
-          className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-lg font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className={`${classesBotao("secundario")} sm:!w-auto sm:self-center sm:px-8`}
         >
           Mostrar mais
         </Link>

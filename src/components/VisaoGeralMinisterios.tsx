@@ -12,22 +12,22 @@ export function VisaoGeralMinisterios({ linhas }: { linhas: LinhaVisaoGeral[] })
   const [ordem, setOrdem] = useState<ChaveOrdem>("alfabetica");
   return (
     <section aria-labelledby="titulo-visao-geral" className="flex flex-col gap-3" data-testid="visao-geral">
-      <h2 id="titulo-visao-geral" className="text-xl font-semibold">
+      <h2 id="titulo-visao-geral" className="font-titulo text-[21px] leading-snug">
         Visão geral dos ministérios
       </h2>
-      <p className="max-w-prose rounded-lg border border-slate-400 bg-slate-50 p-3 text-base text-slate-900">
+      <p className="max-w-prose rounded-cartao border border-borda bg-superficie p-3 text-base text-tinta">
         <span aria-hidden="true">ⓘ </span>
         {TEXTOS.avisoComparacao}
       </p>
       <div className="flex md:w-96 flex-col gap-1">
-        <label htmlFor="ordem-visao-geral" className="text-base font-semibold">
+        <label htmlFor="ordem-visao-geral" className="text-sm font-bold">
           Ordenar por
         </label>
         <select
           id="ordem-visao-geral"
           value={ordem}
           onChange={(e) => setOrdem(e.target.value as ChaveOrdem)}
-          className="min-h-12 rounded-lg border-2 border-slate-500 bg-white px-3 text-base focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className="min-h-12 rounded-controle border-2 border-borda-controle bg-superficie px-3 text-base focus:outline-3 focus:outline-offset-2 focus:outline-marca"
         >
           {(Object.keys(ORDENS) as ChaveOrdem[]).map((k) => (
             <option key={k} value={k}>

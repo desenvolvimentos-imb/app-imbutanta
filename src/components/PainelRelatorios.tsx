@@ -3,6 +3,8 @@
 // Duas chamadas: o RESUMO (cartões, ou a visão geral) aparece primeiro e os DETALHES (listas, estudos, equilíbrio) carregam depois. Cada pedido tem um número; a resposta
 // de um pedido antigo é descartada (vale sempre o último). Se uma consulta falha, o que já estava na tela fica, com a mensagem e "Tentar de novo".
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Icone } from "@/components/base/Icone";
+import { classesBotao } from "@/components/estilos-botao";
 import { BotoesSaidaRelatorio } from "@/components/BotoesSaidaRelatorio";
 import { EquilibrioEscalas } from "@/components/EquilibrioEscalas";
 import { FiltrosRelatorio, type OpcaoDeEscopo } from "@/components/FiltrosRelatorio";
@@ -124,27 +126,26 @@ export function PainelRelatorios({ escopos }: { escopos: OpcaoDeEscopo[] }) {
       <BotoesSaidaRelatorio consulta={consulta} desabilitado={!periodo.ok} />
 
       <div aria-live="polite" aria-busy={carregando} className="flex flex-col gap-2">
-        {carregando && <p className="text-base text-slate-800">Atualizando os números…</p>}
+        {carregando && <p className="text-base text-tinta-suave">Atualizando os números…</p>}
         {!carregando && dados && (
-          <p className="text-base text-slate-800">
+          <p className="text-base text-tinta-suave">
             Período: <strong>{formatarData(dados.de)} a {formatarData(dados.ate)}</strong>
           </p>
         )}
         {erro && (
-          <div role="alert" className="flex flex-col gap-2 rounded-lg border border-red-800 bg-red-50 p-3 text-base text-red-900">
-            <p>{erro}</p>
-            <button
-              type="button"
-              onClick={() => setTentativa((n) => n + 1)}
-              className="inline-flex min-h-12 w-fit items-center justify-center rounded-lg bg-red-800 px-4 font-semibold text-white hover:bg-red-700 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
-            >
+          <div role="alert" className="flex flex-col gap-3 rounded-cartao border border-atencao-texto/30 bg-atencao-fundo p-4 text-base text-atencao-texto">
+            <p className="flex items-start gap-2">
+              <Icone nome="alerta" tamanho={22} className="mt-0.5 shrink-0" />
+              <span>{erro}</span>
+            </p>
+            <button type="button" onClick={() => setTentativa((n) => n + 1)} className={`${classesBotao("primario")} sm:!w-fit`}>
               Tentar de novo
             </button>
           </div>
         )}
       </div>
 
-      {!dados && !erro && <p className="rounded-lg bg-slate-100 p-4 text-base text-slate-800">Carregando o resumo…</p>}
+      {!dados && !erro && <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Carregando o resumo…</p>}
 
       {dados && "visaoGeral" in dados && <VisaoGeralMinisterios linhas={dados.visaoGeral} />}
 
@@ -152,8 +153,8 @@ export function PainelRelatorios({ escopos }: { escopos: OpcaoDeEscopo[] }) {
         <>
           <SecaoEscalas resumo={dados.resumo} de={dados.de} ate={dados.ate} />
           <SecaoPessoas resumo={dados.resumo} />
-          {!detalhesAtuais && !erro && <p aria-busy="true" className="rounded-lg bg-slate-100 p-4 text-base text-slate-800">Carregando os detalhes…</p>}
-          {!detalhesAtuais && erro && <p className="text-base text-slate-800">Os detalhes não puderam ser carregados. Use “Tentar de novo”.</p>}
+          {!detalhesAtuais && !erro && <p aria-busy="true" className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Carregando os detalhes…</p>}
+          {!detalhesAtuais && erro && <p className="text-base text-tinta-suave">Os detalhes não puderam ser carregados. Use “Tentar de novo”.</p>}
           {detalhesAtuais && escopoDosDados && (
             <>
               <SecaoPendencias pendencias={detalhesAtuais.valor.pendencias} />

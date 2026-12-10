@@ -5,7 +5,7 @@ import { PaginaPublica } from "@/components/padroes/PaginaPublica";
 export default function LayoutLegal({ children }: { children: React.ReactNode }) {
   return (
     <PaginaPublica
-      largura="leitura"
+      largura="leitura-lateral"
       cabecalho={
         <>
           <p className="text-lg font-semibold">IM Butantã</p>

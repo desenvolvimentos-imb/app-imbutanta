@@ -4,6 +4,7 @@
 // <Suspense>, como em MenuDaPessoa, para não atrasar a tela. Sem contagem (falha), o sino continua funcionando, só sem número.
 import Link from "next/link";
 import { Suspense, use } from "react";
+import { Icone } from "@/components/base/Icone";
 import type { Pendencias } from "@/lib/navegacao/definicao";
 import { rotuloDoSino, textoDoSino } from "@/lib/avisos/sino";
 
@@ -14,19 +15,16 @@ function Sino({ naoLidos }: { naoLidos: number | null }) {
   return (
     <Link
       href="/avisos"
-      className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-blue-800 focus:outline-3 focus:outline-offset-2 focus:outline-white"
+      className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-borda bg-superficie text-tinta hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca"
     >
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-      </svg>
+      <Icone nome="sino" tamanho={22} />
       {/* O nome vem do texto (não de aria-label): o número visível ("9+") é só reforço e fica escondido do leitor de tela, que lê o número exato. */}
       <span className="sr-only">{rotuloDoSino(naoLidos)}</span>
       {texto && (
         <span
           data-testid="sino-numero"
           aria-hidden="true"
-          className="absolute -right-0.5 -top-0.5 inline-flex min-w-5 items-center justify-center rounded-full border-2 border-blue-900 bg-red-700 px-1 text-[0.7rem] font-bold leading-4 text-white"
+          className="absolute -right-1 -top-1 inline-flex min-w-5 items-center justify-center rounded-full border-2 border-fundo bg-erro px-1 text-[11px] font-bold leading-4 text-white"
         >
           {texto}
         </span>

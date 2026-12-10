@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { classesBotao } from "@/components/estilos-botao";
 import { FiltroInformativos } from "@/components/FiltroInformativos";
 import { ItemInformativo } from "@/components/ItemInformativo";
 import { exigirAcesso } from "@/lib/auth/sessao";
@@ -33,10 +35,19 @@ export default async function PaginaArquivados({
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Informativos arquivados</h1>
+      <h1 className="text-[28px] leading-tight">Informativos arquivados</h1>
       <FiltroInformativos base="/informativos/arquivados" filtro={filtro} ministerios={ministerios} />
       {pagina.itens.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800">{vazio}</p>
+        <EstadoVazio
+          icone="informativos"
+          titulo={vazio}
+          texto="Os informativos que vencem ou são arquivados passam a aparecer aqui."
+          acao={
+            <Link href="/informativos" className={classesBotao("secundario")}>
+              Ver informativos atuais
+            </Link>
+          }
+        />
       ) : (
         <GradeDeCartoes>
           {pagina.itens.map((item) => (
@@ -49,7 +60,7 @@ export default async function PaginaArquivados({
       {pagina.temMais && (
         <Link
           href={`/informativos/arquivados?${parametroFiltro}limite=${limite + LIMITE_PADRAO}`}
-          className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-lg font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className={`${classesBotao("secundario")} sm:!w-auto sm:self-center sm:px-8`}
         >
           Mostrar mais
         </Link>

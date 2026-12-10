@@ -27,7 +27,7 @@ export function MiniaturaInformativo({
       height={96}
       loading="lazy"
       onError={() => setFalhou(true)}
-      className="size-24 shrink-0 rounded border border-slate-300 object-cover"
+      className="size-20 shrink-0 rounded-controle border border-borda object-cover sm:size-24"
     />
   );
 }

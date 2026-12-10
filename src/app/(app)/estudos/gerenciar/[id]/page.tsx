@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { classesBotao } from "@/components/estilos-botao";
 import { EstudoIndisponivel } from "@/components/EstudoIndisponivel";
 import { FormularioEstudo } from "@/components/FormularioEstudo";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
@@ -49,8 +50,8 @@ export default async function PaginaEditarEstudo({
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold text-blue-950">Editar estudo</h1>
-      <p className="text-base text-slate-800" data-testid="situacao-estudo">
+      <h1 className="text-[28px] leading-tight">Editar estudo</h1>
+      <p className="text-base text-tinta-suave" data-testid="situacao-estudo">
         Situação: <strong>{SITUACOES[estudo.situacao]}</strong>
       </p>
       <MensagemInfo texto={AVISOS_ESTUDO[aviso ?? ""]} />
@@ -67,7 +68,7 @@ export default async function PaginaEditarEstudo({
       <CartaoQuizGestao estudoId={estudo.id} quiz={quiz}>
         {quiz && resumo && <ResumoQuiz resumo={resumo} />}
       </CartaoQuizGestao>
-      <h2 className="text-lg font-semibold text-slate-900">Mais ações</h2>
+      <h2 className="text-[17px] text-tinta">Mais ações</h2>
       <AcoesEstudo
         id={estudo.id}
         titulo={estudo.titulo}
@@ -76,7 +77,7 @@ export default async function PaginaEditarEstudo({
         semEditar
         semPublicar
       />
-      <Link href="/estudos/gerenciar" className="text-lg font-semibold text-blue-900 underline">
+      <Link href="/estudos/gerenciar" className={`${classesBotao("link")} w-fit font-bold`}>
         Voltar à lista de estudos
       </Link>
     </section>

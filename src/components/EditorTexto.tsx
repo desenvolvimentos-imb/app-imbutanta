@@ -3,10 +3,11 @@
 // guardado como Markdown simples; o que aparece para os leitores sai de `TextoInformativo`, que nunca
 // interpreta HTML. Rótulo sempre visível, erro e ajuda ligados ao campo (aria-describedby), alvo ≥ 44 px.
 import { useRef, useState } from "react";
+import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { MAX_TEXTO } from "@/lib/informativos/validacao";
 
 const BOTAO =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-500 bg-white px-3 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-controle border border-borda-controle bg-superficie px-3 text-base font-bold text-tinta hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca";
 
 export function EditorTexto({
   nome = "texto",
@@ -100,7 +101,7 @@ export function EditorTexto({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={nome} className="text-base font-medium text-slate-900">
+      <label htmlFor={nome} className={CLASSES_ROTULO}>
         {rotulo}
       </label>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Formatação do texto">
@@ -125,7 +126,7 @@ export function EditorTexto({
           <span className="ml-1 text-sm font-medium">Lista</span>
         </button>
         <button type="button" className={BOTAO} onClick={link}>
-          <span aria-hidden="true">🔗</span>
+          <span aria-hidden="true" className="font-bold">@</span>
           <span className="ml-1 text-sm font-medium">Link</span>
         </button>
       </div>
@@ -142,16 +143,16 @@ export function EditorTexto({
         }}
         aria-invalid={erro ? true : undefined}
         aria-describedby={[erro ? idErro : null, idAjuda].filter(Boolean).join(" ")}
-        className="min-h-48 rounded-lg border border-slate-500 bg-white p-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+        className={`${CLASSES_CAMPO} min-h-48 py-3`}
       />
-      <p id={idAjuda} className="flex flex-wrap justify-between gap-2 text-sm text-slate-700">
+      <p id={idAjuda} className={`${CLASSES_DICA} flex flex-wrap justify-between gap-2`}>
         <span>Use os botões para {titulos ? "título, " : ""}negrito, {italico ? "itálico, " : ""}lista e link. Marcas de código (como {"<script>"}) não são aceitas.</span>
         <span aria-live="polite">
           {tamanho.toLocaleString("pt-BR")} de {limite.toLocaleString("pt-BR")}
         </span>
       </p>
       {erro && (
-        <p id={idErro} className="text-sm font-medium text-red-800">
+        <p id={idErro} className={CLASSES_ERRO}>
           {erro}
         </p>
       )}

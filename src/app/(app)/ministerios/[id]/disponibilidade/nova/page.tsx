@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Etiqueta } from "@/components/base/Etiqueta";
 import { FormularioConsulta } from "@/components/FormularioConsulta";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { hoje } from "@/lib/disponibilidade/datas";
@@ -17,11 +18,14 @@ export default async function PaginaNovaConsulta({ params }: { params: Promise<{
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Nova consulta</h1>
-      <p className="text-base text-slate-800">
+      <div className="flex flex-col items-start gap-2">
+        <h1 className="text-[28px] leading-tight">Nova consulta</h1>
+        <Etiqueta>{ministerio.nome}</Etiqueta>
+      </div>
+      <p className="text-base text-tinta-suave">
         Os participantes de {ministerio.nome} marcarão em quais datas podem ser escalados. A consulta nasce aberta.
       </p>
-      <FormularioConsulta acao={criarConsulta} ministerioId={ministerio.id} hoje={hoje()} rotuloBotao="Criar consulta" />
+      <FormularioConsulta acao={criarConsulta} ministerioId={ministerio.id} hoje={hoje()} rotuloBotao="Criar consulta" cancelarHref={`/ministerios/${ministerio.id}/disponibilidade`} />
     </>
   );
 }

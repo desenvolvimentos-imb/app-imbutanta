@@ -26,7 +26,7 @@ export function BotaoBaixar({ formato, texto, marcado }: { formato: FormatoCopia
       <button type="submit" className={classesBotao(marcado ? "primario" : "secundario")} aria-describedby="aviso-cuidado" aria-busy={gerando}>
         {marcado ? `Baixar agora: ${texto}` : texto}
       </button>
-      <p role="status" className="mt-1 text-base text-slate-800">
+      <p role="status" className="mt-1 text-base text-tinta-suave">
         {gerando ? "Gerando a cópia…" : ""}
       </p>
     </form>

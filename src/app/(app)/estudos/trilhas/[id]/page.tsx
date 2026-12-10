@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { classesBotao } from "@/components/estilos-botao";
 import { TrilhaIndisponivel } from "@/components/TrilhaIndisponivel";
 import { LeituraTrilha } from "@/components/LeituraTrilha";
 import { exigirAcesso } from "@/lib/auth/sessao";
@@ -21,7 +22,7 @@ export default async function PaginaTrilha({ params }: { params: Promise<{ id: s
   return (
     <>
       <LeituraTrilha nome={trilha.nome} descricao={trilha.descricao} passos={passos} />
-      <Link href="/estudos/trilhas" className="text-lg font-semibold text-blue-900 underline focus:outline-3 focus:outline-offset-2 focus:outline-blue-700">
+      <Link href="/estudos/trilhas" className={`${classesBotao("link")} w-fit font-bold`}>
         Voltar às trilhas
       </Link>
     </>

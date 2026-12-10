@@ -3,18 +3,19 @@
 // toque em "Ativar avisos neste aparelho" (nunca ao abrir a tela), e nenhuma ação que não funcione é mostrada. A lista mostra nome, data e situação (nunca o endereço de envio).
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { classesCartao } from "@/components/base/Cartao";
+import { classesBotao } from "@/components/estilos-botao";
+import { MensagemAtencao, MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { ativarAparelho, enviarTeste, removerAparelho, sincronizarAparelho } from "@/app/(app)/conta/avisos/actions";
 import { ambienteAtual, assinar, cancelarAssinatura, enderecoAtual, nomeDoAparelho, situacaoDoAparelho, type AmbienteDoAparelho, type SituacaoDoAparelho } from "@/lib/avisos/aparelho-cliente";
 import type { AparelhoDaPessoa } from "@/lib/avisos/consultas";
 import { MSG_FALHA, MSG_LIMITE_APARELHOS, MSG_TESTE_ENVIADO } from "@/lib/avisos/mensagens-erro";
 
 const dataBr = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso));
-const botao =
-  "min-h-11 rounded-lg px-4 py-2 text-lg font-semibold focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60";
 
 function Explicacao() {
   return (
-    <p className="text-base text-slate-800">
+    <p className="text-base text-tinta-suave">
       Vamos mostrar um aviso curto na tela deste aparelho quando acontecer algo com você, como ser escalado(a) ou receber um pedido de troca. O aviso diz só o assunto, sem nomes nem
       títulos, e os detalhes ficam aqui no app. Você pode desligar quando quiser, em &quot;Remover&quot; ou nas configurações do aparelho.
     </p>
@@ -23,7 +24,7 @@ function Explicacao() {
 
 function ComoLiberar() {
   return (
-    <div className="flex flex-col gap-2 text-base text-slate-800">
+    <div className="flex flex-col gap-2 text-base text-tinta-suave">
       <p>Os avisos estão bloqueados neste aparelho. Para liberar:</p>
       <ul className="list-disc pl-6">
         <li>
@@ -122,19 +123,19 @@ export function AtivarAvisosNoAparelho({ aparelhos, chavePublica }: { aparelhos:
   }
 
   return (
-    <section aria-labelledby="titulo-aparelho" className="flex flex-col gap-4 rounded-lg border border-slate-400 p-4">
-      <h2 id="titulo-aparelho" className="text-lg font-semibold">
+    <section aria-labelledby="titulo-aparelho" className={`${classesCartao()} flex flex-col gap-4`}>
+      <h2 id="titulo-aparelho" className="text-[17px] leading-snug">
         Avisos no aparelho
       </h2>
 
-      {situacao === null && <p className="text-base text-slate-800">Verificando este aparelho…</p>}
+      {situacao === null && <p className="text-base text-tinta-suave">Verificando este aparelho…</p>}
 
       {situacao === "sem_suporte" && (
-        <p className="text-base text-slate-800">Este aparelho ou navegador não consegue receber avisos fora do app. Você continua vendo os avisos aqui no app.</p>
+        <p className="text-base text-tinta-suave">Este aparelho ou navegador não consegue receber avisos fora do app. Você continua vendo os avisos aqui no app.</p>
       )}
 
       {situacao === "ios_no_navegador" && (
-        <div className="flex flex-col gap-2 text-base text-slate-800">
+        <div className="flex flex-col gap-2 text-base text-tinta-suave">
           <p>No iPhone e no iPad, os avisos na tela só funcionam com o app instalado na tela inicial. Para instalar:</p>
           <ol className="list-decimal pl-6">
             <li>Toque no botão Compartilhar do navegador (um quadrado com uma seta para cima).</li>
@@ -148,15 +149,11 @@ export function AtivarAvisosNoAparelho({ aparelhos, chavePublica }: { aparelhos:
         <>
           <Explicacao />
           {cheio ? (
-            <p role="status" className="text-base font-semibold text-red-900">
-              {MSG_LIMITE_APARELHOS}
-            </p>
+            <MensagemAtencao texto={MSG_LIMITE_APARELHOS} />
           ) : (
-            <div>
-              <button type="button" onClick={ativar} disabled={ocupado} className={`${botao} bg-blue-900 text-white`}>
-                Ativar avisos neste aparelho
-              </button>
-            </div>
+            <button type="button" onClick={ativar} disabled={ocupado} className={classesBotao("primario")}>
+              Ativar avisos neste aparelho
+            </button>
           )}
         </>
       )}
@@ -173,35 +170,29 @@ export function AtivarAvisosNoAparelho({ aparelhos, chavePublica }: { aparelhos:
       {situacao === "ativo" && (
         <div className="flex flex-col gap-3">
           <p className="text-base font-semibold">Avisos ativados neste aparelho.</p>
-          <div>
-            <button type="button" onClick={testar} disabled={ocupado} className={`${botao} border border-blue-900 text-blue-900`}>
-              Enviar aviso de teste
-            </button>
-          </div>
+          <button type="button" onClick={testar} disabled={ocupado} className={classesBotao("secundario")}>
+            Enviar aviso de teste
+          </button>
         </div>
       )}
 
-      {mensagem && (
-        <p role={mensagem.tipo === "erro" ? "alert" : "status"} className={mensagem.tipo === "erro" ? "text-base font-semibold text-red-900" : "text-base font-semibold text-green-900"}>
-          {mensagem.texto}
-        </p>
-      )}
+      {mensagem && (mensagem.tipo === "erro" ? <MensagemErro texto={mensagem.texto} /> : <MensagemInfo texto={mensagem.texto} />)}
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-base font-semibold">Seus aparelhos</h3>
+        <h3 className="text-base font-bold">Seus aparelhos</h3>
         {aparelhos.length === 0 ? (
-          <p className="text-base text-slate-800">Você ainda não ativou avisos em nenhum aparelho.</p>
+          <p className="text-base text-tinta-suave">Você ainda não ativou avisos em nenhum aparelho.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {aparelhos.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-300 p-3">
+              <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-controle border border-borda p-3">
                 <div>
                   <p className="font-semibold">{a.nome}</p>
-                  <p className="text-sm text-slate-800">
+                  <p className="text-sm text-tinta-suave">
                     Ativado em {dataBr(a.ativado_em)} · {a.estado === "ativo" ? "Ativo" : "Desativado"}
                   </p>
                 </div>
-                <button type="button" onClick={() => remover(a.id)} disabled={ocupado} aria-label={`Remover o aparelho ${a.nome}`} className={`${botao} border border-slate-500`}>
+                <button type="button" onClick={() => remover(a.id)} disabled={ocupado} aria-label={`Remover o aparelho ${a.nome}`} className={`${classesBotao("secundario")} !w-auto`}>
                   Remover
                 </button>
               </li>

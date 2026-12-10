@@ -1,18 +1,19 @@
 // Situação da resposta de quem está escalado: ícone + texto + cor (nunca só a cor).
+import { Etiqueta, type TomEtiqueta } from "@/components/base/Etiqueta";
+import type { NomeDoIcone } from "@/components/base/Icone";
 import type { RespostaEscala } from "@/lib/escalas/consultas";
 
-const ESTILO: Record<RespostaEscala, { texto: string; icone: string; classes: string }> = {
-  pendente: { texto: "Pendente", icone: "?", classes: "border-amber-800 bg-amber-50 text-amber-950" },
-  confirmado: { texto: "Confirmado", icone: "✓", classes: "border-green-800 bg-green-50 text-green-950" },
-  recusado: { texto: "Recusado", icone: "✕", classes: "border-red-800 bg-red-50 text-red-950" },
+const ESTILO: Record<RespostaEscala, { texto: string; icone: NomeDoIcone; tom: TomEtiqueta }> = {
+  pendente: { texto: "Pendente", icone: "ajuda", tom: "atencao" },
+  confirmado: { texto: "Confirmado", icone: "confirmar", tom: "sucesso" },
+  recusado: { texto: "Recusado", icone: "fechar", tom: "erro" },
 };
 
 export function SeloResposta({ resposta }: { resposta: RespostaEscala }) {
   const e = ESTILO[resposta];
   return (
-    <span className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-sm font-semibold ${e.classes}`}>
-      <span aria-hidden="true">{e.icone}</span>
+    <Etiqueta tom={e.tom} icone={e.icone}>
       {e.texto}
-    </span>
+    </Etiqueta>
   );
 }

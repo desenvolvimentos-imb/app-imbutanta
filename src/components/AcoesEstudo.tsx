@@ -87,7 +87,7 @@ export function AcoesEstudo({ id, titulo, situacao, ministerioAtivo, semEditar =
         {situacao === "publicado" && botao("Arquivar", "arquivar")}
         {situacao === "arquivado" && ministerioAtivo && botao("Desarquivar", "desarquivar", "primario")}
         {!ministerioAtivo && situacao !== "publicado" && (
-          <p className="text-sm text-slate-800">
+          <p className="text-base text-tinta-suave">
             O ministério deste estudo está desativado: não é possível {situacao === "arquivado" ? "desarquivá-lo" : "publicá-lo"}.
           </p>
         )}
@@ -98,11 +98,11 @@ export function AcoesEstudo({ id, titulo, situacao, ministerioAtivo, semEditar =
         )}
       </div>
       {confirmando && (
-        <div role="group" aria-label={`Confirmar exclusão de ${titulo}`} className="flex flex-col gap-3 rounded-lg border border-red-800 bg-red-50 p-3">
-          <p className="text-base text-red-950">Excluir é definitivo e apaga também as fotos e a capa. Não dá para desfazer.</p>
+        <div role="group" aria-label={`Confirmar exclusão de ${titulo}`} className="flex flex-col gap-3 rounded-cartao border-2 border-erro bg-erro-fundo p-4">
+          <p className="text-base text-erro-texto">Excluir é definitivo e apaga também as fotos e a capa. Não dá para desfazer.</p>
           {situacao === "publicado" && (
             <>
-              <p className="text-base text-red-950">Se você só quer tirar o estudo da lista, arquive: ele continua consultável.</p>
+              <p className="text-base text-erro-texto">Se você só quer tirar o estudo da lista, arquive: ele continua consultável.</p>
               <button type="button" className={classesBotao("secundario")} disabled={ocupado} onClick={() => executar("arquivar")}>
                 Arquivar em vez de excluir
               </button>

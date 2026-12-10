@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { classesBotao } from "@/components/estilos-botao";
 import { ItemInformativoPublico } from "@/components/ItemInformativoPublico";
 import { listarPublicos } from "@/lib/informativos/publicas";
 import { baseDaRequisicao, CAMINHO_PUBLICO, lerLimitePublico } from "@/lib/informativos/url-publica";
@@ -29,11 +31,11 @@ export default async function PaginaInformativosPublicos({
 
   return (
     <>
-      <h1 className="text-2xl font-bold text-blue-950">Informativos</h1>
+      <h1 className="text-[28px] leading-tight text-tinta">Informativos</h1>
       {itens.length === 0 ? (
-        <p className="text-lg text-slate-800">Não há informativos no momento.</p>
+        <EstadoVazio icone="informativos" titulo="Não há informativos no momento." texto="Volte em breve para ver os avisos e comunicados da igreja." />
       ) : (
-        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {itens.map((item) => (
             <li key={item.id}>
               <ItemInformativoPublico item={item} />
@@ -45,7 +47,7 @@ export default async function PaginaInformativosPublicos({
         <Link
           href={`${CAMINHO_PUBLICO}?limite=${limite + 10}`}
           scroll={false}
-          className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-lg font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className={`${classesBotao("secundario")} sm:!w-auto sm:self-center sm:px-8`}
         >
           Carregar mais
         </Link>

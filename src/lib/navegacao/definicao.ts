@@ -43,42 +43,47 @@ export const DESTINOS: readonly Destino[] = [
   { id: "ministerios", rotulo: "Ministérios", href: "/meus-ministerios" },
 ];
 
-export type Aba = { rotulo: string; href: string; pendencia?: ChavePendencia };
+/**
+ * `rotuloCurto` é o texto que cabe na tela quando o nome inteiro não cabe no controle segmentado do celular ("Minhas" para
+ * "Minhas escalas"). O NOME ACESSÍVEL é sempre o `rotulo` completo (ver `nomeAcessivelDaAba` em rotas.ts).
+ */
+export type Aba = { rotulo: string; rotuloCurto?: string; href: string; pendencia?: ChavePendencia };
 export type AreaComAbas = Exclude<AreaId, "inicio">;
 
-/** Abas de cada área. Só aparecem nas telas que são, elas mesmas, uma aba. */
+/**
+ * Abas de cada área. Só aparecem nas telas que são, elas mesmas, uma aba.
+ * Regra de agrupamento (021): NO MÁXIMO 3 abas por área, porque o controle segmentado as divide em partes iguais, sem rolagem
+ * lateral. O que é raro ("Arquivados") vira link no fim da lista, não aba. Área com uma aba só (Informativos) não mostra controle.
+ */
 export const ABAS: Record<AreaComAbas, readonly Aba[]> = {
   escalas: [
-    { rotulo: "Minhas escalas", href: "/minhas-escalas", pendencia: "escalasSemResposta" },
-    { rotulo: "Pedidos de troca", href: "/pedidos-de-troca", pendencia: "trocas" },
+    { rotulo: "Minhas escalas", rotuloCurto: "Minhas", href: "/minhas-escalas", pendencia: "escalasSemResposta" },
+    { rotulo: "Pedidos de troca", rotuloCurto: "Trocas", href: "/pedidos-de-troca", pendencia: "trocas" },
     { rotulo: "Disponibilidade", href: "/disponibilidade", pendencia: "consultasAguardando" },
   ],
   ministerios: [
-    { rotulo: "Meus ministérios", href: "/meus-ministerios" },
-    { rotulo: "Todos os ministérios", href: "/ministerios" },
+    { rotulo: "Meus ministérios", rotuloCurto: "Meus", href: "/meus-ministerios" },
+    { rotulo: "Todos os ministérios", rotuloCurto: "Todos", href: "/ministerios" },
   ],
-  informativos: [
-    { rotulo: "Informativos", href: "/informativos" },
-    { rotulo: "Arquivados", href: "/informativos/arquivados" },
-  ],
+  informativos: [{ rotulo: "Informativos", href: "/informativos" }],
   estudos: [
     { rotulo: "Estudos", href: "/estudos" },
     { rotulo: "Trilhas", href: "/estudos/trilhas" },
     { rotulo: "Meu progresso", href: "/estudos/meu-progresso" },
-    { rotulo: "Arquivados", href: "/estudos/arquivados" },
   ],
 };
 
-export type AcaoDaArea = { rotulo: string; href: string; quem: "decide" | "administra" };
+/** `flutuante`: no celular a ação vira o botão flutuante no canto (criar algo); no computador é um botão na linha do título. */
+export type AcaoDaArea = { rotulo: string; href: string; quem: "decide" | "administra"; flutuante?: boolean };
 
 /** Ações de criar e gerenciar DENTRO da própria área (RF-014). */
 export const ACOES_DA_AREA: Partial<Record<AreaComAbas, readonly AcaoDaArea[]>> = {
   informativos: [
-    { rotulo: "Novo informativo", href: "/informativos/gerenciar/novo", quem: "decide" },
+    { rotulo: "Novo informativo", href: "/informativos/gerenciar/novo", quem: "decide", flutuante: true },
     { rotulo: "Gerenciar", href: "/informativos/gerenciar", quem: "decide" },
   ],
   estudos: [
-    { rotulo: "Novo estudo", href: "/estudos/gerenciar/novo", quem: "decide" },
+    { rotulo: "Novo estudo", href: "/estudos/gerenciar/novo", quem: "decide", flutuante: true },
     { rotulo: "Gerenciar", href: "/estudos/gerenciar", quem: "decide" },
     { rotulo: "Gerenciar trilhas", href: "/estudos/trilhas/gerenciar", quem: "decide" },
   ],
@@ -152,7 +157,8 @@ export const ROTAS: readonly RotaDoMapa[] = [
   { padrao: `${REGRAS}/testar`, rotulo: "Testar regras", area: "ministerios", pai: REGRAS },
 
   { padrao: "/informativos", rotulo: "Informativos", area: "informativos", pai: "/inicio" },
-  { padrao: "/informativos/arquivados", rotulo: "Arquivados", area: "informativos", pai: "/inicio" },
+  // 021: o endereço é o mesmo de sempre, mas deixou de ser aba: é tela interna (Voltar leva à lista), alcançada pelo link "Ver informativos arquivados".
+  { padrao: "/informativos/arquivados", rotulo: "Arquivados", area: "informativos", pai: "/informativos" },
   { padrao: "/informativos/[id]", rotulo: "Informativo", area: "informativos", pai: "/informativos" },
   { padrao: "/informativos/gerenciar", rotulo: "Gerenciar informativos", area: "informativos", pai: "/informativos" },
   { padrao: "/informativos/gerenciar/novo", rotulo: "Novo informativo", area: "informativos", pai: "/informativos/gerenciar" },
@@ -160,7 +166,7 @@ export const ROTAS: readonly RotaDoMapa[] = [
   { padrao: "/informativos/gerenciar/[id]/visualizar", rotulo: "Prévia", area: "informativos", pai: "/informativos/gerenciar/[id]" },
 
   { padrao: "/estudos", rotulo: "Estudos", area: "estudos", pai: "/inicio" },
-  { padrao: "/estudos/arquivados", rotulo: "Arquivados", area: "estudos", pai: "/inicio" },
+  { padrao: "/estudos/arquivados", rotulo: "Arquivados", area: "estudos", pai: "/estudos" },
   // Feature 017: o progresso pessoal. É uma aba da área Estudos; a confirmação de "Limpar meu progresso" fica abaixo dela.
   { padrao: "/estudos/meu-progresso", rotulo: "Meu progresso", area: "estudos", pai: "/inicio" },
   { padrao: "/estudos/meu-progresso/limpar", rotulo: "Limpar meu progresso", area: "estudos", pai: "/estudos/meu-progresso" },

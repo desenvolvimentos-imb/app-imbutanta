@@ -2,6 +2,7 @@
 // filtros combinados, voltar a rascunho / arquivar / desarquivar / excluir (com confirmação), barreiras por endereço direto,
 // "Carregar mais" e falha de rede sem mudar o estado do estudo. Só dados fictícios.
 import { expect, test, type Page } from "@playwright/test";
+import { abrirFiltro } from "./ajuda/filtro";
 import { entrarCom } from "./ajuda/login";
 import { criarEstudoDireto, criarEstudosEmLote, haDias, limparEstudos, montarMatrizEstudos, type MatrizEstudos } from "./ajuda/estudos";
 
@@ -25,7 +26,7 @@ test("o administrador vê todos os estudos em qualquer estado, cada um com títu
   await expect(g1).toContainText("Rascunho");
   await expect(g1).toContainText("Da igreja");
   await expect(g1).toContainText("Nunca publicado");
-  await expect(g1.locator('[aria-hidden="true"]', { hasText: "✎" })).toHaveCount(1); // o ícone é decorativo: o texto carrega o sentido
+  await expect(g1.locator("svg[aria-hidden='true']").first()).toBeAttached(); // o ícone é decorativo: o texto carrega o sentido
   await expect(itemDe(page, m.titulos.X2)).toContainText(m.ministerios.X.nome);
   await expect(itemDe(page, m.titulos.X2)).toContainText("Publicado");
   await expect(itemDe(page, m.titulos.X2)).toContainText(/Publicado em \d{1,2} de \w+ de \d{4}/);
@@ -50,15 +51,15 @@ test("o líder de X e Y vê só os estudos de X e de Y, nunca os da igreja nem d
 test("os filtros de escopo e de estado se combinam", async ({ page }) => {
   await entrarCom(page, m.atores.ADM.email);
   await page.goto("/estudos/gerenciar");
-  const escopo = page.getByRole("navigation", { name: "Filtrar por escopo" });
+  const escopo = () => abrirFiltro(page, "Filtrar por escopo");
   const estado = page.getByRole("navigation", { name: "Filtrar por situação" });
-  await escopo.getByRole("link", { name: m.ministerios.X.nome, exact: true }).click();
+  await (await escopo()).getByRole("link", { name: m.ministerios.X.nome, exact: true }).click();
   await expect(page.getByTestId("item-gestao")).toHaveCount(3);
   await estado.getByRole("link", { name: "Rascunho" }).click();
   await expect(page).toHaveURL(/escopo=.*situacao=rascunho|situacao=rascunho.*escopo=/);
   await expect(page.getByTestId("item-gestao")).toHaveCount(1);
   await expect(itemDe(page, m.titulos.X1)).toBeVisible();
-  await escopo.getByRole("link", { name: "Da igreja" }).click();
+  await (await escopo()).getByRole("link", { name: "Da igreja" }).click();
   await expect(page.getByTestId("item-gestao")).toHaveCount(1);
   await expect(itemDe(page, m.titulos.G1)).toBeVisible();
   await estado.getByRole("link", { name: "Publicado" }).click();

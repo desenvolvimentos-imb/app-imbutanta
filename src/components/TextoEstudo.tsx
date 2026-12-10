@@ -7,7 +7,7 @@ import { interpretarTextoEstudo } from "@/lib/estudos/texto";
 
 export function TextoEstudo({ texto }: { texto: string }) {
   return (
-    <div className="flex flex-col gap-3 text-lg leading-relaxed text-slate-900">
+    <div className="flex flex-col gap-4 text-[17px] leading-[27px] text-tinta">
       {interpretarTextoEstudo(texto).map(desenharBloco)}
     </div>
   );

@@ -2,7 +2,7 @@
 // espera (quem entra por Google não tem formulário de cadastro).
 import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
-import { preencherDadosPessoais } from "./ajuda/dados-pessoais";
+import { continuarParaSobreVoce, preencherDadosPessoais } from "./ajuda/dados-pessoais";
 import { emailNovo, esperarEmail, extrairLink, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
 import { DADOS_META } from "./ajuda/dados-pessoais";
@@ -33,7 +33,10 @@ test("sem ministérios ativos, a escolha de ministérios não aparece no cadastr
   try {
     await page.goto("/cadastrar");
     await expect(page.getByLabel("Nome", { exact: true })).toBeVisible();
-    await expect(page.getByText(/Ministérios de que você participa/)).toHaveCount(0);
+    await page.getByLabel("Nome", { exact: true }).fill("Pessoa Sem Ministérios");
+    await continuarParaSobreVoce(page);
+    await expect(page.getByLabel("Telefone (WhatsApp)")).toBeVisible(); // o passo 2 está na tela...
+    await expect(page.getByText(/Ministérios de que você participa/)).toHaveCount(0); // ...sem a escolha de ministérios
   } finally {
     await admin.from("ministerios").update({ ativo: true, desativado_em: null }).in("id", ids);
   }
@@ -43,10 +46,11 @@ test("cadastro marcando Louvor e Recepção gera dois pedidos pendentes e nenhum
   const email = emailNovo("cadmin");
 
   await page.goto("/cadastrar");
-  await expect(page.getByText(/Ministérios de que você participa/)).toBeVisible();
   await page.getByLabel("Nome", { exact: true }).fill("Pessoa Com Pedidos");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Senha").fill(SENHA);
+  await continuarParaSobreVoce(page); // 021: os ministérios ficam no passo 2
+  await expect(page.getByText(/Ministérios de que você participa/)).toBeVisible();
   await page.getByLabel("Louvor", { exact: true }).check();
   await page.getByLabel("Recepção", { exact: true }).check();
   await preencherDadosPessoais(page);

@@ -7,6 +7,7 @@ import { BlocoFotosEditor } from "@/components/BlocoFotosEditor";
 import { BlocoTextoEditor } from "@/components/BlocoTextoEditor";
 import { BlocoVideoEditor } from "@/components/BlocoVideoEditor";
 import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_DICA } from "@/components/estilos-campo";
 import {
   adicionarBloco,
   editarTexto,
@@ -44,15 +45,15 @@ type DefinicaoDeBloco = {
 };
 
 const BOTAO_PEQUENO =
-  "inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-500 bg-white px-3 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-controle border border-borda-controle bg-superficie px-3 text-base font-bold text-tinta hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:opacity-60";
 
 /** Bloco que a tela ainda não sabe editar: fica como está (nada se perde ao salvar) e pode subir, descer ou sair. */
 function BlocoSemEdicao({ bloco }: PropsDoBloco) {
   const detalhe =
     bloco.tipo === "video" ? `Vídeo: ${bloco.titulo || bloco.videoId}` : bloco.tipo === "fotos" ? `${bloco.fotos.length} foto(s)` : "";
   return (
-    <p className="text-base text-slate-800">
-      {detalhe} <span className="text-sm text-slate-700">(a edição deste tipo de bloco ainda não está disponível aqui; ele é mantido como está)</span>
+    <p className="text-base text-tinta-suave">
+      {detalhe} <span className={CLASSES_DICA}>(a edição deste tipo de bloco ainda não está disponível aqui; ele é mantido como está)</span>
     </p>
   );
 }
@@ -109,10 +110,10 @@ export function EditorBlocos({
 
   return (
     <section aria-labelledby="titulo-conteudo" className="flex flex-col gap-4">
-      <h2 id="titulo-conteudo" className="text-xl font-bold text-blue-950">
+      <h2 id="titulo-conteudo" className="text-xl text-tinta">
         Conteúdo
       </h2>
-      {blocos.length === 0 && <p className="text-base text-slate-800">Nenhum bloco ainda. Adicione um bloco de texto para começar.</p>}
+      {blocos.length === 0 && <p className="text-base text-tinta-suave">Nenhum bloco ainda. Adicione um bloco de texto para começar.</p>}
       <ol className="flex flex-col gap-4">
         {blocos.map((bloco, i) => {
           const numero = i + 1;
@@ -123,10 +124,10 @@ export function EditorBlocos({
             <li
               key={bloco.id}
               data-testid="bloco-editor"
-              className={`flex flex-col gap-3 rounded-lg border p-3 ${erro ? "border-red-800" : "border-slate-400"}`}
+              className={`flex flex-col gap-3 rounded-cartao border-2 bg-superficie p-4 ${erro ? "border-erro" : "border-borda"}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-lg font-semibold text-slate-900">
+                <h3 className="font-titulo text-lg font-extrabold text-tinta">
                   Bloco {numero} · {nome.charAt(0).toUpperCase() + nome.slice(1)}
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -159,8 +160,8 @@ export function EditorBlocos({
                 </div>
               </div>
               {confirmando === bloco.id && (
-                <div role="alertdialog" aria-label={`Confirmar remoção do bloco ${numero}`} className="flex flex-col gap-3 rounded-lg border border-red-800 bg-red-50 p-3">
-                  <p className="text-base text-red-950">Remover o bloco {numero} ({nome})? O que está nele será perdido quando você salvar.</p>
+                <div role="alertdialog" aria-label={`Confirmar remoção do bloco ${numero}`} className="flex flex-col gap-3 rounded-controle border-2 border-erro bg-erro-fundo p-3">
+                  <p className="text-base text-erro-texto">Remover o bloco {numero} ({nome})? O que está nele será perdido quando você salvar.</p>
                   <button
                     type="button"
                     className={classesBotao("perigo")}

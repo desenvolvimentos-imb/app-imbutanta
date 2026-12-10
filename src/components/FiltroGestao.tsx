@@ -1,14 +1,10 @@
 // Filtros da tela "Gerenciar informativos": escopo (Todos, Gerais, cada ministério) e situação
 // (Todas, Rascunho, Publicado, Arquivado), combináveis, em forma de botões-link (`?escopo=` e `?situacao=`).
 // O ativo leva `aria-current` e fundo cheio (não é só uma cor).
-import Link from "next/link";
+import { FiltroEmFolha } from "@/components/FiltroEmFolha";
+import { LinkDeFiltro } from "@/components/LinkDeFiltro";
 import type { MinisterioDoFiltro } from "@/lib/informativos/consultas";
 import type { FiltroEscopoGestao, SituacaoGestao } from "@/lib/informativos/validacao";
-
-const BASE =
-  "inline-flex min-h-11 items-center rounded-full border-2 px-4 text-base font-semibold focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
-const ATIVO = "border-blue-900 bg-blue-900 text-white";
-const INATIVO = "border-blue-900 bg-white text-blue-900 hover:bg-blue-50";
 
 const SITUACOES: { valor: SituacaoGestao | null; rotulo: string }[] = [
   { valor: null, rotulo: "Todas" },
@@ -47,37 +43,20 @@ export function FiltroGestao({
   ];
   return (
     <div className="flex flex-col gap-3">
-      <nav aria-label="Filtrar por escopo">
-        <ul className="flex flex-wrap gap-2">
-          {escopos.map((e) => {
-            const ativo = e.valor === valorEscopo;
-            return (
-              <li key={e.rotulo}>
-                <Link
-                  href={endereco(base, e.valor, situacao)}
-                  aria-current={ativo ? "true" : undefined}
-                  className={`${BASE} ${ativo ? ATIVO : INATIVO}`}
-                >
-                  {e.rotulo}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <FiltroEmFolha
+        nome="Filtrar por escopo"
+        rotulo="Ministério"
+        opcoes={escopos.map((e) => ({ rotulo: e.rotulo, href: endereco(base, e.valor, situacao), ativo: e.valor === valorEscopo }))}
+      />
       <nav aria-label="Filtrar por situação">
         <ul className="flex flex-wrap gap-2">
           {SITUACOES.map((s) => {
             const ativo = s.valor === situacao;
             return (
               <li key={s.rotulo}>
-                <Link
-                  href={endereco(base, valorEscopo, s.valor)}
-                  aria-current={ativo ? "true" : undefined}
-                  className={`${BASE} ${ativo ? ATIVO : INATIVO}`}
-                >
+                <LinkDeFiltro href={endereco(base, valorEscopo, s.valor)} ativo={ativo}>
                   {s.rotulo}
-                </Link>
+                </LinkDeFiltro>
               </li>
             );
           })}

@@ -10,23 +10,30 @@ import { ResumoProgresso } from "@/components/ResumoProgresso";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { devoMostrarConvite } from "@/lib/avisos/convite";
 import { lerPreferencias } from "@/lib/avisos/consultas";
+import { minhasEscalas } from "@/lib/escalas/consultas";
+import { formatarHojePorExtenso } from "@/lib/escalas/datas";
 import { listarInformativos } from "@/lib/informativos/consultas";
+import { listarMinhasParticipacoes } from "@/lib/ministerios/consultas";
 import { obterPendencias } from "@/lib/navegacao/pendencias";
 import { lerContinuar, lerResumoProgresso } from "@/lib/progresso/consultas";
 import { lerComecePorAqui } from "@/lib/trilhas/consultas";
 import { CartaoComecePorAqui } from "@/components/CartaoComecePorAqui";
+import { CartaoProximaEscala } from "./CartaoProximaEscala";
 
 export const metadata: Metadata = { title: "Início" };
 
-// Tela inicial (funcionalidade 012): saudação, painel de atenção e informativos recentes. Os acessos que eram botões aqui
-// agora estão na navegação principal, nas abas e no menu da pessoa (contracts/navegacao.md §5). As contagens do painel são as
-// MESMAS que o casco pede (`obterPendencias` usa `cache`: uma só ida ao banco por requisição) e partem junto com a lista.
+// Tela inicial (funcionalidade 012, refeita na 021): saudação, cartão de destaque da próxima escala, "Precisa de você" (o painel de
+// atenção), o estudo em andamento e os informativos recentes. Os acessos que eram botões aqui estão na navegação principal, nas abas
+// e no menu da pessoa (contracts/navegacao.md §5). As contagens do painel são as MESMAS que o casco pede (`obterPendencias` usa
+// `cache`: uma só ida ao banco por requisição) e partem junto com a lista. A próxima escala vem de `minhasEscalas()` (a mesma consulta
+// de "Minhas escalas") e saber se a pessoa tem ministério vem da consulta de "Meus ministérios": nenhuma consulta nova.
+// No computador (lg), o destaque e o painel ficam lado a lado e o estudo e os informativos em fileira abaixo: tudo por CSS.
 export default async function PaginaInicio() {
   const perfil = await exigirAcesso("/inicio");
   // Conta aprovada sem sexo ou telefone: a tela "Complete seu cadastro" aparece aqui, a menos que a pessoa tenha tocado "Agora não" nesta
   // sessão. Nenhuma outra tela exige isso (RF-020): ler escalas, informativos e estudos nunca é bloqueado.
   if (!perfil.cadastro_completo && !cadastroAdiado((await cookies()).get(COOKIE_ADIAR_CADASTRO)?.value)) redirect(COMPLETAR_CADASTRO);
-  const [pendencias, informativos, avisos, progresso, continuar, comecePorAqui] = await Promise.all([
+  const [pendencias, informativos, avisos, progresso, continuar, comecePorAqui, escalas, participacoes] = await Promise.all([
     obterPendencias(perfil.papel, perfil.lidera),
     listarInformativos({ limite: LIMITE_INFORMATIVOS_INICIO }),
     // Falha ao ler as preferências nunca derruba a tela inicial: o convite só não aparece.
@@ -36,13 +43,29 @@ export default async function PaginaInicio() {
     lerContinuar().catch(() => null),
     // Trilhas (019): o cartão "Comece por aqui" (só para quem ainda não concluiu a trilha marcada). Falha vira "sem cartão".
     lerComecePorAqui(),
+    // Falha ao ler as escalas ou os ministérios também não derruba o Início: o cartão cai para "sem escala próxima".
+    minhasEscalas().catch(() => []),
+    listarMinhasParticipacoes().catch(() => null),
   ]);
+  // A próxima escala é a primeira que NÃO foi cancelada, por data e depois por horário (a tela de escalas já vem ordenada, mas não confiamos nisso).
+  const proxima =
+    [...escalas]
+      .filter((e) => e.situacao !== "cancelada")
+      .sort((a, b) => a.data.localeCompare(b.data) || a.horario.localeCompare(b.horario))[0] ?? null;
+  // Sem conseguir ler os ministérios, não afirmamos que a pessoa não tem nenhum: o cartão só diz que não há escala próxima.
+  const temMinisterio = participacoes === null || participacoes.length > 0;
   const convidar = avisos !== null && devoMostrarConvite({ temAparelho: avisos.tem_aparelho, recusado: avisos.convite.recusado, dispensadoEm: avisos.convite.dispensado_em }, new Date());
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Olá, {perfil.nome}!</h1>
-      <PainelDeAtencao pendencias={pendencias} contexto={{ papel: perfil.papel, lidera: perfil.lidera }} />
+      <div className="flex flex-col gap-0.5">
+        <p className="text-[15px] text-tinta-suave">{formatarHojePorExtenso()}</p>
+        <h1 className="text-[25px] leading-8 lg:text-[30px] lg:leading-[38px]">Olá, {perfil.nome}!</h1>
+      </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
+        <CartaoProximaEscala escala={proxima} temMinisterio={temMinisterio} />
+        <PainelDeAtencao pendencias={pendencias} contexto={{ papel: perfil.papel, lidera: perfil.lidera }} />
+      </div>
       {convidar && <ConviteAvisos />}
       {comecePorAqui && (
         <CartaoComecePorAqui
@@ -54,8 +77,12 @@ export default async function PaginaInicio() {
           concluidos={comecePorAqui.concluidos}
         />
       )}
-      {progresso && <ResumoProgresso total={progresso.total} concluidos={progresso.concluidos} continuar={continuar} linkMeuProgresso titulo="Seus estudos" comNota={false} />}
-      <SecaoInformativosInicio itens={informativos.itens} />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:items-start lg:gap-6">
+        {progresso && <ResumoProgresso total={progresso.total} concluidos={progresso.concluidos} continuar={continuar} linkMeuProgresso titulo="Seus estudos" comNota={false} />}
+        <div className={progresso ? "lg:col-span-2" : "lg:col-span-3"}>
+          <SecaoInformativosInicio itens={informativos.itens} />
+        </div>
+      </div>
     </>
   );
 }

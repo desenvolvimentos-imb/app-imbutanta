@@ -1,7 +1,7 @@
 // Teste de CONTRATO da definição da navegação: a lista de destinos é comparada com uma tabela fixa. Se alguém acrescentar,
 // remover ou renomear um destino, este teste falha e obriga a decisão a ser consciente (specs/012, contracts/navegacao.md §1).
 import { describe, expect, it } from "vitest";
-import { ABAS, DESTINOS } from "@/lib/navegacao/definicao";
+import { ABAS, ACOES_DA_AREA, DESTINOS } from "@/lib/navegacao/definicao";
 
 describe("destinos da navegação principal", () => {
   it("são exatamente cinco, na ordem e com os nomes do contrato", () => {
@@ -25,7 +25,20 @@ describe("destinos da navegação principal", () => {
   it("as abas levam aos mesmos endereços de hoje", () => {
     expect(ABAS.escalas.map((a) => a.href)).toEqual(["/minhas-escalas", "/pedidos-de-troca", "/disponibilidade"]);
     expect(ABAS.ministerios.map((a) => a.href)).toEqual(["/meus-ministerios", "/ministerios"]);
-    expect(ABAS.informativos.map((a) => a.href)).toEqual(["/informativos", "/informativos/arquivados"]);
-    expect(ABAS.estudos.map((a) => a.href)).toEqual(["/estudos", "/estudos/trilhas", "/estudos/meu-progresso", "/estudos/arquivados"]);
+    // 021: "Arquivados" saiu das abas (virou link no fim da lista); os endereços continuam existindo (ver navegacao-rotas.test.ts).
+    expect(ABAS.informativos.map((a) => a.href)).toEqual(["/informativos"]);
+    expect(ABAS.estudos.map((a) => a.href)).toEqual(["/estudos", "/estudos/trilhas", "/estudos/meu-progresso"]);
+  });
+  it("nenhuma área tem mais de 3 abas: o controle segmentado divide a linha em partes iguais, sem rolagem lateral (021)", () => {
+    for (const [area, abas] of Object.entries(ABAS)) expect(abas.length, `área ${area}`).toBeLessThanOrEqual(3);
+  });
+  it("só as abas de nome longo têm rótulo curto, e o curto nunca é mais comprido que o completo", () => {
+    for (const abas of Object.values(ABAS)) for (const a of abas) if (a.rotuloCurto) expect(a.rotuloCurto.length).toBeLessThan(a.rotulo.length);
+    expect(ABAS.escalas.map((a) => a.rotuloCurto)).toEqual(["Minhas", "Trocas", undefined]);
+    expect(ABAS.ministerios.map((a) => a.rotuloCurto)).toEqual(["Meus", "Todos"]);
+  });
+  it("Novo informativo e Novo estudo são as ações que flutuam no celular; as demais não", () => {
+    const flutuantes = Object.values(ACOES_DA_AREA).flatMap((acoes) => (acoes ?? []).filter((a) => a.flutuante).map((a) => a.rotulo));
+    expect(flutuantes.sort()).toEqual(["Novo estudo", "Novo informativo"]);
   });
 });

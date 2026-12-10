@@ -15,10 +15,10 @@ export default async function PaginaImportarRegras({ params }: { params: Promise
   if (!ministerio.ativo) notFound();
   return (
     <>
-      <h1 className="text-2xl font-bold">Importar regras</h1>
-      <p className="text-base text-slate-800">
+      <h1 className="text-[28px] leading-tight">Importar regras</h1>
+      <p className="text-base text-tinta-suave">
         Traga o arquivo de regras que a IA devolveu. O aplicativo confere cada regra e mostra o que muda, em palavras, antes de qualquer coisa
-        ser importada. Com uma versão em edição aberta, a caixa já vem com as regras dela em JSON, para você continuar ajustando o texto. Se você ainda não exportou, comece em <Link href={`/ministerios/${ministerio.id}/louvor/regras/exportar`} className="font-medium text-blue-900 underline">Exportar</Link>.
+        ser importada. Com uma versão em edição aberta, a caixa já vem com as regras dela em JSON, para você continuar ajustando o texto. Se você ainda não exportou, comece em <Link href={`/ministerios/${ministerio.id}/louvor/regras/exportar`} className="font-bold text-marca underline">Exportar</Link>.
       </p>
       <ImportarRegras ministerioId={ministerio.id} textoInicial={conjunto.edicao ? arquivoEmTexto(exportarConjunto(conjunto.edicao.regras)) : ""} />
     </>

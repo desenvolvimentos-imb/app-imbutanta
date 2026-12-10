@@ -20,10 +20,10 @@ export default async function PaginaPublicarRegras({ params }: { params: Promise
   if (!conjunto.edicao) {
     return (
       <>
-        <h1 className="text-2xl font-bold">Publicar as regras</h1>
-        <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">
-          Não há versão em edição. Para publicar, <Link href={base} className="font-medium text-blue-900 underline">comece uma edição</Link>.
-        </p>
+        <h1 className="text-[28px] leading-tight">Publicar as regras</h1>
+        <div role="status" className="rounded-controle border-2 border-marca bg-marca-clara p-3 text-base text-tinta">
+          Não há versão em edição. Para publicar, <Link href={base} className="font-bold text-marca underline">comece uma edição</Link>.
+        </div>
       </>
     );
   }
@@ -34,20 +34,20 @@ export default async function PaginaPublicarRegras({ params }: { params: Promise
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Publicar as regras</h1>
-      <p className="text-base text-slate-800">
+      <h1 className="text-[28px] leading-tight">Publicar as regras</h1>
+      <p className="text-base text-tinta-suave">
         Ao publicar, a versão em edição vira a <strong>versão {conjunto.vigente.numero + 1}</strong> e passa a valer para a geração e para a
         conferência. A versão {conjunto.vigente.numero} continua guardada no histórico.
       </p>
       {erros.length > 0 ? (
         <>
-          <p className="text-base">A versão em edição tem erros e não pode ser publicada. Corrija-os primeiro.</p>
+          <p className="text-base text-tinta">A versão em edição tem erros e não pode ser publicada. Corrija-os primeiro.</p>
           <ListaErrosRegras erros={erros} />
         </>
       ) : (
         <>
-          <section aria-labelledby="titulo-mudancas" className="flex flex-col gap-3">
-            <h2 id="titulo-mudancas" className="text-xl font-semibold">O que muda em relação à versão {conjunto.vigente.numero}</h2>
+          <section aria-labelledby="titulo-mudancas" className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-4">
+            <h2 id="titulo-mudancas" className="text-xl">O que muda em relação à versão {conjunto.vigente.numero}</h2>
             <ListaDiferencas diferencas={diferencas} vazio="Não há alterações em relação à versão vigente." />
           </section>
           <PublicarRegras ministerioId={ministerio.id} numeroDaVigente={conjunto.vigente.numero} />

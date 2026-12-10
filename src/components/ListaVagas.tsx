@@ -1,5 +1,6 @@
 // Vagas de uma escala em modo de leitura: função, rótulo e quem ocupa (ou "Em aberto").
 // O gestor recebe também a resposta, o motivo da recusa e o destaque (FR-022, FR-023).
+import { classesCartao } from "@/components/base/Cartao";
 import { DestaqueVaga } from "@/components/DestaqueVaga";
 import { SeloDisponibilidade } from "@/components/SeloDisponibilidade";
 import { SeloExcecaoDoLider } from "@/components/SeloExcecaoDoLider";
@@ -14,16 +15,16 @@ export function ListaVagas({ vagas, disponibilidade = {}, excecoesDoLider = [] }
   excecoesDoLider?: string[];
 }) {
   if (vagas.length === 0) {
-    return <p className="rounded-lg bg-slate-100 p-4 text-lg">Esta escala ainda não tem vagas.</p>;
+    return <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Esta escala ainda não tem vagas.</p>;
   }
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
       {vagas.map((v) => (
-        <li key={v.id} className="flex flex-col gap-2 rounded-lg border border-slate-400 p-4">
+        <li key={v.id} className={`${classesCartao("padrao")} flex flex-col gap-2`}>
           <div className="flex items-start justify-between gap-2">
-            <p className="text-lg font-semibold">
+            <p className="text-[17px] font-extrabold">
               {v.funcao}
-              {v.rotulo && <span className="font-normal text-slate-800"> · {v.rotulo}</span>}
+              {v.rotulo && <span className="font-normal text-tinta-suave"> · {v.rotulo}</span>}
             </p>
             <DestaqueVaga tipo={v.precisa_atencao} />
           </div>
@@ -44,7 +45,7 @@ export function ListaVagas({ vagas, disponibilidade = {}, excecoesDoLider = [] }
             </p>
           )}
           {v.resposta && (
-            <p className="text-base text-slate-800">
+            <p className="text-base text-tinta-suave">
               Resposta: {ROTULO_RESPOSTA[v.resposta]}
               {v.resposta === "recusado" && v.motivo ? ` — ${v.motivo}` : ""}
             </p>

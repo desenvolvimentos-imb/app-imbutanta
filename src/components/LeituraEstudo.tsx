@@ -2,12 +2,17 @@
 // MESMA tela para a leitura e para a prévia da gestão, para o autor ver exatamente o que será lido.
 // Componente de servidor (o vídeo e a galeria de fotos são componentes de cliente dentro dele). O texto vem primeiro e
 // as imagens carregam sob demanda.
+// Leitura (021): rótulo, título e meta no alto; corpo de 17 px; as ações ("Marcar como concluído" e "Fazer quiz") na barra fixa do pé
+// da tela (no celular a barra de navegação some enquanto ela existe). A prévia não passa `conclusao` nem `quiz`: sem barra.
+import Link from "next/link";
 import { BlocoQuiz } from "@/components/BlocoQuiz";
 import { BotaoConclusao } from "@/components/BotaoConclusao";
 import { MarcaConcluido } from "@/components/MarcaConcluido";
 import type { BlocoQuizDados } from "@/lib/quiz/consultas";
 import { BlocoVideo } from "@/components/BlocoVideo";
 import { GaleriaFotos, type FotoDaGaleria } from "@/components/GaleriaFotos";
+import { classesBotao } from "@/components/estilos-botao";
+import { BarraDeAcao } from "@/components/padroes/BarraDeAcao";
 import { LeituraComLateral } from "@/components/padroes/LeituraComLateral";
 import { SelosEstudo } from "@/components/SelosEstudo";
 import { TextoEstudo } from "@/components/TextoEstudo";
@@ -54,47 +59,40 @@ export function LeituraEstudo({
     todas.push(...doBloco);
   }
 
+  const quizNaTela = quiz && quiz.perguntas > 0 ? quiz : null;
+  const textoQuiz = quizNaTela?.pontuacoes ? "Refazer quiz" : "Fazer quiz";
+  const linkQuiz = (variante: "primario" | "secundario") =>
+    quizNaTela && (
+      <Link href={`/estudos/${estudo.id}/quiz`} className={classesBotao(variante, "formulario")}>
+        {textoQuiz}
+      </Link>
+    );
+  const podeConcluir = conclusao !== undefined && estudo.situacao === "publicado";
+
   return (
     <article>
-      <LeituraComLateral
-        lateral={
-          <div className="flex flex-col gap-2">
-            <SelosEstudo
-              ministerioNome={estudo.ministerio_nome}
-              novo={estudo.novo}
-            />
-            <p className="text-sm text-slate-700">
-              {estudo.publicado_em
-                ? `Publicado em ${formatarDataEstudo(estudo.publicado_em)}`
-                : "Ainda não publicado"}
-              {estudo.editado_em && (
-                <> · Editado em {formatarDataEstudo(estudo.editado_em)}</>
-              )}
-            </p>
-          </div>
-        }
-      >
-        <h1 className="break-words text-2xl font-bold text-blue-950">
-          {estudo.titulo}
-        </h1>
+      <LeituraComLateral>
+        <header className="flex flex-col gap-2">
+          <SelosEstudo ministerioNome={estudo.ministerio_nome} novo={estudo.novo} />
+          <h1 className="break-words text-[28px] leading-tight text-tinta">{estudo.titulo}</h1>
+          <p className="text-sm text-tinta-suave">
+            {estudo.publicado_em ? `Publicado em ${formatarDataEstudo(estudo.publicado_em)}` : "Ainda não publicado"}
+            {estudo.editado_em && <> · Editado em {formatarDataEstudo(estudo.editado_em)}</>}
+          </p>
+        </header>
         {estudo.capa_id && estudo.capa_alt && (
           // eslint-disable-next-line @next/next/no-img-element -- imagem protegida por sessão, servida pela rota autenticada
           <img
             src={`/estudos/${estudo.id}/imagem/${estudo.capa_id}?t=leitura`}
             alt={estudo.capa_alt}
-            className="h-auto max-h-[28rem] w-full rounded border border-slate-300 object-contain"
+            className="h-auto max-h-[28rem] w-full rounded-cartao border border-borda bg-superficie object-contain"
           />
         )}
-        <p className="break-words text-lg font-medium text-slate-900">
-          {estudo.resumo}
-        </p>
+        <p className="break-words font-medium text-tinta">{estudo.resumo}</p>
         {blocos.map((bloco) => {
-          if (bloco.tipo === "texto")
-            return <TextoEstudo key={bloco.id} texto={bloco.texto} />;
+          if (bloco.tipo === "texto") return <TextoEstudo key={bloco.id} texto={bloco.texto} />;
           if (bloco.tipo === "video") {
-            const previa = imagens.find(
-              (i) => i.papel === "previa_video" && i.bloco_id === bloco.id,
-            );
+            const previa = imagens.find((i) => i.papel === "previa_video" && i.bloco_id === bloco.id);
             return (
               <BlocoVideo
                 key={bloco.id}
@@ -108,33 +106,29 @@ export function LeituraEstudo({
           }
           const fotos = fotosDoBloco.get(bloco.id) ?? [];
           if (fotos.length === 0) return null;
-          return (
-            <GaleriaFotos
-              key={bloco.id}
-              estudoId={estudo.id}
-              fotos={fotos}
-              todas={todas}
-              inicio={inicioDoBloco.get(bloco.id) ?? 0}
-            />
-          );
+          return <GaleriaFotos key={bloco.id} estudoId={estudo.id} fotos={fotos} todas={todas} inicio={inicioDoBloco.get(bloco.id) ?? 0} />;
         })}
-        {conclusao && estudo.situacao === "publicado" && (
-          <BotaoConclusao estudoId={estudo.id} concluidoEm={conclusao.concluidoEm} editadoEm={estudo.editado_em} />
+        {podeConcluir ? (
+          <BotaoConclusao estudoId={estudo.id} concluidoEm={conclusao.concluidoEm} editadoEm={estudo.editado_em}>
+            {linkQuiz("secundario")}
+          </BotaoConclusao>
+        ) : (
+          quizNaTela && <BarraDeAcao>{linkQuiz("primario")}</BarraDeAcao>
         )}
         {conclusao && estudo.situacao !== "publicado" && conclusao.concluidoEm && (
           // Arquivado e já concluído: só mostra o estado (não conta mais no progresso, mas a pessoa vê o que marcou).
-          <p className="flex flex-wrap items-center gap-2 text-base text-slate-900">
+          <p className="flex flex-wrap items-center gap-2 text-base text-tinta">
             <MarcaConcluido data={formatarDataEstudo(conclusao.concluidoEm)} />
           </p>
         )}
-        {quiz && quiz.perguntas > 0 && (
+        {quizNaTela && (
           <BlocoQuiz
             estudoId={estudo.id}
-            quizId={quiz.quizId}
-            versao={quiz.versao}
-            pessoaId={quiz.pessoaId}
-            perguntas={quiz.perguntas}
-            pontuacoes={quiz.pontuacoes}
+            quizId={quizNaTela.quizId}
+            versao={quizNaTela.versao}
+            pessoaId={quizNaTela.pessoaId}
+            perguntas={quizNaTela.perguntas}
+            pontuacoes={quizNaTela.pontuacoes}
           />
         )}
       </LeituraComLateral>

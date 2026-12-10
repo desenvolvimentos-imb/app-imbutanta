@@ -3,10 +3,15 @@
 // não responde). Mensagem em português, sem texto técnico, e com saída (constituição III).
 // A mensagem é NEUTRA ("esta página"): a mesma tela serve para falhar ao ler o perfil, a lista de
 // ministérios ou qualquer outro dado, e em produção o Next não revela qual foi o erro.
+//
+// Identidade visual (021): o mesmo bloco centralizado dos estados vazios, em tom de ATENÇÃO (âmbar), NUNCA vermelho: falhar ao carregar
+// não é erro de quem usa o app. O ícone é o de "sem conexão" porque, no uso real, falta de internet é a causa mais comum.
 import { useEffect } from "react";
 import { sair } from "@/app/actions/sair";
-import { PaginaDeEntrada } from "@/components/padroes/PaginaDeEntrada";
 import { BotaoEnviar } from "@/components/Botao";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { classesBotao } from "@/components/estilos-botao";
+import { PaginaDeEntrada } from "@/components/padroes/PaginaDeEntrada";
 
 export default function ErroDoApp({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
@@ -16,20 +21,24 @@ export default function ErroDoApp({ error, retry }: { error: unknown; retry: () 
 
   return (
     <PaginaDeEntrada>
-      <h1 className="text-2xl font-bold">Não foi possível carregar esta página</h1>
-      <div role="alert" className="flex flex-col gap-3 text-lg">
-        <p>Algo falhou do nosso lado ao buscar os dados desta página. Isso não é culpa sua.</p>
-        <p>Tente de novo. Se continuar, saia e entre outra vez, ou avise a liderança da igreja.</p>
-      </div>
-      <button
-        type="button"
-        onClick={() => retry()}
-        className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-blue-900 px-4 text-base font-semibold text-white hover:bg-blue-800 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+      <EstadoVazio
+        tom="atencao"
+        icone="sem-conexao"
+        nivelDoTitulo="h1"
+        titulo="Não foi possível carregar esta página"
+        acao={
+          <button type="button" onClick={() => retry()} className={classesBotao("primario", "formulario")}>
+            Tentar de novo
+          </button>
+        }
       >
-        Tentar de novo
-      </button>
+        <p>Algo falhou do nosso lado ao buscar os dados desta página. Isso não é culpa sua. Confira a conexão e tente de novo.</p>
+        <p>Se continuar, saia e entre outra vez, ou avise a liderança da igreja.</p>
+      </EstadoVazio>
       <form action={sair}>
-        <BotaoEnviar variante="secundario">Sair</BotaoEnviar>
+        <BotaoEnviar variante="secundario" tamanho="formulario">
+          Sair
+        </BotaoEnviar>
       </form>
     </PaginaDeEntrada>
   );

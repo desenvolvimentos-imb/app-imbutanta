@@ -16,7 +16,7 @@ export default async function PaginaAvisos({ searchParams }: { searchParams: Pro
 
   return (
     <Pagina variante="leitura">
-      <h1 className="text-2xl font-bold">Avisos</h1>
+      <h1 className="text-[28px] leading-tight">Avisos</h1>
       {/* `key` refaz a lista ao trocar o filtro, para não misturar páginas carregadas de um filtro com o outro. */}
       <ListaDeAvisos key={filtro} filtro={filtro} avisosIniciais={pagina.avisos} cursorInicial={pagina.proximoCursor} naoLidos={naoLidos} />
     </Pagina>

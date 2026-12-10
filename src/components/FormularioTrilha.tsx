@@ -6,7 +6,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Icone } from "@/components/base/Icone";
 import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ROTULO } from "@/components/estilos-campo";
+import { BarraDeAcao } from "@/components/padroes/BarraDeAcao";
 import { MensagemErro } from "@/components/MensagemErro";
 import { SeletorEstudosTrilha } from "@/components/SeletorEstudosTrilha";
 import { mudarEstadoTrilha, salvarTrilha } from "@/app/(app)/estudos/trilhas/acoes";
@@ -29,7 +32,7 @@ type Props = {
 };
 
 const MSG_SEM_CONEXAO = "Sem conexão. Verifique a internet e tente de novo. Nada do que você escreveu foi perdido.";
-const AREA = "min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
+const AREA = `${CLASSES_CAMPO} w-full`;
 
 export function FormularioTrilha({ modo, id, versao, escopo, escopoNome, situacao, inicial, estudos }: Props) {
   const router = useRouter();
@@ -133,61 +136,62 @@ export function FormularioTrilha({ modo, id, versao, escopo, escopoNome, situaca
         e.preventDefault();
         void salvar(false);
       }}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
       data-testid="formulario-trilha"
     >
-      <p className="text-base text-slate-800">
+      <p className="text-base text-tinta-suave">
         Para: <strong>{escopoNome}</strong>
         {modo === "criar" ? " (o escopo não muda depois de criada)" : ""}. Cada grupo pode ter até {MAX_TRILHAS_POR_ESCOPO} trilhas e cada trilha até {MAX_PASSOS} passos.
       </p>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="trilha-nome" className="text-base font-medium text-slate-900">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="trilha-nome" className={CLASSES_ROTULO}>
           Nome da trilha
         </label>
         <input id="trilha-nome" value={nome} maxLength={MAX_NOME} onChange={(e) => setNome(e.target.value)} className={AREA} aria-describedby="trilha-nome-dica" />
-        <p id="trilha-nome-dica" className="text-sm text-slate-700">
+        <p id="trilha-nome-dica" className={CLASSES_DICA}>
           {nome.length} de {MAX_NOME} caracteres
         </p>
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="trilha-descricao" className="text-base font-medium text-slate-900">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="trilha-descricao" className={CLASSES_ROTULO}>
           Descrição curta (opcional)
         </label>
         <textarea id="trilha-descricao" value={descricao} maxLength={MAX_DESCRICAO} rows={3} onChange={(e) => setDescricao(e.target.value)} className={AREA} aria-describedby="trilha-descricao-dica" />
-        <p id="trilha-descricao-dica" className="text-sm text-slate-700">
+        <p id="trilha-descricao-dica" className={CLASSES_DICA}>
           {descricao.length} de {MAX_DESCRICAO} caracteres
         </p>
       </div>
 
       <section aria-labelledby="titulo-passos" className="flex flex-col gap-3">
-        <h2 id="titulo-passos" className="text-xl font-semibold text-slate-900">
+        <h2 id="titulo-passos" className="text-xl text-tinta">
           Passos ({passos.length} de {MAX_PASSOS})
         </h2>
-        <p className="text-sm text-slate-700">A ordem é uma sugestão para quem estuda: ninguém fica impedido de abrir um estudo fora de ordem.</p>
+        <p className={CLASSES_DICA}>A ordem é uma sugestão para quem estuda: ninguém fica impedido de abrir um estudo fora de ordem.</p>
         <p role="status" aria-live="polite" className="sr-only" data-testid="anuncio-passos">
           {aviso}
         </p>
         {passos.length === 0 ? (
-          <p className="rounded-lg bg-slate-100 p-3 text-base text-slate-800">Ainda não há passos. Escolha estudos abaixo.</p>
+          <p className="rounded-controle border border-borda bg-superficie p-3 text-base text-tinta-suave">Ainda não há passos. Escolha estudos abaixo.</p>
         ) : (
           <ol className="flex flex-col gap-3" aria-label="Passos da trilha">
             {passos.map((p, i) => {
               const indisponivel = p.situacao_estudo !== undefined && p.situacao_estudo !== "publicado";
               return (
-                <li key={p.estudoId} className="flex flex-col gap-2 rounded-lg border border-slate-300 p-3" data-testid="passo-editavel">
-                  <p className="break-words text-lg font-semibold text-slate-900">
+                <li key={p.estudoId} className="flex flex-col gap-2 rounded-cartao border border-borda bg-superficie p-4" data-testid="passo-editavel">
+                  <p className="break-words text-[17px] font-extrabold leading-snug text-tinta">
                     <span aria-hidden="true">{i + 1}. </span>
                     <span className="sr-only">Passo {i + 1}: </span>
                     {titulos.get(p.estudoId) ?? p.titulo}
                   </p>
                   {indisponivel && (
-                    <p className="w-fit rounded border border-amber-800 bg-amber-50 px-2 py-0.5 text-sm font-semibold text-amber-950" data-testid="passo-indisponivel">
-                      <span aria-hidden="true">⚠ </span>Indisponível agora ({p.situacao_estudo === "arquivado" ? "estudo arquivado" : p.situacao_estudo === "rascunho" ? "estudo em rascunho" : "sem acesso ao estudo"}): leitores não o veem. Para publicar a trilha, publique o estudo ou retire o passo.
+                    <p className="flex items-start gap-2 rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-2 text-sm font-bold text-atencao-texto" data-testid="passo-indisponivel">
+                      <Icone nome="alerta" tamanho={20} className="mt-px shrink-0" />
+                      <span>Indisponível agora ({p.situacao_estudo === "arquivado" ? "estudo arquivado" : p.situacao_estudo === "rascunho" ? "estudo em rascunho" : "sem acesso ao estudo"}): leitores não o veem. Para publicar a trilha, publique o estudo ou retire o passo.</span>
                     </p>
                   )}
-                  <label htmlFor={`obs-${p.estudoId}`} className="text-sm font-medium text-slate-900">
+                  <label htmlFor={`obs-${p.estudoId}`} className={CLASSES_ROTULO}>
                     Observação do passo (opcional)
                   </label>
                   <input
@@ -219,31 +223,31 @@ export function FormularioTrilha({ modo, id, versao, escopo, escopoNome, situaca
       <SeletorEstudosTrilha estudos={estudos} usados={usados} totalPassos={passos.length} onAdicionar={incluir} />
 
       {avisaRetirada && (
-        <p role="status" className="rounded-lg border border-amber-800 bg-amber-50 p-3 text-base text-amber-950" data-testid="aviso-retirada">
+        <p role="status" className="rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base font-medium text-atencao-texto" data-testid="aviso-retirada">
           Você retirou {retirados.length === 1 ? "um passo" : `${retirados.length} passos`} de uma trilha publicada. Isso muda o progresso de quem já {retirados.length === 1 ? "o concluiu" : "os concluiu"}: eles deixam de contar na trilha (as conclusões dos estudos continuam guardadas).
           {confirmarRetirada ? " Toque em salvar de novo para confirmar." : ""}
         </p>
       )}
       <MensagemErro texto={erro} />
       {conflito && id && (
-        <p className="text-base text-slate-900">
-          <Link href={`/estudos/trilhas/gerenciar/${id}`} target="_blank" rel="noopener" className="font-semibold text-blue-900 underline">
+        <p className="text-base text-tinta">
+          <Link href={`/estudos/trilhas/gerenciar/${id}`} target="_blank" rel="noopener" className={`${classesBotao("link")} inline-flex font-bold`}>
             Ver a versão atual (abre em outra aba)
           </Link>
           . O que você escreveu continua aqui; compare e depois recarregue esta página.
         </p>
       )}
 
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <button type="submit" disabled={ocupado || conflito} className={classesBotao("primario")} data-testid="salvar-trilha">
+      <BarraDeAcao>
+        <button type="submit" disabled={ocupado || conflito} className={classesBotao("primario", "formulario")} data-testid="salvar-trilha">
           {confirmarRetirada ? "Salvar mesmo assim" : modo === "criar" ? "Salvar como rascunho" : "Salvar"}
         </button>
         {situacao === "rascunho" && (
-          <button type="button" disabled={ocupado || conflito} onClick={() => void salvar(true)} className={classesBotao("secundario")} data-testid="salvar-e-publicar-trilha">
+          <button type="button" disabled={ocupado || conflito} onClick={() => void salvar(true)} className={classesBotao("secundario", "formulario")} data-testid="salvar-e-publicar-trilha">
             Salvar e publicar
           </button>
         )}
-      </div>
+      </BarraDeAcao>
     </form>
   );
 }

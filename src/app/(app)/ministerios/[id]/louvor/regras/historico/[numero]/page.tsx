@@ -23,30 +23,30 @@ export default async function PaginaVersaoRegras({ params }: { params: Promise<{
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Versão {versao.numero}{vigente ? " (vigente)" : ""}</h1>
+      <h1 className="text-[28px] leading-tight">Versão {versao.numero}{vigente ? " (vigente)" : ""}</h1>
       <SeloVersaoRegras numero={versao.numero} publicadaEm={versao.publicadaEm} />
-      <p className="text-base">
+      <p className="text-base text-tinta">
         Publicada em {dataHoraBrasileira(versao.publicadaEm)}{versao.publicadaPorNome ? ` por ${versao.publicadaPorNome}` : ""}.
         {versao.nota ? ` Nota: ${versao.nota}` : ""}
       </p>
 
       {anterior ? (
-        <section aria-labelledby="titulo-mudou" className="flex flex-col gap-3">
-          <h2 id="titulo-mudou" className="text-xl font-semibold">O que mudou em relação à versão {anterior.numero}</h2>
+        <section aria-labelledby="titulo-mudou" className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-4">
+          <h2 id="titulo-mudou" className="text-xl">O que mudou em relação à versão {anterior.numero}</h2>
           <ListaDiferencas diferencas={compararConjuntos(anterior.regras, versao.regras)} vazio="Nenhuma regra mudou em relação à versão anterior." />
         </section>
       ) : (
         <section aria-labelledby="titulo-inicial" className="flex flex-col gap-3">
-          <h2 id="titulo-inicial" className="text-xl font-semibold">Versão inicial</h2>
-          <p className="text-base">Esta é a primeira versão: são as regras com que o Louvor começou. Estas são as regras dela:</p>
+          <h2 id="titulo-inicial" className="text-xl">Versão inicial</h2>
+          <p className="text-base text-tinta">Esta é a primeira versão: são as regras com que o Louvor começou. Estas são as regras dela:</p>
           <ConjuntoDeRegras regras={versao.regras} />
         </section>
       )}
 
       {ministerio.ativo && !vigente && (
-        <section aria-labelledby="titulo-restaurar" className="flex flex-col gap-2 rounded-lg border border-slate-500 p-4">
-          <h2 id="titulo-restaurar" className="text-lg font-semibold">Restaurar esta versão</h2>
-          <p className="text-base">
+        <section aria-labelledby="titulo-restaurar" className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-4">
+          <h2 id="titulo-restaurar" className="text-lg">Restaurar esta versão</h2>
+          <p className="text-base text-tinta">
             Cria uma versão em edição igual à versão {versao.numero}, para você testar e publicar de novo. A versão vigente não muda até a publicação.
           </p>
           <RestaurarVersao ministerioId={ministerio.id} numero={versao.numero} />

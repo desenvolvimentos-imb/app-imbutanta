@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FormularioResposta } from "@/components/FormularioResposta";
+import { MensagemInfo } from "@/components/MensagemErro";
 import { SeloConsulta } from "@/components/SeloDisponibilidade";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { lerConsultaParticipante } from "@/lib/disponibilidade/consultas";
@@ -19,20 +19,19 @@ export default async function PaginaResponder({ params }: { params: Promise<{ co
 
   return (
     <>
-      <Link href="/disponibilidade" className="text-base font-medium text-blue-900 underline">← Disponibilidade</Link>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h1 className="text-2xl font-bold">{consulta.titulo}</h1>
-        <SeloConsulta aberta={consulta.aberta} motivo={consulta.motivo_fechada} />
-      </div>
-      <p className="text-base text-slate-800">
-        {consulta.ministerio}
-        {consulta.prazo && ` · responda até ${formatarDataCompleta(consulta.prazo)}`}
-      </p>
-      {consulta.mensagem && <p className="rounded-lg bg-slate-50 p-3 text-base">{consulta.mensagem}</p>}
-      {!consulta.aberta && (
-        <p role="status" className="rounded-lg border border-slate-600 bg-slate-100 p-3 text-base font-medium">
-          Esta consulta está fechada. Você vê suas respostas, mas não pode alterá-las.
+      <div className="flex flex-col gap-2">
+        <h1 className="text-[28px] leading-tight">{consulta.titulo}</h1>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[15px] text-tinta-suave">
+          <SeloConsulta aberta={consulta.aberta} motivo={consulta.motivo_fechada} />
+          <span>
+            {consulta.ministerio}
+            {consulta.prazo && ` · responda até ${formatarDataCompleta(consulta.prazo)}`}
+          </span>
         </p>
+      </div>
+      {consulta.mensagem && <p className="rounded-cartao border border-borda bg-superficie p-4 text-base">{consulta.mensagem}</p>}
+      {!consulta.aberta && (
+        <MensagemInfo texto="Esta consulta está fechada. Você vê suas respostas, mas não pode alterá-las." />
       )}
       <FormularioResposta consulta={consulta} acao={salvarRespostas} />
     </>

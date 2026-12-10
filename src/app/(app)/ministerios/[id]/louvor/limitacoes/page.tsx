@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { classesBotao } from "@/components/estilos-botao";
+import { MensagemInfo } from "@/components/MensagemErro";
 import { SeloVersaoRegras } from "@/components/SeloVersaoRegras";
 import { TabelaLimitacoes } from "@/components/TabelaLimitacoes";
 import { exigirAcesso } from "@/lib/auth/sessao";
@@ -20,16 +24,18 @@ export default async function PaginaLimitacoes({ params }: { params: Promise<{ i
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Limitações da geração</h1>
+      <h1 className="text-[28px] leading-tight">Limitações da geração</h1>
       {!geracao ? (
-        <p role="status" className="rounded-lg bg-slate-100 p-4 text-lg">Nenhuma geração feita ainda.</p>
+        <EstadoVazio
+          icone="relogio"
+          titulo="Nenhuma geração feita ainda."
+          acao={ministerio.ativo ? <Link href={`/ministerios/${ministerio.id}/louvor/gerar`} className={classesBotao("primario")}>Gerar escalas</Link> : undefined}
+        />
       ) : (
         <>
-          <p role="status" className="rounded-lg border border-blue-900 bg-blue-50 p-3 text-base text-blue-950">
-            Gerada em{" "}
-            {new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(new Date(geracao.gerada_em))}
-            {geracao.gerada_por_nome ? ` por ${geracao.gerada_por_nome}` : ""} ({rotuloDoMes(geracao.mes)}). Fica aqui até a próxima geração.
-          </p>
+          <MensagemInfo
+            texto={`Gerada em ${new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(new Date(geracao.gerada_em))}${geracao.gerada_por_nome ? ` por ${geracao.gerada_por_nome}` : ""} (${rotuloDoMes(geracao.mes)}). Fica aqui até a próxima geração.`}
+          />
           {geracao.versao_regras && <SeloVersaoRegras numero={geracao.versao_regras.numero} publicadaEm={geracao.versao_regras.publicada_em} />}
           <TabelaLimitacoes limitacoes={geracao.limitacoes} />
         </>

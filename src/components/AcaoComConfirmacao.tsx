@@ -4,6 +4,7 @@
 import { useActionState, useState } from "react";
 import { BotaoEnviar } from "@/components/Botao";
 import { classesBotao } from "@/components/estilos-botao";
+import { Icone } from "@/components/base/Icone";
 import { MensagemErro } from "@/components/MensagemErro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 
@@ -54,8 +55,11 @@ export function AcaoComConfirmacao({
   }
 
   return (
-    <form action={executar} className="flex flex-col gap-3 rounded-lg border border-red-800 bg-red-50 p-3">
-      <p className="text-base text-red-950">{aviso}</p>
+    <form action={executar} className="flex flex-col gap-3 rounded-cartao border-2 border-erro bg-erro-fundo p-4">
+      <p className="flex items-start gap-2.5 text-base text-erro-texto">
+        <Icone nome="alerta" tamanho={22} className="mt-px" />
+        <span>{aviso}</span>
+      </p>
       {Object.entries(campos).map(([nome, valor]) => (
         <input key={nome} type="hidden" name={nome} value={valor} />
       ))}

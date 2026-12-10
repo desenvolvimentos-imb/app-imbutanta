@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { classesBotao } from "@/components/estilos-botao";
 import { AcoesInformativo } from "@/components/AcoesInformativo";
 import { AvisoLimiteFixados } from "@/components/AvisoLimiteFixados";
 import { FormularioInformativo } from "@/components/FormularioInformativo";
@@ -54,8 +55,8 @@ export default async function PaginaEditarInformativo({
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold text-blue-950">Editar informativo</h1>
-      <p className="text-base text-slate-800" data-testid="situacao-informativo">
+      <h1 className="text-[28px] leading-tight">Editar informativo</h1>
+      <p className="text-base text-tinta-suave" data-testid="situacao-informativo">
         Situação: <strong>{SITUACOES[informativo.situacao_efetiva]}</strong>
       </p>
       <MensagemInfo texto={AVISOS[aviso ?? ""]} />
@@ -68,7 +69,7 @@ export default async function PaginaEditarInformativo({
         informativo={informativo}
         administrador={perfil.papel === "administrador"}
       />
-      <h2 className="text-lg font-semibold text-slate-900">Mais ações</h2>
+      <h2 className="text-[17px] text-tinta">Mais ações</h2>
       <AcoesInformativo
         id={informativo.id}
         titulo={informativo.titulo}
@@ -78,11 +79,11 @@ export default async function PaginaEditarInformativo({
         semEditar
         semPublicar={informativo.situacao_efetiva === "rascunho"}
       />
-      <Link href="/informativos/gerenciar" className="text-lg font-semibold text-blue-900 underline">
+      <Link href="/informativos/gerenciar" className={`${classesBotao("link")} w-fit font-bold`}>
         Voltar à lista de gestão
       </Link>
       {informativo.situacao_efetiva === "publicado" && (
-        <Link href={`/informativos/${informativo.id}`} className="text-lg font-semibold text-blue-900 underline">
+        <Link href={`/informativos/${informativo.id}`} className={`${classesBotao("link")} w-fit font-bold`}>
           Ver como os leitores veem
         </Link>
       )}

@@ -6,16 +6,17 @@ export type LinhaTabela = { chave: string; celulas: Record<string, React.ReactNo
 
 export function TabelaEmpilhavel({ legenda, colunas, linhas, vazio }: { legenda: string; colunas: ColunaTabela[]; linhas: LinhaTabela[]; vazio?: string }) {
   if (linhas.length === 0) {
-    return vazio ? <p className="rounded-lg bg-slate-100 p-4 text-base text-slate-800">{vazio}</p> : null;
+    return vazio ? <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">{vazio}</p> : null;
   }
   return (
     <>
-      <table className="hidden w-full border-collapse text-left text-base md:table print:table">
+      <div className="hidden overflow-hidden rounded-cartao border border-borda bg-superficie md:block print:block print:rounded-none print:border-0">
+      <table className="w-full border-collapse text-left text-base">
         <caption className="sr-only">{legenda}</caption>
         <thead>
-          <tr className="border-b-2 border-slate-400 text-sm text-slate-800">
+          <tr className="border-b border-borda bg-cabecalho-tabela text-[13px] text-tinta-suave">
             {colunas.map((c) => (
-              <th key={c.chave} scope="col" className="px-3 py-2 font-semibold">
+              <th key={c.chave} scope="col" className="px-3 py-2 font-bold">
                 {c.titulo}
               </th>
             ))}
@@ -23,14 +24,14 @@ export function TabelaEmpilhavel({ legenda, colunas, linhas, vazio }: { legenda:
         </thead>
         <tbody>
           {linhas.map((l) => (
-            <tr key={l.chave} className="border-b border-slate-300 align-top print:break-inside-avoid">
+            <tr key={l.chave} className="border-b border-linha-suave align-top print:break-inside-avoid">
               {colunas.map((c, i) =>
                 i === 0 ? (
-                  <th key={c.chave} scope="row" className="break-words px-3 py-2 font-semibold text-slate-900">
+                  <th key={c.chave} scope="row" className="break-words px-3 py-2.5 font-bold text-tinta">
                     {l.celulas[c.chave]}
                   </th>
                 ) : (
-                  <td key={c.chave} className="px-3 py-2">
+                  <td key={c.chave} className="px-3 py-2.5">
                     {l.celulas[c.chave]}
                   </td>
                 ),
@@ -39,14 +40,15 @@ export function TabelaEmpilhavel({ legenda, colunas, linhas, vazio }: { legenda:
           ))}
         </tbody>
       </table>
+      </div>
       <ul aria-label={legenda} className="flex flex-col gap-3 md:hidden print:hidden">
         {linhas.map((l) => (
-          <li key={l.chave} className="rounded-lg border-2 border-slate-300 p-3">
+          <li key={l.chave} className="rounded-cartao border border-borda bg-superficie p-4">
             <dl className="flex flex-col gap-1">
               {colunas.map((c, i) => (
                 <div key={c.chave} className={i === 0 ? "" : "flex flex-wrap gap-x-2"}>
-                  <dt className={i === 0 ? "sr-only" : "text-sm font-semibold text-slate-700"}>{c.titulo}</dt>
-                  <dd className={i === 0 ? "break-words text-lg font-semibold text-slate-900" : "text-base text-slate-900"}>{l.celulas[c.chave]}</dd>
+                  <dt className={i === 0 ? "sr-only" : "text-sm font-bold text-tinta-suave"}>{c.titulo}</dt>
+                  <dd className={i === 0 ? "break-words text-lg font-bold text-tinta" : "text-base text-tinta"}>{l.celulas[c.chave]}</dd>
                 </div>
               ))}
             </dl>

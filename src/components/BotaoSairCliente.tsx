@@ -19,7 +19,9 @@ async function sairDaConta(dados: FormData) {
 export function BotaoSairCliente() {
   return (
     <form action={sairDaConta}>
-      <BotaoEnviar variante="secundario">Sair</BotaoEnviar>
+      <BotaoEnviar variante="secundario" tamanho="formulario" className="!text-erro">
+        Sair
+      </BotaoEnviar>
     </form>
   );
 }

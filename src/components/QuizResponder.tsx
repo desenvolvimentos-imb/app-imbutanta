@@ -3,7 +3,12 @@
 // CLIENTE, o mesmo do leitor e da prévia (`modo`). As respostas em andamento ficam no aparelho (só ids), a cada toque, e
 // o envio usa sempre o MESMO identificador de tentativa até dar certo (reenviar conta uma vez só).
 import { useEffect, useRef, useState } from "react";
+import { BarraDeProgresso } from "@/components/base/BarraDeProgresso";
+import { Icone } from "@/components/base/Icone";
+import { Opcao } from "@/components/base/Opcao";
+import { classesBotao } from "@/components/estilos-botao";
 import { BotaoAmpliarImagem, ImagemDaPergunta, ImagemQuiz } from "@/components/ImagemQuiz";
+import { BarraDeAcao } from "@/components/padroes/BarraDeAcao";
 import { ResultadoQuiz } from "@/components/ResultadoQuiz";
 import type { RespostaEnvio, ResultadoTentativa } from "@/app/(app)/estudos/[id]/quiz/acoes";
 import type { PerguntaParaResponder } from "@/lib/quiz/consultas";
@@ -14,10 +19,10 @@ import type { RespostaQuiz } from "@/lib/quiz/validacao";
 
 type Fase = "respondendo" | "revisando" | "enviando" | "resultado";
 
-const BOTAO_PRIMARIO =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-blue-900 px-4 text-base font-semibold text-white hover:bg-blue-800 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60";
-const BOTAO_SECUNDARIO =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-base font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60";
+// Botões de dentro da tela (as mensagens); os da navegação do quiz ficam na barra fixa de ação (021).
+const BOTAO_PRIMARIO = classesBotao("primario");
+const BOTAO_BARRA_PRIMARIO = classesBotao("primario", "formulario");
+const BOTAO_BARRA_SECUNDARIO = classesBotao("secundario", "formulario");
 
 export function QuizResponder({
   estudoId,
@@ -180,19 +185,21 @@ export function QuizResponder({
       {modo === "previa" && (
         <p
           role="status"
-          className="rounded-lg border border-amber-800 bg-amber-50 p-3 text-base text-amber-950"
+          className="flex items-start gap-2.5 rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base font-medium text-atencao-texto"
           data-testid="faixa-previa-quiz"
         >
-          Prévia: esta tentativa não é contada. É assim que o leitor vê o quiz.
+          <Icone nome="informacao" tamanho={22} className="mt-px" />
+          <span>Prévia: esta tentativa não é contada. É assim que o leitor vê o quiz.</span>
         </p>
       )}
       {recuperado && fase === "respondendo" && (
-        <p role="status" className="rounded-lg border border-blue-900 bg-blue-50 p-3 text-base text-blue-950">
-          Recuperamos as respostas que você já tinha marcado neste aparelho.
+        <p role="status" className="flex items-start gap-2.5 rounded-controle border-2 border-marca bg-marca-clara p-3 text-base font-medium text-marca">
+          <Icone nome="informacao" tamanho={22} className="mt-px" />
+          <span>Recuperamos as respostas que você já tinha marcado neste aparelho.</span>
         </p>
       )}
       {semArmazenamento && (
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-tinta-suave">
           Este aparelho não guarda as respostas em andamento: se fechar a tela, será preciso recomeçar.
         </p>
       )}
@@ -200,10 +207,13 @@ export function QuizResponder({
       {erro && (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-lg border-2 border-red-800 bg-red-50 p-3 text-base text-red-950"
+          className="flex flex-col gap-3 rounded-controle border-2 border-erro bg-erro-fundo p-3 text-base font-medium text-erro-texto"
           data-testid="erro-quiz"
         >
-          <p>{erro.texto}</p>
+          <p className="flex items-start gap-2.5">
+            <Icone nome="alerta" tamanho={22} className="mt-px" />
+            <span>{erro.texto}</span>
+          </p>
           {mudou && (
             <button type="button" className={BOTAO_PRIMARIO} onClick={() => window.location.reload()}>
               Começar de novo
@@ -218,110 +228,97 @@ export function QuizResponder({
       )}
       {fase !== "respondendo" ? (
         <div className="flex flex-col gap-4" data-testid="revisao-quiz">
-          <h1 className="text-2xl font-bold text-blue-950">Revisar e enviar</h1>
+          <h1 className="text-[28px] leading-tight text-tinta">Revisar e enviar</h1>
           <ul className="flex flex-col gap-2">
             {perguntas.map((p, i) => (
-              <li key={p.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-400 p-2">
-                <span className="text-base text-slate-900">
+              <li key={p.id} className="flex items-center justify-between gap-3 rounded-cartao border border-borda bg-superficie p-3">
+                <span className="text-base text-tinta">
                   Pergunta {i + 1}: {respostas[p.id] ? "Respondida" : "Sem resposta"}
                 </span>
-                <button
-                  type="button"
-                  className="min-h-11 rounded-lg px-3 text-base font-semibold text-blue-900 underline focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
-                  onClick={() => ir(i)}
-                >
+                <button type="button" className={`${classesBotao("link")} font-bold`} onClick={() => ir(i)}>
                   Ir para a pergunta {i + 1}
                 </button>
               </li>
             ))}
           </ul>
           {faltam.length > 0 && (
-            <p role="status" className="text-base font-semibold text-red-900" data-testid="faltam">
+            <p role="status" className="flex items-center gap-2 text-base font-bold text-erro-texto" data-testid="faltam">
               {textoFaltam(faltam)}
             </p>
           )}
-          <button type="button" className={BOTAO_PRIMARIO} disabled={faltam.length > 0 || fase === "enviando"} onClick={enviarAgora}>
-            {fase === "enviando" ? "Enviando…" : "Enviar"}
-          </button>
+          <BarraDeAcao>
+            <button type="button" className={BOTAO_BARRA_PRIMARIO} disabled={faltam.length > 0 || fase === "enviando"} onClick={enviarAgora}>
+              {fase === "enviando" ? "Enviando…" : "Enviar"}
+            </button>
+          </BarraDeAcao>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          <h1 className="text-2xl font-bold text-blue-950">Quiz</h1>
-          <div className="flex flex-col gap-1">
-            <p aria-live="polite" className="text-base font-semibold text-slate-900" data-testid="progresso-quiz">
+          <h1 className="text-[28px] leading-tight text-tinta">Quiz</h1>
+          <div className="flex flex-col gap-2">
+            <p aria-live="polite" className="text-sm font-bold text-tinta-suave" data-testid="progresso-quiz">
               Pergunta {indice + 1} de {perguntas.length}
             </p>
-            <div
-              role="progressbar"
-              aria-label="Progresso do quiz"
-              aria-valuemin={1}
-              aria-valuemax={perguntas.length}
-              aria-valuenow={indice + 1}
-              className="h-2 w-full overflow-hidden rounded bg-slate-300"
-            >
-              <div className="h-full bg-blue-900" style={{ width: `${((indice + 1) / perguntas.length) * 100}%` }} />
-            </div>
+            <BarraDeProgresso valor={indice + 1} total={perguntas.length} rotulo="Progresso do quiz" mostrarTexto={false} />
           </div>
 
           <fieldset
             className={`flex flex-col gap-3 ${pergunta.imagem ? "lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6" : ""}`}
             key={pergunta.id}
           >
-            <legend ref={enunciado} tabIndex={-1} className="mb-2 lg:col-span-2 text-xl font-bold text-blue-950 focus:outline-none">
+            <legend ref={enunciado} tabIndex={-1} className="mb-2 font-titulo text-[22px] font-extrabold leading-snug text-tinta focus:outline-none lg:col-span-2">
               {pergunta.enunciado}
             </legend>
             {pergunta.imagem && <ImagemDaPergunta estudoId={estudoId} imagem={pergunta.imagem} />}
             <div className="flex flex-col gap-3">
               {pergunta.alternativas.map((a, m) => {
-                const rotulo = (
-                  <label
+                const opcao = (
+                  <Opcao
                     key={a.id}
-                    className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg border-2 border-slate-500 p-3 text-lg text-slate-900 has-[:checked]:border-blue-900 has-[:checked]:bg-blue-50 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-700"
-                  >
-                    <input
-                      type="radio"
-                      name={`pergunta-${pergunta.id}`}
-                      value={a.id}
-                      checked={respostas[pergunta.id] === a.id}
-                      onChange={() => marcar(pergunta.id, a.id)}
-                      className="size-6 shrink-0 accent-blue-900"
-                    />
-                    <span className="flex min-w-0 flex-1 flex-col gap-2">
-                      <span className="break-words">{a.texto}</span>
-                      {a.imagem && <ImagemQuiz estudoId={estudoId} imagem={a.imagem} tamanho="miniatura" classe="!w-48" />}
-                    </span>
-                  </label>
+                    tipo="radio"
+                    className="w-full"
+                    name={`pergunta-${pergunta.id}`}
+                    value={a.id}
+                    checked={respostas[pergunta.id] === a.id}
+                    onChange={() => marcar(pergunta.id, a.id)}
+                    rotulo={
+                      <span className="flex min-w-0 flex-col gap-2">
+                        <span className="break-words">{a.texto}</span>
+                        {a.imagem && <ImagemQuiz estudoId={estudoId} imagem={a.imagem} tamanho="miniatura" classe="!w-48" />}
+                      </span>
+                    }
+                  />
                 );
                 // Alternativa com imagem: o rótulo continua cobrindo a alternativa inteira (um toque marca) e ampliar é um botão
                 // SEPARADO, irmão do rótulo: tocar nele não marca nem desmarca a alternativa (RF-017).
                 return a.imagem ? (
                   <div key={a.id} className="flex flex-col items-start gap-2" data-testid="alternativa-com-imagem">
-                    {rotulo}
+                    {opcao}
                     <BotaoAmpliarImagem estudoId={estudoId} imagem={a.imagem} rotulo={`da alternativa ${m + 1}`} />
                   </div>
                 ) : (
-                  rotulo
+                  opcao
                 );
               })}
             </div>
           </fieldset>
 
-          <div className="flex flex-col gap-3">
+          <BarraDeAcao>
             {ultima ? (
-              <button type="button" className={BOTAO_PRIMARIO} onClick={() => setFase("revisando")}>
+              <button type="button" className={BOTAO_BARRA_PRIMARIO} onClick={() => setFase("revisando")}>
                 Revisar e enviar
               </button>
             ) : (
-              <button type="button" className={BOTAO_PRIMARIO} onClick={() => ir(indice + 1)}>
+              <button type="button" className={BOTAO_BARRA_PRIMARIO} onClick={() => ir(indice + 1)}>
                 Próxima
               </button>
             )}
             {indice > 0 && (
-              <button type="button" className={BOTAO_SECUNDARIO} onClick={() => ir(indice - 1)}>
+              <button type="button" className={BOTAO_BARRA_SECUNDARIO} onClick={() => ir(indice - 1)}>
                 Anterior
               </button>
             )}
-          </div>
+          </BarraDeAcao>
         </div>
       )}
     </section>

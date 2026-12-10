@@ -9,7 +9,7 @@ export function Contato() {
   return (
     <>
       escreva para{" "}
-      <a href={`mailto:${email}`} className="font-semibold text-blue-900 underline">
+      <a href={`mailto:${email}`} className="font-semibold text-marca underline">
         {email}
       </a>
     </>

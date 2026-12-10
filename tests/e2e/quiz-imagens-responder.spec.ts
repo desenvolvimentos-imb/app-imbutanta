@@ -46,7 +46,9 @@ test("a imagem chega depois do texto, amplia sem perder a resposta e aparece na 
   await expect(alt2).not.toBeChecked();
 
   // A área inteira da alternativa com imagem marca a resposta.
-  await page.getByText("Alternativa 2 da pergunta 1 (QG2)").click();
+  // 021: o campo de marcar fica transparente POR CIMA do cartão (é ele que recebe o toque), então o clique no texto é feito nas
+  // coordenadas do texto, sem a checagem "o alvo é o próprio texto", e cai no campo: é o que acontece com o dedo da pessoa.
+  await page.getByText("Alternativa 2 da pergunta 1 (QG2)").click({ force: true });
   await expect(alt2).toBeChecked();
 
   for (const n of [1, 2]) {

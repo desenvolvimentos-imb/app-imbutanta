@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { classesCartao } from "@/components/base/Cartao";
+import { Etiqueta } from "@/components/base/Etiqueta";
+import { MensagemAtencao, MensagemInfo } from "@/components/MensagemErro";
 import { PainelLouvor, type AtalhoDoPainel } from "@/components/PainelLouvor";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { SeloSituacaoMes } from "@/components/SeloSituacaoMes";
@@ -82,21 +85,18 @@ export default async function PaginaPainelLouvor({ params }: { params: Promise<{
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Escalas automáticas</h1>
-      <p className="text-lg text-slate-800">Gere uma sugestão de escala a partir da disponibilidade e revise como qualquer outra escala.</p>
-      {!ministerio.ativo && (
-        <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">
-          Ministério desativado: só é possível consultar.
-        </p>
-      )}
+      <div className="flex flex-col gap-2">
+        <h1 className="text-[28px] leading-tight">Escalas automáticas</h1>
+        <p className="text-base text-tinta-suave">Gere uma sugestão de escala a partir da disponibilidade e revise como qualquer outra escala.</p>
+        <p><Etiqueta>{ministerio.nome}</Etiqueta></p>
+      </div>
+      {!ministerio.ativo && <MensagemInfo texto="Ministério desativado: só é possível consultar." />}
       {situacao && (
-        <section aria-labelledby="titulo-situacao-mes" className="flex flex-col gap-2">
-          <h2 id="titulo-situacao-mes" className="text-lg font-semibold">Mês atual</h2>
+        <section aria-labelledby="titulo-situacao-mes" className={`${classesCartao("padrao")} flex flex-col gap-3`}>
+          <h2 id="titulo-situacao-mes" className="text-lg">Mês atual</h2>
           <div><SeloSituacaoMes situacao={situacao} /></div>
           {vagasEmAberto > 0 && (
-            <p role="status" className="rounded-lg border border-orange-800 bg-orange-50 p-3 text-base text-orange-950">
-              {vagasEmAberto === 1 ? "1 vaga em aberto" : `${vagasEmAberto} vagas em aberto`} nas escalas do mês.
-            </p>
+            <MensagemAtencao texto={`${vagasEmAberto === 1 ? "1 vaga em aberto" : `${vagasEmAberto} vagas em aberto`} nas escalas do mês.`} />
           )}
         </section>
       )}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { classesBotao } from "@/components/estilos-botao";
 import { AcoesTrilha } from "@/components/AcoesTrilha";
 import { FormularioTrilha } from "@/components/FormularioTrilha";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
@@ -43,19 +44,17 @@ export default async function PaginaEditarTrilha({ params, searchParams }: { par
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold text-blue-950">Editar trilha</h1>
-      <p className="text-base text-slate-800" data-testid="situacao-trilha">
+      <h1 className="text-[28px] leading-tight">Editar trilha</h1>
+      <p className="text-base text-tinta-suave" data-testid="situacao-trilha">
         Situação: <strong>{SITUACOES[trilha.situacao]}</strong>
         {trilha.comece_por_aqui ? " · ★ Comece por aqui" : ""}
       </p>
       <MensagemInfo texto={AVISOS[aviso ?? ""]} />
       <MensagemInfo texto={aviso === "salva-sem-publicar" ? "A trilha foi salva, mas não foi publicada." : undefined} />
       <MensagemErro texto={erro ? mensagemDeErroTrilha({ message: erro }) : undefined} />
-      <div className="max-w-prose">
-        <Link href={`/estudos/trilhas/gerenciar/${trilha.id}/previa`} className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-slate-500 bg-white px-4 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700">
-          Ver a prévia (como o leitor vê)
-        </Link>
-      </div>
+      <Link href={`/estudos/trilhas/gerenciar/${trilha.id}/previa`} className={`${classesBotao("secundario")} sm:!w-auto sm:self-start sm:px-8`}>
+        Ver a prévia (como o leitor vê)
+      </Link>
       <FormularioTrilha
         key={`${trilha.id}:${trilha.versao}`}
         modo="editar"
@@ -72,8 +71,8 @@ export default async function PaginaEditarTrilha({ params, searchParams }: { par
         estudos={estudos}
       />
       {totais && <TotaisTrilha totais={totais} />}
-      <h2 className="text-lg font-semibold text-slate-900">Mais ações</h2>
-      {!ministerioAtivo && trilha.situacao !== "publicado" && <p className="text-sm text-slate-800">O ministério desta trilha está desativado: não é possível publicá-la nem reativá-la.</p>}
+      <h2 className="text-[17px] text-tinta">Mais ações</h2>
+      {!ministerioAtivo && trilha.situacao !== "publicado" && <p className="text-base text-tinta-suave">O ministério desta trilha está desativado: não é possível publicá-la nem reativá-la.</p>}
       <AcoesTrilha
         id={trilha.id}
         nome={trilha.nome}
@@ -82,7 +81,7 @@ export default async function PaginaEditarTrilha({ params, searchParams }: { par
         comecePorAqui={trilha.comece_por_aqui}
         podeMarcar={perfil.papel === "administrador" && trilha.ministerio_id === null}
       />
-      <Link href="/estudos/trilhas/gerenciar" className="text-lg font-semibold text-blue-900 underline">
+      <Link href="/estudos/trilhas/gerenciar" className={`${classesBotao("link")} w-fit font-bold`}>
         Voltar à gestão de trilhas
       </Link>
     </section>

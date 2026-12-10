@@ -4,8 +4,8 @@ import { textoResumo, type ResumoQuiz as Resumo } from "@/lib/quiz/pontuacao";
 
 export function ResumoQuiz({ resumo }: { resumo: Resumo }) {
   return (
-    <p className="text-base text-slate-900" data-testid="resumo-quiz">
-      <span className="font-semibold">Resumo: </span>
+    <p className="rounded-controle border border-borda bg-superficie p-3 text-base text-tinta" data-testid="resumo-quiz">
+      <span className="font-bold">Resumo: </span>
       {textoResumo(resumo)}
     </p>
   );

@@ -10,7 +10,7 @@ import { JANELA_DE_CONFIRMACAO } from "@/components/padroes/janela";
 type Pendente = { tipo: "link"; href: string } | { tipo: "voltar" };
 
 const BOTAO =
-  "inline-flex min-h-12 items-center justify-center rounded-lg border px-4 text-base font-semibold focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
+  "inline-flex min-h-12 items-center justify-center rounded-lg border px-4 text-base font-semibold focus:outline-3 focus:outline-offset-2 focus:outline-marca";
 
 export function AvisoSair({ alterado }: { alterado: boolean }) {
   const router = useRouter();
@@ -85,17 +85,17 @@ export function AvisoSair({ alterado }: { alterado: boolean }) {
         setPendente(null);
       }}
       aria-labelledby="aviso-sair-titulo"
-      className={`${JANELA_DE_CONFIRMACAO} rounded-xl border border-slate-500 bg-white p-5 text-slate-900 shadow-xl backdrop:bg-slate-900/50`}
+      className={`${JANELA_DE_CONFIRMACAO} rounded-xl border border-borda-controle bg-white p-5 text-tinta shadow-xl backdrop:bg-tinta/50`}
     >
-      <h2 id="aviso-sair-titulo" className="text-xl font-bold text-blue-950">
+      <h2 id="aviso-sair-titulo" className="text-xl font-bold text-marca">
         Sair sem salvar?
       </h2>
       <p className="mt-2 text-base">Você tem alterações que ainda não foram salvas. Se sair agora, elas serão perdidas.</p>
       <div className="mt-4 flex flex-col gap-3">
-        <button type="button" onClick={() => setPendente(null)} className={`${BOTAO} border-blue-900 bg-blue-900 text-white hover:bg-blue-800`}>
+        <button type="button" onClick={() => setPendente(null)} className={`${BOTAO} border-marca bg-marca text-white hover:bg-marca/90`}>
           Continuar editando
         </button>
-        <button type="button" onClick={sair} className={`${BOTAO} border-slate-500 bg-white text-slate-900 hover:bg-slate-100`}>
+        <button type="button" onClick={sair} className={`${BOTAO} border-borda-controle bg-white text-tinta hover:bg-fundo`}>
           Sair sem salvar
         </button>
       </div>

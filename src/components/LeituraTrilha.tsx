@@ -1,7 +1,9 @@
 // A trilha COMO O LEITOR A VÊ (feature 019, RF-006, RF-014 a RF-019, RF-033): nome, descrição, passos na ordem, "Continuar", progresso e, ao fim, "Trilha concluída".
 // É a MESMA tela para a leitura e para a prévia da gestão, para quem gerencia ver exatamente o que será lido. No computador, o progresso fica numa coluna ao
-// lado da lista de passos (visíveis juntos), sem esticar as linhas.
+// lado da lista de passos (visíveis juntos), sem esticar as linhas. O "Continuar" fica na coluna (e não numa barra fixa) porque a prévia usa esta mesma tela.
 import Link from "next/link";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { classesBotao } from "@/components/estilos-botao";
 import { ListaPassosTrilha } from "@/components/ListaPassosTrilha";
 import { ProgressoTrilha } from "@/components/ProgressoTrilha";
 import { LeituraComLateral } from "@/components/padroes/LeituraComLateral";
@@ -18,23 +20,21 @@ export function LeituraTrilha({ nome, descricao, passos }: { nome: string; descr
         <div className="flex flex-col gap-3 lg:sticky lg:top-4">
           <ProgressoTrilha disponiveis={passos.length} concluidos={concluidos} />
           {proximo && (
-            <Link
-              href={`/estudos/${proximo.estudo_id}`}
-              data-testid="continuar-trilha"
-              className="inline-flex min-h-12 items-center justify-center rounded-lg bg-blue-900 px-4 text-base font-semibold text-white hover:bg-blue-950 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
-            >
+            <Link href={`/estudos/${proximo.estudo_id}`} data-testid="continuar-trilha" className={`${classesBotao("primario")} py-2 text-center`}>
               <span className="break-words">Continuar: {proximo.titulo}</span>
             </Link>
           )}
         </div>
       }
     >
-      <h1 className="break-words text-2xl font-bold text-blue-950">{nome}</h1>
-      {descricao && <p className="break-words text-base text-slate-800">{descricao}</p>}
+      <header className="flex flex-col gap-2">
+        <h1 className="break-words text-[28px] leading-tight text-tinta">{nome}</h1>
+        {descricao && <p className="break-words text-base text-tinta-suave">{descricao}</p>}
+      </header>
       {t.situacao === "sem_passos" ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800" data-testid="trilha-sem-passos">
-          {t.acolhimento}
-        </p>
+        <div data-testid="trilha-sem-passos">
+          <EstadoVazio icone="livro" titulo={t.acolhimento} />
+        </div>
       ) : (
         <ListaPassosTrilha passos={passos} proximoId={proximo?.estudo_id ?? null} />
       )}

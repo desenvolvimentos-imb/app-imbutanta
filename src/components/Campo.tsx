@@ -1,5 +1,7 @@
-// Campo de formulário acessível: rótulo sempre visível e erro ligado ao campo
-// (aria-describedby) para leitores de tela (WCAG AA).
+// Campo de formulário acessível: rótulo sempre visível e erro ligado ao campo (aria-describedby) para leitores de tela (WCAG AA).
+import { Icone } from "@/components/base/Icone";
+import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ERRO, CLASSES_ROTULO } from "./estilos-campo";
+
 type Props = {
   nome: string;
   rotulo: string;
@@ -22,8 +24,8 @@ export function Campo({ nome, rotulo, tipo = "text", erro, dica, autoComplete, d
   const descricao = [erro ? idErro : null, dica ? idDica : null].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-base font-medium text-slate-900">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className={CLASSES_ROTULO}>
         {rotulo}
       </label>
       <input
@@ -36,15 +38,16 @@ export function Campo({ nome, rotulo, tipo = "text", erro, dica, autoComplete, d
         defaultValue={defaultValue}
         aria-invalid={erro ? true : undefined}
         aria-describedby={descricao}
-        className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+        className={CLASSES_CAMPO}
       />
       {dica && (
-        <p id={idDica} className="text-sm text-slate-700">
+        <p id={idDica} className={CLASSES_DICA}>
           {dica}
         </p>
       )}
       {erro && (
-        <p id={idErro} className="text-sm font-medium text-red-800">
+        <p id={idErro} className={CLASSES_ERRO}>
+          <Icone nome="alerta" className="size-[18px]" />
           {erro}
         </p>
       )}

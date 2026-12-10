@@ -4,13 +4,15 @@
 // (RF-001: para mudar o escopo, cria-se outro informativo). Validade, fixado e público entram nas histórias
 // seguintes, no bloco "opções" (o campo oculto `opcoes` avisa o servidor de que o formulário os tem).
 // "Público" só aparece ao administrador e só em informativo geral (o banco confere de novo).
+import { BarraDeAcao } from "@/components/padroes/BarraDeAcao";
 import {
-  AcoesDoFormulario,
   FormularioEmSecoes,
   SecaoDeFormulario,
 } from "@/components/padroes/FormularioEmSecoes";
 import { useActionState, useState } from "react";
+import { Opcao } from "@/components/base/Opcao";
 import { BotaoEnviar } from "@/components/Botao";
+import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { CampoImagem, type EstadoImagem } from "@/components/CampoImagem";
 import { EditorTexto } from "@/components/EditorTexto";
 import { AvisoLimiteFixados } from "@/components/AvisoLimiteFixados";
@@ -104,17 +106,17 @@ export function FormularioInformativo(props: Props) {
           {modo === "criar" ? (
             escopos.length === 1 ? (
               <div>
-                <p className="text-base font-medium text-slate-900">
+                <p className={CLASSES_ROTULO}>
                   Para quem é
                 </p>
-                <p className="text-base text-slate-900">{escopos[0].nome}</p>
+                <p className="text-base text-tinta">{escopos[0].nome}</p>
                 <input type="hidden" name="escopo" value={escopos[0].valor} />
               </div>
             ) : (
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="escopo"
-                  className="text-base font-medium text-slate-900"
+                  className={CLASSES_ROTULO}
                 >
                   Para quem é
                 </label>
@@ -126,7 +128,7 @@ export function FormularioInformativo(props: Props) {
                   onChange={(e) => setEscopoEscolhido(e.currentTarget.value)}
                   aria-invalid={erros.escopo ? true : undefined}
                   aria-describedby={erros.escopo ? "escopo-erro" : undefined}
-                  className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+                  className={CLASSES_CAMPO}
                 >
                   <option value="" disabled>
                     Escolha…
@@ -140,7 +142,7 @@ export function FormularioInformativo(props: Props) {
                 {erros.escopo && (
                   <p
                     id="escopo-erro"
-                    className="text-sm font-medium text-red-800"
+                    className={CLASSES_ERRO}
                   >
                     {erros.escopo}
                   </p>
@@ -149,26 +151,26 @@ export function FormularioInformativo(props: Props) {
             )
           ) : (
             <div>
-              <p className="text-base font-medium text-slate-900">
+              <p className={CLASSES_ROTULO}>
                 Para quem é
               </p>
               <p
-                className="text-base text-slate-900"
+                className="text-base text-tinta"
                 data-testid="escopo-leitura"
               >
                 {informativo.ministerio_nome ?? "Geral (toda a igreja)"}
               </p>
-              <p className="text-sm text-slate-700">
+              <p className={CLASSES_DICA}>
                 O escopo não muda depois de criado. Para mudar, crie outro
                 informativo.
               </p>
             </div>
           )}
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             <label
               htmlFor="titulo"
-              className="text-base font-medium text-slate-900"
+              className={CLASSES_ROTULO}
             >
               Título
             </label>
@@ -184,17 +186,17 @@ export function FormularioInformativo(props: Props) {
               aria-describedby={
                 erros.titulo ? "titulo-erro" : "titulo-contador"
               }
-              className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+              className={CLASSES_CAMPO}
             />
             <p
               id="titulo-contador"
-              className="text-sm text-slate-700"
+              className={CLASSES_DICA}
               aria-live="polite"
             >
               {titulo.length} de {MAX_TITULO}
             </p>
             {erros.titulo && (
-              <p id="titulo-erro" className="text-sm font-medium text-red-800">
+              <p id="titulo-erro" className={CLASSES_ERRO}>
                 {erros.titulo}
               </p>
             )}
@@ -202,34 +204,22 @@ export function FormularioInformativo(props: Props) {
         </SecaoDeFormulario>
 
         <SecaoDeFormulario>
-          <fieldset className="flex flex-col gap-4 rounded-lg border border-slate-400 p-3">
-            <legend className="px-1 text-base font-medium text-slate-900">
+          <fieldset className="flex flex-col gap-4 rounded-cartao border border-borda bg-superficie p-4">
+            <legend className="px-1 font-titulo text-lg font-extrabold text-tinta">
               Opções
             </legend>
-            <div className="flex min-h-12 items-center gap-3">
-              <input
-                id="fixado"
-                name="fixado"
-                type="checkbox"
-                defaultChecked={informativo?.fixado ?? false}
-                className="h-6 w-6"
-                aria-describedby="fixado-ajuda"
-              />
-              <label
-                htmlFor="fixado"
-                className="text-base font-medium text-slate-900"
-              >
-                Fixado (fica no topo da lista)
-              </label>
-            </div>
-            <p id="fixado-ajuda" className="-mt-3 text-sm text-slate-700">
-              No máximo 3 informativos publicados fixados por escopo (geral, e
-              cada ministério). Só conta depois de publicado.
-            </p>
-            <div className="flex flex-col gap-1">
+            <Opcao
+              tipo="caixa"
+              id="fixado"
+              name="fixado"
+              defaultChecked={informativo?.fixado ?? false}
+              rotulo="Fixado (fica no topo da lista)"
+              dica="No máximo 3 informativos publicados fixados por escopo (geral, e cada ministério). Só conta depois de publicado."
+            />
+            <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="validade"
-                className="text-base font-medium text-slate-900"
+                className={CLASSES_ROTULO}
               >
                 Validade (opcional)
               </label>
@@ -242,16 +232,16 @@ export function FormularioInformativo(props: Props) {
                   erros.validade ? "validade-erro" : "validade-ajuda"
                 }
                 aria-invalid={erros.validade ? true : undefined}
-                className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+                className={CLASSES_CAMPO}
               />
-              <p id="validade-ajuda" className="text-sm text-slate-700">
+              <p id="validade-ajuda" className={CLASSES_DICA}>
                 O informativo aparece até o fim deste dia e depois vai para
                 Arquivados.
               </p>
               {erros.validade && (
                 <p
                   id="validade-erro"
-                  className="text-sm font-medium text-red-800"
+                  className={CLASSES_ERRO}
                 >
                   {erros.validade}
                 </p>
@@ -286,50 +276,35 @@ export function FormularioInformativo(props: Props) {
         </SecaoDeFormulario>
       </FormularioEmSecoes>
 
-      <AcoesDoFormulario>
+      {!publicadoAgora && podePublicar && (
+        <p className={CLASSES_DICA}>Visualizar salva o rascunho e mostra como os leitores verão.</p>
+      )}
+      {/* A ordem no HTML não muda: o primeiro botão ("Salvar") é o que o Enter envia, e ele é o principal da barra. Com três botões,
+          no celular eles dividem a barra em partes iguais (o texto pode quebrar em duas linhas). */}
+      <BarraDeAcao className="max-lg:[&>*]:!flex-1 max-lg:[&>*]:px-2">
         {podePublicar ? (
           <>
-            <BotaoEnviar
-              variante="secundario"
-              name="acao"
-              value="salvar"
-              disabled={preparando}
-            >
+            <BotaoEnviar tamanho="formulario" name="acao" value="salvar" disabled={preparando}>
               Salvar rascunho
             </BotaoEnviar>
-            <BotaoEnviar
-              variante="secundario"
-              name="acao"
-              value="visualizar"
-              disabled={preparando}
-            >
+            <BotaoEnviar tamanho="formulario" variante="secundario" name="acao" value="visualizar" disabled={preparando}>
               Visualizar
             </BotaoEnviar>
-            <BotaoEnviar name="acao" value="publicar" disabled={preparando}>
+            <BotaoEnviar tamanho="formulario" variante="secundario" name="acao" value="publicar" disabled={preparando}>
               Publicar
             </BotaoEnviar>
           </>
         ) : (
           <>
-            <BotaoEnviar name="acao" value="salvar" disabled={preparando}>
+            <BotaoEnviar tamanho="formulario" name="acao" value="salvar" disabled={preparando}>
               Salvar alterações
             </BotaoEnviar>
-            <BotaoEnviar
-              variante="secundario"
-              name="acao"
-              value="visualizar"
-              disabled={preparando}
-            >
+            <BotaoEnviar tamanho="formulario" variante="secundario" name="acao" value="visualizar" disabled={preparando}>
               Visualizar
             </BotaoEnviar>
           </>
         )}
-        {!publicadoAgora && podePublicar && (
-          <p className="text-sm text-slate-700">
-            Visualizar salva o rascunho e mostra como os leitores verão.
-          </p>
-        )}
-      </AcoesDoFormulario>
+      </BarraDeAcao>
     </form>
   );
 }

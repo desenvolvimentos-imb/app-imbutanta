@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { classesBotao } from "@/components/estilos-botao";
 import { FormularioInformativo, type OpcaoDeEscopo } from "@/components/FormularioInformativo";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { ministeriosParaCriar } from "@/lib/informativos/consultas";
@@ -18,17 +19,17 @@ export default async function PaginaNovoInformativo() {
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold text-blue-950">Novo informativo</h1>
+      <h1 className="text-[28px] leading-tight">Novo informativo</h1>
       {escopos.length === 0 ? (
         <>
-          <p className="text-lg text-slate-800">Você não tem um ministério ativo para criar informativos.</p>
-          <Link href="/inicio" className="text-lg font-semibold text-blue-900 underline">
+          <p className="text-base text-tinta-suave">Você não tem um ministério ativo para criar informativos.</p>
+          <Link href="/inicio" className={`${classesBotao("primario")} sm:!w-auto sm:self-start sm:px-8`}>
             Voltar ao início
           </Link>
         </>
       ) : (
         <>
-          <p className="text-base text-slate-800">O informativo nasce como rascunho: só você e quem gerencia o veem até você publicar.</p>
+          <p className="text-base text-tinta-suave">O informativo nasce como rascunho: só você e quem gerencia o veem até você publicar.</p>
           <FormularioInformativo modo="criar" escopos={escopos} administrador={perfil.papel === "administrador"} />
         </>
       )}

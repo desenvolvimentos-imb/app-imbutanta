@@ -11,9 +11,9 @@ const PENDENTE = ["aguardando_indicada", "aguardando_lider"];
 function Bloco({ id, titulo, vazio, pedidos }: { id: string; titulo: string; vazio: string; pedidos: PedidoTroca[] }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2 id={id} className="text-lg font-semibold">{titulo} ({pedidos.length})</h2>
+      <h2 id={id} className="font-titulo text-xl font-extrabold text-tinta">{titulo} ({pedidos.length})</h2>
       {pedidos.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-base">{vazio}</p>
+        <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">{vazio}</p>
       ) : (
         <GradeDeCartoes>{pedidos.map((p) => <CartaoPedidoTroca key={p.id} pedido={p} />)}</GradeDeCartoes>
       )}
@@ -36,7 +36,7 @@ export default async function PaginaPedidosDeTroca() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Pedidos de troca</h1>
+      <h1 className="text-[28px] leading-tight">Pedidos de troca</h1>
       {gestor && (
         <Bloco id="titulo-aprovar" titulo="Aguardando minha aprovação" vazio="Nenhum pedido aguardando a sua aprovação." pedidos={aAprovar} />
       )}

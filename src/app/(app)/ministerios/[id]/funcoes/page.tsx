@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { classesCartao } from "@/components/base/Cartao";
+import { MensagemInfo } from "@/components/MensagemErro";
 import { EditorAptidoes } from "@/components/EditorAptidoes";
 import { EditorFuncoes } from "@/components/EditorFuncoes";
 import { exigirAcesso } from "@/lib/auth/sessao";
@@ -27,28 +29,26 @@ export default async function PaginaFuncoes({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Funções e aptidões</h1>
+      <h1 className="text-[28px] leading-tight">Funções e aptidões</h1>
       {!ministerio.ativo && (
-        <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">
-          Ministério desativado: não é possível alterar funções nem aptidões.
-        </p>
+        <MensagemInfo texto="Ministério desativado: não é possível alterar funções nem aptidões." />
       )}
 
       <section aria-labelledby="titulo-funcoes" className="flex flex-col gap-4">
-        <h2 id="titulo-funcoes" className="text-lg font-semibold">Funções do ministério</h2>
+        <h2 id="titulo-funcoes" className="font-titulo text-xl font-extrabold text-tinta">Funções do ministério</h2>
         {ministerio.ativo ? (
           <EditorFuncoes ministerioId={ministerio.id} funcoes={funcoes} />
         ) : (
           <ul className="flex flex-col gap-2">
-            {funcoes.map((f) => <li key={f.id} className="rounded-lg border border-slate-400 p-3 text-lg">{f.nome}</li>)}
+            {funcoes.map((f) => <li key={f.id} className={`${classesCartao("padrao")} text-[17px] font-bold`}>{f.nome}</li>)}
           </ul>
         )}
       </section>
 
       {ministerio.ativo && (
         <section aria-labelledby="titulo-aptidoes" className="flex flex-col gap-4">
-          <h2 id="titulo-aptidoes" className="text-lg font-semibold">Aptidões dos participantes</h2>
-          <p className="text-base text-slate-800">
+          <h2 id="titulo-aptidoes" className="font-titulo text-xl font-extrabold text-tinta">Aptidões dos participantes</h2>
+          <p className="text-base text-tinta-suave">
             Marque em quais funções cada pessoa é apta. &quot;Principal&quot; e &quot;secundária&quot; são só informação para você:
             as duas contam como apta.
           </p>
