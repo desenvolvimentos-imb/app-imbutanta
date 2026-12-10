@@ -44,11 +44,11 @@ describe("indicadores", () => {
   const p: Pendencias = { escalasSemResposta: 2, trocas: 1, consultasAguardando: 1, pedidosEntrada: 0, contasNovas: 0, avisosNaoLidos: 0 };
   it("Escalas soma as três abas; os outros destinos não têm indicador", () => {
     expect(contagemDoDestino(p, "escalas")).toBe(4);
-    for (const area of ["inicio", "informativos", "estudos", "ministerios"] as const) expect(contagemDoDestino(p, area)).toBe(0);
+    for (const area of ["inicio", "igreja", "estudos", "ministerios"] as const) expect(contagemDoDestino(p, area)).toBe(0);
   });
   it("cada aba de Escalas mostra a sua contagem; abas sem indicador mostram 0", () => {
     expect(ABAS.escalas.map((a) => contagemDaAba(p, a))).toEqual([2, 1, 1]);
-    expect(ABAS.informativos.map((a) => contagemDaAba(p, a))).toEqual([0]);
+    expect(ABAS.igreja.map((a) => contagemDaAba(p, a))).toEqual([0, 0]);
   });
   it("sem dados, nenhum indicador", () => {
     expect(contagemDoDestino(null, "escalas")).toBe(0);

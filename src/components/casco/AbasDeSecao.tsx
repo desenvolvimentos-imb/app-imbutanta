@@ -1,7 +1,7 @@
 "use client";
-// Abas da seção (Escalas, Ministérios, Estudos) e as ações de criar/gerenciar da área (021). Só aparecem nas telas que são, elas
+// Abas da seção (Escalas, Ministérios, Igreja, Estudos) e as ações de criar/gerenciar da área (021). Só aparecem nas telas que são, elas
 // mesmas, uma aba; nas telas internas quem orienta é o Voltar do cabeçalho. As abas são um controle segmentado de largura
-// igual (máx. 3, sem rolagem lateral); uma área com UMA aba só (Informativos) não mostra controle algum.
+// igual (máx. 3, sem rolagem lateral); uma área com UMA aba só não mostra controle algum.
 //
 // Ações (decisão D8): "Novo informativo" e "Novo estudo" flutuam no canto abaixo de 1024 px e viram botão na linha do título a
 // partir daí; "Gerenciar" e "Gerenciar trilhas" são link-ação no celular e botão secundário no computador; "Novo ministério" é
@@ -23,7 +23,7 @@ function IndicadorDaAba({ aba, pendencias }: { aba: Aba; pendencias: Promise<Pen
   return <Indicador quantidade={contagemDaAba(use(pendencias), aba)} className="" />;
 }
 
-const ROTULO_DA_AREA = { escalas: "Escalas", ministerios: "Ministérios", informativos: "Informativos", estudos: "Estudos" } as const;
+const ROTULO_DA_AREA = { escalas: "Escalas", ministerios: "Ministérios", igreja: "Igreja", estudos: "Estudos" } as const;
 
 /** "Novo …" é a ação principal da área; as demais ("Gerenciar", "Gerenciar trilhas") são secundárias. */
 const ehPrincipal = (a: AcaoDaArea) => a.flutuante === true || a.rotulo.startsWith("Novo");
@@ -33,7 +33,8 @@ export function AbasDeSecao({ contexto, pendencias }: { contexto: Contexto; pend
   const achou = abasDe(caminho);
   if (!achou) return null;
   const rotuloDaArea = ROTULO_DA_AREA[achou.area];
-  const acoes = acoesDaArea(achou.area, contexto);
+  // 024: nas áreas com ações por aba (Igreja), só as da aba em que a pessoa está.
+  const acoes = acoesDaArea(achou.area, contexto).filter((a) => !a.abas || a.abas.includes(caminho));
   const flutuante = acoes.find((a) => a.flutuante);
   const noCelular = acoes.filter((a) => !a.flutuante);
 

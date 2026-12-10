@@ -18,7 +18,7 @@ import { Indicador } from "./Indicador";
 
 type Promessa = Promise<Pendencias | null>;
 
-const ICONES: Record<AreaId, NomeDoIcone> = { inicio: "casa", escalas: "calendario", informativos: "informativos", estudos: "livro", ministerios: "pessoas" };
+const ICONES: Record<AreaId, NomeDoIcone> = { inicio: "casa", escalas: "calendario", igreja: "informativos", estudos: "livro", ministerios: "pessoas" };
 
 // Lê a promessa das contagens SEM bloquear o resto: enquanto ela não chega, o item aparece sem indicador (Suspense).
 function IndicadorDoDestino({ area, pendencias }: { area: AreaId; pendencias: Promessa }) {

@@ -142,9 +142,9 @@ describe("rotas de informativos (007): só a gestão tem regra de rota; a barrei
     expect(destinoPara("aprovado", "membro", "/informativos/gerenciarx", false)).toBeNull();
   });
   it("o atalho da gestão aparece só para administrador e para quem lidera", () => {
-    expect(acoesDaArea("informativos", { papel: "administrador", lidera: false }).map((a) => a.href)).toContain("/informativos/gerenciar");
-    expect(acoesDaArea("informativos", { papel: "membro", lidera: true }).map((a) => a.href)).toContain("/informativos/gerenciar");
-    expect(acoesDaArea("informativos", { papel: "membro", lidera: false }).map((a) => a.href)).not.toContain("/informativos/gerenciar");
+    expect(acoesDaArea("igreja", { papel: "administrador", lidera: false }).map((a) => a.href)).toContain("/informativos/gerenciar");
+    expect(acoesDaArea("igreja", { papel: "membro", lidera: true }).map((a) => a.href)).toContain("/informativos/gerenciar");
+    expect(acoesDaArea("igreja", { papel: "membro", lidera: false }).map((a) => a.href)).not.toContain("/informativos/gerenciar");
   });
 });
 
@@ -228,5 +228,25 @@ describe("destinoPara: Meus dados (feature 014)", () => {
   });
   it("um endereço parecido não ganha a exceção", () => {
     expect(destinoPara("recusado", "membro", "/meus-dados-de-outro", false)).toBe("/cadastro-recusado");
+  });
+});
+
+describe("rotas da agenda (024): só a gestão tem regra de rota; a barreira de verdade é do banco", () => {
+  const GESTAO = ["/agenda/gerenciar", "/agenda/gerenciar/novo", "/agenda/gerenciar/abc"];
+  const LEITURA = ["/agenda", "/agenda/abc", "/agenda/abc/evento.ics"];
+  it("membro que não lidera é mandado para o início nas telas de gestão", () => {
+    for (const rota of GESTAO) expect(destinoPara("aprovado", "membro", rota, false), rota).not.toBeNull();
+  });
+  it("administrador e líder entram na gestão", () => {
+    for (const rota of GESTAO) {
+      expect(destinoPara("aprovado", "administrador", rota, false), rota).toBeNull();
+      expect(destinoPara("aprovado", "membro", rota, true), rota).toBeNull();
+    }
+  });
+  it("toda conta aprovada lê a agenda", () => {
+    for (const rota of LEITURA) expect(destinoPara("aprovado", "membro", rota, false), rota).toBeNull();
+  });
+  it("conta não aprovada vai para a própria tela", () => {
+    expect(destinoPara("pendente", "membro", "/agenda", false)).toBe("/aguardando-aprovacao");
   });
 });
