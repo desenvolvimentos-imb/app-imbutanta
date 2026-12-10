@@ -9,6 +9,7 @@ const RAIZ = path.resolve(__dirname, "../../src");
 const SEM_GRAVACAO = [
   "components/BuscaEstudos.tsx", // busca (GET)
   "components/BuscaPessoa.tsx", // busca (GET)
+  "app/(app)/agenda/gerenciar/page.tsx", // busca da gestão da agenda (GET)
   "components/BotaoBaixar.tsx", // baixar uma cópia (tem o próprio aria-busy)
   "app/(app)/ministerios/[id]/louvor/conferencia/page.tsx", // "Ver o mês" (GET)
   "app/(app)/ministerios/[id]/louvor/relatorio/page.tsx", // "Ver o mês" (GET)

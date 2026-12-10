@@ -141,9 +141,12 @@ export async function listarGerenciaveis(opcoes: { busca?: string; ministerio?: 
   if (termo) q = q.ilike("titulo", `%${termo}%`);
   const { data, error } = await q;
   if (error) falhou("gerenciar", error.message);
+  // Escopo de gestão: o administrador gerencia tudo; o líder, só os eventos dos ministérios que lidera ("Igreja toda" fica com a administração).
+  const { ministerios, igrejaToda } = await ministeriosGerenciaveis();
+  const meus = new Set(ministerios.map((m) => m.id));
   const vistos = new Map<string, Ocorrencia>();
   const hoje = hojeEmBrasilia();
-  for (const o of (data ?? []) as Ocorrencia[]) {
+  for (const o of ((data ?? []) as Ocorrencia[]).filter((x) => igrejaToda || (x.ministerio_id !== null && meus.has(x.ministerio_id)))) {
     const atual = vistos.get(o.evento_id);
     // Prefere a próxima ocorrência futura; se o evento já acabou, a última.
     if (!atual) vistos.set(o.evento_id, o);
@@ -151,4 +154,21 @@ export async function listarGerenciaveis(opcoes: { busca?: string; ministerio?: 
     else if (atual.data < hoje && o.data < hoje && o.data > atual.data) vistos.set(o.evento_id, o);
   }
   return [...vistos.values()].sort((a, b) => a.data.localeCompare(b.data) || a.titulo.localeCompare(b.titulo, "pt-BR"));
+}
+
+/** Se a pessoa gerencia eventos deste ministério (nulo = "Igreja toda"). Só para decidir o que MOSTRAR: o banco confere de novo ao gravar. */
+export async function podeGerirEvento(ministerioId: string | null): Promise<boolean> {
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("pode_gerir_evento", { p_ministerio: ministerioId });
+  if (error) return false;
+  return data === true;
+}
+
+/** A primeira ocorrência de um evento (para abrir a edição quando não se veio de uma ocorrência). Nulo se não existe ou não é visível. */
+export async function primeiraOcorrenciaDoEvento(eventoId: string): Promise<Ocorrencia | null> {
+  if (!UUID.test(eventoId)) return null;
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.from("agenda_leitura").select(COLUNAS).eq("evento_id", eventoId).order("data", { ascending: true }).limit(1).maybeSingle();
+  if (error) falhou("evento", error.message);
+  return (data as Ocorrencia | null) ?? null;
 }
