@@ -41,7 +41,7 @@ export function PublicarRegras({ ministerioId, numeroDaVigente }: { ministerioId
       {estado.semAlteracoes && (
         <div role="alert" className={FAIXA}>
           <p className="flex items-start gap-2.5"><Icone nome="alerta" tamanho={22} className="mt-px" /><span>A versão em edição é igual à vigente: não há alterações. Publicar criaria uma nova versão sem nenhuma mudança.</span></p>
-          <BotaoEnviar variante="secundario" name="confirmarSemAlteracoes" value="1" disabled={publicando} className="sm:w-fit sm:self-start sm:px-8">Publicar mesmo sem alterações</BotaoEnviar>
+          <BotaoEnviar variante="secundario" name="confirmarSemAlteracoes" value="1" enviando={publicando} className="sm:w-fit sm:self-start sm:px-8">Publicar mesmo sem alterações</BotaoEnviar>
         </div>
       )}
 
@@ -54,12 +54,12 @@ export function PublicarRegras({ ministerioId, numeroDaVigente }: { ministerioId
             publicá-la mesmo assim: o app não mistura as duas.
           </p>
           <ListaDiferencas diferencas={estado.baseMudou.diferencas} />
-          <BotaoEnviar variante="perigo" name="confirmarBase" value="1" disabled={publicando} className="sm:w-fit sm:self-start sm:px-8">Publicar mesmo assim</BotaoEnviar>
+          <BotaoEnviar variante="perigo" name="confirmarBase" value="1" enviando={publicando} className="sm:w-fit sm:self-start sm:px-8">Publicar mesmo assim</BotaoEnviar>
         </div>
       )}
 
       <AcoesDoFormulario>
-        <BotaoEnviar tamanho="formulario" disabled={publicando}>{publicando ? "Publicando..." : "Publicar"}</BotaoEnviar>
+        <BotaoEnviar tamanho="formulario" enviando={publicando}>Publicar</BotaoEnviar>
       </AcoesDoFormulario>
     </form>
   );

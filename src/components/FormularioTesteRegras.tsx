@@ -54,7 +54,7 @@ export function FormularioTesteRegras({ ministerioId, consulta, datas }: Props) 
         <ListaErrosRegras erros={estado.erros ?? []} titulo="Não foi possível testar:" />
         {testando && <MensagemInfo texto="Testando as regras… isto pode levar alguns segundos." />}
         <AcoesDoFormulario>
-          <BotaoEnviar tamanho="formulario" disabled={testando || escolhidas.length === 0 || !mesmoMes}>{testando ? "Testando as regras…" : "Testar as regras"}</BotaoEnviar>
+          <BotaoEnviar tamanho="formulario" enviando={testando} textoEnviando="Testando as regras…" disabled={escolhidas.length === 0 || !mesmoMes}>Testar as regras</BotaoEnviar>
         </AcoesDoFormulario>
       </form>
       {estado.resultado && !testando && <ResultadoTesteRegras teste={estado.resultado} />}

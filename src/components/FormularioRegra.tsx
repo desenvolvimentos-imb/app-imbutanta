@@ -139,7 +139,7 @@ export function FormularioRegra({ ministerioId, regra, funcoes }: Props) {
       {avisoVale && <AvisoAfrouxar consequencia={estado.confirmacao!} />}
 
       <AcoesDoFormulario>
-        <BotaoEnviar tamanho="formulario" disabled={enviando}>{enviando ? "Salvando..." : "Salvar regra"}</BotaoEnviar>
+        <BotaoEnviar tamanho="formulario" enviando={enviando}>Salvar regra</BotaoEnviar>
         <Link href={`/ministerios/${ministerioId}/louvor/regras`} className={classesBotao("secundario", "formulario")}>Cancelar</Link>
       </AcoesDoFormulario>
     </form>

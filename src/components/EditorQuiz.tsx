@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icone } from "@/components/base/Icone";
 import { AvisoSair } from "@/components/AvisoSair";
+import { BotaoDeAcao } from "@/components/BotaoDeAcao";
 import { classesBotao } from "@/components/estilos-botao";
 import { CLASSES_DICA } from "@/components/estilos-campo";
 import { BarraDeAcao } from "@/components/padroes/BarraDeAcao";
@@ -76,6 +77,8 @@ export function EditorQuiz({
   const [salvo, setSalvo] = useState<Quiz>(inicial);
   const [jaExiste, setJaExiste] = useState(existe);
   const [ocupado, setOcupado] = useState(false);
+  // Qual botão da barra iniciou a ação em andamento: só ele mostra o indicador; os outros ficam desativados.
+  const [qual, setQual] = useState<"salvar" | "publicar" | "previa" | null>(null);
   const [problema, setProblema] = useState<Problema | null>(null);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(() => {
@@ -156,6 +159,8 @@ export function EditorQuiz({
   }
 
   async function aoSalvar() {
+    if (ocupado) return;
+    setQual("salvar");
     setOcupado(true);
     setAviso(null);
     setProblema(null);
@@ -175,6 +180,8 @@ export function EditorQuiz({
       mostrarProblema(antes);
       return;
     }
+    if (ocupado) return;
+    setQual("publicar");
     setOcupado(true);
     setProblema(null);
     if (await gravar()) {
@@ -200,6 +207,7 @@ export function EditorQuiz({
   async function aoAbrirPrevia(salvarAntes: boolean) {
     setPedindoSalvarPrevia(false);
     if (salvarAntes) {
+      setQual("previa");
       setOcupado(true);
       const ok = await gravar();
       setOcupado(false);
@@ -338,12 +346,12 @@ export function EditorQuiz({
             </div>
           )}
           <BarraDeAcao className="max-lg:[&>*]:!flex-1 max-lg:[&>*]:px-2">
-            <button type="button" className={classesBotao("primario", "formulario")} disabled={ocupado} onClick={aoSalvar}>
-              {ocupado ? "Aguarde…" : "Salvar rascunho"}
-            </button>
-            <button type="button" className={classesBotao("secundario", "formulario")} disabled={ocupado} onClick={aoPublicar}>
+            <BotaoDeAcao tamanho="formulario" disabled={ocupado && qual !== "salvar"} ocupado={ocupado && qual === "salvar"} textoOcupado="Salvando…" onClick={aoSalvar}>
+              Salvar rascunho
+            </BotaoDeAcao>
+            <BotaoDeAcao variante="secundario" tamanho="formulario" disabled={ocupado && qual !== "publicar"} ocupado={ocupado && qual === "publicar"} textoOcupado="Publicando…" onClick={aoPublicar}>
               Publicar
-            </button>
+            </BotaoDeAcao>
             <button
               type="button"
               className={classesBotao("secundario", "formulario")}

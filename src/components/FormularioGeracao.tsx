@@ -5,6 +5,7 @@
 // cada ação do servidor, então eles são recriados (`key`) com os valores devolvidos.
 import { useActionState, useState } from "react";
 import { gerarEscalas } from "@/app/(app)/ministerios/[id]/louvor/acoes";
+import { BotaoDeAcao } from "@/components/BotaoDeAcao";
 import { Campo } from "@/components/Campo";
 import { Icone } from "@/components/base/Icone";
 import { Opcao } from "@/components/base/Opcao";
@@ -15,7 +16,6 @@ import { CLASSES_CAMPO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { EditorRestricoesMes } from "@/components/EditorRestricoesMes";
 import { ListaMinistrosMes, type MinistroDaLista } from "@/components/ListaMinistrosMes";
 import { ResultadoGeracao } from "@/components/ResultadoGeracao";
-import { classesBotao } from "@/components/estilos-botao";
 import { formatarDataConsulta } from "@/lib/disponibilidade/datas";
 import type { EstadoGeracao } from "@/lib/louvor/estado";
 import { normalizarNome } from "@/lib/louvor/modelo-escala";
@@ -55,6 +55,8 @@ function safeJson<T>(texto: string): T[] {
 
 export function FormularioGeracao({ ministerioId, consulta, datas, pessoas, funcoes, prefill }: Props) {
   const [estado, acao, enviando] = useActionState<EstadoGeracao, FormData>(gerarEscalas, {});
+  // Qual botão de envio foi tocado (cada um tem seu `name="etapa"`): só ele mostra o indicador.
+  const [tocado, setTocado] = useState<string>("");
   // As datas marcadas são controladas aqui: a lista de ministros e as restrições dependem delas.
   const [marcadas, setMarcadas] = useState<Set<string>>(
     () => new Set(estado.valores?.datas ?? datas.filter((d) => !d.passada).map((d) => d.data)));
@@ -152,17 +154,17 @@ export function FormularioGeracao({ ministerioId, consulta, datas, pessoas, func
 
       <AcoesDoFormulario>
         {!conferindo ? (
-          <button type="submit" name="etapa" value="conferir" disabled={enviando} className={classesBotao("primario", "formulario")}>
-            {enviando ? "Aguarde..." : "Conferir antes de gerar"}
-          </button>
+          <BotaoDeAcao type="submit" name="etapa" value="conferir" tamanho="formulario" ocupado={enviando} textoOcupado="Conferindo..." onClick={() => setTocado("conferir")}>
+            Conferir antes de gerar
+          </BotaoDeAcao>
         ) : (
           <>
-            <button type="submit" name="etapa" value="gerar" disabled={enviando} className={classesBotao("primario", "formulario")}>
-              {enviando ? "Gerando..." : "Gerar escalas"}
-            </button>
-            <button type="submit" name="etapa" value="conferir" disabled={enviando} className={classesBotao("secundario", "formulario")}>
+            <BotaoDeAcao type="submit" name="etapa" value="gerar" tamanho="formulario" ocupado={enviando && tocado !== "conferir-de-novo"} textoOcupado="Gerando..." onClick={() => setTocado("gerar")}>
+              Gerar escalas
+            </BotaoDeAcao>
+            <BotaoDeAcao type="submit" name="etapa" value="conferir" variante="secundario" tamanho="formulario" ocupado={enviando && tocado === "conferir-de-novo"} textoOcupado="Conferindo..." onClick={() => setTocado("conferir-de-novo")}>
               Conferir de novo
-            </button>
+            </BotaoDeAcao>
           </>
         )}
       </AcoesDoFormulario>

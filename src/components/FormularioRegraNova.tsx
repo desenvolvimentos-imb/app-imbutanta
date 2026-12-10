@@ -76,7 +76,7 @@ export function FormularioRegraNova({ ministerioId, chave, funcoes, funcaoInicia
       </SecaoDeFormulario>
 
       <AcoesDoFormulario>
-        <BotaoEnviar tamanho="formulario" disabled={criando}>{criando ? "Criando..." : "Criar regra"}</BotaoEnviar>
+        <BotaoEnviar tamanho="formulario" enviando={criando}>Criar regra</BotaoEnviar>
         <Link href={`/ministerios/${ministerioId}/louvor/regras`} className={classesBotao("secundario", "formulario")}>Cancelar</Link>
       </AcoesDoFormulario>
     </form>

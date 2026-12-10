@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { classesCartao } from "@/components/base/Cartao";
-import { classesBotao } from "@/components/estilos-botao";
+import { BotaoDeAcao } from "@/components/BotaoDeAcao";
 import { MensagemAtencao, MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { ativarAparelho, enviarTeste, removerAparelho, sincronizarAparelho } from "@/app/(app)/conta/avisos/actions";
 import { ambienteAtual, assinar, cancelarAssinatura, enderecoAtual, nomeDoAparelho, situacaoDoAparelho, type AmbienteDoAparelho, type SituacaoDoAparelho } from "@/lib/avisos/aparelho-cliente";
@@ -46,6 +46,8 @@ export function AtivarAvisosNoAparelho({ aparelhos, chavePublica }: { aparelhos:
   const [ambiente, setAmbiente] = useState<AmbienteDoAparelho | null>(null);
   const [mensagem, setMensagem] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [ocupado, iniciar] = useTransition();
+  // Qual botão iniciou a ação em andamento: só ele mostra o indicador; durante a ação nenhum aceita novo toque.
+  const [qual, setQual] = useState<string | null>(null);
 
   // Lê o ambiente do navegador (e confere com o servidor, se este navegador já tem assinatura). Nunca pede autorização.
   const carregar = useCallback(async () => {
@@ -67,7 +69,9 @@ export function AtivarAvisosNoAparelho({ aparelhos, chavePublica }: { aparelhos:
   const cheio = aparelhos.length >= 5;
 
   function ativar() {
+    if (ocupado) return;
     setMensagem(null);
+    setQual("ativar");
     iniciar(async () => {
       try {
         const permissao = await Notification.requestPermission();
@@ -90,7 +94,9 @@ export function AtivarAvisosNoAparelho({ aparelhos, chavePublica }: { aparelhos:
   }
 
   function remover(id: string) {
+    if (ocupado) return;
     setMensagem(null);
+    setQual(`remover:${id}`);
     iniciar(async () => {
       const r = await removerAparelho(id);
       if (!r.ok) {
@@ -110,7 +116,9 @@ export function AtivarAvisosNoAparelho({ aparelhos, chavePublica }: { aparelhos:
   }
 
   function testar() {
+    if (ocupado) return;
     setMensagem(null);
+    setQual("testar");
     iniciar(async () => {
       const endereco = await enderecoAtual().catch(() => null);
       if (!endereco) {
@@ -151,9 +159,9 @@ export function AtivarAvisosNoAparelho({ aparelhos, chavePublica }: { aparelhos:
           {cheio ? (
             <MensagemAtencao texto={MSG_LIMITE_APARELHOS} />
           ) : (
-            <button type="button" onClick={ativar} disabled={ocupado} className={classesBotao("primario")}>
+            <BotaoDeAcao onClick={ativar} ocupado={ocupado && qual === "ativar"} textoOcupado="Ativando...">
               Ativar avisos neste aparelho
-            </button>
+            </BotaoDeAcao>
           )}
         </>
       )}
@@ -170,9 +178,9 @@ export function AtivarAvisosNoAparelho({ aparelhos, chavePublica }: { aparelhos:
       {situacao === "ativo" && (
         <div className="flex flex-col gap-3">
           <p className="text-base font-semibold">Avisos ativados neste aparelho.</p>
-          <button type="button" onClick={testar} disabled={ocupado} className={classesBotao("secundario")}>
+          <BotaoDeAcao variante="secundario" onClick={testar} ocupado={ocupado && qual === "testar"} textoOcupado="Enviando...">
             Enviar aviso de teste
-          </button>
+          </BotaoDeAcao>
         </div>
       )}
 
@@ -192,9 +200,9 @@ export function AtivarAvisosNoAparelho({ aparelhos, chavePublica }: { aparelhos:
                     Ativado em {dataBr(a.ativado_em)} · {a.estado === "ativo" ? "Ativo" : "Desativado"}
                   </p>
                 </div>
-                <button type="button" onClick={() => remover(a.id)} disabled={ocupado} aria-label={`Remover o aparelho ${a.nome}`} className={`${classesBotao("secundario")} !w-auto`}>
+                <BotaoDeAcao variante="secundario" onClick={() => remover(a.id)} ocupado={ocupado && qual === `remover:${a.id}`} textoOcupado="Removendo..." aria-label={`Remover o aparelho ${a.nome}`} className="!w-auto">
                   Remover
-                </button>
+                </BotaoDeAcao>
               </li>
             ))}
           </ul>
