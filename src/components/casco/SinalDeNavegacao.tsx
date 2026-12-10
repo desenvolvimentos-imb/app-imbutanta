@@ -141,9 +141,10 @@ export function SinalDeNavegacao() {
         <ObservadorDeEndereco aoEndereco={aoEndereco} />
       </Suspense>
       <div aria-hidden="true" data-testid="barra-de-navegacao" data-fase={fase} className="barra-de-navegacao" />
-      <p role="status" aria-live="polite" data-testid="anuncio-de-navegacao" className="sr-only">
+      {/* `<div>`, não `<p>`: testes antigos buscam `p[role=status]` para a mensagem da própria tela. */}
+      <div role="status" aria-live="polite" data-testid="anuncio-de-navegacao" className="sr-only">
         {anuncio}
-      </p>
+      </div>
     </>
   );
 }
