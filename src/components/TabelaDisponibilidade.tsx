@@ -30,7 +30,7 @@ export function TabelaDisponibilidade({ grade, podeCorrigir = false }: { grade: 
           <label htmlFor={idBusca} className="sr-only">Buscar pessoa na grade</label>
           <input id={idBusca} type="search" value={termo} placeholder="Buscar pessoa na grade" autoComplete="off"
                  onChange={(e) => { setTermo(e.target.value); setQuantidade(PASSO_TABELA); }}
-                 className="min-h-12 w-full rounded-controle border-2 border-borda-controle bg-superficie px-3.5 text-base text-tinta focus:outline-3 focus:outline-offset-2 focus:outline-marca md:max-w-md" />
+                 className="min-h-12 w-full rounded-controle border-2 border-borda-controle bg-superficie px-3.5 text-base text-tinta focus:outline-3 focus:outline-offset-2 focus:outline-marca md:w-96" />
           <p role="status" className="mt-2 text-sm text-tinta-suave">
             {encontrados.length === 0 ? "Ninguém corresponde à busca." : `Mostrando ${visiveis.length} de ${encontrados.length} pessoas.`}
           </p>

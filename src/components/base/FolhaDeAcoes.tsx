@@ -39,7 +39,7 @@ export function FolhaDeAcoes({ aberta, titulo, aoFechar, children }: Props) {
       onClick={(e) => {
         if (e.target === dialogo.current) aoFechar();
       }}
-      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-[28px] border-0 bg-superficie p-0 text-tinta backdrop:bg-tinta/50 lg:inset-0 lg:m-auto lg:h-fit lg:max-w-lg lg:rounded-cartao lg:border lg:border-borda lg:shadow-flutuante"
+      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-[28px] border-0 bg-superficie p-0 text-tinta backdrop:bg-tinta/50 lg:inset-0 lg:m-auto lg:h-fit lg:w-lg lg:rounded-cartao lg:border lg:border-borda lg:shadow-flutuante"
     >
       {aberta && (
         <div className="flex max-h-[85dvh] flex-col px-4 pb-6 pt-3">
