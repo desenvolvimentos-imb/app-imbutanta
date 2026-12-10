@@ -151,11 +151,11 @@ description: "Lista de tarefas da funcionalidade Agenda da Igreja"
 
 **Teste independente**: reagir, trocar, retirar, falha simulada; conferir totais e nomes com outras contas.
 
-- [ ] T050 [P] [US6] Escrever `supabase/tests/172_agenda_reacoes.test.sql` (**A10**: exige ver, reações ligadas e não cancelado; uma por pessoa; trocar e retirar; membro lê totais e nomes; nenhuma leitura direta de `reacoes_evento` por `authenticated`; **A5** para esta tabela) — vermelho; e `tests/integration/agenda-reacao-concorrencia.test.ts` (dois toques simultâneos → uma linha)
-- [ ] T051 Criar `supabase/migrations/20261214120005_agenda_reacoes_presenca.sql` conforme [contracts/banco-rpc.md](contracts/banco-rpc.md) §4: `reagir` e `confirmar_presenca` (esta é testada na História 7); `grant`/`revoke`
-- [ ] T052 [P] [US6] Escrever `tests/e2e/agenda-reacoes.spec.ts` (celular: 5 reações com emoji e nome em texto, `aria-pressed`, "enviando" naquele botão e depois o total, falha → estado anterior e "Tentar de novo", tocar de novo retira, tocar em outra troca, "Quem reagiu" mostra nomes, reações desligadas somem a linha, evento cancelado bloqueia, nenhum campo de comentário) — vermelho
-- [ ] T053 [P] [US6] Criar `src/components/BarraDeReacoes.tsx` (cliente com `BotaoDeAcao`/`useTransition`; **não** mostra o resultado final antes de gravar; emoji isolado aqui com `aria-label` e nome visível) e `src/components/QuemReagiu.tsx` (lista de nomes por reação); uma linha de texto diz para que serve a reação e que todos veem quem reagiu (princípio V)
-- [ ] T054 [US6] Acrescentar a `src/app/(app)/agenda/acoes.ts` a ação `reagir` (chama `reagir`, devolve totais) e ligar a barra em `DetalheDoEvento` (oculta se `permite_reacoes` falso); fazer pgTAP 172, integração e `agenda-reacoes.spec.ts` verdes; sabotagens **S3** e **S7** vistas vermelhas e registradas
+- [X] T050 [P] [US6] Escrever `supabase/tests/172_agenda_reacoes.test.sql` (**A10**: exige ver, reações ligadas e não cancelado; uma por pessoa; trocar e retirar; membro lê totais e nomes; nenhuma leitura direta de `reacoes_evento` por `authenticated`; **A5** para esta tabela) — vermelho; e `tests/integration/agenda-reacao-concorrencia.test.ts` (dois toques simultâneos → uma linha)
+- [X] T051 Criar `supabase/migrations/20261214120005_agenda_reacoes_presenca.sql` conforme [contracts/banco-rpc.md](contracts/banco-rpc.md) §4: `reagir` e `confirmar_presenca` (esta é testada na História 7); `grant`/`revoke`
+- [X] T052 [P] [US6] Escrever `tests/e2e/agenda-reacoes.spec.ts` (celular: 5 reações com emoji e nome em texto, `aria-pressed`, "enviando" naquele botão e depois o total, falha → estado anterior e "Tentar de novo", tocar de novo retira, tocar em outra troca, "Quem reagiu" mostra nomes, reações desligadas somem a linha, evento cancelado bloqueia, nenhum campo de comentário) — vermelho
+- [X] T053 [P] [US6] Criar `src/components/BarraDeReacoes.tsx` (cliente com `BotaoDeAcao`/`useTransition`; **não** mostra o resultado final antes de gravar; emoji isolado aqui com `aria-label` e nome visível) e `src/components/QuemReagiu.tsx` (lista de nomes por reação); uma linha de texto diz para que serve a reação e que todos veem quem reagiu (princípio V)
+- [X] T054 [US6] Acrescentar a `src/app/(app)/agenda/acoes.ts` a ação `reagir` (chama `reagir`, devolve totais) e ligar a barra em `DetalheDoEvento` (oculta se `permite_reacoes` falso); fazer pgTAP 172, integração e `agenda-reacoes.spec.ts` verdes; sabotagens **S3** e **S7** vistas vermelhas e registradas
 
 ---
 
@@ -165,10 +165,10 @@ description: "Lista de tarefas da funcionalidade Agenda da Igreja"
 
 **Teste independente**: responder com duas contas, trocar, conferir o que cada papel vê.
 
-- [ ] T055 [P] [US7] Escrever `supabase/tests/173_agenda_presenca.test.sql` (**A11 A12**: só com presença pedida, não cancelado e `data ≥ hoje`; retirar sempre; totais para todos; nomes só para `pode_gerir_evento`; líder B só totais; presença por ocorrência) — vermelho
-- [ ] T056 [P] [US7] Escrever `tests/e2e/agenda-presenca.spec.ts` (celular: "Vou"/"Não vou" só quando pedido; trocar e retirar; "enviando" e falha com "Tentar de novo"; membro vê totais sem nomes; líder do ministério vê nomes; ocorrência passada não aceita resposta nova) — vermelho
-- [ ] T057 [P] [US7] Criar `src/components/PresencaDoEvento.tsx` (mesmo padrão da barra de reações; lista "Quem respondeu" só se a função devolver nomes; texto diz que a resposta ajuda a organizar o evento e que só quem gerencia vê os nomes)
-- [ ] T058 [US7] Acrescentar a ação `confirmarPresenca` em `acoes.ts` e ligar o bloco em `DetalheDoEvento` (oculto se `pede_presenca` falso); pgTAP 173 e `agenda-presenca.spec.ts` verdes; sabotagem **S4** vista vermelha e registrada
+- [X] T055 [P] [US7] Escrever `supabase/tests/173_agenda_presenca.test.sql` (**A11 A12**: só com presença pedida, não cancelado e `data ≥ hoje`; retirar sempre; totais para todos; nomes só para `pode_gerir_evento`; líder B só totais; presença por ocorrência) — vermelho
+- [X] T056 [P] [US7] Escrever `tests/e2e/agenda-presenca.spec.ts` (celular: "Vou"/"Não vou" só quando pedido; trocar e retirar; "enviando" e falha com "Tentar de novo"; membro vê totais sem nomes; líder do ministério vê nomes; ocorrência passada não aceita resposta nova) — vermelho
+- [X] T057 [P] [US7] Criar `src/components/PresencaDoEvento.tsx` (mesmo padrão da barra de reações; lista "Quem respondeu" só se a função devolver nomes; texto diz que a resposta ajuda a organizar o evento e que só quem gerencia vê os nomes)
+- [X] T058 [US7] Acrescentar a ação `confirmarPresenca` em `acoes.ts` e ligar o bloco em `DetalheDoEvento` (oculto se `pede_presenca` falso); pgTAP 173 e `agenda-presenca.spec.ts` verdes; sabotagem **S4** vista vermelha e registrada
 
 ---
 

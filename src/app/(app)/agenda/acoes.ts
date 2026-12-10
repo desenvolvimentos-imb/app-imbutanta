@@ -4,7 +4,7 @@
 // (`valores`): a pessoa nunca perde o texto. Em sucesso, redireciona para a tela que mostra o resultado.
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { EstadoEvento } from "@/lib/agenda/estado";
+import type { EstadoEvento, ResultadoDePresenca, ResultadoDeReacao } from "@/lib/agenda/estado";
 import { codigoDoErro, mensagemDoErro } from "@/lib/agenda/erros";
 import { temErros, validarEvento, type CamposDoEvento } from "@/lib/agenda/validacao";
 import { criarClienteServidor } from "@/lib/supabase/server";
@@ -165,4 +165,32 @@ export async function excluirEvento(_anterior: EstadoEvento, f: FormData): Promi
   }
   atualizarTelas();
   redirect("/agenda/gerenciar?aviso=excluido");
+}
+
+const EMOJIS_VALIDOS = ["curtir", "amei", "orar", "celebrar", "sorriso"];
+
+/** Dá, troca ou retira (`emoji` vazio) a reação da pessoa. Devolve os totais novos; em erro, a tela mantém o estado anterior. */
+export async function reagir(ocorrenciaId: string, emoji: string | null): Promise<ResultadoDeReacao> {
+  if (!UUID.test(ocorrenciaId) || (emoji !== null && !EMOJIS_VALIDOS.includes(emoji))) return { ok: false, erro: mensagemDoErro("dados_invalidos") };
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("reagir", { p_ocorrencia: ocorrenciaId, p_emoji: emoji });
+  if (error) {
+    console.error("[agenda] falha ao reagir", error.message);
+    return { ok: false, erro: mensagemDoErro(error.message) };
+  }
+  revalidatePath("/agenda/[ocorrenciaId]", "page");
+  return { ok: true, totais: ((data ?? []) as { emoji: never; total: number; minha: boolean; nomes: string[] | null }[]).map((r) => ({ ...r, nomes: r.nomes ?? [] })) };
+}
+
+/** Responde "Vou" ou "Não vou" (ou retira, com `resposta` nula). */
+export async function confirmarPresenca(ocorrenciaId: string, resposta: string | null): Promise<ResultadoDePresenca> {
+  if (!UUID.test(ocorrenciaId) || (resposta !== null && resposta !== "vou" && resposta !== "nao_vou")) return { ok: false, erro: mensagemDoErro("dados_invalidos") };
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("confirmar_presenca", { p_ocorrencia: ocorrenciaId, p_resposta: resposta });
+  if (error) {
+    console.error("[agenda] falha ao confirmar presença", error.message);
+    return { ok: false, erro: mensagemDoErro(error.message) };
+  }
+  revalidatePath("/agenda/[ocorrenciaId]", "page");
+  return { ok: true, totais: ((data ?? []) as { resposta: never; total: number; minha: boolean; nomes: string[] | null }[]).map((r) => ({ ...r, nomes: r.nomes ?? [] })) };
 }

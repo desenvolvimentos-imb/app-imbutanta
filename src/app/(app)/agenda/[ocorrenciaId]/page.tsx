@@ -6,7 +6,10 @@ import { LeituraComLateral } from "@/components/padroes/LeituraComLateral";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { AcoesDoEvento } from "@/components/AcoesDoEvento";
 import { MensagemInfo } from "@/components/MensagemErro";
-import { buscarOcorrencia, podeGerirEvento } from "@/lib/agenda/consultas";
+import { BarraDeReacoes } from "@/components/BarraDeReacoes";
+import { PresencaDoEvento } from "@/components/PresencaDoEvento";
+import { buscarOcorrencia, podeGerirEvento, totaisDePresenca, totaisDeReacoes } from "@/lib/agenda/consultas";
+import { hojeEmBrasilia } from "@/lib/agenda/formatar";
 
 const AVISOS: Record<string, string> = { criado: "Evento criado.", editado: "Evento salvo.", cancelado: "Evento cancelado.", restaurado: "Cancelamento desfeito." };
 
@@ -18,7 +21,11 @@ export default async function PaginaEvento({ params, searchParams }: { params: P
   const { ocorrenciaId } = await params;
   const o = await buscarOcorrencia(ocorrenciaId);
   if (!o) notFound();
-  const gerencia = await podeGerirEvento(o.ministerio_id);
+  const [gerencia, reacoes, presencas] = await Promise.all([
+    podeGerirEvento(o.ministerio_id),
+    o.permite_reacoes ? totaisDeReacoes(o.ocorrencia_id) : Promise.resolve([]),
+    o.pede_presenca ? totaisDePresenca(o.ocorrencia_id) : Promise.resolve([]),
+  ]);
   const { aviso } = await searchParams;
 
   return (
@@ -34,6 +41,8 @@ export default async function PaginaEvento({ params, searchParams }: { params: P
     >
       <MensagemInfo texto={aviso ? AVISOS[aviso] : undefined} />
       <DetalheDoEvento o={o} />
+      {o.permite_reacoes && !o.cancelada && <BarraDeReacoes ocorrenciaId={o.ocorrencia_id} inicial={reacoes} />}
+      {o.pede_presenca && !o.cancelada && <PresencaDoEvento ocorrenciaId={o.ocorrencia_id} inicial={presencas} encerrada={o.data < hojeEmBrasilia()} />}
     </LeituraComLateral>
   );
 }

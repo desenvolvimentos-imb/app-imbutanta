@@ -59,3 +59,6 @@
 | **S1** `pode_ver_evento` ignora `so_lideranca` | pgTAP 168 ficou **vermelho** (7 de 38 falharam); regra restaurada, tudo verde | 2026-12-10 |
 | **S2** qualquer líder gere qualquer ministério | pgTAP 169 ficou **vermelho** (9 de 34); restaurada | 2026-12-10 |
 | **S5** "Todas" também altera o passado | pgTAP 170 ficou **vermelho** (1 de 36); restaurada | 2026-12-10 |
+| **S3** `reagir` deixa de conferir reações ligadas e cancelamento | pgTAP 172 ficou **vermelho** (6 de 20); restaurada | 2026-12-10 |
+| **S4** `presencas_da_ocorrencia` devolve nomes a todos | pgTAP 173 ficou **vermelho** (3 de 21); restaurada | 2026-12-10 |
+| **S7** `grant insert` + política de insert em `reacoes_evento` (só o `grant` não basta: a RLS recusa do mesmo jeito) | pgTAP 172 ficou **vermelho**; removida | 2026-12-10 |
