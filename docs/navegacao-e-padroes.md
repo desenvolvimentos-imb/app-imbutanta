@@ -74,6 +74,19 @@ O comportamento é **só CSS** (`sm:`, `lg:`, `xl:` do Tailwind). **Nunca** troq
 Regras: **nenhuma largura de contêiner** (`max-w-sm`…`max-w-7xl`, `max-w-[…]`) fora de `padroes/` e `casco/` (um teste confere);
 `max-w-none`, `max-w-full` e `max-w-prose` são permitidos.
 
+### Listas de pessoas (022)
+
+Tela que mostra **várias pessoas** usa uma destas peças, nunca uma pilha de cartões com botões:
+
+| Peça | Quando usar | Onde |
+|---|---|---|
+| `ListaDePessoas` | várias ações por pessoa, ou só leitura de muitas pessoas: tabela em tela larga (≥ 1024 px), linha compacta com "Ações" nas demais; busca, filtro, "Mostrar mais" | `src/components/padroes/ListaDePessoas.tsx` |
+| `FilaDeCartoes` | a decisão é o centro da tela e a fila é curta (aprovar, aceitar), ou há um formulário por pessoa; busca e "Mostrar mais" | `src/components/padroes/FilaDeCartoes.tsx` |
+| `FolhaDeAcoes` | painel de baixo (`<dialog>`) com as ações de uma pessoa; já vem dentro de `ListaDePessoas` | `src/components/base/FolhaDeAcoes.tsx` |
+| Cartão-resumo | só resumir quem faz parte (quantidade e líderes) | `src/components/CartaoResumoMinisterio.tsx` |
+
+Regras: os botões de ação continuam os mesmos componentes de antes (mesmos nomes acessíveis); `acoes(p, { emFolha, prefixo })` recebe um prefixo para os ids de campos; mantenha a lista que passa à peça **estável** entre renderizações (`useMemo`), pois a folha fecha quando a lista muda. Busca, filtro e "Mostrar mais" vivem só na tela (`src/lib/pessoas/lista.ts`). Em teste, use `tests/e2e/ajuda/listas.ts` (`acoesDe`, `linhaDe`, `visivel`). Decisão: [ADR 0031](decisions/0031-listas-de-pessoas-compactas.md).
+
 ## 5. Identidade visual
 
 Cores, fontes, formas e peças de base (`src/components/base/`) seguem o [guia visual](design/guia-visual.md) e o [ADR 0030](decisions/0030-nova-identidade-visual.md). Em resumo: **só tokens** (`bg-superficie`, `text-tinta`, `border-borda`, `bg-marca`…, nunca a paleta padrão do Tailwind), ícones pelo componente `Icone` (nunca emoji), botões por `classesBotao`/`BotaoEnviar`, campos por `Campo`/`CampoSenha`, etiquetas por `Etiqueta`. Telas de topo têm o título desenhado pelo casco (o `<h1>` da página continua no HTML, só oculto à vista).

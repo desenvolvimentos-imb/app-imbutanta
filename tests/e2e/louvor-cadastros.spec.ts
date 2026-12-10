@@ -3,6 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { criarLouvorDeTeste, darAptidoes, ID_LUCAS } from "./ajuda/louvor";
+import { visivel } from "./ajuda/listas";
 
 // O bloco "Novo grupo familiar" é um <details>: depois de salvar ele continua aberto, então só
 // clicamos no título quando estiver fechado.
@@ -91,7 +92,7 @@ test("participante comum não vê sexo nem as telas de apoio do Louvor", async (
   await entrarCom(page, "membro@teste.local");
   await page.goto(`/ministerios/${c.ministerioId}`);
   // A lista do ministério mostra os nomes, mas nenhum sexo, e não há atalho do Louvor
-  await expect(page.getByText(c.pessoas[0].nome)).toBeVisible();
+  await expect(visivel(page.getByText(c.pessoas[0].nome))).toBeVisible();
   await expect(page.getByText(/feminino|masculino/i)).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Louvor: escalas automáticas" })).toHaveCount(0);
   // Acesso direto: "não encontrado"

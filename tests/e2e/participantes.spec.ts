@@ -5,6 +5,7 @@ import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
 import { DADOS_META } from "./ajuda/dados-pessoais";
+import { acoesDe, fecharFolha, linhaDe } from "./ajuda/listas";
 
 const ID_LUCAS = "11111111-1111-1111-1111-111111111102"; // lider@teste.local (seed)
 const ID_RECEPCAO = "22222222-2222-2222-2222-222222222202"; // ministério que Lucas NÃO lidera (seed)
@@ -45,21 +46,22 @@ test("líder busca, adiciona, promove e rebaixa; o último líder não sai", asy
   await page.getByLabel("Buscar pessoa por nome").fill(pessoa.nome.split(" ")[0]);
   await page.getByRole("button", { name: "Buscar" }).click();
   await page.getByRole("button", { name: `Adicionar ${pessoa.nome}` }).click();
-  const linhaPessoa = page.getByRole("listitem").filter({ hasText: pessoa.nome });
+  const linhaPessoa = linhaDe(page, pessoa.nome);
   await expect(linhaPessoa).toContainText("Participante");
 
   // Lucas é o único líder: rebaixar a si mesmo é impedido, com a mensagem clara.
-  await page.getByRole("button", { name: "Rebaixar Lucas Líder a participante" }).click();
+  await (await acoesDe(page, "Lucas Líder")).getByRole("button", { name: "Rebaixar Lucas Líder a participante" }).click();
   await expect(page.locator("p[role=alert]")).toContainText(/O ministério .+ precisa de pelo menos um líder/);
 
   // Promove a pessoa a líder; agora Lucas pode ser rebaixado.
-  await page.getByRole("button", { name: `Promover ${pessoa.nome} a líder` }).click();
+  await fecharFolha(page);
+  await (await acoesDe(page, pessoa.nome)).getByRole("button", { name: `Promover ${pessoa.nome} a líder` }).click();
   await expect(linhaPessoa).toContainText("Líder");
-  await page.getByRole("button", { name: "Rebaixar Lucas Líder a participante" }).click();
+  await (await acoesDe(page, "Lucas Líder")).getByRole("button", { name: "Rebaixar Lucas Líder a participante" }).click();
   // Ao se rebaixar, Lucas perde os controles de gestão: espera isso aparecer na tela (sinal de que a
   // ação terminou) antes de conferir o resultado, em vez de confiar só no tempo.
   await expect(page.getByLabel("Buscar pessoa por nome")).toHaveCount(0);
-  await expect(page.getByRole("listitem").filter({ hasText: "Lucas Líder" })).toContainText("Participante");
+  await expect(linhaDe(page, "Lucas Líder")).toContainText("Participante");
 
   // Sem ser mais líder, Lucas perde os controles de gestão deste ministério.
   await page.reload();
@@ -75,8 +77,9 @@ test("líder remove um participante comum, em duas etapas", async ({ page }) => 
 
   await entrarCom(page, "lider@teste.local");
   await page.goto(`/ministerios/${ministerio.id}`);
-  await page.getByRole("button", { name: `Remover ${pessoa.nome}` }).click();
-  await page.getByRole("button", { name: `Confirmar remoção: ${pessoa.nome}` }).click();
+  const acoes = await acoesDe(page, pessoa.nome);
+  await acoes.getByRole("button", { name: `Remover ${pessoa.nome}` }).click();
+  await acoes.getByRole("button", { name: `Confirmar remoção: ${pessoa.nome}` }).click();
   await expect(page.getByText(pessoa.nome)).toHaveCount(0);
 });
 

@@ -17,11 +17,12 @@ export function TabelaRelatorio({ linhas }: { linhas: LinhaRelatorio[] }) {
   }
   return (
     <>
-      <ul className="flex flex-col gap-3 md:hidden">
-        {linhas.map((l) => (
+      {/* Celular (022): uma linha por pessoa dentro de UM cartão, em vez de um cartão por pessoa. */}
+      <ul className="overflow-hidden rounded-cartao border border-borda bg-superficie md:hidden">
+        {linhas.map((l, i) => (
           <li
             key={l.pessoaId}
-            className="flex flex-col gap-2 rounded-cartao border border-borda bg-superficie p-4"
+            className={`flex flex-col gap-1.5 px-4 py-3 ${i > 0 ? "border-t border-linha-suave" : ""}`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-base font-bold text-tinta">{l.nome}</p>

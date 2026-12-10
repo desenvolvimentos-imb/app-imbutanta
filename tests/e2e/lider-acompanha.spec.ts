@@ -5,6 +5,7 @@ import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
 import { DADOS_META } from "./ajuda/dados-pessoais";
+import { acoesDe } from "./ajuda/listas";
 
 const ID_LUCAS = "11111111-1111-1111-1111-111111111102"; // lider@teste.local (seed)
 
@@ -89,8 +90,9 @@ test("líder vê destaques, troca a pessoa, muda o horário e remove um particip
 
   // ===== Remover um participante do ministério: as vagas futuras dele ficam em aberto =====
   await page.goto(`/ministerios/${c.ministerioId}`);
-  await page.getByRole("button", { name: `Remover ${c.p1.nome}` }).click();
-  await page.getByRole("button", { name: `Confirmar remoção: ${c.p1.nome}` }).click();
+  const acoes = await acoesDe(page, c.p1.nome);
+  await acoes.getByRole("button", { name: `Remover ${c.p1.nome}` }).click();
+  await acoes.getByRole("button", { name: `Confirmar remoção: ${c.p1.nome}` }).click();
   await expect(page.getByText("1 escala tem vagas em aberto.")).toBeVisible();
 
   await page.goto(`/ministerios/${c.ministerioId}/escalas/${c.escalaId}`);

@@ -106,7 +106,9 @@
     "src/components/BuscaPessoa",
     "src/components/EditorFuncoes",
     "src/components/EditorAptidoes",
-    "src/components/EditorGruposFamiliares"
+    "src/components/EditorGruposFamiliares",
+    "src/components/CartaoResumoMinisterio",
+    "src/lib/pessoas/"
    ],
    "e2e": [
     "tests/e2e/ministerios-admin.spec.ts",
@@ -115,7 +117,9 @@
     "tests/e2e/participantes.spec.ts",
     "tests/e2e/funcoes-aptidoes.spec.ts",
     "tests/e2e/visibilidade-ministerios.spec.ts",
-    "tests/e2e/lider-acompanha.spec.ts"
+    "tests/e2e/lider-acompanha.spec.ts",
+    "tests/e2e/listas-de-pessoas.spec.ts",
+    "tests/e2e/listas-de-pessoas.computador.spec.ts"
    ]
   },
   {

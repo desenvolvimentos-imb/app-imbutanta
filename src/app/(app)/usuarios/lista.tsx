@@ -1,9 +1,11 @@
 "use client";
-import { useActionState } from "react";
+// Usuários em tabela (tela larga) ou linhas compactas com "Ações" (022), um grupo por situação. As ações são as de sempre: alterar
+// papel, remover acesso, reaprovar, restaurar acesso e abrir o WhatsApp. Esconder uma ação NÃO é segurança: o banco decide.
+import { useActionState, useMemo } from "react";
 import { BotaoEnviar } from "@/components/Botao";
-import { classesCartao } from "@/components/base/Cartao";
-import { CirculoDeIniciais, iniciaisDePessoa } from "@/components/base/CirculoDeIniciais";
 import { MensagemErro } from "@/components/MensagemErro";
+import { Etiqueta } from "@/components/base/Etiqueta";
+import { ListaDePessoas, type ColunaDePessoa } from "@/components/padroes/ListaDePessoas";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import type { Papel, Situacao } from "@/lib/auth/permissoes";
 import { AcaoWhatsApp } from "@/components/AcaoWhatsApp";
@@ -31,6 +33,9 @@ export function ListaDeUsuarios({ usuarios, contatos = {} }: { usuarios: Usuario
   const [estadoSituacao, acaoSituacao] = useActionState<EstadoForm, FormData>(alterarSituacao, {});
   const erro = estadoPapel.erro ?? estadoSituacao.erro;
 
+  // Uma lista por grupo, estável enquanto o servidor não mandar outra (a folha de ações só fecha quando a lista muda).
+  const porGrupo = useMemo(() => GRUPOS.map((g) => usuarios.filter((u) => u.situacao === g.situacao)), [usuarios]);
+
   const botaoSituacao = (u: Usuario, nova: Situacao, rotulo: string, variante: "primario" | "secundario") => (
     <form action={acaoSituacao}>
       <input type="hidden" name="id" value={u.id} />
@@ -42,48 +47,61 @@ export function ListaDeUsuarios({ usuarios, contatos = {} }: { usuarios: Usuario
     </form>
   );
 
+  const colunasAprovados: ColunaDePessoa<Usuario>[] = [
+    { titulo: "Sexo", celula: (u) => (contatos[u.id]?.sexo ? ROTULO_SEXO[contatos[u.id].sexo!] : "ainda não informado") },
+    { titulo: "Telefone", celula: (u) => contatos[u.id]?.telefone ?? "ainda não informado" },
+  ];
+
   return (
     <>
       <MensagemErro texto={erro} />
-      {GRUPOS.map((g) => {
-        const doGrupo = usuarios.filter((u) => u.situacao === g.situacao);
+      {GRUPOS.map((g, i) => {
+        const doGrupo = porGrupo[i];
+        const aprovado = g.situacao === "aprovado";
         return (
           <section key={g.situacao} aria-labelledby={`grupo-${g.situacao}`} className="flex flex-col gap-3">
             <h2 id={`grupo-${g.situacao}`} className="text-[19px] leading-snug">
               {g.titulo} ({doGrupo.length})
             </h2>
-            {doGrupo.length === 0 && <p className={`${classesCartao()} text-base text-tinta-suave`}>{g.vazio}</p>}
-            <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-              {doGrupo.map((u) => (
-                <li key={u.id} className={`${classesCartao()} flex flex-col gap-3.5`}>
-                  <div className="flex items-center gap-3">
-                    <CirculoDeIniciais texto={iniciaisDePessoa(u.nome)} tom="logo" tamanho={44} />
-                    <div className="min-w-0">
-                      <p className="break-words text-base font-extrabold leading-snug">{u.nome}</p>
-                      <p className="break-all text-sm text-tinta-suave">{u.email}</p>
-                    </div>
-                  </div>
-
+            <ListaDePessoas<Usuario>
+              rotulo={g.titulo}
+              pessoas={doGrupo}
+              buscaMinima={aprovado ? 0 : 6}
+              apoio={(u) => u.email}
+              papel={aprovado ? (u) => <Etiqueta tom={u.papel === "administrador" ? "neutra" : "discreta"}>{ROTULO_PAPEL[u.papel]}</Etiqueta> : undefined}
+              colunas={aprovado ? colunasAprovados : []}
+              filtros={aprovado ? [{ id: "admin", rotulo: "Administradores", criterio: (u) => u.papel === "administrador" }] : []}
+              vazio={g.vazio}
+              erro={erro}
+              erroSoNaFolha
+              acoes={(u, { prefixo }) => (
+                <>
                   {u.situacao === "aprovado" && (
                     <>
-                      <p className="text-base">
-                        <span className="text-sm text-tinta-suave">Sexo: </span>
-                        {contatos[u.id]?.sexo ? ROTULO_SEXO[contatos[u.id].sexo!] : "ainda não informado"}
-                      </p>
-                      {contatos[u.id]?.telefone && contatos[u.id]?.whatsapp ? (
-                        <AcaoWhatsApp nome={u.nome} telefone={contatos[u.id].telefone!} whatsapp={contatos[u.id].whatsapp!} />
-                      ) : (
-                        <p className="text-base">
-                          <span className="text-sm text-tinta-suave">Telefone: </span>ainda não informado
-                        </p>
+                      {/* Na tabela, sexo e telefone são colunas; na folha do celular entram aqui, para ninguém perder o dado. */}
+                      {prefixo === "f-" && (
+                        <>
+                          <p className="text-base">
+                            <span className="text-sm text-tinta-suave">Sexo: </span>
+                            {contatos[u.id]?.sexo ? ROTULO_SEXO[contatos[u.id].sexo!] : "ainda não informado"}
+                          </p>
+                          {!(contatos[u.id]?.telefone && contatos[u.id]?.whatsapp) && (
+                            <p className="text-base">
+                              <span className="text-sm text-tinta-suave">Telefone: </span>ainda não informado
+                            </p>
+                          )}
+                        </>
+                      )}
+                      {contatos[u.id]?.telefone && contatos[u.id]?.whatsapp && (
+                        <AcaoWhatsApp nome={u.nome} telefone={contatos[u.id].telefone!} whatsapp={contatos[u.id].whatsapp!} apenasLink={prefixo === "t-"} />
                       )}
                       <form action={acaoPapel} className="flex flex-col gap-2">
                         <input type="hidden" name="id" value={u.id} />
-                        <label htmlFor={`papel-${u.id}`} className="text-sm font-bold">
+                        <label htmlFor={`${prefixo}papel-${u.id}`} className="text-sm font-bold">
                           Papel de {u.nome}
                         </label>
                         <select
-                          id={`papel-${u.id}`}
+                          id={`${prefixo}papel-${u.id}`}
                           name="papel"
                           defaultValue={u.papel}
                           className="min-h-12 rounded-controle border-2 border-borda-controle bg-superficie px-3 text-base"
@@ -103,9 +121,9 @@ export function ListaDeUsuarios({ usuarios, contatos = {} }: { usuarios: Usuario
                   )}
                   {u.situacao === "recusado" && botaoSituacao(u, "aprovado", "Reaprovar", "primario")}
                   {u.situacao === "acesso_removido" && botaoSituacao(u, "aprovado", "Restaurar acesso de", "primario")}
-                </li>
-              ))}
-            </ul>
+                </>
+              )}
+            />
           </section>
         );
       })}

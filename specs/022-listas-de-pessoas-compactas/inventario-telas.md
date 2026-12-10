@@ -14,4 +14,6 @@ Conferido no código em 2026-12-10. Todas as linhas "Alterar" são tratadas nest
 | 8 | Sexo dos participantes (Louvor) | `ListaSexoLeitura.tsx` | líder, admin | ler | linha em cartão | Alterar | Tabela + linha compacta |
 | 9 | Funções e aptidões | `EditorAptidoes.tsx` | líder, admin | formulário | cartão com formulário | Alterar | Fila de linhas sob demanda |
 | 10 | Buscar pessoa para adicionar | `BuscaPessoa.tsx` | líder, admin | adicionar | cartão por resultado | Alterar (leve) | Linhas compactas com "Adicionar" |
+| 11 | Relatório de participações do Louvor (mês) | `TabelaRelatorio.tsx` | líder, admin | ler | já era tabela (md+); um cartão por pessoa no celular | Alterar (leve) | Linhas dentro de um cartão no celular; tabela como antes |
+| 12 | Equilíbrio das escalas | `EquilibrioEscalas.tsx` | quem vê as escalas | ler | já é uma linha por pessoa, sem cartão | Sem mudança | já é compacta (não entra em planilha nem impressão) |
 | — | Visão por data; grupos familiares; dependências; exceções de acúmulo | vários | líder, admin | seleção em formulário | — | Sem mudança | não são listas de pessoas com ações |

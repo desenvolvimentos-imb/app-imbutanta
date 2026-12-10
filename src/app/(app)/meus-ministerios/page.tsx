@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BotaoCancelarPedido, BotaoPedirEntrada } from "@/components/AcoesPedido";
 import { classesCartao } from "@/components/base/Cartao";
+import { CartaoResumoMinisterio } from "@/components/CartaoResumoMinisterio";
 import { CirculoDeIniciais, iniciaisDeMinisterio } from "@/components/base/CirculoDeIniciais";
 import { EstadoVazio } from "@/components/base/EstadoVazio";
 import { Etiqueta } from "@/components/base/Etiqueta";
-import { Icone } from "@/components/base/Icone";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import {
   listarMeusPedidos,
@@ -18,8 +17,6 @@ import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Meus ministérios" };
 
-const ROTULO_PAPEL = { lider: "Você lidera", participante: "Participante" } as const;
-
 // "Meus ministérios": a tela existe para todos, inclusive para quem não participa de nenhum (RF-033).
 export default async function PaginaMeusMinisterios() {
   await exigirAcesso("/meus-ministerios");
@@ -30,7 +27,7 @@ export default async function PaginaMeusMinisterios() {
     listarMinisteriosAtivos(),
   ]);
 
-  // Quem faz parte de cada ministério (nome e papel; a função do banco nunca devolve email).
+  // Quem faz parte de cada ministério (nome e papel; a função do banco nunca devolve email): só o resumo vai ao cartão.
   const colegas = await Promise.all(participacoes.map((p) => listarParticipantes(p.ministerio_id)));
 
   const pedidos = pedidosRelevantes(todosPedidos);
@@ -52,40 +49,14 @@ export default async function PaginaMeusMinisterios() {
         <GradeDeCartoes>
           {participacoes.map((p, i) => (
             <li key={p.ministerio_id}>
-              {/* O cartão inteiro leva à central do ministério: o link (nome acessível "Abrir …") estica sobre o cartão. */}
-              <section
-                aria-labelledby={`min-${p.ministerio_id}`}
-                className={`${classesCartao()} relative flex h-full flex-col gap-3 hover:bg-fundo`}
-              >
-                <div className="flex items-center gap-3.5">
-                  <CirculoDeIniciais texto={iniciaisDeMinisterio(p.nome)} tom="logo" />
-                  <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
-                    <h2 id={`min-${p.ministerio_id}`} className="break-words text-[17px] leading-snug">
-                      {p.nome}
-                    </h2>
-                    <Etiqueta tom={p.papel === "lider" ? "neutra" : "discreta"}>{ROTULO_PAPEL[p.papel]}</Etiqueta>
-                  </div>
-                  <Link
-                    href={`/ministerios/${p.ministerio_id}`}
-                    className="flex size-11 shrink-0 items-center justify-center rounded-controle text-tinta-suave after:absolute after:inset-0 after:rounded-cartao focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-2 focus-visible:after:outline-marca"
-                  >
-                    <span className="sr-only">Abrir {p.nome}</span>
-                    <Icone nome="seta" tamanho={20} />
-                  </Link>
-                </div>
-                {p.descricao && <p className="text-sm text-tinta-suave">{p.descricao}</p>}
-                <div>
-                  <p className="text-sm font-bold text-tinta-suave">Quem faz parte</p>
-                  <ul className="mt-1 flex flex-col gap-1 text-base">
-                    {colegas[i].map((c) => (
-                      <li key={c.perfil_id}>
-                        {c.nome}
-                        {c.papel === "lider" && <span className="ml-2 text-sm text-tinta-suave">(líder)</span>}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </section>
+              <CartaoResumoMinisterio
+                id={p.ministerio_id}
+                nome={p.nome}
+                descricao={p.descricao}
+                papel={p.papel}
+                quantidade={colegas[i].length}
+                lideres={colegas[i].filter((c) => c.papel === "lider").map((c) => c.nome)}
+              />
             </li>
           ))}
         </GradeDeCartoes>

@@ -1,7 +1,8 @@
 "use client";
 // Aptidões: em quais funções cada participante é apto, principal ou secundária (FR-004). Nesta
 // funcionalidade as duas contam igual como "apto"; a diferença é só informação para o líder.
-import { useActionState } from "react";
+import { useActionState, useMemo } from "react";
+import { FilaDeCartoes } from "@/components/padroes/FilaDeCartoes";
 import { BotaoEnviar } from "@/components/Botao";
 import { classesCartao } from "@/components/base/Cartao";
 import { CLASSES_CAMPO, CLASSES_ROTULO } from "@/components/estilos-campo";
@@ -28,9 +29,14 @@ function FormularioDaPessoa({ ministerioId, pessoa, funcoes, aptidoes }: {
   const visiveis = funcoes.filter((f) => f.ativa || tipoDe(f.id) !== "");
 
   return (
-    <li className={classesCartao("padrao")}>
-      <form action={acao} className="flex flex-col gap-3">
-        <h3 className="text-[17px] font-extrabold">{pessoa.nome}</h3>
+    <li className={`${classesCartao("padrao")} p-3!`}>
+      {/* Uma linha por pessoa; o formulário abre sob demanda (022), então a lista não vira uma pilha de formulários. */}
+      <details>
+      <summary className="min-h-12 cursor-pointer rounded-controle px-1 text-base font-bold leading-12 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca">
+        {pessoa.nome}
+        <span className="sr-only">: aptidões</span>
+      </summary>
+      <form action={acao} className="mt-3 flex flex-col gap-3">
         <MensagemErro texto={estado.erro} />
         <MensagemInfo texto={estado.info} />
         <input type="hidden" name="ministerio" value={ministerioId} />
@@ -60,20 +66,28 @@ function FormularioDaPessoa({ ministerioId, pessoa, funcoes, aptidoes }: {
           <BotaoEnviar variante="secundario" aria-label={`Salvar aptidões de ${pessoa.nome}`}>Salvar aptidões</BotaoEnviar>
         )}
       </form>
+      </details>
     </li>
   );
 }
 
 export function EditorAptidoes({ ministerioId, participantes, funcoes, aptidoes }: Props) {
+  // Lista própria da fila (id + nome para a busca); estável enquanto os participantes não mudarem.
+  const itens = useMemo(() => participantes.map((p) => ({ ...p, id: p.perfil_id })), [participantes]);
   if (participantes.length === 0) {
     return <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Ninguém participa deste ministério ainda.</p>;
   }
   return (
-    <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
-      {participantes.map((p) => (
+    <FilaDeCartoes
+      itens={itens}
+      rotulo="Participantes e aptidões"
+      rotuloMais="Mostrar mais participantes"
+      rotuloDaBusca="Buscar participante por nome"
+      className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start"
+      renderizar={(p) => (
         <FormularioDaPessoa key={p.perfil_id} ministerioId={ministerioId} pessoa={p} funcoes={funcoes}
                             aptidoes={aptidoes.filter((a) => a.perfil_id === p.perfil_id)} />
-      ))}
-    </ul>
+      )}
+    />
   );
 }

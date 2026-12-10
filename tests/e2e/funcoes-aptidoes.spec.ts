@@ -52,6 +52,7 @@ test("líder cria funções, recusa nome repetido, define aptidões e desativa u
 
   // Aptidões do participante: Vocal principal e Violão secundária
   const cartao = page.getByRole("listitem").filter({ hasText: m.nomeParticipante });
+  await cartao.locator("summary").click(); // 022: o formulário da pessoa abre sob demanda
   await cartao.getByLabel("Vocal").selectOption("principal");
   await cartao.getByLabel("Violão").selectOption("secundaria");
   await cartao.getByRole("button", { name: `Salvar aptidões de ${m.nomeParticipante}` }).click();
