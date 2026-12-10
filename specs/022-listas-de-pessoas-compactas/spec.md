@@ -165,7 +165,7 @@ Qualquer pessoa percorre as listas por teclado ou leitor de tela, e quem usa cel
 - **RF-012**: Quem só participa DEVE ver a lista sem ações de gestão, como hoje.
 
 **Outras listas**
-- **RF-013**: Telas com várias ações por pessoa (Usuários, Funções e aptidões) DEVEM usar tabela (larga) e linha compacta com folha de ações; telas em que a decisão é o centro e a fila é curta (cadastros pendentes, pedidos de entrada) DEVEM usar cartão, com busca e "Mostrar mais" quando a fila puder crescer; listas só de leitura (sexo dos participantes do Louvor, respostas de disponibilidade) DEVEM usar tabela ou linha compacta, com busca e "Mostrar mais".
+- **RF-013**: Telas com várias ações por pessoa (Usuários) DEVEM usar tabela (larga) e linha compacta com folha de ações; telas em que cada pessoa tem um formulário (Funções e aptidões, preencher respostas de disponibilidade) DEVEM usar linhas compactas que abrem o formulário sob demanda; telas em que a decisão é o centro e a fila é curta (cadastros pendentes, pedidos de entrada) DEVEM usar cartão, com busca e "Mostrar mais" quando a fila puder crescer; listas só de leitura (sexo dos participantes do Louvor, respostas de disponibilidade) DEVEM usar tabela ou linha compacta, com busca e "Mostrar mais".
 - **RF-014**: As ações e os textos de cada tela DEVEM continuar os mesmos.
 
 **Folha de ações e interação**
