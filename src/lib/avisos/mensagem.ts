@@ -51,5 +51,15 @@ export function mensagemDoAviso(tipo: TipoAviso, dados: DadosDoAviso): string {
       return dados.ministerio ? `Há um pedido de entrada no ministério ${dados.ministerio}` : "Há um pedido de entrada em um ministério que você lidera";
     case "conta_nova":
       return "Há uma nova conta para aprovar";
+    case "evento_novo":
+      return `Novo evento na agenda${com([titulo, dados.data ? formatarData(dados.data) : ""].filter(Boolean).join(", "))}`;
+    case "evento_alterado": {
+      const agora = dados.data ? `agora ${formatarData(dados.data)}${dados.horario ? ` às ${dados.horario.slice(0, 5)}` : ""}` : "";
+      return `Evento alterado${com([titulo, agora].filter(Boolean).join(", "))}`;
+    }
+    case "evento_cancelado":
+      return `Evento cancelado${com([titulo, dados.data ? formatarData(dados.data) : ""].filter(Boolean).join(", "))}`;
+    case "lembrete_evento_vespera":
+      return `Amanhã${com(`${titulo}${dados.horario ? ` às ${dados.horario.slice(0, 5)}` : ""}`.trim())}`;
   }
 }

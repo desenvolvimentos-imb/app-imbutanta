@@ -62,3 +62,4 @@
 | **S3** `reagir` deixa de conferir reações ligadas e cancelamento | pgTAP 172 ficou **vermelho** (6 de 20); restaurada | 2026-12-10 |
 | **S4** `presencas_da_ocorrencia` devolve nomes a todos | pgTAP 173 ficou **vermelho** (3 de 21); restaurada | 2026-12-10 |
 | **S7** `grant insert` + política de insert em `reacoes_evento` (só o `grant` não basta: a RLS recusa do mesmo jeito) | pgTAP 172 ficou **vermelho**; removida | 2026-12-10 |
+| **S6** `pessoas_que_veem_evento` devolve todas as contas (ignora "só liderança") | pgTAP 174 ficou **vermelho** (1 de 25) e 175 também (3 de 10); restaurada | 2026-12-10 |
