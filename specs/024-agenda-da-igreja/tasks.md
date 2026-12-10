@@ -113,10 +113,10 @@ description: "Lista de tarefas da funcionalidade Agenda da Igreja"
 
 **Teste independente**: abrir evento com link na descrição, baixar o arquivo e importar.
 
-- [ ] T039 [P] [US3] Escrever `tests/integration/agenda-acesso-api.test.ts` (**A4**: evento proibido e inexistente devolvem a mesma resposta pela visão e pelas funções; visitante e pendente nada; `.ics` 404 igual nos dois casos) e `tests/e2e/agenda-detalhe.spec.ts` (campos, "editado em", link `https` clicável, `<script>` como texto, regra "Repete toda semana", ocorrência aberta, `.ics` baixado com data de Brasília, endereço direto proibido = página "não encontrado" igual à de inexistente) — vermelho
-- [ ] T040 [P] [US3] Criar `src/components/DetalheDoEvento.tsx` (título, tipo, data e horário, local, ministério, descrição por `dividirDescricao`, "editado em", regra e ocorrência; **sem** `dangerouslySetInnerHTML`; links com `rel="noopener noreferrer nofollow"`; reutilizável na prévia)
-- [ ] T041 [US3] Criar `src/app/(app)/agenda/[ocorrenciaId]/page.tsx` (`params` Promise; `buscarOcorrencia` nulo → `notFound()`; `LeituraComLateral`; botão "Adicionar ao meu calendário") e `src/app/(app)/agenda/[ocorrenciaId]/evento.ics/route.ts` (lê pela visão com a sessão da pessoa; 404 igual; cabeçalhos de `contracts/banco-rpc.md` §6)
-- [ ] T042 [US3] Fazer `agenda-acesso-api` e `agenda-detalhe` ficarem verdes
+- [X] T039 [P] [US3] Escrever `tests/integration/agenda-acesso-api.test.ts` (**A4**: evento proibido e inexistente devolvem a mesma resposta pela visão e pelas funções; visitante e pendente nada; `.ics` 404 igual nos dois casos) e `tests/e2e/agenda-detalhe.spec.ts` (campos, "editado em", link `https` clicável, `<script>` como texto, regra "Repete toda semana", ocorrência aberta, `.ics` baixado com data de Brasília, endereço direto proibido = página "não encontrado" igual à de inexistente) — vermelho
+- [X] T040 [P] [US3] Criar `src/components/DetalheDoEvento.tsx` (título, tipo, data e horário, local, ministério, descrição por `dividirDescricao`, "editado em", regra e ocorrência; **sem** `dangerouslySetInnerHTML`; links com `rel="noopener noreferrer nofollow"`; reutilizável na prévia)
+- [X] T041 [US3] Criar `src/app/(app)/agenda/[ocorrenciaId]/page.tsx` (`params` Promise; `buscarOcorrencia` nulo → `notFound()`; `LeituraComLateral`; botão "Adicionar ao meu calendário") e `src/app/(app)/agenda/[ocorrenciaId]/evento.ics/route.ts` (lê pela visão com a sessão da pessoa; 404 igual; cabeçalhos de `contracts/banco-rpc.md` §6)
+- [X] T042 [US3] Fazer `agenda-acesso-api` e `agenda-detalhe` ficarem verdes
 
 ---
 
