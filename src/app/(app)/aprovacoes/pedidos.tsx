@@ -4,6 +4,7 @@ import { BotaoEnviar } from "@/components/Botao";
 import { classesCartao } from "@/components/base/Cartao";
 import { CirculoDeIniciais, iniciaisDePessoa } from "@/components/base/CirculoDeIniciais";
 import { Etiqueta } from "@/components/base/Etiqueta";
+import { FilaDeCartoes } from "@/components/padroes/FilaDeCartoes";
 import { MensagemErro } from "@/components/MensagemErro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import type { PedidoPendente } from "@/lib/ministerios/consultas";
@@ -24,8 +25,12 @@ export function PedidosDeEntrada({ pedidos }: { pedidos: PedidoPendente[] }) {
       {pedidos.length === 0 ? (
         <p className={`${classesCartao()} text-base text-tinta-suave`}>Nenhum pedido de entrada aguardando decisão.</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-          {pedidos.map((p) => (
+        <FilaDeCartoes
+          itens={pedidos.map((p) => ({ ...p, id: p.pedido_id }))}
+          rotulo="Pedidos de entrada"
+          rotuloMais="Mostrar mais pedidos"
+          rotuloDaBusca="Buscar pedido por nome"
+          renderizar={(p) => (
             <li key={p.pedido_id} className={`${classesCartao()} flex flex-col gap-3.5`}>
               <div className="flex items-center gap-3">
                 <CirculoDeIniciais texto={iniciaisDePessoa(p.nome)} tom="logo" tamanho={44} />
@@ -57,8 +62,8 @@ export function PedidosDeEntrada({ pedidos }: { pedidos: PedidoPendente[] }) {
                 ))}
               </div>
             </li>
-          ))}
-        </ul>
+          )}
+        />
       )}
     </>
   );

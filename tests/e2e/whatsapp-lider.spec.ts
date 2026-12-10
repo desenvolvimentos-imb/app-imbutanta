@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
+import { acoesDe, buscarUsuario, fecharFolha, visivel } from "./ajuda/listas";
 
 const LOUVOR = "22222222-2222-2222-2222-222222222201";
 const RECEPCAO = "22222222-2222-2222-2222-222222222202";
@@ -27,14 +28,17 @@ test("o líder vê o telefone formatado e o link do WhatsApp (brasileiro e inter
   await entrarCom(page, "lider@teste.local");
   await page.goto(`/ministerios/${LOUVOR}`);
 
-  const cartaoMarta = page.getByRole("listitem").filter({ hasText: "Marta Membro" });
+  // No celular as ações e o telefone ficam na folha "Ações de …"; no computador, na linha da tabela.
+  const cartaoMarta = await acoesDe(page, "Marta Membro");
   await expect(cartaoMarta.getByText(TELEFONE_MARTA)).toBeVisible();
   const linkMarta = cartaoMarta.getByRole("link", { name: /Abrir conversa no WhatsApp com Marta Membro/ });
   await expect(linkMarta).toHaveAttribute("href", LINK_MARTA);
   await expect(linkMarta).toHaveAttribute("target", "_blank");
   await expect(linkMarta).toHaveAttribute("rel", /noopener/);
 
-  const cartaoPt = page.getByRole("listitem").filter({ hasText: "Pessoa Portuguesa Teste" });
+  await fecharFolha(page);
+  await page.getByLabel("Buscar nos participantes").fill("Pessoa Portuguesa Teste");
+  const cartaoPt = await acoesDe(page, "Pessoa Portuguesa Teste");
   await expect(cartaoPt.getByText("+351 912 345 678")).toBeVisible();
   await expect(cartaoPt.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute("href", "https://wa.me/351912345678");
 });
@@ -42,10 +46,11 @@ test("o líder vê o telefone formatado e o link do WhatsApp (brasileiro e inter
 test("o administrador vê na lista de qualquer ministério e no cartão em Usuários", async ({ page }) => {
   await entrarCom(page, "admin@teste.local");
   await page.goto(`/ministerios/${LOUVOR}`);
-  await expect(page.getByText(TELEFONE_MARTA).first()).toBeVisible();
+  await expect((await acoesDe(page, "Marta Membro")).getByText(TELEFONE_MARTA)).toBeVisible();
 
   await page.goto("/usuarios");
-  const cartao = page.getByRole("listitem").filter({ hasText: "Marta Membro" });
+  await buscarUsuario(page, "Marta Membro");
+  const cartao = await acoesDe(page, "Marta Membro");
   await expect(cartao.getByText(TELEFONE_MARTA)).toBeVisible();
   await expect(cartao.getByText(/Sexo:/)).toBeVisible();
   await expect(cartao.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute("href", LINK_MARTA);
@@ -54,7 +59,7 @@ test("o administrador vê na lista de qualquer ministério e no cartão em Usuá
 test("o participante comum não vê telefone nem a ação; o telefone não aparece em listas gerais", async ({ page }) => {
   await entrarCom(page, "membro@teste.local");
   await page.goto(`/ministerios/${LOUVOR}`);
-  await expect(page.getByText("Pessoa 01").first()).toBeVisible(); // a lista de colegas aparece (nome e papel)
+  await expect(visivel(page.getByText("Pessoa 01")).first()).toBeVisible(); // a lista de colegas aparece (nome e papel)
   await expect(page.getByText(/\(\d\d\) 9\d{4}-\d{4}/)).toHaveCount(0);
   await expect(page.getByRole("link", { name: /WhatsApp/ })).toHaveCount(0);
 

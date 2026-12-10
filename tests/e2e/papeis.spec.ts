@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
+import { acoesDe, buscarUsuario, fecharFolha } from "./ajuda/listas";
 import { DADOS_META } from "./ajuda/dados-pessoais";
 
 type Situacao = "pendente" | "aprovado" | "recusado" | "acesso_removido";
@@ -45,8 +46,10 @@ test("administrador promove membro a administrador; a pessoa conectada vê a mud
   // O administrador muda o papel.
   await entrarCom(page, "admin@teste.local");
   await page.goto("/usuarios");
-  await page.getByLabel(`Papel de ${pessoa.nome}`, { exact: true }).selectOption("administrador");
-  await page.getByRole("button", { name: `Alterar papel de ${pessoa.nome}` }).click();
+  await buscarUsuario(page, pessoa.nome);
+  let acoes = await acoesDe(page, pessoa.nome);
+  await acoes.getByLabel(`Papel de ${pessoa.nome}`, { exact: true }).selectOption("administrador");
+  await acoes.getByRole("button", { name: `Alterar papel de ${pessoa.nome}` }).click();
   await esperarPapel(pessoa.id, "administrador");
 
   // Sem sair e entrar de novo, basta atualizar.
@@ -54,8 +57,10 @@ test("administrador promove membro a administrador; a pessoa conectada vê a mud
   await expect(await linkDoMenu(paginaPessoa, "Usuários")).toBeVisible();
 
   // Volta a membro e a mudança também vale na hora.
-  await page.getByLabel(`Papel de ${pessoa.nome}`, { exact: true }).selectOption("membro");
-  await page.getByRole("button", { name: `Alterar papel de ${pessoa.nome}` }).click();
+  await fecharFolha(page);
+  acoes = await acoesDe(page, pessoa.nome);
+  await acoes.getByLabel(`Papel de ${pessoa.nome}`, { exact: true }).selectOption("membro");
+  await acoes.getByRole("button", { name: `Alterar papel de ${pessoa.nome}` }).click();
   await esperarPapel(pessoa.id, "membro");
   await paginaPessoa.goto("/usuarios");
   await expect(paginaPessoa).toHaveURL(/\/inicio/);
@@ -84,18 +89,29 @@ test("remover e restaurar acesso; reaprovar cadastro recusado", async ({ browser
 
   await entrarCom(page, "admin@teste.local");
   await page.goto("/usuarios");
+  await buscarUsuario(page, pessoa.nome);
 
-  await page.getByRole("button", { name: `Remover acesso de ${pessoa.nome}` }).click();
-  await expect(page.getByRole("button", { name: `Restaurar acesso de ${pessoa.nome}` })).toBeVisible();
+  await (await acoesDe(page, pessoa.nome)).getByRole("button", { name: `Remover acesso de ${pessoa.nome}` }).click();
+  // A pessoa sai de "Aprovados" quando a lista nova chega do servidor (e a folha fecha junto).
+  await expect(page.getByRole("list", { name: "Aprovados" }).getByRole("listitem").filter({ hasText: pessoa.nome })).toHaveCount(0);
+  await buscarUsuario(page, pessoa.nome);
+  await expect((await acoesDe(page, pessoa.nome)).getByRole("button", { name: `Restaurar acesso de ${pessoa.nome}` })).toBeVisible();
+  await fecharFolha(page);
   await paginaPessoa.goto("/inicio");
   await expect(paginaPessoa).toHaveURL(/\/acesso-removido/);
 
-  await page.getByRole("button", { name: `Restaurar acesso de ${pessoa.nome}` }).click();
-  await expect(page.getByRole("button", { name: `Remover acesso de ${pessoa.nome}` })).toBeVisible();
+  await (await acoesDe(page, pessoa.nome)).getByRole("button", { name: `Restaurar acesso de ${pessoa.nome}` }).click();
+  await expect(page.getByRole("list", { name: "Acesso removido" }).getByRole("listitem").filter({ hasText: pessoa.nome })).toHaveCount(0);
+  await buscarUsuario(page, pessoa.nome);
+  await expect((await acoesDe(page, pessoa.nome)).getByRole("button", { name: `Remover acesso de ${pessoa.nome}` })).toBeVisible();
+  await fecharFolha(page);
   await paginaPessoa.goto("/inicio");
   await expect(paginaPessoa).toHaveURL(/\/inicio/);
 
-  await page.getByRole("button", { name: `Reaprovar ${recusada.nome}` }).click();
+  await buscarUsuario(page, recusada.nome);
+  await (await acoesDe(page, recusada.nome)).getByRole("button", { name: `Reaprovar ${recusada.nome}` }).click();
+  // A pessoa sai de "Cadastros recusados" quando a lista nova chega (e a folha fecha junto).
+  await expect(page.getByRole("list", { name: "Cadastros recusados" }).getByRole("listitem").filter({ hasText: recusada.nome })).toHaveCount(0);
   await expect(page.getByRole("button", { name: `Reaprovar ${recusada.nome}` })).toHaveCount(0);
   const { data } = await clienteAdmin().from("perfis").select("situacao, papel").eq("id", recusada.id).single();
   expect(data).toEqual({ situacao: "aprovado", papel: "membro" });
@@ -109,13 +125,17 @@ test("o único administrador não consegue rebaixar-se nem remover o próprio ac
 
   await entrarCom(page, "admin@teste.local");
   await page.goto("/usuarios");
+  await buscarUsuario(page, "Ana Administradora");
 
-  await page.getByLabel("Papel de Ana Administradora", { exact: true }).selectOption("membro");
-  await page.getByRole("button", { name: "Alterar papel de Ana Administradora" }).click();
+  const acoes = await acoesDe(page, "Ana Administradora");
+  await acoes.getByLabel("Papel de Ana Administradora", { exact: true }).selectOption("membro");
+  await acoes.getByRole("button", { name: "Alterar papel de Ana Administradora" }).click();
   await expect(page.locator("p[role=alert]")).toContainText("sem administrador");
 
-  await page.getByRole("button", { name: "Remover acesso de Ana Administradora" }).click();
-  await expect(page.locator("p[role=alert]")).toContainText("sem administrador");
+  // A lista é atualizada mesmo na falha: a folha fecha e o erro aparece acima da lista. Abre de novo para a segunda tentativa.
+  await fecharFolha(page);
+  await (await acoesDe(page, "Ana Administradora")).getByRole("button", { name: "Remover acesso de Ana Administradora" }).click();
+  await expect(page.locator("p[role=alert]").first()).toContainText("sem administrador");
 
   const { data } = await admin.from("perfis").select("papel, situacao").eq("email", "admin@teste.local").single();
   expect(data).toEqual({ papel: "administrador", situacao: "aprovado" });

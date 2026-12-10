@@ -4,6 +4,7 @@ import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
 import { DADOS_META } from "./ajuda/dados-pessoais";
+import { visivel } from "./ajuda/listas";
 
 const LOUVOR = "22222222-2222-2222-2222-222222222201"; // Lucas lidera, Marta participa
 const RECEPCAO = "22222222-2222-2222-2222-222222222202"; // administradora lidera
@@ -17,8 +18,8 @@ test("administrador vê ministérios ativos e desativados, com participantes", a
 
   await page.goto(`/ministerios/${LOUVOR}`);
   const participantes = page.getByRole("region", { name: /Participantes/ });
-  await expect(participantes.getByText("Lucas Líder")).toBeVisible();
-  await expect(participantes.getByText("Marta Membro")).toBeVisible();
+  await expect(visivel(participantes.getByText("Lucas Líder"))).toBeVisible();
+  await expect(visivel(participantes.getByText("Marta Membro"))).toBeVisible();
 
   await page.goto(`/ministerios/${TEATRO}`);
   await expect(page.getByText("Ministério desativado")).toBeVisible();
@@ -29,7 +30,7 @@ test("líder gere o próprio ministério; no outro vê só nome e descrição", 
 
   await page.goto(`/ministerios/${LOUVOR}`);
   await expect(page.getByLabel("Buscar pessoa por nome")).toBeVisible();
-  await expect(page.getByRole("region", { name: /Participantes/ }).getByText("Marta Membro")).toBeVisible();
+  await expect(visivel(page.getByRole("region", { name: /Participantes/ }).getByText("Marta Membro"))).toBeVisible();
   await expect(page.getByRole("button", { name: "Desativar ministério" })).toHaveCount(0); // só o administrador desativa
 
   await page.goto(`/ministerios/${RECEPCAO}`);
@@ -42,7 +43,7 @@ test("líder gere o próprio ministério; no outro vê só nome e descrição", 
 test("participante vê quem faz parte do próprio ministério, sem ações de gestão, e nada do outro", async ({ page }) => {
   await entrarCom(page, "membro@teste.local"); // Marta
   await page.goto(`/ministerios/${LOUVOR}`);
-  await expect(page.getByRole("region", { name: /Participantes/ }).getByText("Lucas Líder")).toBeVisible();
+  await expect(visivel(page.getByRole("region", { name: /Participantes/ }).getByText("Lucas Líder"))).toBeVisible();
   await expect(page.getByLabel("Buscar pessoa por nome")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Promover|Rebaixar|Remover/ })).toHaveCount(0);
 

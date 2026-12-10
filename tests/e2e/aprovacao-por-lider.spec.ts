@@ -85,6 +85,9 @@ test("conta sem ministério pedido não aparece para o líder; o administrador a
   await entrarCom(page, "admin@teste.local");
   await page.goto("/aprovacoes");
   const cadastros = page.getByRole("region", { name: "Cadastros pendentes" });
+  // 022: a fila mostra as 10 primeiras; com muitos cadastros acumulados no banco de teste, a busca leva até a pessoa.
+  const busca = cadastros.getByRole("searchbox", { name: "Buscar cadastro por nome" });
+  if (await busca.isVisible()) await busca.fill(pessoa.nome);
   await expect(cadastros.getByText(pessoa.nome)).toBeVisible();
   await page.getByRole("button", { name: `Aprovar ${pessoa.nome}` }).click();
   await expect(page.getByText(pessoa.nome)).toHaveCount(0);

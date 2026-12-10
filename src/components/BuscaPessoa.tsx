@@ -46,14 +46,14 @@ export function BuscaPessoa({ ministerioId, termo, resultados }: Props) {
         </p>
       )}
       {resultados.length > 0 && (
-        <ul className="flex flex-col gap-3">
-          {resultados.map((p) => (
-            <li key={p.id} className="flex flex-col gap-2 rounded-lg border border-borda p-3">
-              <p className="text-lg font-semibold">{p.nome}</p>
-              <form action={acao}>
+        <ul aria-label="Resultados da busca" className="overflow-hidden rounded-cartao border border-borda bg-superficie">
+          {resultados.map((p, i) => (
+            <li key={p.id} className={`flex min-h-16 items-center gap-3 px-4 py-2.5 ${i > 0 ? "border-t border-linha-suave" : ""}`}>
+              <p className="min-w-0 flex-1 break-words text-base font-bold">{p.nome}</p>
+              <form action={acao} className="shrink-0">
                 <input type="hidden" name="id" value={ministerioId} />
                 <input type="hidden" name="pessoa" value={p.id} />
-                <BotaoEnviar aria-label={`Adicionar ${p.nome}`}>Adicionar</BotaoEnviar>
+                <BotaoEnviar variante="secundario" className="w-auto! px-4!" aria-label={`Adicionar ${p.nome}`}>Adicionar</BotaoEnviar>
               </form>
             </li>
           ))}

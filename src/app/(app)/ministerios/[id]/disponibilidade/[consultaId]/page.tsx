@@ -5,7 +5,7 @@ import { AcoesConsulta } from "@/components/AcoesConsulta";
 import { FormularioAdicionarDatas } from "@/components/FormularioAdicionarDatas";
 import { FormularioConsulta } from "@/components/FormularioConsulta";
 import { GradeDisponibilidade } from "@/components/GradeDisponibilidade";
-import { PreencherResposta } from "@/components/PreencherResposta";
+import { ListaPreencherRespostas } from "@/components/PreencherResposta";
 import { RemoverData } from "@/components/RemoverData";
 import { SeloConsulta } from "@/components/SeloDisponibilidade";
 import { exigirAcesso } from "@/lib/auth/sessao";
@@ -48,12 +48,8 @@ export default async function PaginaConsulta({ params }: { params: Promise<{ id:
         <h2 id="titulo-preencher" className="font-titulo text-xl font-extrabold text-tinta">Preencher ou corrigir respostas</h2>
         <p className="text-base text-tinta-suave">Para quem respondeu por outro meio. Vale também com a consulta fechada.</p>
         {ministerioAtivo ? (
-          <div className="flex flex-col gap-3">
-            {grade.participantes.map((p) => (
-              <PreencherResposta key={p.perfil_id} acao={preencherResposta} ministerioId={id} consultaId={consulta.id}
-                                 datas={grade.datas} pessoa={p} />
-            ))}
-          </div>
+          <ListaPreencherRespostas acao={preencherResposta} ministerioId={id} consultaId={consulta.id}
+                                   datas={grade.datas} participantes={grade.participantes} />
         ) : (
           <p className="rounded-cartao border border-borda bg-superficie p-4 text-base">O ministério está desativado: as respostas não podem mais ser alteradas.</p>
         )}

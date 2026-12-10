@@ -2,6 +2,10 @@
 // só a tabela rola na horizontal, nunca a página inteira. O `relative` prende os textos só para
 // leitor de tela (`sr-only`, posição absoluta) dentro da área rolável; sem ele, eles ficam fora dela
 // e alargam a página.
+"use client";
+import { useId, useMemo, useState } from "react";
+import { classesBotao } from "@/components/estilos-botao";
+import { buscar, paginar, PASSO_TABELA } from "@/lib/pessoas/lista";
 import { Etiqueta } from "@/components/base/Etiqueta";
 import { Icone } from "@/components/base/Icone";
 import { TabelaDeTrabalho } from "@/components/padroes/TabelaDeTrabalho";
@@ -12,7 +16,26 @@ import { formatarDataConsulta } from "@/lib/disponibilidade/datas";
 export function TabelaDisponibilidade({ grade, podeCorrigir = false }: { grade: GradeConsulta; podeCorrigir?: boolean }) {
   // Funções que aparecem em alguma data, na ordem do banco (nome).
   const funcoes = grade.datas[0]?.por_funcao ?? [];
+  // Busca e "Mostrar mais" só escolhem quais LINHAS DE PESSOAS aparecem (022); os totais por data e função continuam sobre todas.
+  const idBusca = useId();
+  const [termo, setTermo] = useState("");
+  const [quantidade, setQuantidade] = useState(PASSO_TABELA);
+  const encontrados = useMemo(() => buscar(grade.participantes, termo), [grade.participantes, termo]);
+  const { visiveis, restantes } = paginar(encontrados, quantidade);
+  const comBusca = grade.participantes.length >= 6;
   return (
+    <div className="flex flex-col gap-3">
+      {comBusca && (
+        <div>
+          <label htmlFor={idBusca} className="sr-only">Buscar pessoa na grade</label>
+          <input id={idBusca} type="search" value={termo} placeholder="Buscar pessoa na grade" autoComplete="off"
+                 onChange={(e) => { setTermo(e.target.value); setQuantidade(PASSO_TABELA); }}
+                 className="min-h-12 w-full rounded-controle border-2 border-borda-controle bg-superficie px-3.5 text-base text-tinta focus:outline-3 focus:outline-offset-2 focus:outline-marca md:w-96" />
+          <p role="status" className="mt-2 text-sm text-tinta-suave">
+            {encontrados.length === 0 ? "Ninguém corresponde à busca." : `Mostrando ${visiveis.length} de ${encontrados.length} pessoas.`}
+          </p>
+        </div>
+      )}
     <TabelaDeTrabalho primeiraColunaFixa rotulo="Grade de disponibilidade" className="relative">
       <table className="min-w-full border-collapse text-left text-base">
         <caption className="sr-only">Respostas de disponibilidade por pessoa e por data</caption>
@@ -28,7 +51,7 @@ export function TabelaDisponibilidade({ grade, podeCorrigir = false }: { grade: 
           </tr>
         </thead>
         <tbody>
-          {grade.participantes.map((p) => (
+          {visiveis.map((p) => (
             <tr key={p.perfil_id} className="border-t border-linha-suave align-top">
               <th scope="row" className="sticky left-0 z-10 bg-superficie px-4 py-3 font-bold">
                 {p.nome}
@@ -75,5 +98,11 @@ export function TabelaDisponibilidade({ grade, podeCorrigir = false }: { grade: 
         </tfoot>
       </table>
     </TabelaDeTrabalho>
+      {restantes > 0 && (
+        <button type="button" onClick={() => setQuantidade((q) => q + PASSO_TABELA)} className={`${classesBotao("secundario")} md:w-auto md:self-start`}>
+          Mostrar mais pessoas
+        </button>
+      )}
+    </div>
   );
 }

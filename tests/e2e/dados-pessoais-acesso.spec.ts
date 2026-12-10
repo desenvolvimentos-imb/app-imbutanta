@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
+import { acoesDe } from "./ajuda/listas";
 
 const NUMERO = /\(\d\d\) 9\d{4}-\d{4}/;
 
@@ -64,7 +65,7 @@ test("o líder de X vê quem está em X, não vê quem só está em Y; a pessoa 
   await entrarCom(page, c.lider.email);
 
   await page.goto(`/ministerios/${c.x}`);
-  await expect(page.getByRole("listitem").filter({ hasText: c.emX.nome }).getByText(NUMERO)).toBeVisible();
+  await expect((await acoesDe(page, c.emX.nome)).getByText(NUMERO)).toBeVisible(); // 022: no celular o telefone está na folha "Ações"
   await expect(page.getByText(c.emY.nome)).toHaveCount(0);
 
   await page.goto(`/ministerios/${c.y}`);
@@ -79,7 +80,7 @@ test("o líder rebaixado deixa de ver telefones na hora", async ({ page }) => {
   const c = await cenario();
   await entrarCom(page, c.lider.email);
   await page.goto(`/ministerios/${c.x}`);
-  await expect(page.getByRole("link", { name: /WhatsApp/ }).first()).toBeVisible();
+  await expect((await acoesDe(page, c.comum.nome)).getByRole("link", { name: /WhatsApp/ })).toBeVisible();
 
   // O banco não deixa rebaixar o ÚLTIMO líder: um segundo líder entra antes.
   await c.admin.from("participacoes_ministerio").update({ papel: "lider" }).eq("ministerio_id", c.x).eq("perfil_id", c.comum.id);

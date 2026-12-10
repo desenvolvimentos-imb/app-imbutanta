@@ -1,7 +1,8 @@
 "use client";
 // O líder preenche ou corrige as respostas de um participante, também com a consulta fechada
 // (RF-021). Uma pessoa por bloco; usa as mesmas opções da tela do participante.
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useMemo, useRef } from "react";
+import { FilaDeCartoes } from "@/components/padroes/FilaDeCartoes";
 import { BotaoEnviar } from "@/components/Botao";
 import { classesCartao } from "@/components/base/Cartao";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
@@ -55,5 +56,26 @@ export function PreencherResposta({ acao, ministerioId, consultaId, datas, pesso
         <BotaoEnviar tamanho="formulario">Salvar respostas de {pessoa.nome}</BotaoEnviar>
       </form>
     </details>
+  );
+}
+
+/** Todas as pessoas da consulta, uma linha cada (formulário ao abrir), com busca e "Mostrar mais" (022). Fica aqui, no lado do
+ *  cliente, porque a função que desenha cada linha não pode atravessar da página (servidor) para a fila. */
+export function ListaPreencherRespostas({ acao, ministerioId, consultaId, datas, participantes }: Omit<Props, "pessoa"> & { participantes: LinhaDaGrade[] }) {
+  const itens = useMemo(() => participantes.map((p) => ({ ...p, id: p.perfil_id })), [participantes]);
+  return (
+    <FilaDeCartoes
+      itens={itens}
+      rotulo="Preencher ou corrigir respostas"
+      rotuloMais="Mostrar mais pessoas"
+      rotuloDaBusca="Buscar pessoa por nome"
+      className="flex flex-col gap-3"
+      ancora={(p) => `corrigir-${p.perfil_id}`}
+      renderizar={(p) => (
+        <li key={p.perfil_id}>
+          <PreencherResposta acao={acao} ministerioId={ministerioId} consultaId={consultaId} datas={datas} pessoa={p} />
+        </li>
+      )}
+    />
   );
 }

@@ -4,6 +4,7 @@ import { BotaoEnviar } from "@/components/Botao";
 import { classesCartao } from "@/components/base/Cartao";
 import { CirculoDeIniciais, iniciaisDePessoa } from "@/components/base/CirculoDeIniciais";
 import { MensagemErro } from "@/components/MensagemErro";
+import { FilaDeCartoes } from "@/components/padroes/FilaDeCartoes";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import { decidirCadastro } from "./actions";
 
@@ -27,6 +28,7 @@ function Decisao({ id, decisao, nome }: { id: string; decisao: "aprovar" | "recu
   );
 }
 
+// A decisão é o centro da tela e a fila costuma ser curta: continua em cartões, agora com busca e "Mostrar mais" quando cresce (022).
 export function FilaDeAprovacao({ pendentes }: { pendentes: Pendente[] }) {
   const [estado, acao] = useActionState<EstadoForm, FormData>(decidirCadastro, {});
 
@@ -42,8 +44,12 @@ export function FilaDeAprovacao({ pendentes }: { pendentes: Pendente[] }) {
   return (
     <>
       <MensagemErro texto={estado.erro} />
-      <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        {pendentes.map((p) => (
+      <FilaDeCartoes
+        itens={pendentes}
+        rotulo="Cadastros pendentes"
+        rotuloMais="Mostrar mais cadastros"
+        rotuloDaBusca="Buscar cadastro por nome"
+        renderizar={(p) => (
           <li key={p.id} className={`${classesCartao()} flex flex-col gap-3.5`}>
             <div className="flex items-center gap-3">
               <CirculoDeIniciais texto={iniciaisDePessoa(p.nome)} tom="logo" tamanho={44} />
@@ -61,8 +67,8 @@ export function FilaDeAprovacao({ pendentes }: { pendentes: Pendente[] }) {
               </form>
             </div>
           </li>
-        ))}
-      </ul>
+        )}
+      />
     </>
   );
 }
