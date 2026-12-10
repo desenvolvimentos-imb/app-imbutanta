@@ -2,7 +2,7 @@ Funcionalidade: Listas de pessoas compactas e fáceis de gerenciar.
 
 OBJETIVO
 
-Fazer com que telas que mostram pessoas continuem fáceis de ler e de usar quando a lista cresce. Hoje cada pessoa ocupa um cartão (ou uma linha dentro de um cartão): num ministério com muita gente, como o Louvor, o cartão do ministério em "Meus ministérios" fica enorme, e a seção "Participantes" da página do ministério vira uma pilha de cartões, cada um com vários botões dentro. A funcionalidade troca essas listas por apresentações compactas, com busca e filtro, sem mudar quem pode ver ou fazer o quê. Vale para todas as telas do app que tenham o mesmo problema, e a primeira entrega é o levantamento delas, aprovado pelo mantenedor antes de qualquer mudança de tela.
+Fazer com que telas que mostram pessoas continuem fáceis de ler e de usar quando a lista cresce. Hoje cada pessoa ocupa um cartão (ou uma linha dentro de um cartão): num ministério com muita gente, como o Louvor, o cartão do ministério em "Meus ministérios" fica enorme, e a seção "Participantes" da página do ministério vira uma pilha de cartões, cada um com vários botões dentro. A funcionalidade troca essas listas por apresentações compactas, com busca e filtro, sem mudar quem pode ver ou fazer o quê. Vale para todas as telas do app que tenham o mesmo problema: a própria funcionalidade identifica essas telas e aplica a elas as apresentações definidas abaixo, para computador e celular.
 
 DEFINIÇÕES
 
@@ -13,11 +13,10 @@ DEFINIÇÕES
 - **Folha de ações**: painel que abre de baixo no celular, no mesmo padrão do menu da pessoa e do filtro por ministério, com as ações possíveis sobre uma pessoa.
 - **Guia visual**: `docs/design/guia-visual.md`, fonte de verdade do visual, que continua valendo.
 
-LEVANTAMENTO DAS TELAS
+TELAS ABRANGIDAS
 
-- Antes de mudar qualquer tela, o levantamento lista todas as telas e blocos do app que mostram pessoas, com: quantas pessoas cabem hoje, o que se faz com cada pessoa, quem vê a tela e qual apresentação nova se aplica.
-- O ponto de partida do levantamento são: Meus ministérios, Participantes do ministério, Usuários, Aprovações (pessoas aguardando e pedidos de entrada), respostas de disponibilidade por pessoa e integrantes do Louvor; o levantamento confere se há outras.
-- O mantenedor aprova o levantamento, e as telas que ele tirar ou acrescentar definem o escopo das próximas etapas.
+- A funcionalidade começa identificando todas as telas e blocos do app que mostram várias pessoas, e registra a lista (tela, quantas pessoas cabem hoje, o que se faz com cada pessoa, quem vê a tela e qual apresentação nova se aplica). Todas elas são alteradas dentro desta funcionalidade; não há etapa de aprovação do mantenedor.
+- Os pontos de partida são: Meus ministérios, Participantes do ministério, Usuários, Aprovações (pessoas aguardando e pedidos de entrada), respostas de disponibilidade por pessoa e integrantes do Louvor; qualquer outra tela com o mesmo comportamento que for encontrada também entra.
 
 MEUS MINISTÉRIOS
 
@@ -35,7 +34,7 @@ PARTICIPANTES DO MINISTÉRIO
 
 OUTRAS LISTAS DE PESSOAS
 
-- Cada tela aprovada no levantamento recebe a apresentação que combina com o que se faz nela: tabela e linha compacta quando há várias ações por pessoa; cartão quando a decisão é o centro da tela e a fila é curta (por exemplo, aprovar ou recusar um pedido), com busca e "Mostrar mais" quando a fila puder crescer.
+- Cada tela identificada recebe a apresentação que combina com o que se faz nela: tabela e linha compacta quando há várias ações por pessoa; cartão quando a decisão é o centro da tela e a fila é curta (por exemplo, aprovar ou recusar um pedido), com busca e "Mostrar mais" quando a fila puder crescer.
 - As ações e os textos de cada tela continuam os mesmos.
 
 REGRAS QUE NÃO MUDAM
