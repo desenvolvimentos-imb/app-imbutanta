@@ -44,9 +44,9 @@ description: "Lista de tarefas da funcionalidade Listas de Pessoas Compactas e F
 
 - [ ] T011 [US1] Escrever `tests/e2e/listas-de-pessoas.spec.ts` (celular): ministério de teste com 60 pessoas criado pelo admin; líder vê 20 linhas e "Mostrar mais pessoas", busca acha pessoa fora das 20, filtro "Líderes", "Ações de X" abre a folha com "Promover X a líder"/"Remover X", Esc fecha e devolve o foco, remover pede confirmação, participante comum não vê "Ações" nem contato, sem rolagem horizontal
 - [ ] T012 [US1] Reescrever `src/components/ListaParticipantes.tsx` sobre `ListaDePessoas`: colunas Nome, Papel, Contato (só se `contatos` tem telefone), Ações (Promover/Rebaixar, Remover com `AcaoComConfirmacao`, `AcaoWhatsApp`); filtro Todos/Líderes; erro das ações também em `topoDaFolha`; sem ações para quem não gere
-- [ ] T013 [US1] Em `src/app/(app)/ministerios/[id]/page.tsx`, manter o título "Participantes (N)" com a contagem total e passar o necessário; adaptar `src/components/BuscaPessoa.tsx` para linhas compactas com "Adicionar {nome}" (mesmos nomes) e distinguir o rótulo da busca da lista (`Buscar nos participantes`)
+- [ ] T013 [US1] Em `src/app/(app)/ministerios/[id]/page.tsx`, manter o título "Participantes (N)" com a contagem total e passar o necessário; adaptar `src/components/BuscaPessoa.tsx` para linhas compactas com "Adicionar {nome}" (mesmos nomes) e distinguir o rótulo da busca da lista (`Buscar nos participantes`; o rótulo da busca da lista é propriedade de `ListaDePessoas`, e a busca de adicionar mantém "Buscar pessoa por nome")
 - [ ] T014 [US1] Escrever `tests/e2e/listas-de-pessoas.computador.spec.ts`: em 1280 e 1920 px a tabela aparece com cabeçalho fixo, sem faixas vazias e sem rolagem da página, ações em linha com os mesmos nomes acessíveis; participante comum sem coluna de ações nem contato
-- [ ] T015 [US1] Atualizar `tests/e2e/participantes.spec.ts`, `papeis.spec.ts`, `visibilidade-ministerios.spec.ts` e `tarefas-de-referencia.computador.spec.ts` para a nova apresentação (abrir "Ações de X" no celular; linha da tabela no computador), sem enfraquecer as verificações
+- [ ] T015 [US1] Atualizar `tests/e2e/participantes.spec.ts`, `papeis.spec.ts`, `visibilidade-ministerios.spec.ts`, `whatsapp-lider.spec.ts`, `centrais*.spec.ts`, `acessibilidade*.spec.ts`, `identidade-visual*.spec.ts` e `tarefas-de-referencia.computador.spec.ts` (só o que depender das listas) para a nova apresentação (abrir "Ações de X" no celular; linha da tabela no computador), sem enfraquecer as verificações
 - [ ] T016 [US1] Portão: lint, typecheck, `npm test` e os e2e de US1 verdes
 
 ## Fase 4: História 2 — Meus ministérios (P1)
@@ -64,7 +64,7 @@ description: "Lista de tarefas da funcionalidade Listas de Pessoas Compactas e F
 
 - [ ] T020 [US3] Reescrever `src/app/(app)/usuarios/lista.tsx` sobre `ListaDePessoas` por grupo (contagem no título): Nome e email, Papel, Sexo, Contato, Ações (select "Papel de {nome}" + "Alterar papel de {nome}", "Remover acesso de {nome}", "Reaprovar {nome}", "Restaurar acesso de {nome}", WhatsApp); filtro de papel em "Aprovados"; ids com prefixo por contexto
 - [ ] T021 [P] [US3] Reescrever `src/app/(app)/aprovacoes/fila.tsx` e `src/app/(app)/aprovacoes/pedidos.tsx` sobre `FilaDeCartoes` (mesmo cartão, mesmos botões e textos, "Mostrar mais cadastros"/"Mostrar mais pedidos")
-- [ ] T022 [US3] Atualizar `tests/e2e/aprovacao.spec.ts`, `aprovacao-por-lider.spec.ts`, `ministerios-admin.spec.ts` e o teste de usuários existente; acrescentar a `listas-de-pessoas.spec.ts` o caso de 25 pendências (10 + Mostrar mais, busca) e de 80 usuários
+- [ ] T022 [US3] Atualizar `tests/e2e/aprovacao.spec.ts`, `aprovacao-por-lider.spec.ts`, `ministerios-admin.spec.ts` `whatsapp-lider.spec.ts` e `papeis.spec.ts` (partes de Usuários); acrescentar a `listas-de-pessoas.spec.ts` o caso de 25 pendências (10 + Mostrar mais, busca) e de 80 usuários
 - [ ] T023 [US3] Portão: lint, typecheck, `npm test` e e2e de US3 verdes
 
 ## Fase 6: História 4 — Demais listas (P2)
