@@ -1,10 +1,13 @@
 "use client";
-// Menu da pessoa: botão com as iniciais que abre uma lista de links (padrão "disclosure", pesquisa R-04 da 012: é o
-// recomendado para menus de NAVEGAÇÃO; o `role="menu"` completo é para menus de aplicativo e exige bem mais código).
-// Abre por toque, clique e teclado; fecha por Esc (devolvendo o foco ao botão), clique fora, escolha de item ou Tab que sai.
+// Menu da pessoa: botão com as iniciais que abre uma FOLHA DE BAIXO no celular (cortina escura, alça, cabeçalho com nome e função,
+// itens de 56 px com seta e "Sair" separado) e um painel junto ao botão no computador. Continua sendo o padrão "disclosure" da
+// pesquisa R-04 da 012 (recomendado para menus de NAVEGAÇÃO; o `role="menu"` completo é para menus de aplicativo e exige bem mais código).
+// Abre por toque, clique e teclado; fecha por Esc (devolvendo o foco ao botão), toque fora (na cortina), escolha de item ou Tab que sai.
 import Link from "next/link";
 import { Suspense, use, useEffect, useId, useRef, useState } from "react";
 import { BotaoSairCliente } from "@/components/BotaoSairCliente";
+import { Contador } from "@/components/base/Contador";
+import { Icone } from "@/components/base/Icone";
 import type { Contexto, Pendencias } from "@/lib/navegacao/definicao";
 import { itensDoMenu, pendentesDeDecisao } from "@/lib/navegacao/menu";
 import { Ponto } from "./Indicador";
@@ -20,6 +23,8 @@ export function iniciaisDe(nome: string): string {
 type Promessa = Promise<Pendencias | null>;
 type Props = { nome: string; contexto: Contexto; pendencias: Promessa };
 
+const funcaoDe = (c: Contexto): string => (c.papel === "administrador" ? "Administrador" : c.lidera ? "Líder" : "Membro");
+
 // As contagens chegam depois do primeiro desenho. Cada pedaço que depende delas lê a promessa dentro do seu próprio
 // <Suspense>, então o menu em si NUNCA é remontado (se fosse, fecharia sozinho quando as contagens chegassem).
 function DecisaoNoBotao({ pendencias }: { pendencias: Promessa }) {
@@ -34,15 +39,7 @@ function DecisaoNoBotao({ pendencias }: { pendencias: Promessa }) {
 
 function DecisaoNoItem({ pendencias }: { pendencias: Promessa }) {
   const n = pendentesDeDecisao(use(pendencias));
-  if (n <= 0) return null;
-  return (
-    <>
-      <span aria-hidden="true" className="rounded-full bg-red-700 px-2 text-sm font-bold text-white">
-        {n > 99 ? "99+" : n}
-      </span>
-      <span className="sr-only">, {n === 1 ? "1 pendência" : `${n} pendências`}</span>
-    </>
-  );
+  return <Contador quantidade={n} singular="pendência" plural="pendências" />;
 }
 
 export function MenuDaPessoa({ nome, contexto, pendencias }: Props) {
@@ -85,7 +82,7 @@ export function MenuDaPessoa({ nome, contexto, pendencias }: Props) {
         aria-expanded={aberto}
         aria-controls={idPainel}
         onClick={() => setAberto((v) => !v)}
-        className="relative inline-flex size-11 items-center justify-center rounded-full border-2 border-white bg-blue-800 text-sm font-bold text-white hover:bg-blue-700 focus:outline-3 focus:outline-offset-2 focus:outline-white"
+        className="relative inline-flex size-11 items-center justify-center rounded-full bg-marca text-sm font-extrabold text-white hover:bg-marca/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca"
       >
         <span aria-hidden="true">{iniciaisDe(nome)}</span>
         <span className="sr-only">Menu da pessoa, {nome}</span>
@@ -95,31 +92,55 @@ export function MenuDaPessoa({ nome, contexto, pendencias }: Props) {
           </Suspense>
         )}
       </button>
+
+      {aberto && <div aria-hidden="true" onClick={() => setAberto(false)} className="fixed inset-0 z-40 bg-tinta/50 lg:hidden" />}
+
       <div
         id={idPainel}
         hidden={!aberto}
-        className="absolute right-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-slate-300 bg-white p-2 text-slate-900 shadow-lg"
+        className="fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-superficie px-4 pb-6 pt-3 text-tinta lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-full lg:mt-2 lg:w-80 lg:rounded-cartao lg:border lg:border-borda lg:pb-4 lg:shadow-flutuante"
       >
-        <p className="px-3 py-2 text-sm text-slate-700">{nome}</p>
+        <span aria-hidden="true" className="mx-auto mb-3 block h-1 w-11 rounded-full bg-borda lg:hidden" />
+        <div className="flex items-center gap-3 pb-3">
+          <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-marca text-lg font-extrabold text-white">
+            {iniciaisDe(nome)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-titulo text-lg font-extrabold">{nome}</p>
+            <p className="text-sm text-tinta-suave">{funcaoDe(contexto)}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setAberto(false);
+              botao.current?.focus();
+            }}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-fundo text-tinta hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca lg:hidden"
+          >
+            <Icone nome="fechar" tamanho={22} />
+            <span className="sr-only">Fechar menu</span>
+          </button>
+        </div>
         <ul className="flex flex-col">
           {itens.map((i) =>
             i.tipo === "sair" ? (
-              <li key={i.id} className="mt-1 border-t border-slate-200 p-1 pt-2">
+              <li key={i.id} className="pt-3">
                 <BotaoSairCliente />
               </li>
             ) : (
-              <li key={i.id}>
+              <li key={i.id} className="border-t border-linha-suave">
                 <Link
                   href={i.href}
                   onClick={() => setAberto(false)}
-                  className="flex min-h-11 items-center justify-between rounded-md px-3 text-base font-medium hover:bg-blue-50 focus:outline-3 focus:outline-offset-[-3px] focus:outline-blue-700"
+                  className="flex min-h-14 items-center gap-2 px-1 text-base font-bold hover:bg-fundo focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-marca"
                 >
-                  {i.rotulo}
+                  <span className="flex-1">{i.rotulo}</span>
                   {i.id === "aprovacoes" && (
                     <Suspense fallback={null}>
                       <DecisaoNoItem pendencias={pendencias} />
                     </Suspense>
                   )}
+                  <Icone nome="seta" tamanho={20} className="text-tinta-suave" />
                 </Link>
               </li>
             ),

@@ -20,8 +20,8 @@ export default async function PaginaExportarRegras({ params }: { params: Promise
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Exportar as regras</h1>
-      <p className="text-base text-slate-800">
+      <h1 className="text-[28px] leading-tight">Exportar as regras</h1>
+      <p className="text-base text-tinta-suave">
         Leve as regras a uma inteligência artificial para pedir alterações e traga o resultado de volta em <strong>Importar</strong>.
         O aplicativo não conversa com nenhuma IA: você faz essa ponte.
       </p>

@@ -7,14 +7,14 @@ type Props = { children: React.ReactNode; primeiraColunaFixa?: boolean; rotulo?:
 
 export function TabelaDeTrabalho({ children, primeiraColunaFixa = false, rotulo, className = "" }: Props) {
   const fixaColuna = primeiraColunaFixa
-    ? " lg:[&_tbody_th]:sticky lg:[&_tbody_th]:left-0 lg:[&_tbody_th]:z-[5] lg:[&_tbody_th]:bg-white lg:[&_thead_th:first-child]:left-0 lg:[&_thead_th:first-child]:z-20"
+    ? " lg:[&_tbody_th]:sticky lg:[&_tbody_th]:left-0 lg:[&_tbody_th]:z-[5] lg:[&_tbody_th]:bg-superficie lg:[&_thead_th:first-child]:left-0 lg:[&_thead_th:first-child]:z-20"
     : "";
   return (
     <div
       role="region"
       aria-label={rotulo}
       tabIndex={0}
-      className={`max-w-full overflow-x-auto focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 lg:max-h-[calc(100dvh-14rem)] lg:overflow-auto lg:[&_thead_th]:sticky lg:[&_thead_th]:top-0 lg:[&_thead_th]:z-10 lg:[&_thead_th]:bg-slate-100${fixaColuna} ${className}`}
+      className={`max-w-full overflow-x-auto rounded-destaque border border-borda bg-superficie focus:outline-3 focus:outline-offset-2 focus:outline-marca lg:max-h-[calc(100dvh-14rem)] lg:overflow-auto lg:[&_thead_th]:sticky lg:[&_thead_th]:top-0 lg:[&_thead_th]:z-10 lg:[&_thead_th]:bg-cabecalho-tabela${fixaColuna} ${className}`}
     >
       {children}
     </div>

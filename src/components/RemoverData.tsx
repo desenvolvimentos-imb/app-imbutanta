@@ -3,6 +3,7 @@
 // contagem: o líder confirma, sabendo que as respostas serão descartadas (RF-010).
 import { useActionState, useState } from "react";
 import { BotaoEnviar } from "@/components/Botao";
+import { Icone } from "@/components/base/Icone";
 import { classesBotao } from "@/components/estilos-botao";
 import { MensagemErro } from "@/components/MensagemErro";
 import { formatarDataConsulta } from "@/lib/disponibilidade/datas";
@@ -31,10 +32,11 @@ export function RemoverData({ acao, ministerioId, consultaId, dataId, data }: Pr
   if (confirmando) {
     const n = estado.confirmacao!.respostas;
     return (
-      <form action={executar} className="flex flex-col gap-3 rounded-lg border border-red-800 bg-red-50 p-3">
+      <form action={executar} className="flex flex-col gap-3 rounded-cartao border-2 border-erro bg-erro-fundo p-4">
         {campos}
         <input type="hidden" name="confirmado" value="1" />
-        <p role="alert" className="text-base text-red-950">
+        <p role="alert" className="flex items-start gap-2.5 text-base text-erro-texto">
+          <Icone nome="alerta" tamanho={22} className="mt-px" />
           {formatarDataConsulta(data)} tem {n} {n === 1 ? "resposta" : "respostas"}. Ao remover, elas serão descartadas. Remover mesmo assim?
         </p>
         <BotaoEnviar variante="perigo">Remover mesmo assim</BotaoEnviar>

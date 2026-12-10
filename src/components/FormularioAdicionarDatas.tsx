@@ -23,7 +23,7 @@ export function FormularioAdicionarDatas({ acao, ministerioId, consultaId, hoje,
       <input type="hidden" name="ministerio" value={ministerioId} />
       <input type="hidden" name="consulta" value={consultaId} />
       <SeletorDatas hoje={hoje} jaExistentes={totalDatas} />
-      <BotaoEnviar variante="secundario">Adicionar as datas escolhidas</BotaoEnviar>
+      <BotaoEnviar variante="secundario" className="lg:w-auto lg:self-start lg:px-8">Adicionar as datas escolhidas</BotaoEnviar>
     </form>
   );
 }

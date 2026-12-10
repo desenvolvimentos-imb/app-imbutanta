@@ -14,7 +14,7 @@ export function FormularioRecuperar({ erroInicial }: { erroInicial?: string }) {
       <MensagemErro texto={estado.erro ?? erroInicial} />
       <MensagemInfo texto={estado.info} />
       <Campo nome="email" rotulo="Email" tipo="email" autoComplete="email" erro={estado.erros?.email} defaultValue={estado.valores?.email} />
-      <BotaoEnviar>Enviar link</BotaoEnviar>
+      <BotaoEnviar tamanho="formulario">Enviar link</BotaoEnviar>
     </form>
   );
 }

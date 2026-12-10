@@ -1,5 +1,7 @@
 // Formulário longo em seções: uma coluna em tela pequena e média; seções lado a lado em tela larga. É só CSS, então girar o
 // tablet ou redimensionar a janela não remonta o formulário nem apaga o que foi digitado.
+import { BarraDeAcao } from "./BarraDeAcao";
+
 export function FormularioEmSecoes({
   children,
 }: {
@@ -27,13 +29,17 @@ export function SecaoDeFormulario({
   if (!titulo) return <div className={classes}>{children}</div>;
   return (
     <fieldset className={classes}>
-      <legend className="mb-2 text-lg font-semibold">{titulo}</legend>
+      <legend className="mb-2 font-titulo text-lg font-extrabold text-tinta">{titulo}</legend>
       {children}
     </fieldset>
   );
 }
 
-/** Os botões de enviar do formulário: empilhados, com largura de botão (não esticados) em tela larga. */
+/**
+ * Os botões de enviar do formulário. No celular e no tablet ficam na barra fixa no pé da tela (o principal à direita, o
+ * secundário à esquerda; a barra de navegação some enquanto ela existe). No computador viram a fileira de botões ao fim do
+ * formulário, com largura de botão (não esticados). A ordem no HTML continua sendo "principal primeiro", para o teclado.
+ */
 export function AcoesDoFormulario({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col gap-3 lg:max-w-sm">{children}</div>;
+  return <BarraDeAcao>{children}</BarraDeAcao>;
 }

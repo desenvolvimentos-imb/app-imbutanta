@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { BotaoEnviar } from "@/components/Botao";
 import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_CAMPO, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { AvisoLimiteFixados } from "@/components/AvisoLimiteFixados";
 import type { EstadoForm } from "@/lib/auth/estado-form";
@@ -50,12 +51,12 @@ function Excluir({ id, titulo, situacao }: Pick<Props, "id" | "titulo" | "situac
   }
 
   return (
-    <div role="group" aria-label={`Confirmar exclusão de ${titulo}`} className="flex flex-col gap-3 rounded-lg border border-red-800 bg-red-50 p-3">
-      <p className="text-base text-red-950">Excluir é definitivo e apaga também a imagem. Não dá para desfazer.</p>
+    <div role="group" aria-label={`Confirmar exclusão de ${titulo}`} className="flex flex-col gap-3 rounded-cartao border-2 border-erro bg-erro-fundo p-4">
+      <p className="text-base text-erro-texto">Excluir é definitivo e apaga também a imagem. Não dá para desfazer.</p>
       <MensagemErro texto={estadoArquivar.erro} />
       {situacao === "publicado" && (
         <form action={arquivar} className="flex flex-col gap-2">
-          <p className="text-base text-red-950">Se você só quer tirar o informativo da lista, arquive: ele continua consultável.</p>
+          <p className="text-base text-erro-texto">Se você só quer tirar o informativo da lista, arquive: ele continua consultável.</p>
           <input type="hidden" name="id" value={id} />
           <BotaoEnviar variante="secundario" aria-label={`Arquivar em vez de excluir ${titulo}`}>
             Arquivar em vez de excluir
@@ -86,7 +87,7 @@ function Publicar({ id, titulo, volta, vencida }: { id: string; titulo: string; 
       <input type="hidden" name="id" value={id} />
       {vencida && (
         <div className="flex flex-col gap-1">
-          <label htmlFor={`nova-validade-${id}`} className="text-base font-medium text-slate-900">
+          <label htmlFor={`nova-validade-${id}`} className={CLASSES_ROTULO}>
             A validade já passou. Informe uma nova validade ou remova a validade.
           </label>
           <input
@@ -94,9 +95,9 @@ function Publicar({ id, titulo, volta, vencida }: { id: string; titulo: string; 
             name="nova_validade"
             type="date"
             aria-invalid={estado.erros?.nova_validade ? true : undefined}
-            className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+            className={CLASSES_CAMPO}
           />
-          {estado.erros?.nova_validade && <p className="text-sm font-medium text-red-800">{estado.erros.nova_validade}</p>}
+          {estado.erros?.nova_validade && <p className={CLASSES_ERRO}>{estado.erros.nova_validade}</p>}
         </div>
       )}
       <BotaoEnviar aria-label={`${vencida ? `${rotulo} com esta validade` : rotulo}: ${titulo}`}>
@@ -142,7 +143,7 @@ export function AcoesInformativo({ id, titulo, situacao, validadeVencida, minist
         <Publicar id={id} titulo={titulo} volta={situacao === "arquivado"} vencida={situacao === "arquivado" && validadeVencida} />
       )}
       {!ministerioAtivo && situacao !== "publicado" && (
-        <p className="rounded-lg bg-slate-100 p-3 text-base text-slate-800">
+        <p className="rounded-controle border border-borda bg-superficie p-3 text-base text-tinta-suave">
           Este ministério está desativado, por isso o informativo não pode ser publicado. Reative o ministério para publicar de novo.
         </p>
       )}

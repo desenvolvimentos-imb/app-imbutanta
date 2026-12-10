@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { classesCartao } from "@/components/base/Cartao";
+import { MensagemAtencao, MensagemInfo } from "@/components/MensagemErro";
 import { AcaoComConfirmacao } from "@/components/AcaoComConfirmacao";
 import { BotoesResposta } from "@/components/BotoesResposta";
 import { SeloResposta } from "@/components/SeloResposta";
@@ -67,33 +69,25 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <div className="flex items-start justify-between gap-2">
-        <h1 className="text-2xl font-bold">{escala.evento}</h1>
-        <SeloSituacao situacao={escala.situacao} />
+      <div className="flex flex-col gap-2">
+        <h1 className="text-[28px] leading-tight">{escala.evento}</h1>
+        <p className="flex flex-wrap items-center gap-2">
+          <SeloSituacao situacao={escala.situacao} />
+          <span className="text-base text-tinta-suave">{escala.ministerio}</span>
+        </p>
+        <p className="text-lg font-semibold text-tinta">{formatarDataHora(escala.data, escala.horario)}</p>
       </div>
-      <p className="text-lg">{formatarDataHora(escala.data, escala.horario)}</p>
-      <p className="text-base text-slate-800">{escala.ministerio}</p>
       {escala.observacao && <p className="text-base">{escala.observacao}</p>}
 
-      {escala.situacao === "cancelada" && (
-        <p role="status" className="rounded-lg border border-red-800 bg-red-50 p-3 text-base text-red-950">
-          Esta escala foi cancelada.
-        </p>
-      )}
-      {escala.situacao !== "cancelada" && detalhe.somente_leitura && (
-        <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">
-          Escala encerrada: não pode mais ser alterada.
-        </p>
-      )}
+      {escala.situacao === "cancelada" && <MensagemAtencao texto="Esta escala foi cancelada." />}
+      {escala.situacao !== "cancelada" && detalhe.somente_leitura && <MensagemInfo texto="Escala encerrada: não pode mais ser alterada." />}
       {escala.situacao === "rascunho" && gestor && (
-        <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">
-          Rascunho: só você e os administradores veem esta escala. Publique quando estiver pronta.
-        </p>
+        <MensagemInfo texto="Rascunho: só você e os administradores veem esta escala. Publique quando estiver pronta." />
       )}
 
       {editavel && (
-        <section aria-labelledby="titulo-dados" className="flex flex-col gap-4">
-          <h2 id="titulo-dados" className="text-lg font-semibold">Dados da escala</h2>
+        <section aria-labelledby="titulo-dados" className={`${classesCartao("padrao")} flex flex-col gap-4`}>
+          <h2 id="titulo-dados" className="font-titulo text-xl font-extrabold text-tinta">Dados da escala</h2>
           <FormularioEscala
             acao={editarEscala}
             ministerioId={id}
@@ -106,24 +100,24 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
       )}
 
       {detalhe.minha_resposta && escala.situacao !== "cancelada" && (
-        <section aria-labelledby="titulo-minha-resposta" className="flex flex-col gap-3 rounded-lg border border-blue-900 p-4">
-          <h2 id="titulo-minha-resposta" className="text-lg font-semibold">Sua participação</h2>
+        <section aria-labelledby="titulo-minha-resposta" className={`${classesCartao("padrao")} flex flex-col gap-3 border-marca!`}>
+          <h2 id="titulo-minha-resposta" className="font-titulo text-xl font-extrabold text-tinta">Sua participação</h2>
           <div><SeloResposta resposta={detalhe.minha_resposta.resposta} /></div>
           {detalhe.minha_resposta.resposta === "recusado" && detalhe.minha_resposta.motivo && (
-            <p className="text-base text-slate-800">Motivo: {detalhe.minha_resposta.motivo}</p>
+            <p className="text-base text-tinta-suave">Motivo: {detalhe.minha_resposta.motivo}</p>
           )}
           {detalhe.pode_responder ? (
             <BotoesResposta escalaId={escala.id} ministerioId={id} evento={escala.evento} atual={detalhe.minha_resposta.resposta} />
           ) : (
-            detalhe.iniciada && <p className="text-base text-slate-800">O horário de início já passou: a resposta não pode mais ser mudada.</p>
+            detalhe.iniciada && <p className="text-base text-tinta-suave">O horário de início já passou: a resposta não pode mais ser mudada.</p>
           )}
         </section>
       )}
 
       {detalhe.pode_pedir_troca && minhasVagas.length > 0 && (
         <section aria-labelledby="titulo-troca" className="flex flex-col gap-3">
-          <h2 id="titulo-troca" className="text-lg font-semibold">Não vai poder ir?</h2>
-          <p className="text-base text-slate-800">
+          <h2 id="titulo-troca" className="font-titulo text-xl font-extrabold text-tinta">Não vai poder ir?</h2>
+          <p className="text-base text-tinta-suave">
             Peça que outra pessoa do ministério assuma a vaga. A pessoa aceita e o líder aprova; até lá, nada muda na escala.
           </p>
           <ul className="flex flex-col gap-3">
@@ -131,13 +125,13 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
               const nomeVaga = `${v.funcao}${v.rotulo ? ` · ${v.rotulo}` : ""}`;
               const pedido = pedidos.find((p) => p.vaga_id === v.id && p.solicitante_id === v.pessoa?.id);
               return (
-                <li key={v.id} className="flex flex-col gap-2 rounded-lg border border-slate-400 p-3">
-                  <p className="text-base font-semibold">{nomeVaga}</p>
+                <li key={v.id} className={`${classesCartao("padrao")} flex flex-col gap-2`}>
+                  <p className="text-base font-extrabold">{nomeVaga}</p>
                   {pedido ? (
                     <>
                       <p className="text-base">Pedido para {pedido.indicada}.</p>
                       <div><SeloTroca situacao={pedido.situacao} /></div>
-                      <p className="text-sm text-slate-800">Acompanhe e cancele em &quot;Pedidos de troca&quot;.</p>
+                      <p className="text-sm text-tinta-suave">Acompanhe e cancele em &quot;Pedidos de troca&quot;.</p>
                     </>
                   ) : (
                     <FormularioPedidoTroca vagaId={v.id} escalaId={escala.id} ministerioId={id} nomeVaga={nomeVaga} candidatas={candidatasTroca} />
@@ -150,7 +144,7 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
       )}
 
       <section aria-labelledby="titulo-vagas" className="flex flex-col gap-4">
-        <h2 id="titulo-vagas" className="text-lg font-semibold">Vagas</h2>
+        <h2 id="titulo-vagas" className="font-titulo text-xl font-extrabold text-tinta">Vagas</h2>
         {editavel ? (
           <EditorVagas ministerioId={id} escalaId={escala.id} vagas={detalhe.vagas} funcoes={funcoes} candidatos={candidatos} disponibilidade={disponibilidade} excecoesDoLider={excecoesDoLider} />
         ) : (
@@ -160,7 +154,7 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
 
       {editavel && (
         <section aria-labelledby="titulo-situacao" className="flex flex-col gap-4">
-          <h2 id="titulo-situacao" className="text-lg font-semibold">Publicação</h2>
+          <h2 id="titulo-situacao" className="font-titulo text-xl font-extrabold text-tinta">Publicação</h2>
           {escala.situacao === "rascunho" && <PublicarEscala ministerioId={id} escalaId={escala.id} vagasEmAberto={detalhe.vagas.filter((v) => v.em_aberto).length} />}
           <AcaoComConfirmacao
             rotulo="Cancelar escala"

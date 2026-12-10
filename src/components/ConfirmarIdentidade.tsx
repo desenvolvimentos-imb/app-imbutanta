@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { confirmarComGoogle, confirmarComSenha } from "@/app/(titular)/meus-dados/confirmar/actions";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import { BotaoEnviar } from "./Botao";
-import { Campo } from "./Campo";
+import { CampoSenha } from "./CampoSenha";
 import { MensagemErro } from "./MensagemErro";
 
 export function ConfirmarComSenha({ formato }: { formato: string }) {
@@ -13,7 +13,7 @@ export function ConfirmarComSenha({ formato }: { formato: string }) {
     <form action={acao} noValidate className="flex flex-col gap-4">
       <input type="hidden" name="formato" value={formato} />
       <MensagemErro texto={estado.erro} />
-      <Campo nome="senha" rotulo="Senha" tipo="password" autoComplete="current-password" erro={estado.erros?.senha} />
+      <CampoSenha nome="senha" rotulo="Senha" autoComplete="current-password" erro={estado.erros?.senha} />
       <BotaoEnviar>Confirmar</BotaoEnviar>
     </form>
   );

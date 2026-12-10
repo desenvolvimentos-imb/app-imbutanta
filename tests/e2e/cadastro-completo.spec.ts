@@ -1,7 +1,7 @@
 // 013 / História 1: cadastro com sexo, telefone (WhatsApp) e confirmação de idade; conta incompleta fora da fila.
 import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
-import { preencherDadosPessoais } from "./ajuda/dados-pessoais";
+import { continuarParaSobreVoce, preencherDadosPessoais } from "./ajuda/dados-pessoais";
 import { emailNovo, esperarEmail, extrairLink, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
 
@@ -13,6 +13,7 @@ async function preencherBasico(page: import("@playwright/test").Page, email: str
 
 test("a tela explica para que servem o sexo e o telefone, ao lado de cada campo", async ({ page }) => {
   await page.goto("/cadastrar");
+  await continuarParaSobreVoce(page); // 021: sexo e telefone ficam no passo 2 ("Sobre você")
   await expect(page.getByText("Usado para compor as vozes das escalas do Louvor. Só líderes e administradores veem.")).toBeVisible();
   await expect(page.getByText("Líderes e administradores usam para entrar em contato sobre escalas. Só eles veem.")).toBeVisible();
   await expect(page.getByText("Exemplo: (11) 95673-2628")).toBeVisible();
@@ -25,7 +26,8 @@ test("faltando sexo, telefone e a caixa de idade, mostra quais campos corrigir s
   const email = emailNovo("faltam");
   await page.goto("/cadastrar");
   await preencherBasico(page, email);
-  // Desliga a validação do navegador para provar a validação do servidor.
+  await continuarParaSobreVoce(page);
+  // O formulário não usa a validação do navegador: quem valida é o servidor (e a tela volta ao passo do campo com erro).
   await page.getByRole("button", { name: "Criar conta" }).click();
 
   await expect(page.getByText("Escolha o sexo: Masculino ou Feminino.")).toBeVisible();
@@ -38,6 +40,7 @@ test("faltando sexo, telefone e a caixa de idade, mostra quais campos corrigir s
 test("telefone fixo é recusado com mensagem e exemplo, e a máscara aparece enquanto digita", async ({ page }) => {
   await page.goto("/cadastrar");
   await preencherBasico(page, emailNovo("fixo"));
+  await continuarParaSobreVoce(page);
   await page.getByLabel("Feminino", { exact: true }).check();
   await page.getByLabel(/Tenho 18 anos ou mais/).check();
   await page.getByLabel("Telefone (WhatsApp)").pressSequentially("1133334444");

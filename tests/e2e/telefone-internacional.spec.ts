@@ -1,7 +1,7 @@
 // 013 / História 3: número de outro país (país escolhido na lista, validação por país, sem perder o digitado ao alternar).
 import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
-import { DADOS_META } from "./ajuda/dados-pessoais";
+import { continuarParaSobreVoce, DADOS_META } from "./ajuda/dados-pessoais";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
 
@@ -9,6 +9,10 @@ const OPCAO = "Meu número é de outro país";
 
 test("a opção troca o campo, a lista tem o +código com o Brasil primeiro, Portugal é aceito e 12345 recusado", async ({ page }) => {
   await page.goto("/cadastrar");
+  await page.getByLabel("Nome", { exact: true }).fill("Pessoa Portuguesa");
+  await page.getByLabel("Email").fill(emailNovo("pt"));
+  await page.getByLabel("Senha").fill(SENHA);
+  await continuarParaSobreVoce(page);
   const campo = page.getByLabel("Telefone (WhatsApp)");
   await expect(page.getByLabel("País do número")).toHaveCount(0);
 
@@ -23,9 +27,6 @@ test("a opção troca o campo, a lista tem o +código com o Brasil primeiro, Por
   await pais.selectOption({ label: "Portugal (+351)" });
   await expect(page.getByText(/Exemplo neste país/)).toBeVisible();
 
-  await page.getByLabel("Nome", { exact: true }).fill("Pessoa Portuguesa");
-  await page.getByLabel("Email").fill(emailNovo("pt"));
-  await page.getByLabel("Senha").fill(SENHA);
   await page.getByLabel("Feminino", { exact: true }).check();
   await page.getByLabel(/Tenho 18 anos ou mais/).check();
 
@@ -34,17 +35,18 @@ test("a opção troca o campo, a lista tem o +código com o Brasil primeiro, Por
   await expect(page.locator("#telefone-erro")).toContainText("Portugal");
 
   await campo.fill("912 345 678");
-  await page.getByLabel("Senha").fill(SENHA); // a senha nunca volta preenchida depois de um erro
+  // 021: depois de um erro no passo 2 a senha (passo 1) continua preenchida na tela, para não obrigar a voltar só para digitá-la.
   await page.getByRole("button", { name: "Criar conta" }).click();
   await expect(page.getByText(/enviamos um link/i)).toBeVisible();
 });
 
 test("sem escolher o país, o número internacional é recusado com a mensagem de país", async ({ page }) => {
   await page.goto("/cadastrar");
-  await page.getByLabel(OPCAO).check();
   await page.getByLabel("Nome", { exact: true }).fill("Pessoa Sem Pais");
   await page.getByLabel("Email").fill(emailNovo("sempais"));
   await page.getByLabel("Senha").fill(SENHA);
+  await continuarParaSobreVoce(page);
+  await page.getByLabel(OPCAO).check();
   await page.getByLabel("Feminino", { exact: true }).check();
   await page.getByLabel(/Tenho 18 anos ou mais/).check();
   await page.getByLabel("Telefone (WhatsApp)").fill("912345678");
@@ -54,6 +56,7 @@ test("sem escolher o país, o número internacional é recusado com a mensagem d
 
 test("alternar entre brasileiro e outro país preserva o digitado em cada modo", async ({ page }) => {
   await page.goto("/cadastrar");
+  await continuarParaSobreVoce(page);
   const campo = page.getByLabel("Telefone (WhatsApp)");
   await campo.fill("11956732628");
   await page.getByLabel(OPCAO).check();

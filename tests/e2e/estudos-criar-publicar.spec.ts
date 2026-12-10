@@ -40,7 +40,9 @@ async function preencher(page: Page, titulo: string, resumo: string, texto?: str
 }
 
 // O botão "N" do Next em desenvolvimento cobre o canto da barra de baixo e rouba o toque: o clique é disparado no próprio link.
-const linkInicio = (page: Page) => page.getByRole("link", { name: /início/i }).first();
+// 021: com a barra de ação do formulário na tela, a navegação inferior some no celular (por CSS), então o link é achado pelo endereço,
+// não pelo papel acessível (que ignora o que está oculto). O clique disparado no evento é o mesmo que o aviso de saída intercepta.
+const linkInicio = (page: Page) => page.locator('a[href="/inicio"]').first();
 
 const idDoEstudo = (page: Page) => {
   const m = /\/estudos\/gerenciar\/([0-9a-f-]{36})/.exec(page.url());

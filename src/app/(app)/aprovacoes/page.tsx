@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Contador } from "@/components/base/Contador";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarPedidosPendentes } from "@/lib/ministerios/consultas";
 import { criarClienteServidor } from "@/lib/supabase/server";
@@ -31,21 +32,23 @@ export default async function PaginaAprovacoes() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Pedidos e aprovações</h1>
+      <h1 className="text-[28px] leading-tight">Pedidos e aprovações</h1>
 
       <section aria-labelledby="titulo-pedidos" className="flex flex-col gap-3">
-        <h2 id="titulo-pedidos" className="text-lg font-semibold">
+        <h2 id="titulo-pedidos" className="flex items-center gap-2 text-[19px] leading-snug">
           Pedidos de entrada
+          <Contador quantidade={pedidos.length} singular="pedido aguardando decisão" plural="pedidos aguardando decisão" />
         </h2>
         <PedidosDeEntrada pedidos={pedidos} />
       </section>
 
       {ehAdmin && (
         <section aria-labelledby="titulo-cadastros" className="flex flex-col gap-3">
-          <h2 id="titulo-cadastros" className="text-lg font-semibold">
+          <h2 id="titulo-cadastros" className="flex items-center gap-2 text-[19px] leading-snug">
             Cadastros pendentes
+            <Contador quantidade={cadastros.length} singular="cadastro aguardando decisão" plural="cadastros aguardando decisão" />
           </h2>
-          <p className="text-base text-slate-800">
+          <p className="text-base text-tinta-suave">
             Contas novas que ainda não foram aprovadas. Quem pediu ministério também pode ser ativado pelo líder.
           </p>
           <FilaDeAprovacao pendentes={cadastros} />

@@ -1,20 +1,107 @@
 @import "tailwindcss";
 
-/* Apenas tema claro: contraste garantido (WCAG AA) sem manter dois esquemas de cor. */
-:root {
-  --background: #ffffff;
-  --foreground: #0f172a;
+/*
+ * Identidade visual (funcionalidade 021). FONTE ÚNICA das cores, formas e fontes do app: as telas usam só estes nomes
+ * (`bg-marca`, `text-tinta`, `border-borda-controle`…), nunca a paleta padrão do Tailwind nem um hexadecimal solto.
+ * Trocar a identidade é mexer aqui. Guia completo: docs/design/guia-visual.md; contrato: specs/021-…/contracts/tokens-e-estilos.md.
+ *
+ * Regras de contraste (WCAG AA), conferidas por tests/unit/tokens-contraste.test.ts:
+ *  - texto: 4,5:1; texto grande e contorno de controle: 3:1;
+ *  - `marca-logo` é a cor da logo e NÃO tem contraste para texto (2,9:1 sobre branco): só decoração e fundos grandes;
+ *  - `borda-controle` dá 3:1 também sobre o fundo creme (o `#9A9284` do desenho original dava 2,8:1: ADR 0030).
+ * Cor nova que entrar aqui precisa de par de contraste no teste.
+ */
+@theme {
+  /* Só os tokens abaixo existem: uma classe da paleta padrão do Tailwind não gera CSS, e o teste sem-cores-antigas a barra. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Superfícies e contornos */
+  --color-fundo: #f6f3ee;
+  --color-superficie: #ffffff;
+  --color-borda: #e5ded2;
+  --color-linha-suave: #efeae0;
+  --color-borda-controle: #918979;
+  --color-cabecalho-tabela: #fbf9f5;
+
+  /* Texto */
+  --color-tinta: #1b1b1f;
+  --color-tinta-suave: #57534e;
+
+  /* Marca (verde-azulado da igreja) */
+  --color-marca: #2c5663;
+  --color-marca-clara: #dce9ec;
+  --color-marca-logo: #7a9fa8;
+  --color-texto-sobre-logo: #0f2a33;
+  --color-sobre-marca: #d6e6ea;
+  --color-sobre-marca-rotulo: #b9d3d9;
+  --color-contorno-sobre-marca: #8db1ba;
+
+  /* Situações: sempre acompanhadas de texto ou ícone, nunca só a cor */
+  --color-atencao-fundo: #fdebc8;
+  --color-atencao-texto: #7a3e00;
+  --color-sucesso-fundo: #dcfce7;
+  --color-sucesso-texto: #14532d;
+  --color-erro: #b42318;
+  --color-erro-fundo: #fdecea;
+  --color-erro-texto: #7a1a12;
+
+  /* Controle segmentado e trilho de barra de progresso (decorativas) */
+  --color-trilho: #eae4d9;
+  --color-trilho-barra: #e5ded2;
+
+  /* Forma */
+  --radius-cartao: 20px;
+  --radius-destaque: 24px;
+  --radius-controle: 14px;
+  --radius-opcao: 16px;
+
+  /* Quase sem sombra: só o botão flutuante e a opção atual do controle segmentado */
+  --shadow-flutuante: 0 6px 18px rgb(27 27 31 / 0.28);
+  --shadow-seletor: 0 1px 3px rgb(27 27 31 / 0.18);
 }
 
+/* As fontes vêm do `next/font` (src/app/layout.tsx), baixadas no build e servidas pelo próprio app. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --font-titulo: var(--fonte-titulo), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-corpo: var(--fonte-corpo), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--fonte-corpo), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 1rem;
-  line-height: 1.5;
+@layer base {
+  /* Apenas tema claro: contraste garantido sem manter dois esquemas de cor; o modo escuro do aparelho não altera as telas. */
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-fundo);
+    color: var(--color-tinta);
+    font-family: var(--font-corpo);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-titulo);
+    font-weight: 800;
+  }
+
+  /*
+   * Nas telas de topo (as abas de cada área) o título grande é desenhado pelo casco; o <h1> da página fica no HTML, escondido
+   * SÓ visualmente (mesma técnica do `sr-only`): leitor de tela e testes continuam achando o título. Ver ConteudoDoCasco.tsx.
+   */
+  main[data-titulo-no-casco] h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 }

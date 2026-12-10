@@ -40,7 +40,7 @@ A cor da logo (`#7A9FA8`) tem contraste de 2,8:1 com branco: **serve para decora
 | `superficie` | `#FFFFFF` | cartões, campos, barras | — |
 | `borda` | `#E5DED2` | contorno de cartões, divisórias | decorativa |
 | `linha-suave` | `#EFEAE0` | linhas dentro de listas | decorativa |
-| `borda-controle` | `#9A9284` | contorno de campos, opções e botão secundário | 3,1:1 com branco |
+| `borda-controle` | `#918979` | contorno de campos, opções e botão secundário | 3,5:1 com branco e 3,1:1 com `fundo` |
 | `tinta` | `#1B1B1F` | texto principal | > 15:1 |
 | `tinta-suave` | `#57534E` | texto de apoio, rótulos pequenos | 6,9:1 sobre `fundo` |
 | `marca` | `#2C5663` | botão principal, links, item atual, cartão de destaque, avatar | 8:1 com branco |
@@ -55,7 +55,7 @@ A cor da logo (`#7A9FA8`) tem contraste de 2,8:1 com branco: **serve para decora
 
 Cor de destaque da barra do navegador (`themeColor`) e ícones do app instalado passam a usar `marca` e a logo (seção 9).
 
-> Correção em relação às telas desenhadas: algumas telas de referência usam `#C9C1B2` na borda do botão secundário. **Use `borda-controle` (`#9A9284`)**, que cumpre 3:1 de contraste para a borda de um controle.
+> Correção em relação às telas desenhadas: algumas telas de referência usam `#C9C1B2` (ou `#9A9284`) na borda do botão secundário e dos campos. **Use `borda-controle` (`#918979`)**: o `#9A9284` dava 2,78:1 sobre o `fundo` creme (mínimo 3:1 para o contorno de um controle), e o `#C9C1B2` dá 1,8:1. As imagens e os HTML de referência não foram refeitos; vale este guia.
 
 ### 2.2 Tipografia
 
@@ -268,7 +268,7 @@ Estas mudanças **vão além de cor e espaço**; cada uma precisa de teste e foi
 
 1. **Abas viram controle segmentado de largura igual, sem rolagem lateral.** "Arquivados" (informativos e estudos) deixa de ser aba e vira o link "Ver … arquivados" no fim da lista; a rota continua a mesma. A definição de abas em `definicao.ts` e os testes de navegação mudam de acordo.
 2. **Botão de criar** (novo informativo, novo estudo): flutuante com texto no celular, botão comum na linha do título no computador, só para quem já pode criar hoje.
-3. **Cartão da próxima escala no Início** traz "Confirmar presença" e "Pedir troca" no próprio cartão (usam as ações que a pessoa já tem em Escalas, sem regra nova: confirmar responde na hora; "Pedir troca" abre o mesmo pedido de hoje, em que a pessoa escolhe quem assume a vaga). Em Escalas, o botão "Não posso" é a ação "Recusar" de hoje (motivo opcional incluído); o texto visível pode ser mais próximo, mas **o nome acessível continua "Recusar: …"**. Se a escala já foi confirmada, o cartão mostra "Confirmada" no lugar dos botões. Se a pessoa não tem escala, aparece o cartão de boas-vindas.
+3. **Cartão da próxima escala no Início** traz "Confirmar presença" e "Pedir troca" no próprio cartão (usam as ações que a pessoa já tem, sem regra nova: confirmar responde na hora; "Pedir troca" é um **link para a tela da escala**, onde hoje cada vaga da pessoa tem o pedido de troca, em que ela escolhe quem assume a vaga — o pedido é por vaga e depende da lista de candidatos, que só essa tela consulta). Em Escalas, o botão "Não posso" é a ação "Recusar" de hoje (motivo opcional incluído); o texto visível pode ser mais próximo, mas **o nome acessível continua "Recusar: …"**. Se a escala já foi confirmada, o cartão mostra "Confirmada" no lugar dos botões. Se a pessoa **não participa de nenhum ministério**, aparece o cartão de boas-vindas; se participa mas não tem escala próxima, o cartão diz "Você não tem escala próxima" e leva a Escalas.
 4. **Cadastro em dois passos** (acesso; depois sobre você), com os mesmos campos e validações. Os dados do passo 1 ficam só na própria tela enquanto a pessoa avança e volta (**nada é gravado no aparelho nem no servidor antes do envio final, e a senha nunca é guardada fora do formulário**); quem entra pelo Google continua sem o passo 1. Nada muda no que é gravado.
 5. **"Mostrar" na senha** (entrar e criar conta).
 6. **Ícones desenhados no lugar de emoji** na lista de avisos e onde mais houver.

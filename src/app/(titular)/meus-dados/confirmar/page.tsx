@@ -28,18 +28,18 @@ export default async function PaginaConfirmar({ searchParams }: { searchParams: 
 
   return (
     <Pagina variante="estreita">
-      <h1 className="text-2xl font-bold">Confirmar identidade</h1>
-      <p className="text-lg">Para baixar seus dados, confirme que é você.</p>
-      <p className="text-base text-slate-800">
+      <h1 className="text-[28px] leading-tight">Confirmar identidade</h1>
+      <p className="text-base">Para baixar seus dados, confirme que é você.</p>
+      <p className="text-base text-tinta-suave">
         Conta: <strong>{perfil.email}</strong>
       </p>
       {escolhido === "password" ? <ConfirmarComSenha formato={formato} /> : <ConfirmarComGoogle formato={formato} />}
       {doisMeios && (
-        <Link href={`/meus-dados/confirmar?${sufixo}meio=${outro}`} className="text-base font-medium text-blue-900 underline">
+        <Link href={`/meus-dados/confirmar?${sufixo}meio=${outro}`} className="inline-flex min-h-11 items-center text-base font-medium text-marca underline">
           Confirmar de outro jeito
         </Link>
       )}
-      <Link href="/meus-dados" className="text-base font-medium text-blue-900 underline">
+      <Link href="/meus-dados" className="inline-flex min-h-11 items-center text-base font-medium text-marca underline">
         Cancelar e voltar
       </Link>
     </Pagina>

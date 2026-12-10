@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { Segmentado } from "@/components/base/Segmentado";
 import { CartaoEscala } from "@/components/CartaoEscala";
 import { classesBotao } from "@/components/estilos-botao";
 import { exigirAcesso } from "@/lib/auth/sessao";
@@ -39,25 +41,29 @@ export default async function PaginaEscalas({
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Escalas</h1>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <h1 className="text-[28px] leading-tight">Escalas</h1>
+        {gestor && ministerio.ativo && (
+          <Link href={`/ministerios/${ministerio.id}/escalas/nova`} className={`${classesBotao("primario")} lg:w-auto lg:px-8`}>
+            Nova escala
+          </Link>
+        )}
+      </div>
 
-      {gestor && ministerio.ativo && (
-        <Link href={`/ministerios/${ministerio.id}/escalas/nova`} className={classesBotao("primario")}>
-          Nova escala
-        </Link>
-      )}
-
-      <nav aria-label="Período" className="grid grid-cols-2 gap-2">
-        <Link href={`/ministerios/${ministerio.id}/escalas`} aria-current={verPassadas ? undefined : "page"}
-              className={classesBotao(verPassadas ? "secundario" : "primario")}>Próximas</Link>
-        <Link href={`/ministerios/${ministerio.id}/escalas?passadas=1`} aria-current={verPassadas ? "page" : undefined}
-              className={classesBotao(verPassadas ? "primario" : "secundario")}>Passadas</Link>
-      </nav>
+      <Segmentado
+        rotuloDoGrupo="Período"
+        opcoes={[
+          { rotulo: "Próximas", href: `/ministerios/${ministerio.id}/escalas`, atual: !verPassadas },
+          { rotulo: "Passadas", href: `/ministerios/${ministerio.id}/escalas?passadas=1`, atual: verPassadas },
+        ]}
+      />
 
       {escalas.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg">
-          {verPassadas ? "Nenhuma escala passada." : "Nenhuma escala próxima."}
-        </p>
+        <EstadoVazio
+          icone="calendario"
+          titulo={verPassadas ? "Nenhuma escala passada." : "Nenhuma escala próxima."}
+          texto={gestor && ministerio.ativo && !verPassadas ? "Crie a primeira escala: ela nasce como rascunho e só aparece para os participantes depois de publicada." : undefined}
+        />
       ) : (
         <GradeDeCartoes>
           {escalas.map((e) => (

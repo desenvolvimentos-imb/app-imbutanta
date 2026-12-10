@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TabelaRelatorio } from "@/components/TabelaRelatorio";
 import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_CAMPO, CLASSES_ROTULO } from "@/components/estilos-campo";
+import { MensagemErro } from "@/components/MensagemErro";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { ErroDadosLouvor, lerDadosLouvor, ministerioTemGeracao } from "@/lib/louvor/dados";
 import { primeiroDiaDoMes, rotuloDoMes } from "@/lib/louvor/mes";
@@ -39,15 +41,17 @@ export default async function PaginaRelatorio({
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Relatório de participações</h1>
-      <form method="get" className="flex flex-col gap-2">
-        <label htmlFor="mes" className="text-base font-medium">Mês</label>
-        <input id="mes" name="mes" type="month" defaultValue={mes.slice(0, 7)} className="min-h-12 rounded-lg border border-slate-500 px-3 text-base" />
-        <button type="submit" className={classesBotao("secundario")}>Ver o mês</button>
+      <h1 className="text-[28px] leading-tight">Relatório de participações</h1>
+      <form method="get" className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="mes" className={CLASSES_ROTULO}>Mês</label>
+          <input id="mes" name="mes" type="month" defaultValue={mes.slice(0, 7)} className={`${CLASSES_CAMPO} sm:w-auto`} />
+        </div>
+        <button type="submit" className={`${classesBotao("secundario")} sm:w-auto sm:px-8`}>Ver o mês</button>
       </form>
-      <h2 className="text-xl font-semibold">{rotuloDoMes(mes)}</h2>
-      <p className="text-base text-slate-800">Calculado das escalas atuais do mês (rascunhos e publicadas), inclusive as edições do líder.</p>
-      {erro ? <p role="alert" className="rounded-lg border border-red-800 bg-red-50 p-3 text-base text-red-900">{erro}</p> : linhas && <TabelaRelatorio linhas={linhas} />}
+      <h2 className="text-xl">{rotuloDoMes(mes)}</h2>
+      <p className="text-base text-tinta-suave">Calculado das escalas atuais do mês (rascunhos e publicadas), inclusive as edições do líder.</p>
+      {erro ? <MensagemErro texto={erro} /> : linhas && <TabelaRelatorio linhas={linhas} />}
     </>
   );
 }

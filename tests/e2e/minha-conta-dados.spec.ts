@@ -24,7 +24,7 @@ test("mostra os dados, o e-mail como login e o papel; salva e persiste ao recarr
   await expect(page.getByLabel("Telefone (WhatsApp)")).toHaveValue("(11) 95673-2628");
   await expect(page.getByText(email)).toBeVisible();
   await expect(page.getByText("O e-mail é o login da conta e não pode ser alterado aqui.")).toBeVisible();
-  await expect(page.getByText("Membro", { exact: true })).toBeVisible();
+  await expect(page.getByRole("main").getByText("Membro", { exact: true })).toBeVisible();
 
   await page.getByLabel("Nome", { exact: true }).fill("Pessoa Renomeada");
   await page.getByLabel("Masculino", { exact: true }).check();

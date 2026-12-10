@@ -3,13 +3,14 @@
 // não ficar pesada), descrição OBRIGATÓRIA com a explicação de para que serve, "Trocar" e "Remover". Componente "burro": quem prepara
 // o arquivo e guarda o estado é o `EditorQuiz`. Erros junto do campo, rótulos sempre visíveis, alvos de toque de 44 px.
 import { useRef, useState } from "react";
+import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_DICA } from "@/components/estilos-campo";
 import type { ImagemEditor } from "@/lib/quiz/editor";
 import { MAX_DESCRICAO_IMAGEM } from "@/lib/quiz/limites";
 
-const BOTAO =
-  "inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-slate-500 bg-white px-3 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-50";
+const BOTAO = `${classesBotao("secundario")} !w-auto min-h-11 px-3 disabled:opacity-50`;
 const CAMPO =
-  "w-full rounded-lg border-2 border-slate-500 bg-white p-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 read-only:bg-slate-100";
+  "w-full rounded-controle border-2 border-borda-controle bg-superficie p-3 text-base text-tinta focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca read-only:bg-fundo";
 
 export function CampoImagemQuiz({
   idBase,
@@ -64,14 +65,14 @@ export function CampoImagemQuiz({
     return imagem ? (
       <div className="flex flex-col gap-1" data-testid="imagem-editor">
         {/* eslint-disable-next-line @next/next/no-img-element -- rota autenticada de arquivo */}
-        <img src={urlMiniatura(imagem)} alt={imagem.descricao} className="max-h-24 w-auto self-start rounded border border-slate-300" />
-        <p className="text-sm text-slate-800">Descrição da imagem {rotulo}: {imagem.descricao}</p>
+        <img src={urlMiniatura(imagem)} alt={imagem.descricao} className="max-h-24 w-auto self-start rounded-controle border border-borda" />
+        <p className={CLASSES_DICA}>Descrição da imagem {rotulo}: {imagem.descricao}</p>
       </div>
     ) : null;
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-slate-300 p-2" data-testid="imagem-editor">
+    <div className="flex flex-col gap-2 rounded-controle border border-borda p-3" data-testid="imagem-editor">
       <input
         ref={entrada}
         type="file"
@@ -88,14 +89,14 @@ export function CampoImagemQuiz({
           <img
             src={urlMiniatura(imagem)}
             alt={imagem.descricao ? `Miniatura: ${imagem.descricao}` : `Miniatura da imagem ${rotulo}`}
-            className="max-h-24 w-auto self-start rounded border border-slate-300 object-contain"
+            className="max-h-24 w-auto self-start rounded-controle border border-borda object-contain"
             data-testid="miniatura-imagem"
           />
-          <div className="flex flex-col gap-1">
-            <label htmlFor={idDescricao} className="text-base font-semibold text-slate-900">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={idDescricao} className="text-base font-semibold text-tinta">
               Descrição da imagem {rotulo}
             </label>
-            <p id={`${idBase}-ajuda`} className="text-sm text-slate-700">
+            <p id={`${idBase}-ajuda`} className={CLASSES_DICA}>
               Descreva o que se vê. Ela é lida por quem usa leitor de tela e aparece no lugar da imagem se ela não carregar.
             </p>
             <input
@@ -107,9 +108,9 @@ export function CampoImagemQuiz({
               aria-describedby={`${idBase}-ajuda${mensagem ? ` ${idErro}` : ""}`}
               aria-invalid={mensagem ? true : undefined}
               onChange={(e) => aoDescricao(e.target.value)}
-              className={`${CAMPO} ${mensagem ? "border-red-800" : ""}`}
+              className={`${CAMPO} ${mensagem ? "border-erro" : ""}`}
             />
-            <p className="text-sm text-slate-700">
+            <p className={CLASSES_DICA}>
               {imagem.descricao.length}/{MAX_DESCRICAO_IMAGEM}
             </p>
           </div>
@@ -117,12 +118,12 @@ export function CampoImagemQuiz({
       )}
 
       {preparando && (
-        <p role="status" className="text-base text-slate-800">
+        <p role="status" className="text-base text-tinta-suave">
           Preparando a imagem…
         </p>
       )}
       {mensagem && (
-        <p id={idErro} role="alert" className="text-base font-semibold text-red-900" data-testid="erro-imagem">
+        <p id={idErro} role="alert" className="text-base font-semibold text-erro-texto" data-testid="erro-imagem">
           {mensagem}
         </p>
       )}
@@ -140,12 +141,12 @@ export function CampoImagemQuiz({
         )}
       </div>
       {!imagem && !podeAdicionar && (
-        <p className="text-sm text-slate-700" data-testid="limite-imagens">
+        <p className={CLASSES_DICA} data-testid="limite-imagens">
           Este quiz já tem o máximo de imagens. Remova uma para acrescentar outra.
         </p>
       )}
       {!imagem && podeAdicionar && (
-        <p className="text-sm text-slate-700">Fotos de pessoas, principalmente de crianças, só devem ser enviadas com autorização.</p>
+        <p className={CLASSES_DICA}>Fotos de pessoas, principalmente de crianças, só devem ser enviadas com autorização.</p>
       )}
     </div>
   );

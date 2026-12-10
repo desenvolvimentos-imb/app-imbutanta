@@ -17,7 +17,7 @@ const AVISO_POR_SITUACAO: Record<SituacaoParaAviso, string> = {
 };
 
 const BOTAO =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-lg px-4 text-base font-semibold focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
+  "inline-flex min-h-12 w-full items-center justify-center rounded-lg px-4 text-base font-semibold focus:outline-3 focus:outline-offset-2 focus:outline-marca";
 
 export function ConfirmarPublico({ inicial, situacao }: { inicial: boolean; situacao: SituacaoParaAviso }) {
   const [marcado, setMarcado] = useState(inicial);
@@ -43,7 +43,7 @@ export function ConfirmarPublico({ inicial, situacao }: { inicial: boolean; situ
           }}
           className="h-6 w-6"
         />
-        <label htmlFor="publico-caixa" className="text-base font-medium text-slate-900">
+        <label htmlFor="publico-caixa" className="text-base font-medium text-tinta">
           Público (visível na internet, sem login)
         </label>
       </div>
@@ -53,12 +53,12 @@ export function ConfirmarPublico({ inicial, situacao }: { inicial: boolean; situ
           role="alertdialog"
           aria-labelledby="titulo-publico"
           aria-describedby="texto-publico"
-          className="flex flex-col gap-3 rounded-lg border border-amber-800 bg-amber-50 p-3"
+          className="flex flex-col gap-3 rounded-lg border border-atencao-texto bg-atencao-fundo p-3"
         >
-          <h2 id="titulo-publico" className="text-base font-semibold text-amber-950">
+          <h2 id="titulo-publico" className="text-base font-semibold text-atencao-texto">
             Marcar este informativo como público?
           </h2>
-          <p id="texto-publico" className="text-base text-amber-950">
+          <p id="texto-publico" className="text-base text-atencao-texto">
             {AVISO_POR_SITUACAO[situacao]} Não inclua dados pessoais (telefones, endereços, nomes de crianças) no título,
             no texto ou na imagem.
           </p>
@@ -66,7 +66,7 @@ export function ConfirmarPublico({ inicial, situacao }: { inicial: boolean; situ
             ref={cancelar}
             type="button"
             onClick={() => setPedindo(false)}
-            className={`${BOTAO} border border-slate-500 bg-white text-slate-900 hover:bg-slate-100`}
+            className={`${BOTAO} border border-borda-controle bg-white text-tinta hover:bg-fundo`}
           >
             Cancelar
           </button>
@@ -76,7 +76,7 @@ export function ConfirmarPublico({ inicial, situacao }: { inicial: boolean; situ
               setMarcado(true);
               setPedindo(false);
             }}
-            className={`${BOTAO} bg-blue-900 text-white hover:bg-blue-800`}
+            className={`${BOTAO} bg-marca text-white hover:bg-marca/90`}
           >
             Marcar como público
           </button>

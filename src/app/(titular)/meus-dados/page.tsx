@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AvisoMeusDados } from "@/components/AvisoMeusDados";
 import { BaixarCopia } from "@/components/BaixarCopia";
+import { classesCartao } from "@/components/base/Cartao";
 import { ExcluirConta } from "@/components/ExcluirConta";
 import { Pagina } from "@/components/padroes/Pagina";
 import { SecaoMeusDados } from "@/components/SecaoMeusDados";
@@ -27,12 +28,12 @@ export default async function PaginaMeusDados({ searchParams }: { searchParams: 
   return (
     <Pagina>
       {perfil.situacao !== "aprovado" && (
-        <Link href={rotaDaSituacao(perfil.situacao)} className="text-base font-medium text-blue-900 underline">
+        <Link href={rotaDaSituacao(perfil.situacao)} className="inline-flex min-h-11 items-center text-base font-medium text-marca underline">
           Voltar
         </Link>
       )}
-      <h1 className="text-2xl font-bold">Meus dados</h1>
-      <p className="text-lg">É isto que o app guarda sobre você. Você pode baixar uma cópia.</p>
+      <h1 className="text-[28px] leading-tight">Meus dados</h1>
+      <p className="text-base text-tinta-suave">É isto que o app guarda sobre você. Você pode baixar uma cópia.</p>
 
       {aviso && <AvisoMeusDados tipo="erro" texto={textoDoAviso(aviso)} />}
       {formatoMarcado && !aviso && <AvisoMeusDados tipo="info" texto={MSG_CONFIRMADO} />}
@@ -45,11 +46,11 @@ export default async function PaginaMeusDados({ searchParams }: { searchParams: 
         </div>
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4">
           <BaixarCopia ultimoDownloadEm={doc.ultimoDownloadEm} formatoMarcado={formatoMarcado} />
-          <section aria-labelledby="titulo-excluir" className="flex flex-col gap-3 rounded-lg border border-slate-300 p-4">
-            <h2 id="titulo-excluir" className="text-xl font-semibold">
+          <section aria-labelledby="titulo-excluir" className={`${classesCartao()} flex flex-col gap-3`}>
+            <h2 id="titulo-excluir" className="text-[19px] leading-snug">
               Apagar meus dados
             </h2>
-            <p className="text-base text-slate-800">A exclusão apaga os dados descritos nesta tela.</p>
+            <p className="text-base text-tinta-suave">A exclusão apaga os dados descritos nesta tela.</p>
             <ExcluirConta />
           </section>
         </aside>

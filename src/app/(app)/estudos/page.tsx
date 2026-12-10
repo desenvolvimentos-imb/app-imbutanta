@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
 import { BuscaEstudos } from "@/components/BuscaEstudos";
+import { classesBotao } from "@/components/estilos-botao";
 import { FiltroConclusaoEstudos } from "@/components/FiltroConclusao";
 import { FiltroEstudos } from "@/components/FiltroEstudos";
 import { ResumoProgresso } from "@/components/ResumoProgresso";
@@ -10,6 +12,7 @@ import { listarEstudos, listarMinisteriosDoFiltro } from "@/lib/estudos/consulta
 import { LIMITE_PADRAO, lerFiltrosDaLista } from "@/lib/estudos/validacao";
 import { lerFiltroConclusao } from "@/lib/progresso/filtro";
 import { lerResumoProgresso } from "@/lib/progresso/consultas";
+import { LinkArquivados } from "@/components/LinkArquivados";
 import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Estudos" };
@@ -49,17 +52,30 @@ export default async function PaginaEstudos({
   if (busca) parametros.set("q", busca);
   if (conclusao !== "todos") parametros.set("c", conclusao);
   parametros.set("limite", String(limite + LIMITE_PADRAO));
+  // Busca ou filtro ativos: o vazio pode ser só da escolha feita, então o próximo passo é voltar à lista completa.
+  const refinada = busca !== "" || filtro.tipo !== "todos" || conclusao !== "todos";
   const escopo = filtro.tipo === "igreja" ? "igreja" : filtro.tipo === "ministerio" ? filtro.id : null;
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Estudos</h1>
-      {resumo && <ResumoProgresso total={resumo.total} concluidos={resumo.concluidos} linkMeuProgresso />}
+      <h1 className="text-[28px] leading-tight">Estudos</h1>
+      {resumo && <ResumoProgresso variante="destaque" total={resumo.total} concluidos={resumo.concluidos} linkMeuProgresso />}
       <BuscaEstudos base="/estudos" filtro={filtro} busca={busca} conclusao={conclusao} />
       <FiltroConclusaoEstudos base="/estudos" atual={conclusao} escopo={escopo} busca={busca} />
       <FiltroEstudos base="/estudos" filtro={filtro} ministerios={ministerios} busca={busca} conclusao={conclusao} />
       {pagina.itens.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800">{vazio}</p>
+        <EstadoVazio
+          icone="livro"
+          titulo={vazio}
+          texto={refinada ? "Tente outra busca ou outro filtro, ou veja a lista completa." : "Quando um estudo for publicado para você, ele aparece aqui."}
+          acao={
+            refinada ? (
+              <Link href="/estudos" className={classesBotao("secundario")}>
+                Ver todos os estudos
+              </Link>
+            ) : undefined
+          }
+        />
       ) : (
         <GradeDeCartoes>
           {pagina.itens.map((item) => (
@@ -73,11 +89,12 @@ export default async function PaginaEstudos({
         <Link
           href={`/estudos?${parametros.toString()}`}
           scroll={false}
-          className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-lg font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className={`${classesBotao("secundario")} sm:!w-auto sm:self-center sm:px-8`}
         >
           Carregar mais
         </Link>
       )}
+      <LinkArquivados area="estudos" />
     </>
   );
 }

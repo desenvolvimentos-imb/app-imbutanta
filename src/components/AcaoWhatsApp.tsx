@@ -6,8 +6,8 @@ type Props = { nome: string; telefone: string; whatsapp: string };
 export function AcaoWhatsApp({ nome, telefone, whatsapp }: Props) {
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-base text-slate-900">
-        <span className="text-sm text-slate-700">Telefone: </span>
+      <p className="text-base text-tinta">
+        <span className="text-sm text-tinta-suave">Telefone: </span>
         <span>{telefone}</span>
       </p>
       <a

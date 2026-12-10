@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { classesBotao } from "@/components/estilos-botao";
 import { LeituraTrilha } from "@/components/LeituraTrilha";
 import { TrilhaIndisponivel } from "@/components/TrilhaIndisponivel";
 import { exigirAcesso } from "@/lib/auth/sessao";
@@ -19,11 +20,11 @@ export default async function PaginaPreviaTrilha({ params }: { params: Promise<{
   const passos = await listarPassosDoLeitor(trilha.id);
   return (
     <>
-      <p role="status" className="rounded-lg border border-blue-900 bg-blue-50 p-3 text-base text-blue-950" data-testid="aviso-previa-trilha">
+      <p role="status" className="rounded-controle border-2 border-marca bg-marca-clara p-3 text-base font-medium text-marca" data-testid="aviso-previa-trilha">
         Prévia: é assim que a trilha aparece para quem a lê. Nada foi publicado por ver esta tela. Passos cujo estudo não está publicado não aparecem aqui.
       </p>
       <LeituraTrilha nome={trilha.nome} descricao={trilha.descricao} passos={passos} />
-      <Link href={`/estudos/trilhas/gerenciar/${trilha.id}`} className="text-lg font-semibold text-blue-900 underline focus:outline-3 focus:outline-offset-2 focus:outline-blue-700">
+      <Link href={`/estudos/trilhas/gerenciar/${trilha.id}`} className={`${classesBotao("link")} w-fit font-bold`}>
         Voltar à edição
       </Link>
     </>

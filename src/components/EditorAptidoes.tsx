@@ -3,6 +3,8 @@
 // funcionalidade as duas contam igual como "apto"; a diferença é só informação para o líder.
 import { useActionState } from "react";
 import { BotaoEnviar } from "@/components/Botao";
+import { classesCartao } from "@/components/base/Cartao";
+import { CLASSES_CAMPO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import type { AptidaoDaPessoa, FuncaoMinisterio } from "@/lib/escalas/consultas";
@@ -26,26 +28,26 @@ function FormularioDaPessoa({ ministerioId, pessoa, funcoes, aptidoes }: {
   const visiveis = funcoes.filter((f) => f.ativa || tipoDe(f.id) !== "");
 
   return (
-    <li className="rounded-lg border border-slate-400 p-4">
+    <li className={classesCartao("padrao")}>
       <form action={acao} className="flex flex-col gap-3">
-        <h3 className="text-lg font-semibold">{pessoa.nome}</h3>
+        <h3 className="text-[17px] font-extrabold">{pessoa.nome}</h3>
         <MensagemErro texto={estado.erro} />
         <MensagemInfo texto={estado.info} />
         <input type="hidden" name="ministerio" value={ministerioId} />
         <input type="hidden" name="pessoa" value={pessoa.perfil_id} />
         {visiveis.length === 0 ? (
-          <p className="text-base text-slate-800">Crie funções acima para cadastrar aptidões.</p>
+          <p className="text-base text-tinta-suave">Crie funções acima para cadastrar aptidões.</p>
         ) : (
           visiveis.map((f) => {
             const id = `apto-${pessoa.perfil_id}-${f.id}`;
             return (
-              <div key={f.id} className="flex flex-col gap-1">
-                <label htmlFor={id} className="text-base font-medium">
+              <div key={f.id} className="flex flex-col gap-1.5">
+                <label htmlFor={id} className={CLASSES_ROTULO}>
                   {f.nome}
-                  {!f.ativa && <span className="font-normal text-slate-700"> (desativada)</span>}
+                  {!f.ativa && <span className="font-normal text-tinta-suave"> (desativada)</span>}
                 </label>
                 <select id={id} name={`apto-${f.id}`} defaultValue={tipoDe(f.id)}
-                        className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base">
+                        className={CLASSES_CAMPO}>
                   <option value="">Não é apto</option>
                   <option value="principal">Apto, função principal</option>
                   <option value="secundaria">Apto, função secundária</option>
@@ -64,10 +66,10 @@ function FormularioDaPessoa({ ministerioId, pessoa, funcoes, aptidoes }: {
 
 export function EditorAptidoes({ ministerioId, participantes, funcoes, aptidoes }: Props) {
   if (participantes.length === 0) {
-    return <p className="rounded-lg bg-slate-100 p-4 text-lg">Ninguém participa deste ministério ainda.</p>;
+    return <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Ninguém participa deste ministério ainda.</p>;
   }
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
       {participantes.map((p) => (
         <FormularioDaPessoa key={p.perfil_id} ministerioId={ministerioId} pessoa={p} funcoes={funcoes}
                             aptidoes={aptidoes.filter((a) => a.perfil_id === p.perfil_id)} />

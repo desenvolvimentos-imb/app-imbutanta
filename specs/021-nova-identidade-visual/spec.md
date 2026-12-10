@@ -96,10 +96,10 @@ O Início mostra, em ordem, o que a pessoa precisa fazer agora: a próxima escal
 **Cenários de Aceitação**:
 
 1. **Dado** uma pessoa com escala futura, **Quando** abre o Início, **Então** o cartão de destaque mostra a data, o ministério, a função e o horário da próxima escala, com "Confirmar presença" e "Pedir troca" no próprio cartão.
-2. **Dado** o cartão da próxima escala, **Quando** a pessoa confirma, **Então** a resposta é registrada pela mesma ação de hoje e o cartão passa a mostrar "Confirmada" no lugar dos botões; "Pedir troca" abre o mesmo pedido de hoje (escolher quem assume a vaga), sem regra nova.
+2. **Dado** o cartão da próxima escala, **Quando** a pessoa confirma, **Então** a resposta é registrada pela mesma ação de hoje e o cartão passa a mostrar "Confirmada" no lugar dos botões; "Pedir troca" leva à tela da escala, onde cada vaga da pessoa já tem o pedido de troca de hoje (escolher quem assume a vaga), sem regra nova.
 3. **Dado** uma pessoa com pendências, **Quando** abre o Início, **Então** a lista "Precisa de você" mostra, com contador e link para a tela correspondente, as escalas sem resposta, os pedidos de troca para decidir e as consultas de disponibilidade abertas, e só o que existir.
 4. **Dado** uma pessoa sem pendências, **Quando** abre o Início, **Então** vê "Tudo em dia" no lugar da lista.
-5. **Dado** uma pessoa que ainda não participa de nenhum ministério, **Quando** abre o Início, **Então** o cartão de destaque dá boas-vindas e leva à lista de ministérios, e a trilha "Comece por aqui" aparece quando houver.
+5. **Dado** uma pessoa que ainda não participa de nenhum ministério, **Quando** abre o Início, **Então** o cartão de destaque dá boas-vindas e leva à lista de ministérios (e, se participa de ministério mas não tem escala próxima, o cartão diz "Você não tem escala próxima" e leva a Escalas), e a trilha "Comece por aqui" aparece quando houver.
 6. **Dado** o Início no computador, **Quando** é aberto, **Então** o cartão de destaque e a lista "Precisa de você" ficam lado a lado e os cartões de estudo e informativos formam uma fileira abaixo, sem faixas vazias nas laterais.
 7. **Dado** a tarefa de referência "confirmar a próxima escala", **Quando** é feita a partir do Início, **Então** exige no máximo um toque ou clique.
 
@@ -257,6 +257,7 @@ A mudança é conferida tela a tela e a decisão fica registrada para quem vier 
 - **Contadores grandes**: acima de 99 pendências, o contador mostra "99+" com texto equivalente para leitor de tela.
 - **Papéis**: membro, líder e administrador veem exatamente o que veem hoje; o botão de criar, os itens do menu e as ações de decisão só aparecem a quem já podia usar.
 - **Escala já respondida**: o cartão da próxima escala no Início mostra a situação atual no lugar dos botões; escala recusada oferece "Mudar recusa", como a tela de escalas de hoje.
+- **Participa de ministério, sem escala próxima**: o cartão de destaque do Início diz que não há escala próxima e leva a Escalas; as boas-vindas ficam só para quem não participa de nenhum ministério.
 - **Mais de uma escala no mesmo dia**: o cartão de destaque mostra a primeira em ordem de data e horário; as demais aparecem em Escalas.
 - **Cadastro em dois passos**: recarregar a página, voltar do navegador ou perder a conexão no meio do cadastro não pode gravar nada a meio caminho; a pessoa recomeça do primeiro passo.
 - **Conexão lenta**: o logo e as fontes não bloqueiam o uso; enquanto não chegam, o texto aparece com a fonte padrão do aparelho, sem salto brusco de layout.
@@ -375,7 +376,7 @@ Esta funcionalidade não cria nem altera dados. Os elementos de que ela trata s�
 - O público é majoritariamente de celular e inclui muitas pessoas mais velhas; o computador é usado sobretudo por líderes e pela secretaria. O app continua só com tema claro.
 - As telas de referência são exemplos com dados fictícios; os textos e dados reais continuam sendo os do app. Mensagens como "Senha incorreta" nas telas de referência são ilustrativas.
 - O botão visível "Não posso" é só um texto mais próximo para a ação de recusar uma escala; a ação, o motivo opcional e o nome acessível "Recusar" não mudam.
-- "Pedir troca" no cartão da próxima escala abre o pedido de troca que já existe (escolher quem assume a vaga); a confirmação responde na hora pela ação existente.
+- "Pedir troca" no cartão da próxima escala leva à tela da escala, onde o pedido de troca que já existe é feito por vaga (escolher quem assume a vaga); a confirmação responde na hora pela ação existente, no próprio cartão.
 - O cadastro em dois passos é só apresentação: o envio é um só, com as validações de hoje, e erros do envio final levam ao passo do campo. O primeiro passo não grava nada antes do fim.
 - A tela de impressão dos relatórios e os arquivos de planilha e de cópia de dados não mudam.
 - As fontes e o logo são gratuitos e servidos pelo próprio app (princípio de custo zero); os ícones do app instalado serão refeitos a partir do logo fornecido pela igreja.

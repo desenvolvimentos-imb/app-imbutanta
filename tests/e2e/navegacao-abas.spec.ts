@@ -1,7 +1,7 @@
 // Abas de seção e ações da área, em celular (specs/012, História 4).
 import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
-import { criarPessoaComEscalaSemResposta, criarPessoaSemPendencias } from "./ajuda/navegacao";
+import { criarPessoaComEscalaSemResposta, criarPessoaSemPendencias, semRolagemHorizontal } from "./ajuda/navegacao";
 
 const abas = (page: import("@playwright/test").Page, nome: RegExp) => page.getByRole("navigation", { name: nome });
 
@@ -23,12 +23,29 @@ test("Ministérios, Informativos e Estudos: abas com os mesmos endereços de hoj
   await page.goto("/meus-ministerios");
   await abas(page, /Abas de Ministérios/).getByRole("link", { name: "Todos os ministérios" }).click();
   await expect(page).toHaveURL(/\/ministerios$/);
+  // 021: "Arquivados" deixou de ser aba (o controle segmentado tem no máximo 3) e virou um link no fim da lista, para o mesmo endereço.
   await page.goto("/informativos");
-  await abas(page, /Abas de Informativos/).getByRole("link", { name: "Arquivados" }).click();
+  await expect(page.getByRole("navigation", { name: /^Abas de Informativos/ })).toHaveCount(0); // uma aba só: nenhum controle
+  await page.getByRole("link", { name: "Ver informativos arquivados" }).click();
   await expect(page).toHaveURL(/\/informativos\/arquivados$/);
   await page.goto("/estudos");
-  await abas(page, /Abas de Estudos/).getByRole("link", { name: "Arquivados" }).click();
+  await expect(abas(page, /Abas de Estudos/).getByRole("link")).toHaveText([/^Estudos/, /^Trilhas/, /^Meu progresso/]);
+  await page.getByRole("link", { name: "Ver estudos arquivados" }).click();
   await expect(page).toHaveURL(/\/estudos\/arquivados$/);
+});
+
+test("as abas dividem a linha em partes iguais, sem rolagem lateral, e o rótulo curto mantém o nome completo", async ({ page }) => {
+  await entrarCom(page, "membro@teste.local");
+  await page.goto("/minhas-escalas");
+  const nav = abas(page, /Abas de Escalas/);
+  const caixas = await nav.getByRole("link").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+  expect(caixas).toHaveLength(3);
+  expect(Math.max(...caixas) - Math.min(...caixas)).toBeLessThanOrEqual(1); // largura igual
+  expect(await nav.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true); // nada escondido para rolar
+  // O texto na tela é curto ("Minhas"), mas o nome acessível é o completo.
+  await expect(nav.getByRole("link", { name: "Minhas escalas" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Pedidos de troca" })).toBeVisible();
+  await semRolagemHorizontal(page, "Escalas, 360 px");
 });
 
 test("telas internas não mostram abas (quem orienta é o Voltar)", async ({ page }) => {
@@ -52,6 +69,20 @@ test("quem gerencia vê Novo e Gerenciar dentro de Informativos e Estudos; membr
     await expect(page.getByRole("link", { name: novo })).toBeVisible();
     await page.getByRole("link", { name: "Gerenciar", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/${area}/gerenciar$`));
+  }
+});
+
+test("no celular, Novo informativo e Novo estudo flutuam no canto, com texto, acima da barra de navegação", async ({ page }) => {
+  await entrarCom(page, "lider@teste.local");
+  for (const [area, novo] of [["informativos", "Novo informativo"], ["estudos", "Novo estudo"]] as const) {
+    await page.goto(`/${area}`);
+    const botao = page.getByRole("link", { name: novo });
+    await expect(botao).toBeVisible();
+    expect(await botao.evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
+    // Não cobre a barra de navegação: termina acima dela.
+    const nav = await page.getByRole("navigation", { name: "Principal" }).boundingBox();
+    const caixa = await botao.boundingBox();
+    expect(caixa!.y + caixa!.height).toBeLessThanOrEqual(nav!.y + 1);
   }
 });
 

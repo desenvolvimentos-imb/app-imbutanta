@@ -1,29 +1,29 @@
 // Versões publicadas das regras, da mais recente para a mais antiga (006, RF-023): número, data, quem
-// publicou e a nota; a vigente vem marcada. Cada uma leva à tela que mostra o que mudou.
-import Link from "next/link";
+// publicou e a nota; a vigente vem marcada. Cada uma é um cartão-link que leva à tela que mostra o que mudou.
+import { Cartao } from "@/components/base/Cartao";
+import { Etiqueta } from "@/components/base/Etiqueta";
+import { Icone } from "@/components/base/Icone";
 import { dataHoraBrasileira } from "@/lib/louvor/formato";
 import type { ResumoDeVersao } from "@/lib/louvor/dados";
 
 export function ListaVersoes({ versoes, base }: { versoes: ResumoDeVersao[]; base: string }) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
       {versoes.map((v, i) => (
         <li key={v.numero}>
-          <Link href={`${base}/historico/${v.numero}`}
-                className="flex flex-col gap-1 rounded-lg border border-slate-400 p-4 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-lg font-semibold">Versão {v.numero}</p>
-              {i === 0 && (
-                <span className="inline-flex items-center gap-1 rounded border border-green-900 bg-green-50 px-2 py-0.5 text-sm font-semibold text-green-950">
-                  <span aria-hidden="true">✓</span> Vigente
-                </span>
-              )}
-            </div>
-            <p className="text-base text-slate-800">
-              Publicada em {dataHoraBrasileira(v.publicadaEm)}{v.publicadaPorNome ? ` por ${v.publicadaPorNome}` : ""}
-            </p>
-            {v.nota && <p className="text-base">Nota: {v.nota}</p>}
-          </Link>
+          <Cartao como="a" href={`${base}/historico/${v.numero}`} variante="acao" className="h-full">
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="font-titulo text-lg font-extrabold">Versão {v.numero}</span>
+                {i === 0 && <Etiqueta tom="sucesso" icone="confirmar">Vigente</Etiqueta>}
+              </span>
+              <span className="text-base text-tinta-suave">
+                Publicada em {dataHoraBrasileira(v.publicadaEm)}{v.publicadaPorNome ? ` por ${v.publicadaPorNome}` : ""}
+              </span>
+              {v.nota && <span className="text-base text-tinta">Nota: {v.nota}</span>}
+            </span>
+            <Icone nome="seta" tamanho={20} className="text-tinta-suave" />
+          </Cartao>
         </li>
       ))}
     </ul>

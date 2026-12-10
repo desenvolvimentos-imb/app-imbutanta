@@ -445,11 +445,11 @@ test("telas do quiz (leitura, resposta, gestão e prévia), em celular e em comp
   await comUmH1(`/estudos/${semQuiz.id}`);
   await criarTentativaDireta({ quizId: quiz.quizId, pessoaId: leitor.id, acertos: 2, total: 3, versao: quiz.versao });
   await comUmH1(`/estudos/${comQuiz.id}`); // bloco com última e melhor
-  await alvosGrandes("bloco do quiz", '[data-testid="bloco-quiz"] a');
+  await alvosGrandes("bloco do quiz", '[data-barra-de-acao] a, [data-testid="bloco-quiz"] a'); // o "Fazer quiz" mora na barra de ação (021)
 
   // Pergunta, revisão e resultado — só com o teclado (nenhum clique do mouse).
   await comUmH1(`/estudos/${comQuiz.id}/quiz`);
-  await alvosGrandes("alternativas", '[role="radio"], input[type="radio"] + *, label');
+  await alvosGrandes("alternativas", 'label:has(input[type="radio"])'); // a opção inteira é a área de toque (021)
   const escolher = async (n: number, p: number) => {
     const r = page.getByRole("radio", { name: `Alternativa ${n} da pergunta ${p} (A11y)` });
     // Com o login por atalho a tela abre mais rápido que a hidratação do React: um Space antes disso é descartado.
@@ -476,10 +476,9 @@ test("telas do quiz (leitura, resposta, gestão e prévia), em celular e em comp
   await expect(page.getByText("Você acertou 2 de 3")).toBeVisible();
   await expect(page.getByText(/Acertou/).first()).toBeVisible();
   await expect(page.getByText(/Errou/).first()).toBeVisible();
-  // O acerto e o erro têm texto E símbolo (não só cor).
-  const corpo = await page.locator("main").innerText();
-  expect(corpo).toMatch(/✓/);
-  expect(corpo).toMatch(/✗/);
+  // O acerto e o erro têm texto E ícone desenhado (não só cor): a etiqueta traz o texto e um SVG decorativo.
+  await expect(page.getByText("Acertou", { exact: true }).first().locator("svg[aria-hidden='true']")).toHaveCount(1);
+  await expect(page.getByText("Errou", { exact: true }).first().locator("svg[aria-hidden='true']")).toHaveCount(1);
   await verificar(page, "resultado do quiz");
   await page.setViewportSize({ width: 1280, height: 800 });
   await verificar(page, "resultado do quiz (computador)");

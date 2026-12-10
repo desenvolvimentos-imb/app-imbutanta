@@ -5,6 +5,7 @@
 // sem biblioteca de calendário (constitution II).
 import { useState } from "react";
 import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_CAMPO } from "@/components/estilos-campo";
 import { DIAS_DA_SEMANA, datasDoDiaDaSemana, formatarDataConsulta } from "@/lib/disponibilidade/datas";
 import { MAX_DATAS_POR_CONSULTA, type DataDaConsulta } from "@/lib/disponibilidade/validacao";
 
@@ -60,7 +61,7 @@ export function SeletorDatas({ hoje, inicial = [], jaExistentes = 0 }: Props) {
   })();
 
   return (
-    <fieldset className="min-w-0 flex flex-col gap-4 rounded-lg border border-slate-400 p-4">
+    <fieldset className="flex min-w-0 flex-col gap-4 rounded-cartao border border-borda bg-superficie p-4">
       <legend className="px-1 text-base font-semibold">Datas da consulta</legend>
       <input type="hidden" name="datas" value={JSON.stringify(lista)} />
 
@@ -68,25 +69,25 @@ export function SeletorDatas({ hoje, inicial = [], jaExistentes = 0 }: Props) {
         <label htmlFor="nova-data" className="text-base font-medium">Escolher uma data</label>
         <div className="flex gap-2">
           <input id="nova-data" type="date" min={hoje} value={dataNova} onChange={(e) => setDataNova(e.target.value)}
-                 className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-500 bg-white px-3 text-base" />
+                 className={`${CLASSES_CAMPO} min-w-0 flex-1`} />
           <button type="button" onClick={adicionarUma} className={`${classesBotao("secundario")} !w-auto`}>
             Adicionar data
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-slate-300 pt-3">
+      <div className="flex flex-col gap-2 border-t border-borda pt-3">
         <p className="text-base font-medium">Ou todos os dias da semana de um mês</p>
         <div className="grid grid-cols-2 gap-2">
           <div className="flex min-w-0 flex-col gap-1">
-            <label htmlFor="atalho-mes" className="text-sm text-slate-800">Mês</label>
+            <label htmlFor="atalho-mes" className="text-sm text-tinta-suave">Mês</label>
             <input id="atalho-mes" type="month" value={mes} min={hoje.slice(0, 7)} onChange={(e) => setMes(e.target.value)}
-                   className="min-h-12 w-full min-w-0 rounded-lg border border-slate-500 bg-white px-3 text-base" />
+                   className={`${CLASSES_CAMPO} min-w-0`} />
           </div>
           <div className="flex min-w-0 flex-col gap-1">
-            <label htmlFor="atalho-dia" className="text-sm text-slate-800">Dia da semana</label>
+            <label htmlFor="atalho-dia" className="text-sm text-tinta-suave">Dia da semana</label>
             <select id="atalho-dia" value={diaDaSemana} onChange={(e) => setDiaDaSemana(Number(e.target.value))}
-                    className="min-h-12 w-full min-w-0 rounded-lg border border-slate-500 bg-white px-3 text-base">
+                    className={`${CLASSES_CAMPO} min-w-0`}>
               {DIAS_DA_SEMANA.map((nome, i) => <option key={nome} value={i}>{nome}</option>)}
             </select>
           </div>
@@ -96,25 +97,25 @@ export function SeletorDatas({ hoje, inicial = [], jaExistentes = 0 }: Props) {
         </button>
       </div>
 
-      {aviso && <p role="alert" className="text-base font-medium text-red-800">{aviso}</p>}
+      {aviso && <p role="alert" className="text-base font-medium text-erro">{aviso}</p>}
 
       <div>
         <p className="text-base font-medium" aria-live="polite">
           {lista.length} de {limite} datas
         </p>
         {lista.length === 0 ? (
-          <p className="text-base text-slate-700">Nenhuma data escolhida ainda.</p>
+          <p className="text-base text-tinta-suave">Nenhuma data escolhida ainda.</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-2">
             {lista.map((d, i) => (
-              <li key={d.data} className="flex flex-col gap-2 rounded-lg bg-slate-50 p-3">
+              <li key={d.data} className="flex flex-col gap-2 rounded-controle bg-fundo p-3">
                 <p className="text-base font-semibold">{formatarDataConsulta(d.data)}</p>
                 <div className="flex gap-2">
                   <label htmlFor={`rotulo-${d.data}`} className="sr-only">Rótulo de {formatarDataConsulta(d.data)}</label>
                   <input id={`rotulo-${d.data}`} type="text" maxLength={40} placeholder="Rótulo (opcional), ex.: Culto especial"
                          value={d.rotulo}
                          onChange={(e) => setLista((atual) => atual.map((x, j) => (j === i ? { ...x, rotulo: e.target.value } : x)))}
-                         className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-500 bg-white px-3 text-base" />
+                         className={`${CLASSES_CAMPO} min-w-0 flex-1`} />
                   <button type="button" onClick={() => setLista((atual) => atual.filter((_, j) => j !== i))}
                           aria-label={`Remover ${formatarDataConsulta(d.data)}`}
                           className={`${classesBotao("secundario")} !w-auto`}>

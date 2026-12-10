@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
 import { BuscaEstudos } from "@/components/BuscaEstudos";
+import { classesBotao } from "@/components/estilos-botao";
 import { FiltroEstudos } from "@/components/FiltroEstudos";
 import { ItemEstudo } from "@/components/ItemEstudo";
 import { exigirAcesso } from "@/lib/auth/sessao";
@@ -40,11 +42,20 @@ export default async function PaginaEstudosArquivados({
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Estudos arquivados</h1>
+      <h1 className="text-[28px] leading-tight">Estudos arquivados</h1>
       <BuscaEstudos base="/estudos/arquivados" filtro={filtro} busca={busca} />
       <FiltroEstudos base="/estudos/arquivados" filtro={filtro} ministerios={ministerios} busca={busca} />
       {pagina.itens.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800">{vazio}</p>
+        <EstadoVazio
+          icone="livro"
+          titulo={vazio}
+          texto="Os estudos que são arquivados passam a aparecer aqui."
+          acao={
+            <Link href="/estudos" className={classesBotao("secundario")}>
+              Ver estudos atuais
+            </Link>
+          }
+        />
       ) : (
         <GradeDeCartoes>
           {pagina.itens.map((item) => (
@@ -58,7 +69,7 @@ export default async function PaginaEstudosArquivados({
         <Link
           href={`/estudos/arquivados?${parametros.toString()}`}
           scroll={false}
-          className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-lg font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className={`${classesBotao("secundario")} sm:!w-auto sm:self-center sm:px-8`}
         >
           Carregar mais
         </Link>

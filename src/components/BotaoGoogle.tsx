@@ -6,8 +6,8 @@ export function BotaoGoogle({ voltar }: { voltar?: string }) {
   return (
     <form action={entrarComGoogle}>
       <input type="hidden" name="voltar" value={voltar ?? ""} />
-      <BotaoEnviar variante="secundario">
-        <span className="flex items-center gap-3">
+      <BotaoEnviar variante="secundario" tamanho="formulario">
+        <span className="flex items-center gap-3 font-bold">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48">
             <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/>
             <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/>

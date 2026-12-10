@@ -33,7 +33,8 @@
   "src/proxy.ts",
   "tests/e2e/ajuda/",
   "tests/e2e/apoio/",
-  "public/"
+  "public/",
+  "scripts/identidade/"
  ],
  "semEfeito": [
   "docs/",
@@ -77,6 +78,7 @@
    "e2e": [
     "tests/e2e/entrar.spec.ts",
     "tests/e2e/entrar-atalho.spec.ts",
+    "tests/e2e/cadastro-dois-passos.spec.ts",
     "tests/e2e/papeis.spec.ts",
     "tests/e2e/aprovacao*.spec.ts",
     "tests/e2e/recuperar-senha.spec.ts",
@@ -475,7 +477,7 @@
     "src/components/PainelDeAtencao"
    ],
    "e2e": [
-    "tests/e2e/inicio-painel.spec.ts"
+    "tests/e2e/inicio-painel*.spec.ts"
    ]
   },
   {
@@ -488,7 +490,9 @@
     "tests/e2e/padroes-de-tela.computador.spec.ts",
     "tests/e2e/tarefas-de-referencia.computador.spec.ts",
     "tests/e2e/erro-claro.spec.ts",
-    "tests/e2e/acessibilidade.computador.spec.ts"
+    "tests/e2e/acessibilidade.computador.spec.ts",
+    "tests/e2e/identidade-visual*.spec.ts",
+    "tests/e2e/filtro-em-folha.spec.ts"
    ]
   }
  ]

@@ -3,6 +3,7 @@
 // "Continuar mesmo assim" reenvia o formulário com `ciente` (definido por `aoContinuar`); "Escolher outra pessoa" só fecha o aviso.
 import { BotaoEnviar } from "@/components/Botao";
 import { classesBotao } from "@/components/estilos-botao";
+import { Icone } from "@/components/base/Icone";
 import { textoDoAviso, type Aviso } from "@/lib/escalas/avisos";
 
 type Props = {
@@ -15,8 +16,11 @@ type Props = {
 export function AvisosVaga({ avisos, aoDispensar, aoContinuar }: Props) {
   if (avisos.length === 0) return null;
   return (
-    <div role="alert" className="flex flex-col gap-3 rounded-lg border border-amber-800 bg-amber-50 p-3 text-amber-950">
-      <p className="text-base font-semibold">Atenção</p>
+    <div role="alert" className="flex flex-col gap-3 rounded-cartao border-2 border-atencao-texto bg-atencao-fundo p-4 text-atencao-texto">
+      <p className="flex items-center gap-2 text-base font-extrabold">
+        <Icone nome="alerta" tamanho={22} />
+        Atenção
+      </p>
       <ul className="flex list-disc flex-col gap-1 pl-5 text-base">
         {avisos.map((a, i) => (
           <li key={i}>{textoDoAviso(a)}</li>

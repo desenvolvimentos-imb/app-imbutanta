@@ -4,7 +4,11 @@
 // aparece só para leitura. Cada data é um grupo de botões de opção (teclado e leitor de tela).
 import { useActionState, useState } from "react";
 import { BotaoEnviar } from "@/components/Botao";
+import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
+import { classesCartao } from "@/components/base/Cartao";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
+import { OpcoesDeDisponibilidade } from "@/components/OpcoesDeDisponibilidade";
+import { AcoesDoFormulario } from "@/components/padroes/FormularioEmSecoes";
 import { formatarDataConsulta } from "@/lib/disponibilidade/datas";
 import type { ConsultaParaResponder } from "@/lib/disponibilidade/consultas";
 import type { EstadoForm } from "@/lib/auth/estado-form";
@@ -14,12 +18,6 @@ type Props = {
   consulta: ConsultaParaResponder;
   acao: (anterior: EstadoForm, formData: FormData) => Promise<EstadoForm>;
 };
-
-const OPCOES = [
-  { valor: "disponivel", rotulo: "Disponível", icone: "✓" },
-  { valor: "indisponivel", rotulo: "Indisponível", icone: "✕" },
-  { valor: "", rotulo: "Sem resposta", icone: "?" },
-] as const;
 
 export function FormularioResposta({ consulta, acao }: Props) {
   const [estado, executar] = useActionState<EstadoForm, FormData>(acao, {});
@@ -39,40 +37,36 @@ export function FormularioResposta({ consulta, acao }: Props) {
         const bloqueada = somenteLeitura || d.passada;
         const atual = d.resposta ?? "";
         return (
-          <fieldset key={d.id} disabled={bloqueada} className="min-w-0 flex flex-col gap-2 rounded-lg border border-slate-400 p-3">
-            <legend className="px-1 text-lg font-semibold">
+          <fieldset key={d.id} disabled={bloqueada} className={`${classesCartao("padrao")} min-w-0`}>
+            <legend className="mb-3 p-0 text-base font-extrabold text-tinta">
               {formatarDataConsulta(d.data)}
-              {d.rotulo && <span className="font-normal text-slate-800"> · {d.rotulo}</span>}
+              {d.rotulo && <span className="font-normal text-tinta-suave"> · {d.rotulo}</span>}
             </legend>
             {!bloqueada && <input type="hidden" name="datas_ids" value={d.id} />}
-            {d.passada && <p className="text-base text-slate-700">Esta data já passou.</p>}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {OPCOES.map((o) => (
-                <label key={o.rotulo}
-                       className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-slate-500 px-3 text-base has-[:checked]:border-blue-900 has-[:checked]:bg-blue-50 has-[:checked]:font-semibold has-[:disabled]:opacity-70">
-                  <input type="radio" name={`resp_${d.id}`} value={o.valor} defaultChecked={atual === o.valor} className="size-5" />
-                  <span aria-hidden="true">{o.icone}</span>
-                  {o.rotulo}
-                </label>
-              ))}
-            </div>
+            {d.passada && <p className="mb-3 text-base text-tinta-suave">Esta data já passou.</p>}
+            <OpcoesDeDisponibilidade nome={`resp_${d.id}`} atual={atual} />
           </fieldset>
         );
       })}
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="observacao" className="text-base font-medium">Observação para o líder (opcional)</label>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="observacao" className={CLASSES_ROTULO}>Observação para o líder (opcional)</label>
         <textarea id="observacao" name="observacao" rows={3} maxLength={MAX_OBSERVACAO} value={observacao}
                   onChange={(e) => setObservacao(e.target.value)} disabled={somenteLeitura}
                   aria-describedby="observacao-contador"
-                  className="rounded-lg border border-slate-500 bg-white px-3 py-2 text-base disabled:bg-slate-100" />
-        <p id="observacao-contador" className="text-sm text-slate-700">
+                  className={`${CLASSES_CAMPO} py-3`} />
+        <p id="observacao-contador" className={CLASSES_DICA}>
           {observacao.length} de {MAX_OBSERVACAO} caracteres. Só o líder e os administradores veem.
         </p>
-        {estado.erros?.observacao && <p className="text-sm font-medium text-red-800">{estado.erros.observacao}</p>}
+        {estado.erros?.observacao && <p className={CLASSES_ERRO}>{estado.erros.observacao}</p>}
       </div>
 
-      {!somenteLeitura && <BotaoEnviar>Salvar respostas</BotaoEnviar>}
+      {/* O texto visível é o próprio nome acessível, "Salvar respostas" (RF-042 e WCAG 2.5.3). */}
+      {!somenteLeitura && (
+        <AcoesDoFormulario>
+          <BotaoEnviar tamanho="formulario">Salvar respostas</BotaoEnviar>
+        </AcoesDoFormulario>
+      )}
     </form>
   );
 }

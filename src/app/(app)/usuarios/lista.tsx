@@ -1,6 +1,8 @@
 "use client";
 import { useActionState } from "react";
 import { BotaoEnviar } from "@/components/Botao";
+import { classesCartao } from "@/components/base/Cartao";
+import { CirculoDeIniciais, iniciaisDePessoa } from "@/components/base/CirculoDeIniciais";
 import { MensagemErro } from "@/components/MensagemErro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import type { Papel, Situacao } from "@/lib/auth/permissoes";
@@ -47,41 +49,44 @@ export function ListaDeUsuarios({ usuarios, contatos = {} }: { usuarios: Usuario
         const doGrupo = usuarios.filter((u) => u.situacao === g.situacao);
         return (
           <section key={g.situacao} aria-labelledby={`grupo-${g.situacao}`} className="flex flex-col gap-3">
-            <h2 id={`grupo-${g.situacao}`} className="text-lg font-semibold">
+            <h2 id={`grupo-${g.situacao}`} className="text-[19px] leading-snug">
               {g.titulo} ({doGrupo.length})
             </h2>
-            {doGrupo.length === 0 && <p className="rounded-lg bg-slate-100 p-3">{g.vazio}</p>}
-            <ul className="flex flex-col gap-4">
+            {doGrupo.length === 0 && <p className={`${classesCartao()} text-base text-tinta-suave`}>{g.vazio}</p>}
+            <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
               {doGrupo.map((u) => (
-                <li key={u.id} className="flex flex-col gap-3 rounded-lg border border-slate-400 p-4">
-                  <div>
-                    <p className="text-lg font-semibold">{u.nome}</p>
-                    <p className="text-sm text-slate-700">{u.email}</p>
+                <li key={u.id} className={`${classesCartao()} flex flex-col gap-3.5`}>
+                  <div className="flex items-center gap-3">
+                    <CirculoDeIniciais texto={iniciaisDePessoa(u.nome)} tom="logo" tamanho={44} />
+                    <div className="min-w-0">
+                      <p className="break-words text-base font-extrabold leading-snug">{u.nome}</p>
+                      <p className="break-all text-sm text-tinta-suave">{u.email}</p>
+                    </div>
                   </div>
 
                   {u.situacao === "aprovado" && (
                     <>
                       <p className="text-base">
-                        <span className="text-sm text-slate-700">Sexo: </span>
+                        <span className="text-sm text-tinta-suave">Sexo: </span>
                         {contatos[u.id]?.sexo ? ROTULO_SEXO[contatos[u.id].sexo!] : "ainda não informado"}
                       </p>
                       {contatos[u.id]?.telefone && contatos[u.id]?.whatsapp ? (
                         <AcaoWhatsApp nome={u.nome} telefone={contatos[u.id].telefone!} whatsapp={contatos[u.id].whatsapp!} />
                       ) : (
                         <p className="text-base">
-                          <span className="text-sm text-slate-700">Telefone: </span>ainda não informado
+                          <span className="text-sm text-tinta-suave">Telefone: </span>ainda não informado
                         </p>
                       )}
                       <form action={acaoPapel} className="flex flex-col gap-2">
                         <input type="hidden" name="id" value={u.id} />
-                        <label htmlFor={`papel-${u.id}`} className="font-medium">
+                        <label htmlFor={`papel-${u.id}`} className="text-sm font-bold">
                           Papel de {u.nome}
                         </label>
                         <select
                           id={`papel-${u.id}`}
                           name="papel"
                           defaultValue={u.papel}
-                          className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base"
+                          className="min-h-12 rounded-controle border-2 border-borda-controle bg-superficie px-3 text-base"
                         >
                           {(Object.keys(ROTULO_PAPEL) as Papel[]).map((p) => (
                             <option key={p} value={p}>

@@ -53,7 +53,7 @@ export default async function PaginaCompletarCadastro({ searchParams }: { search
         <form action={agoraNao} className="flex flex-col gap-2">
           <input type="hidden" name="voltar" value={voltar ?? ""} />
           <BotaoSecundarioEnviar />
-          <p className="text-sm text-slate-700">Você pode usar o app agora e completar depois. Esta tela volta no próximo acesso.</p>
+          <p className="text-sm text-tinta-suave">Você pode usar o app agora e completar depois. Esta tela volta no próximo acesso.</p>
         </form>
       )}
     </TelaSituacao>

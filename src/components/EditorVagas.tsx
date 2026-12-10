@@ -5,6 +5,9 @@ import { useActionState, useState } from "react";
 import { AcaoComConfirmacao } from "@/components/AcaoComConfirmacao";
 import { AvisosVaga } from "@/components/AvisosVaga";
 import { BotaoEnviar } from "@/components/Botao";
+import { classesCartao } from "@/components/base/Cartao";
+import { Icone } from "@/components/base/Icone";
+import { CLASSES_CAMPO, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { DestaqueVaga } from "@/components/DestaqueVaga";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { SeloDisponibilidade } from "@/components/SeloDisponibilidade";
@@ -65,28 +68,28 @@ function FormularioVaga({ ministerioId, escalaId, vaga, funcoes, candidatos, dis
       {vaga && <input type="hidden" name="vaga" value={vaga.id} />}
 
       <div key={chave} className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${idBase}-funcao`} className="text-base font-medium">Função</label>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${idBase}-funcao`} className={CLASSES_ROTULO}>Função</label>
           <select id={`${idBase}-funcao`} name="funcao" defaultValue={estado.valores?.funcao ?? vaga?.funcao_id ?? ""} required
-                  className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base">
+                  className={CLASSES_CAMPO}>
             {!vaga && <option value="" disabled>Escolha a função</option>}
             {opcoesFuncao.map((f) => <option key={f.id} value={f.id}>{f.nome}{f.ativa ? "" : " (desativada)"}</option>)}
           </select>
-          {estado.erros?.funcao && <p className="text-sm font-medium text-red-800">{estado.erros.funcao}</p>}
+          {estado.erros?.funcao && <p className={CLASSES_ERRO}><Icone nome="alerta" className="size-[18px]" />{estado.erros.funcao}</p>}
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${idBase}-rotulo`} className="text-base font-medium">Rótulo (opcional)</label>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${idBase}-rotulo`} className={CLASSES_ROTULO}>Rótulo (opcional)</label>
           <input id={`${idBase}-rotulo`} name="rotulo" type="text" maxLength={40} defaultValue={estado.valores?.rotulo ?? vaga?.rotulo ?? ""}
                  aria-describedby={estado.erros?.rotulo ? `${idBase}-rotulo-erro` : undefined}
-                 className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base" />
-          {estado.erros?.rotulo && <p id={`${idBase}-rotulo-erro`} className="text-sm font-medium text-red-800">{estado.erros.rotulo}</p>}
+                 className={CLASSES_CAMPO} />
+          {estado.erros?.rotulo && <p id={`${idBase}-rotulo-erro`} className={CLASSES_ERRO}><Icone nome="alerta" className="size-[18px]" />{estado.erros.rotulo}</p>}
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${idBase}-pessoa`} className="text-base font-medium">Pessoa</label>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${idBase}-pessoa`} className={CLASSES_ROTULO}>Pessoa</label>
           <select id={`${idBase}-pessoa`} name="pessoa" defaultValue={estado.valores?.pessoa ?? vaga?.pessoa?.id ?? ""}
-                  className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base">
+                  className={CLASSES_CAMPO}>
             <option value="">Em aberto (sem pessoa)</option>
             {candidatos.map((c) => (
               <option key={c.id} value={c.id}>
@@ -110,12 +113,12 @@ function FormularioVaga({ ministerioId, escalaId, vaga, funcoes, candidatos, dis
 export function EditorVagas({ ministerioId, escalaId, vagas, funcoes, candidatos, disponibilidade = {}, excecoesDoLider = [] }: Props) {
   return (
     <div className="flex flex-col gap-6">
-      {vagas.length === 0 && <p className="rounded-lg bg-slate-100 p-4 text-lg">Esta escala ainda não tem vagas. Adicione a primeira abaixo.</p>}
-      <ul className="flex flex-col gap-4">
+      {vagas.length === 0 && <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Esta escala ainda não tem vagas. Adicione a primeira abaixo.</p>}
+      <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
         {vagas.map((v) => (
-          <li key={v.id} className="flex flex-col gap-3 rounded-lg border border-slate-400 p-4">
+          <li key={v.id} className={`${classesCartao("padrao")} flex flex-col gap-3`}>
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold">{v.funcao}{v.rotulo && <span className="font-normal"> · {v.rotulo}</span>}</h3>
+              <h3 className="text-[17px] font-extrabold">{v.funcao}{v.rotulo && <span className="font-normal"> · {v.rotulo}</span>}</h3>
               <DestaqueVaga tipo={v.precisa_atencao} />
             </div>
             {v.pessoa && excecoesDoLider.includes(v.pessoa.id) && <p><SeloExcecaoDoLider /></p>}
@@ -125,7 +128,7 @@ export function EditorVagas({ ministerioId, escalaId, vagas, funcoes, candidatos
               </p>
             )}
             {v.resposta && (
-              <p className="text-base text-slate-800">
+              <p className="text-base text-tinta-suave">
                 Resposta: {v.resposta === "pendente" ? "Pendente" : v.resposta === "confirmado" ? "Confirmado" : "Recusado"}
                 {v.resposta === "recusado" && v.motivo ? ` — ${v.motivo}` : ""}
               </p>
@@ -144,8 +147,8 @@ export function EditorVagas({ ministerioId, escalaId, vagas, funcoes, candidatos
         ))}
       </ul>
 
-      <section aria-labelledby="titulo-nova-vaga" className="flex flex-col gap-3 rounded-lg border border-blue-900 p-4">
-        <h3 id="titulo-nova-vaga" className="text-lg font-semibold">Adicionar vaga</h3>
+      <section aria-labelledby="titulo-nova-vaga" className={`${classesCartao("padrao")} flex flex-col gap-3 border-marca!`}>
+        <h3 id="titulo-nova-vaga" className="text-[17px] font-extrabold">Adicionar vaga</h3>
         {funcoes.some((f) => f.ativa) ? (
           <FormularioVaga ministerioId={ministerioId} escalaId={escalaId} funcoes={funcoes} candidatos={candidatos} disponibilidade={disponibilidade} />
         ) : (

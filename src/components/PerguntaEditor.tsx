@@ -3,15 +3,16 @@
 // Remover), explicação opcional e os botões da pergunta. Rótulos SEMPRE visíveis (nunca só placeholder); erro junto do campo,
 // ligado por `aria-describedby`. Componente "burro": quem decide é o `EditorQuiz`.
 import { useState } from "react";
+import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_DICA } from "@/components/estilos-campo";
 import { CampoImagemQuiz } from "@/components/CampoImagemQuiz";
 import type { EditorPergunta, ImagemEditor } from "@/lib/quiz/editor";
 import { podeAdicionarAlternativa } from "@/lib/quiz/editor";
 import { MAX_ALTERNATIVA, MAX_ENUNCIADO, MAX_EXPLICACAO, MIN_ALTERNATIVAS } from "@/lib/quiz/limites";
 
-const BOTAO =
-  "inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-slate-500 bg-white px-3 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-50";
+const BOTAO = `${classesBotao("secundario")} !w-auto min-h-11 px-3 disabled:opacity-50`;
 const CAMPO =
-  "w-full rounded-lg border-2 border-slate-500 bg-white p-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 read-only:bg-slate-100";
+  "w-full rounded-controle border-2 border-borda-controle bg-superficie p-3 text-base text-tinta focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca read-only:bg-fundo";
 
 export type AcoesDaPergunta = {
   onEnunciado: (texto: string) => void;
@@ -63,20 +64,20 @@ export function PerguntaEditor({
   const temTexto = pergunta.enunciado.trim() !== "" || pergunta.explicacao.trim() !== "" || pergunta.alternativas.some((a) => a.texto.trim() !== "");
   const erro = (campo: string) => (campoComProblema === campo ? idDoCampo(numero, "erro") : undefined);
   const campoDoErro = (campo: string) => campoComProblema === campo;
-  const classeErro = "border-red-800";
+  const classeErro = "border-erro";
 
   return (
-    <fieldset className="flex flex-col gap-3 rounded-lg border-2 border-slate-400 p-3" data-testid="pergunta-editor">
-      <legend className="px-1 text-lg font-bold text-blue-950">Pergunta {numero}</legend>
+    <fieldset className="flex flex-col gap-3 rounded-cartao border-2 border-borda bg-superficie p-4" data-testid="pergunta-editor">
+      <legend className="px-1 font-titulo text-lg font-extrabold text-marca">Pergunta {numero}</legend>
 
       {mensagemDoProblema && (
-        <p id={idDoCampo(numero, "erro")} role="alert" className="text-base font-semibold text-red-900" data-testid="erro-campo">
+        <p id={idDoCampo(numero, "erro")} role="alert" className="text-base font-semibold text-erro-texto" data-testid="erro-campo">
           {mensagemDoProblema}
         </p>
       )}
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor={idDoCampo(numero, "enunciado")} className="text-base font-semibold text-slate-900">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={idDoCampo(numero, "enunciado")} className="text-base font-semibold text-tinta">
           Enunciado da pergunta {numero}
         </label>
         <textarea
@@ -90,7 +91,7 @@ export function PerguntaEditor({
           onChange={(e) => acoes.onEnunciado(e.target.value)}
           className={`${CAMPO} ${campoDoErro("enunciado") ? classeErro : ""}`}
         />
-        <p className="text-sm text-slate-700" aria-live="off">
+        <p className={CLASSES_DICA} aria-live="off">
           {pergunta.enunciado.length}/{MAX_ENUNCIADO}
         </p>
       </div>
@@ -114,8 +115,8 @@ export function PerguntaEditor({
           const marcada = pergunta.corretaId === a.id;
           const ocupada = campoComProblema === `alternativa:${pos}` || campoComProblema === `repetida:${pos}`;
           return (
-            <div key={a.id} className="flex flex-col gap-2 rounded-lg border border-slate-300 p-2" data-testid="alternativa-editor">
-              <label htmlFor={idDoCampo(numero, `alt-${pos}`)} className="text-base font-semibold text-slate-900">
+            <div key={a.id} className="flex flex-col gap-2 rounded-controle border border-borda p-3" data-testid="alternativa-editor">
+              <label htmlFor={idDoCampo(numero, `alt-${pos}`)} className="text-base font-semibold text-tinta">
                 Alternativa {pos} da pergunta {numero}
               </label>
               <input
@@ -129,7 +130,7 @@ export function PerguntaEditor({
                 onChange={(e) => acoes.onAlternativa(a.id, e.target.value)}
                 className={`${CAMPO} ${ocupada ? classeErro : ""}`}
               />
-              <p className="text-sm text-slate-700">
+              <p className={CLASSES_DICA}>
                 {a.texto.length}/{MAX_ALTERNATIVA}
               </p>
               <CampoImagemQuiz
@@ -144,14 +145,14 @@ export function PerguntaEditor({
                 aoDescricao={(d) => acoes.onDescricaoImagemAlternativa(a.id, d)}
                 aoRemover={() => acoes.onRemoverImagemAlternativa(a.id)}
               />
-              <label className="flex min-h-11 items-center gap-3 text-base text-slate-900">
+              <label className="flex min-h-11 items-center gap-3 text-base text-tinta">
                 <input
                   type="radio"
                   name={`correta-${pergunta.id}`}
                   checked={marcada}
                   disabled={somenteLeitura}
                   onChange={() => acoes.onCorreta(a.id)}
-                  className="size-6 accent-blue-900"
+                  className="size-6 accent-marca"
                 />
                 Esta é a correta
                 <span className="sr-only"> (alternativa {pos} da pergunta {numero})</span>
@@ -186,11 +187,11 @@ export function PerguntaEditor({
         </button>
       )}
       {!somenteLeitura && !podeAdicionarAlternativa(pergunta) && (
-        <p className="text-sm text-slate-700">Esta pergunta já tem o máximo de alternativas.</p>
+        <p className={CLASSES_DICA}>Esta pergunta já tem o máximo de alternativas.</p>
       )}
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor={idDoCampo(numero, "explicacao")} className="text-base font-semibold text-slate-900">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={idDoCampo(numero, "explicacao")} className="text-base font-semibold text-tinta">
           Explicação da pergunta {numero} (opcional)
         </label>
         <textarea
@@ -202,7 +203,7 @@ export function PerguntaEditor({
           onChange={(e) => acoes.onExplicacao(e.target.value)}
           className={CAMPO}
         />
-        <p className="text-sm text-slate-700">
+        <p className={CLASSES_DICA}>
           {pergunta.explicacao.length}/{MAX_EXPLICACAO}
         </p>
       </div>
@@ -224,10 +225,10 @@ export function PerguntaEditor({
               Remover pergunta {numero}
             </button>
           ) : (
-            <div role="alertdialog" aria-label={`Remover a pergunta ${numero}?`} className="flex w-full flex-col gap-2 rounded-lg border-2 border-red-800 bg-red-50 p-3">
-              <p className="text-base text-red-950">Remover a pergunta {numero}? O que foi escrito nela será perdido.</p>
+            <div role="alertdialog" aria-label={`Remover a pergunta ${numero}?`} className="flex w-full flex-col gap-2 rounded-controle border-2 border-erro bg-erro-fundo p-3">
+              <p className="text-base text-erro-texto">Remover a pergunta {numero}? O que foi escrito nela será perdido.</p>
               <div className="flex flex-wrap gap-2">
-                <button type="button" className={`${BOTAO} border-red-800 bg-red-800 text-white hover:bg-red-700`} onClick={acoes.onRemoverPergunta}>
+                <button type="button" className={`${classesBotao("perigo")} !w-auto min-h-11 px-3`} onClick={acoes.onRemoverPergunta}>
                   Sim, remover a pergunta {numero}
                 </button>
                 <button type="button" className={BOTAO} onClick={() => setConfirmando(false)}>

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BotaoGoogle } from "@/components/BotaoGoogle";
 import { MensagemInfo } from "@/components/MensagemErro";
+import { SeparadorOu } from "@/components/SeparadorOu";
+import { classesBotao } from "@/components/estilos-botao";
 import { caminhoVoltarSeguro } from "@/lib/auth/redirecionamento";
 import { redirecionarSeLogado } from "@/lib/auth/sessao";
 import { FormularioEntrar } from "./formulario";
@@ -31,24 +33,19 @@ export default async function PaginaEntrar({ searchParams }: PageProps<"/entrar"
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Entrar</h1>
+      <h1 className="text-[28px] leading-tight">Entrar</h1>
       <MensagemInfo texto={infoUrl} />
       <BotaoGoogle voltar={voltar} />
-      <p className="text-center text-slate-700">ou use o seu email</p>
+      <SeparadorOu />
       <FormularioEntrar voltar={voltar} erroInicial={erroUrl} />
-      <p className="text-center">
-        <Link href="/recuperar-senha" className="font-semibold text-blue-900 underline">
-          Esqueci a minha senha
-        </Link>
-      </p>
-      <p className="text-center">
+      <p className="border-t border-borda pt-4 text-center text-tinta-suave">
         Ainda não tem conta?{" "}
-        <Link href="/cadastrar" className="font-semibold text-blue-900 underline">
+        <Link href="/cadastrar" className="font-bold text-marca underline">
           Criar conta
         </Link>
       </p>
-      <p className="text-center">
-        <Link href="/informativos-publicos" className="font-semibold text-blue-900 underline">
+      <p className="flex justify-center">
+        <Link href="/informativos-publicos" className={classesBotao("link")}>
           Ver informativos públicos
         </Link>
       </p>

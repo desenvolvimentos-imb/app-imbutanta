@@ -1,8 +1,13 @@
 "use client";
 import { useActionState } from "react";
+import Link from "next/link";
 import { BotaoEnviar } from "@/components/Botao";
 import { Campo } from "@/components/Campo";
+import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
+import { Icone } from "@/components/base/Icone";
 import { MensagemErro } from "@/components/MensagemErro";
+import { AcoesDoFormulario } from "@/components/padroes/FormularioEmSecoes";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import type { PessoaAprovada } from "@/lib/ministerios/consultas";
 import { criarMinisterio } from "./actions";
@@ -24,8 +29,8 @@ export function FormularioNovoMinisterio({ pessoas }: { pessoas: PessoaAprovada[
         defaultValue={estado.valores?.descricao}
         maxLength={200}
       />
-      <div className="flex flex-col gap-1">
-        <label htmlFor="lider" className="text-base font-medium text-slate-900">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="lider" className={CLASSES_ROTULO}>
           Líder inicial
         </label>
         <select
@@ -34,7 +39,7 @@ export function FormularioNovoMinisterio({ pessoas }: { pessoas: PessoaAprovada[
           defaultValue={estado.valores?.lider ?? ""}
           aria-invalid={erroLider ? true : undefined}
           aria-describedby={erroLider ? "lider-erro" : "lider-dica"}
-          className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className={CLASSES_CAMPO}
         >
           <option value="">Escolha uma pessoa</option>
           {pessoas.map((p) => (
@@ -43,16 +48,22 @@ export function FormularioNovoMinisterio({ pessoas }: { pessoas: PessoaAprovada[
             </option>
           ))}
         </select>
-        <p id="lider-dica" className="text-sm text-slate-700">
+        <p id="lider-dica" className={CLASSES_DICA}>
           Todo ministério precisa de pelo menos um líder desde o início.
         </p>
         {erroLider && (
-          <p id="lider-erro" className="text-sm font-medium text-red-800">
+          <p id="lider-erro" className={CLASSES_ERRO}>
+            <Icone nome="alerta" className="size-[18px]" />
             {erroLider}
           </p>
         )}
       </div>
-      <BotaoEnviar>Criar ministério</BotaoEnviar>
+      <AcoesDoFormulario>
+        <BotaoEnviar tamanho="formulario">Criar ministério</BotaoEnviar>
+        <Link href="/ministerios" className={classesBotao("secundario", "formulario")}>
+          Cancelar
+        </Link>
+      </AcoesDoFormulario>
     </form>
   );
 }

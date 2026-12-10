@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AcaoComConfirmacao } from "@/components/AcaoComConfirmacao";
 import { BotaoPedirEntrada } from "@/components/AcoesPedido";
+import { Etiqueta } from "@/components/base/Etiqueta";
+import { MensagemAtencao, MensagemInfo } from "@/components/MensagemErro";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarContatosMinisterio } from "@/lib/perfil/consultas";
 import { listarConsultasMinisterio } from "@/lib/disponibilidade/consultas";
@@ -78,38 +80,35 @@ export default async function PaginaMinisterio({
         : ` Isto cancelará ${escalasFuturas} escalas futuras (elas continuam visíveis, marcadas como canceladas).`;
   const pedidoPendente = meusPedidos.find((p) => p.ministerio_id === ministerio.id && p.situacao === "pendente");
 
+  // Papel desta pessoa NESTE ministério (só para quem participa): "Você lidera" ou "Participante".
+  const meuPapel = minhasParticipacoes.find((p) => p.ministerio_id === ministerio.id)?.papel;
+  const dataDesativacao = ministerio.desativado_em
+    ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZone: "America/Sao_Paulo" }).format(new Date(ministerio.desativado_em))
+    : null;
+
   return (
     <>
-      <h1 className="text-2xl font-bold">{ministerio.nome}</h1>
-      {ministerio.descricao && <p className="text-lg text-slate-800">{ministerio.descricao}</p>}
+      <header className="flex flex-col gap-2">
+        <h1 className="break-words text-[28px] leading-tight">{ministerio.nome}</h1>
+        {ministerio.descricao && <p className="text-base text-tinta-suave">{ministerio.descricao}</p>}
+        {meuPapel && (
+          <p>
+            <Etiqueta tom={meuPapel === "lider" ? "neutra" : "discreta"}>{meuPapel === "lider" ? "Você lidera" : "Participante"}</Etiqueta>
+          </p>
+        )}
+      </header>
 
       {!ministerio.ativo && (
-        <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">
-          Ministério desativado
-          {ministerio.desativado_em && (
-            <>
-              {" "}
-              em{" "}
-              {new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZone: "America/Sao_Paulo" }).format(
-                new Date(ministerio.desativado_em),
-              )}
-            </>
-          )}
-          . O histórico foi preservado.
-        </p>
+        <MensagemInfo texto={`Ministério desativado${dataDesativacao ? ` em ${dataDesativacao}` : ""}. O histórico foi preservado.`} />
       )}
 
       {/* Central do ministério: poucas opções, agrupadas por finalidade, só as que a pessoa pode usar (as MESMAS condições de
           antes: gestão = administrador ou líder deste ministério ativo; ver escalas = participante ativo). */}
       {podeGerir && vagasAbertas > 0 && (
-        <p role="status" className="rounded-lg border border-orange-800 bg-orange-50 p-3 text-base text-orange-950">
-          {vagasAbertas === 1 ? "1 escala tem vagas em aberto." : `${vagasAbertas} escalas têm vagas em aberto.`}
-        </p>
+        <MensagemAtencao texto={vagasAbertas === 1 ? "1 escala tem vagas em aberto." : `${vagasAbertas} escalas têm vagas em aberto.`} />
       )}
       {podeGerir && consultasAbertas > 0 && (
-        <p role="status" className="rounded-lg border border-blue-900 bg-blue-50 p-3 text-base text-blue-950">
-          {consultasAbertas === 1 ? "1 consulta de disponibilidade aberta." : `${consultasAbertas} consultas de disponibilidade abertas.`}
-        </p>
+        <MensagemInfo texto={consultasAbertas === 1 ? "1 consulta de disponibilidade aberta." : `${consultasAbertas} consultas de disponibilidade abertas.`} />
       )}
       <CentralDeArea
         grupos={[
@@ -118,10 +117,21 @@ export default async function PaginaMinisterio({
             titulo: "Escalas",
             opcoes: podeGerir
               ? [
-                  { rotulo: "Escalas", href: `/ministerios/${ministerio.id}/escalas`, destaque: true },
-                  { rotulo: "Nova escala", href: `/ministerios/${ministerio.id}/escalas/nova` },
-                  { rotulo: "Funções e aptidões", href: `/ministerios/${ministerio.id}/funcoes` },
-                  { rotulo: "Disponibilidade", href: `/ministerios/${ministerio.id}/disponibilidade` },
+                  {
+                    rotulo: "Escalas",
+                    descricao: "Ver e acompanhar as escalas",
+                    href: `/ministerios/${ministerio.id}/escalas`,
+                    destaque: true,
+                    selo: vagasAbertas > 0 ? (vagasAbertas === 1 ? "1 com vaga aberta" : `${vagasAbertas} com vaga aberta`) : undefined,
+                  },
+                  { rotulo: "Nova escala", descricao: "Montar uma escala nova", href: `/ministerios/${ministerio.id}/escalas/nova` },
+                  { rotulo: "Funções e aptidões", descricao: "Quem pode fazer o quê", href: `/ministerios/${ministerio.id}/funcoes` },
+                  {
+                    rotulo: "Disponibilidade",
+                    descricao: "Consultas à equipe",
+                    href: `/ministerios/${ministerio.id}/disponibilidade`,
+                    selo: consultasAbertas > 0 ? (consultasAbertas === 1 ? "1 aberta" : `${consultasAbertas} abertas`) : undefined,
+                  },
                 ]
               : ministerio.ativo && participa
                 ? [{ rotulo: "Ver escalas do ministério", href: `/ministerios/${ministerio.id}/escalas` }]
@@ -133,8 +143,8 @@ export default async function PaginaMinisterio({
             opcoes:
               podeGerir && temGeracao
                 ? [
-                    { rotulo: "Gerar escalas", href: `/ministerios/${ministerio.id}/louvor/gerar` },
-                    { rotulo: "Louvor: escalas automáticas", href: `/ministerios/${ministerio.id}/louvor` },
+                    { rotulo: "Gerar escalas", descricao: "Escalas do mês a partir das regras", href: `/ministerios/${ministerio.id}/louvor/gerar` },
+                    { rotulo: "Louvor: escalas automáticas", descricao: "Regras, geração e conferência do mês", href: `/ministerios/${ministerio.id}/louvor` },
                   ]
                 : [],
           },
@@ -143,13 +153,11 @@ export default async function PaginaMinisterio({
 
       {ministerio.ativo && !participa && (
         <section aria-labelledby="titulo-entrar" className="flex flex-col gap-3">
-          <h2 id="titulo-entrar" className="text-lg font-semibold">
+          <h2 id="titulo-entrar" className="text-[19px] leading-snug">
             Participar deste ministério
           </h2>
           {pedidoPendente ? (
-            <p role="status" className="rounded-lg bg-slate-100 p-3 text-base">
-              Você já pediu para entrar. Aguardando a decisão do líder.
-            </p>
+            <MensagemInfo texto="Você já pediu para entrar. Aguardando a decisão do líder." />
           ) : (
             <BotaoPedirEntrada ministerioId={ministerio.id} nome={ministerio.nome} />
           )}
@@ -158,7 +166,7 @@ export default async function PaginaMinisterio({
 
       {podeGerir && (
         <section aria-labelledby="titulo-pedidos-ministerio" className="flex flex-col gap-3">
-          <h2 id="titulo-pedidos-ministerio" className="text-lg font-semibold">
+          <h2 id="titulo-pedidos-ministerio" className="text-[19px] leading-snug">
             Pedidos de entrada ({pedidosDoMinisterio.length})
           </h2>
           <PedidosDeEntrada pedidos={pedidosDoMinisterio} />
@@ -167,7 +175,7 @@ export default async function PaginaMinisterio({
 
       {participantes.length > 0 || podeGerir ? (
         <section aria-labelledby="titulo-participantes" className="flex flex-col gap-4">
-          <h2 id="titulo-participantes" className="text-lg font-semibold">
+          <h2 id="titulo-participantes" className="text-[19px] leading-snug">
             Participantes ({participantes.length})
           </h2>
           <ListaParticipantes ministerioId={ministerio.id} participantes={participantes} podeGerir={podeGerir} contatos={Object.fromEntries(contatos)} />
@@ -177,7 +185,7 @@ export default async function PaginaMinisterio({
 
       {ehAdmin && (
         <section aria-labelledby="titulo-administrar" className="flex flex-col gap-4">
-          <h2 id="titulo-administrar" className="text-lg font-semibold">
+          <h2 id="titulo-administrar" className="text-[19px] leading-snug">
             Administrar ministério
           </h2>
           <FormularioEditarMinisterio ministerio={ministerio} />

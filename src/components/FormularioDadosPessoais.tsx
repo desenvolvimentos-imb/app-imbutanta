@@ -50,7 +50,7 @@ export function FormularioDadosPessoais({ acao, iniciais, paises, comNome, comId
       />
       {children}
       {comIdade && <CaixaIdade erro={estado.erros?.maioridade} marcada={v.maioridade === "on"} />}
-      <BotaoEnviar>{textoBotao}</BotaoEnviar>
+      <BotaoEnviar tamanho="formulario">{textoBotao}</BotaoEnviar>
       {extras}
     </form>
   );

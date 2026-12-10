@@ -1,6 +1,9 @@
 // Resultado do TESTE DE REGRAS (006, RF-018 e RF-019): resumo das diferenças, vagas e participações
 // destacadas por ícone + texto (nunca só cor) e, lado a lado (empilhado no celular), o resultado com as
 // regras vigentes e com as regras em edição, cada um com suas limitações e seu relatório recolhíveis.
+import { classesCartao } from "@/components/base/Cartao";
+import { Icone, type NomeDoIcone } from "@/components/base/Icone";
+import { MensagemInfo } from "@/components/MensagemErro";
 import { dataCompleta } from "@/lib/louvor/mes";
 import type { LadoDoTesteParaTela, TesteParaTela } from "@/lib/louvor/estado";
 
@@ -19,38 +22,57 @@ function resumoDasDiferencas(d: TesteParaTela["diferencas"]): string {
   return `${partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes[partes.length - 1]}` : partes[0] ?? "Sem mudanças nas vagas"}.`;
 }
 
+const RESUMO_DETALHE = "flex min-h-12 cursor-pointer list-none items-center gap-2 text-base font-bold text-tinta [&::-webkit-details-marker]:hidden";
+const DETALHE = "group rounded-controle border border-borda bg-fundo px-3";
+
+/** Uma linha da lista de diferenças: ícone desenhado (decoração) e o texto. */
+function Linha({ icone, children }: { icone: NomeDoIcone; children: React.ReactNode }) {
+  return (
+    <li className="flex items-start gap-2">
+      <Icone nome={icone} tamanho={20} className="mt-0.5 text-marca" />
+      <span>{children}</span>
+    </li>
+  );
+}
+
 function Lado({ titulo, lado }: { titulo: string; lado: LadoDoTesteParaTela }) {
   return (
-    <section aria-label={titulo} className="flex min-w-0 flex-col gap-3 rounded-lg border border-slate-500 p-3">
-      <h3 className="text-lg font-semibold">{titulo}</h3>
+    <section aria-label={titulo} className={`${classesCartao("padrao")} flex min-w-0 flex-col gap-3`}>
+      <h3 className="font-titulo text-lg font-extrabold text-tinta">{titulo}</h3>
       {lado.escalas.map((e) => (
         <div key={e.data} className="flex flex-col gap-1">
-          <p className="text-base font-semibold">{dataCompleta(e.data)}</p>
-          <ul className="flex flex-col gap-0.5 text-base">
+          <p className="text-base font-bold text-tinta">{dataCompleta(e.data)}</p>
+          <ul className="flex flex-col divide-y divide-linha-suave text-base">
             {e.vagas.map((v) => (
-              <li key={v.rotulo} className="flex justify-between gap-2">
-                <span>{v.rotulo}</span>
-                <span className={v.nome ? "" : "text-slate-700"}>{v.nome ?? "— (em aberto)"}</span>
+              <li key={v.rotulo} className="flex justify-between gap-2 py-1.5 first:pt-0 last:pb-0">
+                <span className="text-tinta">{v.rotulo}</span>
+                <span className={v.nome ? "text-right text-tinta" : "text-right text-tinta-suave"}>{v.nome ?? "— (em aberto)"}</span>
               </li>
             ))}
           </ul>
         </div>
       ))}
-      <details className="rounded border border-slate-400 p-2">
-        <summary className="min-h-11 cursor-pointer text-base font-medium">Limitações ({lado.limitacoes.length})</summary>
-        {lado.limitacoes.length === 0 ? <p className="text-base">Nenhuma limitação.</p> : (
-          <ul className="flex list-disc flex-col gap-1 pl-5 text-base">
+      <details className={DETALHE}>
+        <summary className={RESUMO_DETALHE}>
+          <Icone nome="seta" tamanho={20} className="text-tinta-suave transition-transform group-open:rotate-90" />
+          Limitações ({lado.limitacoes.length})
+        </summary>
+        {lado.limitacoes.length === 0 ? <p className="pb-3 text-base text-tinta">Nenhuma limitação.</p> : (
+          <ul className="flex list-disc flex-col gap-1 pb-3 pl-5 text-base text-tinta">
             {lado.limitacoes.map((l, i) => <li key={i}>{dataCompleta(l.data)}{l.vaga ? `, ${l.vaga}` : ""}: {l.motivo}</li>)}
           </ul>
         )}
       </details>
-      <details className="rounded border border-slate-400 p-2">
-        <summary className="min-h-11 cursor-pointer text-base font-medium">Relatório de participações ({lado.relatorio.length} pessoas)</summary>
-        <ul className="flex flex-col gap-2 text-base">
+      <details className={DETALHE}>
+        <summary className={RESUMO_DETALHE}>
+          <Icone nome="seta" tamanho={20} className="text-tinta-suave transition-transform group-open:rotate-90" />
+          Relatório de participações ({lado.relatorio.length} pessoas)
+        </summary>
+        <ul className="flex flex-col gap-2 pb-3 text-base text-tinta">
           {lado.relatorio.map((l) => (
             <li key={l.nome} className="flex flex-col">
               <span><strong>{l.nome}</strong>: {plural(l.participacoes, "participação", "participações")}</span>
-              {l.observacoes && <span className="whitespace-pre-line text-sm text-slate-800">{l.observacoes}</span>}
+              {l.observacoes && <span className="whitespace-pre-line text-sm text-tinta-suave">{l.observacoes}</span>}
             </li>
           ))}
         </ul>
@@ -63,36 +85,37 @@ export function ResultadoTesteRegras({ teste }: { teste: TesteParaTela }) {
   const d = teste.diferencas;
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
-      <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">
-        <span aria-hidden="true">ℹ </span>Este teste não criou escalas nem mudou nada. O resultado some quando você sai desta tela.
-      </p>
+      <MensagemInfo texto="Este teste não criou escalas nem mudou nada. O resultado some quando você sai desta tela." />
 
-      <section aria-labelledby="titulo-resumo" className="flex flex-col gap-2 rounded-lg border border-blue-900 bg-blue-50 p-3">
-        <h2 id="titulo-resumo" className="text-xl font-semibold">Diferenças</h2>
+      <section aria-labelledby="titulo-resumo" className="flex flex-col gap-3 rounded-cartao border-2 border-marca bg-superficie p-4">
+        <h2 id="titulo-resumo" className="text-xl">Diferenças</h2>
         {d.semDiferencas ? (
-          <p className="text-base font-medium"><span aria-hidden="true">✓ </span>Sem diferenças: com as regras em edição, o resultado é igual ao das regras vigentes.</p>
+          <p className="flex items-start gap-2 text-base font-bold text-sucesso-texto">
+            <Icone nome="confirmar" tamanho={20} className="mt-0.5" />
+            <span>Sem diferenças: com as regras em edição, o resultado é igual ao das regras vigentes.</span>
+          </p>
         ) : (
           <>
-            <p className="text-base font-medium">{resumoDasDiferencas(d)}</p>
+            <p className="text-base font-bold text-tinta">{resumoDasDiferencas(d)}</p>
             {d.vagasPassaramAPreencher.length > 0 && (
-              <ul className="flex flex-col gap-1 text-base">
-                {d.vagasPassaramAPreencher.map((v) => <li key={`p${v.data}${v.vaga}`}><span aria-hidden="true">＋ </span>{dataCompleta(v.data)}, {v.vaga}: passou a ser preenchida</li>)}
+              <ul className="flex flex-col gap-1 text-base text-tinta">
+                {d.vagasPassaramAPreencher.map((v) => <Linha key={`p${v.data}${v.vaga}`} icone="mais">{dataCompleta(v.data)}, {v.vaga}: passou a ser preenchida</Linha>)}
               </ul>
             )}
             {d.vagasPassaramAFicarEmAberto.length > 0 && (
-              <ul className="flex flex-col gap-1 text-base">
-                {d.vagasPassaramAFicarEmAberto.map((v) => <li key={`a${v.data}${v.vaga}`}><span aria-hidden="true">－ </span>{dataCompleta(v.data)}, {v.vaga}: passou a ficar em aberto</li>)}
+              <ul className="flex flex-col gap-1 text-base text-tinta">
+                {d.vagasPassaramAFicarEmAberto.map((v) => <Linha key={`a${v.data}${v.vaga}`} icone="menos">{dataCompleta(v.data)}, {v.vaga}: passou a ficar em aberto</Linha>)}
               </ul>
             )}
             {d.vagasComOutraPessoa.length > 0 && (
-              <ul className="flex flex-col gap-1 text-base">
-                {d.vagasComOutraPessoa.map((v) => <li key={`o${v.data}${v.vaga}`}><span aria-hidden="true">⇄ </span>{dataCompleta(v.data)}, {v.vaga}: de {v.antes} para {v.depois}</li>)}
+              <ul className="flex flex-col gap-1 text-base text-tinta">
+                {d.vagasComOutraPessoa.map((v) => <Linha key={`o${v.data}${v.vaga}`} icone="trocar">{dataCompleta(v.data)}, {v.vaga}: de {v.antes} para {v.depois}</Linha>)}
               </ul>
             )}
             {d.participacoes.length > 0 && (
               <div className="flex flex-col gap-1">
-                <h3 className="text-lg font-semibold">Participações que mudaram</h3>
-                <ul className="flex flex-col gap-1 text-base">
+                <h3 className="font-titulo text-lg font-extrabold text-tinta">Participações que mudaram</h3>
+                <ul className="flex flex-col gap-1 text-base text-tinta">
                   {d.participacoes.map((p) => <li key={p.nome}>{p.nome}: de {p.antes} para {p.depois}</li>)}
                 </ul>
               </div>
@@ -101,7 +124,7 @@ export function ResultadoTesteRegras({ teste }: { teste: TesteParaTela }) {
         )}
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
         <Lado titulo={`Regras vigentes (versão ${teste.versaoVigente})`} lado={teste.vigente} />
         <Lado titulo="Regras em edição" lado={teste.edicao} />
       </div>

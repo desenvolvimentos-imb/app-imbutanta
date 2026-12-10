@@ -19,7 +19,7 @@ export function FormularioPedirMinisterios({ ministerios }: { ministerios: Minis
         legenda="Pedir para entrar em ministérios"
         dica="O líder de cada ministério decide. Se ele aceitar, a sua conta também é ativada."
       />
-      <BotaoEnviar>Enviar pedidos</BotaoEnviar>
+      <BotaoEnviar tamanho="formulario">Enviar pedidos</BotaoEnviar>
     </form>
   );
 }

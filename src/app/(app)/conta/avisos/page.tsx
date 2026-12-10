@@ -13,7 +13,7 @@ export default async function PaginaPreferenciasDeAvisos() {
   const [preferencias, aparelhos] = await Promise.all([lerPreferencias(), listarAparelhos()]);
   return (
     <Pagina variante="leitura">
-      <h1 className="text-2xl font-bold">Preferências de avisos</h1>
+      <h1 className="text-[28px] leading-tight">Preferências de avisos</h1>
       <AtivarAvisosNoAparelho aparelhos={aparelhos} chavePublica={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} />
       {/* A chave refaz o formulário quando a pessoa ativa ou remove um aparelho: "No aparelho" passa a valer ou deixa de valer. */}
       <PreferenciasDeAvisosForm key={String(preferencias.tem_aparelho)} inicial={preferencias} />

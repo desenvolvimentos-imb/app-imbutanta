@@ -4,7 +4,7 @@ export const TEXTO_TELEFONE = "Líderes e administradores usam para entrar em co
 
 export function ExplicacaoDado({ id, texto }: { id: string; texto: string }) {
   return (
-    <p id={id} className="text-sm text-slate-700">
+    <p id={id} className="text-sm text-tinta-suave">
       {texto}
     </p>
   );

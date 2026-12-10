@@ -2,6 +2,7 @@
 // situação, arquivar, voltar a publicar (com validade vencida), excluir com confirmação, e quem NÃO chega
 // lá. Só dados fictícios (ADR 0010). A seção "Arquivados" dos leitores é da História 7 (e2e próprio).
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { abrirFiltro } from "./ajuda/filtro";
 import { clienteAdmin } from "./ajuda/admin";
 import { entrarCom, sairDoApp } from "./ajuda/login";
 import {
@@ -96,10 +97,12 @@ test("filtros por escopo e por situação, combinados", async ({ page }) => {
   await entrarCom(page, adm.email);
   await page.goto("/informativos/gerenciar");
 
+  await abrirFiltro(page, "Filtrar por escopo");
   await page.getByRole("link", { name: "Gerais", exact: true }).click();
   await expect(item(page, titulos.G1)).toBeVisible();
   await expect(item(page, titulos.X1)).toHaveCount(0);
 
+  await abrirFiltro(page, "Filtrar por escopo");
   await page.getByRole("link", { name: X.nome, exact: true }).click();
   await expect(item(page, titulos.X1)).toBeVisible();
   await expect(item(page, titulos.G1)).toHaveCount(0);

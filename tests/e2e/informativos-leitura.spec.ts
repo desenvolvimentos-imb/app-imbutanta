@@ -1,6 +1,7 @@
 // T018 (História 1 da 007): o membro lê os informativos que lhe dizem respeito: lista, selos, "Novo",
 // filtros, leitura completa e administrador. O conteúdo é criado direto no banco (sem usar telas de gestão).
 import { expect, test } from "@playwright/test";
+import { abrirFiltro } from "./ajuda/filtro";
 import { clienteAdmin } from "./ajuda/admin";
 import { entrarCom } from "./ajuda/login";
 import {
@@ -142,7 +143,7 @@ test("o administrador vê todos; o filtro lista cada ministério ativo uma só v
   await page.goto("/informativos");
 
   for (const c of ["G2", "X2", "Y2"] as const) await expect(page.getByText(m.titulos[c])).toBeVisible();
-  const nav = page.getByRole("navigation", { name: "Filtrar informativos" });
+  const nav = await abrirFiltro(page, "Filtrar informativos"); // 021: com muitos ministérios o filtro é uma folha
   await expect(nav.getByRole("link", { name: m.ministerios.X.nome, exact: true })).toHaveCount(1);
   await expect(nav.getByRole("link", { name: m.ministerios.Y.nome, exact: true })).toHaveCount(1);
   // Z está desativado: não é filtro; e cada informativo aparece uma só vez na lista.

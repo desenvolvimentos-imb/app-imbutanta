@@ -17,7 +17,7 @@ export function BuscaPessoa({ ministerioId, termo, resultados }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <form method="get" className="flex flex-col gap-2">
-        <label htmlFor="busca" className="text-base font-medium text-slate-900">
+        <label htmlFor="busca" className="text-base font-medium text-tinta">
           Buscar pessoa por nome
         </label>
         <input
@@ -27,11 +27,11 @@ export function BuscaPessoa({ ministerioId, termo, resultados }: Props) {
           defaultValue={termo}
           minLength={2}
           autoComplete="off"
-          className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className="min-h-12 rounded-lg border border-borda-controle bg-white px-3 text-base text-tinta focus:outline-3 focus:outline-offset-2 focus:outline-marca"
         />
         <button
           type="submit"
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-slate-500 bg-white px-4 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-borda-controle bg-white px-4 text-base font-semibold text-tinta hover:bg-fundo focus:outline-3 focus:outline-offset-2 focus:outline-marca"
         >
           Buscar
         </button>
@@ -39,16 +39,16 @@ export function BuscaPessoa({ ministerioId, termo, resultados }: Props) {
 
       <MensagemErro texto={estado.erro} />
 
-      {buscou && termo.trim().length < 2 && <p className="text-base text-slate-800">Digite pelo menos 2 letras.</p>}
+      {buscou && termo.trim().length < 2 && <p className="text-base text-tinta-suave">Digite pelo menos 2 letras.</p>}
       {buscou && termo.trim().length >= 2 && resultados.length === 0 && (
-        <p className="rounded-lg bg-slate-100 p-3 text-base">
+        <p className="rounded-lg bg-superficie p-3 text-base">
           Ninguém encontrado. Só aparecem pessoas com conta aprovada que ainda não participam deste ministério.
         </p>
       )}
       {resultados.length > 0 && (
         <ul className="flex flex-col gap-3">
           {resultados.map((p) => (
-            <li key={p.id} className="flex flex-col gap-2 rounded-lg border border-slate-400 p-3">
+            <li key={p.id} className="flex flex-col gap-2 rounded-lg border border-borda p-3">
               <p className="text-lg font-semibold">{p.nome}</p>
               <form action={acao}>
                 <input type="hidden" name="id" value={ministerioId} />

@@ -43,7 +43,7 @@ test("Arquivados mostra só o que a pessoa leria se estivesse publicado, do mais
 
   await entrarCom(page, px.email);
   await page.goto("/estudos");
-  await page.getByRole("link", { name: "Arquivados" }).click();
+  await page.getByRole("link", { name: "Ver estudos arquivados" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Estudos arquivados" })).toBeVisible();
 
   const itens = page.getByRole("link", { name: new RegExp(`(X recente|Geral antigo|Y alheio|X rascunho|X publicado) ${sufixo}`) });

@@ -1,6 +1,7 @@
 // T022 (História 1 da 010): o membro lê os estudos que lhe dizem respeito: lista, selos, "Novo", filtro, busca, paginação,
 // leitura completa e administrador. O conteúdo é criado direto no banco (sem usar telas de gestão).
 import { expect, test } from "@playwright/test";
+import { abrirFiltro } from "./ajuda/filtro";
 import { clienteAdmin } from "./ajuda/admin";
 import { entrarCom } from "./ajuda/login";
 import { criarEstudoDireto, criarEstudosEmLote, haDias, limparEstudos, montarMatrizEstudos, type MatrizEstudos } from "./ajuda/estudos";
@@ -187,7 +188,7 @@ test("o administrador vê todos; o filtro lista cada ministério ativo uma só v
   // Os testes anteriores deixaram estudos publicados (a lista mostra 10 por vez): pede a lista inteira.
   await page.goto("/estudos?limite=100");
   for (const c of ["G2", "X2", "Y2"] as const) await expect(page.getByText(m.titulos[c])).toBeVisible();
-  const nav = page.getByRole("navigation", { name: "Filtrar estudos" });
+  const nav = await abrirFiltro(page, "Filtrar estudos"); // 021: com muitos ministérios o filtro é uma folha
   await expect(nav.getByRole("link", { name: m.ministerios.X.nome, exact: true })).toHaveCount(1);
   await expect(nav.getByRole("link", { name: m.ministerios.Y.nome, exact: true })).toHaveCount(1);
   await expect(nav.getByRole("link", { name: m.ministerios.Z.nome, exact: true })).toHaveCount(0);

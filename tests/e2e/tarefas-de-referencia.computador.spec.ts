@@ -5,6 +5,7 @@ import { entrarCom } from "./ajuda/login";
 import { criarPedidoDeEntradaPendente, criarPessoaComEscalaSemResposta } from "./ajuda/navegacao";
 import { criarLouvorDeTeste } from "./ajuda/louvor";
 import { criarInformativoDireto } from "./ajuda/informativos";
+import { prepararMinisterio } from "./ajuda/disponibilidade";
 
 async function cliques(page: Page, passos: Array<() => Promise<void>>): Promise<number> {
   for (const p of passos) await p();
@@ -26,7 +27,7 @@ test("abrir um estudo: Estudos → estudo (≤ 3)", async ({ page }) => {
   await entrarCom(page, "membro@teste.local");
   const n = await cliques(page, [
     async () => { await nav(page, "Estudos").click(); },
-    async () => { await page.getByRole("main").getByRole("link").filter({ hasNotText: /Arquivados|Gerenciar|Novo/ }).first().click(); },
+    async () => { await page.getByRole("main").getByRole("link").filter({ hasNotText: /arquivados|Gerenciar|Novo/i }).first().click(); },
   ]);
   expect(n).toBeLessThanOrEqual(3);
 });
@@ -49,6 +50,28 @@ test("responder à escala: linha do painel → Confirmar (≤ 3)", async ({ page
     async () => { await page.getByRole("button", { name: /Confirmar/ }).first().click(); },
   ]);
   expect(n).toBeLessThanOrEqual(3);
+});
+
+test("confirmar a próxima escala: 1 toque no cartão do Início (≤ 3)", async ({ page }) => {
+  const pessoa = await criarPessoaComEscalaSemResposta("Ref3");
+  await entrarCom(page, pessoa.email);
+  const n = await cliques(page, [async () => { await page.getByRole("button", { name: /^Confirmar presença: Culto Nav/ }).click(); }]);
+  expect(n).toBeLessThanOrEqual(3);
+  await expect(page.getByText("Confirmada", { exact: true })).toBeVisible();
+});
+
+test("responder consulta de disponibilidade: linha do painel → consulta → salvar (≤ 3)", async ({ page }) => {
+  const c = await prepararMinisterio({ datas: [{ dias: 7 }, { dias: 14 }] });
+  await entrarCom(page, c.ana.email);
+  const n = await cliques(page, [
+    async () => { await page.getByRole("link", { name: /Consulta de disponibilidade aguardando/ }).click(); },
+    async () => { await page.getByRole("link", { name: new RegExp(c.titulo) }).click(); },
+  ]);
+  expect(n + 1).toBeLessThanOrEqual(3); // + o toque que salva
+  await page.locator("fieldset").nth(0).getByRole("radio", { name: "Disponível", exact: true }).check();
+  await page.locator("fieldset").nth(1).getByRole("radio", { name: "Disponível", exact: true }).check();
+  await page.getByRole("button", { name: "Salvar respostas" }).click();
+  await expect(page.getByText("Tudo respondido.")).toBeVisible();
 });
 
 test("quem gerencia: Nova escala em 3 cliques e Gerar escalas em 3 (≤ 4)", async ({ page }) => {

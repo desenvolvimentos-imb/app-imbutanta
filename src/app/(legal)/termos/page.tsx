@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import { LeituraComLateral } from "@/components/padroes/LeituraComLateral";
 import { Contato } from "@/components/Contato";
+import { NavegacaoLegal } from "@/components/RodapeLegal";
 
 export const metadata: Metadata = { title: "Termos de Uso" };
 
 export default function PaginaTermos() {
   return (
-    <article className="flex flex-col gap-4 text-base [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1">
-      <h1 className="text-3xl font-bold">Termos de Uso</h1>
-      <p className="text-sm text-slate-700">Última atualização: 19 de novembro de 2026.</p>
+    <LeituraComLateral lateral={<NavegacaoLegal atual="termos" />}>
+    <article className="flex flex-col gap-4 [&_h2]:mt-4 [&_h2]:text-[21px] [&_h2]:leading-snug [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1">
+      <h1 className="text-[28px] leading-tight sm:text-[32px]">Termos de Uso</h1>
+      <p className="text-sm text-tinta-suave">Última atualização: 19 de novembro de 2026.</p>
 
       <p>
         Ao criar uma conta e usar o app <strong>IM Butantã</strong>, você concorda com estes termos.
@@ -63,7 +66,7 @@ export default function PaginaTermos() {
       <h2>Privacidade</h2>
       <p>
         O tratamento dos seus dados está descrito na{" "}
-        <a href="/privacidade" className="font-semibold text-blue-900 underline">
+        <a href="/privacidade" className="font-semibold text-marca underline">
           Política de Privacidade
         </a>
         .
@@ -75,5 +78,6 @@ export default function PaginaTermos() {
         legislação brasileira. Em caso de dúvida, <Contato />.
       </p>
     </article>
+    </LeituraComLateral>
   );
 }

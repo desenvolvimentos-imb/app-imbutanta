@@ -57,6 +57,19 @@ test("sair encerra a sessão e protege as páginas; depois do login volta à pá
   await expect(page).toHaveURL(/\/aprovacoes/);
 });
 
+test("Mostrar e Ocultar alternam a senha sem criar um segundo campo de senha (021)", async ({ page }) => {
+  await page.goto("/entrar");
+  const campo = page.getByLabel("Senha");
+  await expect(campo).toHaveCount(1); // o botão não tem a palavra "senha" no nome: o rótulo continua apontando para um só campo
+  await expect(campo).toHaveAttribute("type", "password");
+  await campo.fill("Digitada123");
+  await page.getByRole("button", { name: "Mostrar", exact: true }).click();
+  await expect(campo).toHaveAttribute("type", "text");
+  await expect(campo).toHaveValue("Digitada123");
+  await page.getByRole("button", { name: "Ocultar", exact: true }).click();
+  await expect(campo).toHaveAttribute("type", "password");
+});
+
 test("parâmetro voltar externo é ignorado (sem open redirect)", async ({ page }) => {
   await page.goto("/entrar?voltar=https%3A%2F%2Fmalicioso.com");
   await page.getByLabel("Email").fill("membro@teste.local");

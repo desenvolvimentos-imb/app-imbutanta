@@ -29,11 +29,11 @@ export function CopiarLinkPublico({ id, titulo }: { id: string; titulo: string }
         type="button"
         onClick={copiar}
         aria-label={`Copiar link público: ${titulo}`}
-        className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-slate-500 bg-white px-4 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+        className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-borda-controle bg-white px-4 text-base font-semibold text-tinta hover:bg-fundo focus:outline-3 focus:outline-offset-2 focus:outline-marca"
       >
         Copiar link público
       </button>
-      <p role="status" className="text-base text-green-900">
+      <p role="status" className="text-base text-sucesso-texto">
         {estado === "copiado" ? "Link copiado." : ""}
       </p>
       {estado === "manual" && (
@@ -44,7 +44,7 @@ export function CopiarLinkPublico({ id, titulo }: { id: string; titulo: string }
             readOnly
             value={endereco}
             onFocus={(e) => e.currentTarget.select()}
-            className="min-h-12 rounded-lg border border-slate-500 px-3 text-base font-normal"
+            className="min-h-12 rounded-lg border border-borda-controle px-3 text-base font-normal"
           />
         </label>
       )}

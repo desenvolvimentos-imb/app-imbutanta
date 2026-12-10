@@ -24,7 +24,7 @@ export default async function PaginaUsuarios() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Usuários</h1>
+      <h1 className="text-[28px] leading-tight">Usuários</h1>
       <ListaDeUsuarios usuarios={(data ?? []) as Usuario[]} contatos={Object.fromEntries(contatos)} />
     </>
   );

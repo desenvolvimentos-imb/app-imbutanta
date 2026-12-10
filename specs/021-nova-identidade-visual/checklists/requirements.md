@@ -33,8 +33,5 @@
 
 ## Notas
 
-- Pontos para o `/speckit-clarify` ou para o plano, se o mantenedor quiser decidir antes de implementar:
-  1. Se o cadastro em dois passos valida o primeiro passo ao continuar (por exemplo, email já usado) ou só no envio final (padrão adotado na spec: só no envio final, levando ao passo do erro).
-  2. Se o botão "Pedir troca" do cartão do Início abre o pedido já existente em tela própria ou em janela (padrão: o pedido que já existe, sem regra nova).
-  3. Como medir o contraste e a conferência em 360 px e 1280 px (manual por lista de telas, automatizada onde já existir verificação).
+- Os três pontos que ficaram em aberto na spec foram **resolvidos no plano** (`research.md`): (1) o passo 1 do cadastro **não valida no "Continuar"**, só no envio final, e o erro leva ao passo do campo (D11); (2) "Pedir troca" no cartão do Início é um **link para a tela da escala**, onde o pedido por vaga já existe (D10); (3) o contraste é medido por **teste automático dos tokens** e as larguras de 360 e 1280 px por especificação e2e com axe, e o resto é conferência manual descrita no PR (D14 e D15).
 - A spec foi escrita com base em `docs/design/texto-specify.md` e no guia `docs/design/guia-visual.md`; o plano deve lê-los primeiro.

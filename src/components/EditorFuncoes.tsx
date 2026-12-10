@@ -5,6 +5,8 @@ import { useActionState } from "react";
 import { AcaoComConfirmacao } from "@/components/AcaoComConfirmacao";
 import { BotaoEnviar } from "@/components/Botao";
 import { Campo } from "@/components/Campo";
+import { classesCartao } from "@/components/base/Cartao";
+import { Etiqueta } from "@/components/base/Etiqueta";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import type { FuncaoMinisterio } from "@/lib/escalas/consultas";
@@ -15,13 +17,13 @@ import {
 function NovaFuncao({ ministerioId }: { ministerioId: string }) {
   const [estado, acao] = useActionState<EstadoForm, FormData>(criarFuncao, {});
   return (
-    <form action={acao} noValidate className="flex flex-col gap-3">
+    <form action={acao} noValidate className={`${classesCartao("padrao")} flex flex-col gap-3`}>
       <MensagemErro texto={estado.erro} />
       <MensagemInfo texto={estado.info} />
       <input type="hidden" name="ministerio" value={ministerioId} />
       <Campo nome="nome" rotulo="Nova função" erro={estado.erros?.nome} defaultValue={estado.valores?.nome} maxLength={40}
              dica="Por exemplo: Vocal, Violão, Bateria, Recepção." />
-      <BotaoEnviar>Criar função</BotaoEnviar>
+      <BotaoEnviar tamanho="formulario" className="lg:w-auto lg:self-start lg:px-8">Criar função</BotaoEnviar>
     </form>
   );
 }
@@ -31,12 +33,10 @@ function LinhaFuncao({ ministerioId, funcao }: { ministerioId: string; funcao: F
   const [estadoReativar, reativar] = useActionState<EstadoForm, FormData>(reativarFuncao, {});
 
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-slate-400 p-4">
+    <li className={`${classesCartao("padrao")} flex flex-col gap-3`}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-lg font-semibold">{funcao.nome}</p>
-        <span className={`rounded px-2 py-0.5 text-sm font-medium ${funcao.ativa ? "bg-blue-100 text-blue-950" : "bg-slate-200 text-slate-800"}`}>
-          {funcao.ativa ? "Ativa" : "Desativada"}
-        </span>
+        <p className="text-[17px] font-extrabold">{funcao.nome}</p>
+        {funcao.ativa ? <Etiqueta tom="sucesso" icone="confirmar">Ativa</Etiqueta> : <Etiqueta tom="atencao" icone="relogio">Desativada</Etiqueta>}
       </div>
 
       {funcao.ativa ? (
@@ -77,9 +77,9 @@ export function EditorFuncoes({ ministerioId, funcoes }: { ministerioId: string;
     <div className="flex flex-col gap-6">
       <NovaFuncao ministerioId={ministerioId} />
       {funcoes.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg">Este ministério ainda não tem funções. Crie a primeira acima.</p>
+        <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Este ministério ainda não tem funções. Crie a primeira acima.</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           {funcoes.map((f) => <LinhaFuncao key={f.id} ministerioId={ministerioId} funcao={f} />)}
         </ul>
       )}

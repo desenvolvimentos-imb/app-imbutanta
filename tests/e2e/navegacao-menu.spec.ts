@@ -39,7 +39,7 @@ test("Esc fecha e devolve o foco ao botão; clique fora fecha; Tab que sai fecha
   await expect(botaoDoMenu(page)).toBeFocused();
 
   await abrirMenuDaPessoa(page);
-  await page.mouse.click(8, 600); // fora do painel, no canto da tela
+  await page.mouse.click(8, 80); // fora da folha: na cortina escura, no alto da tela (a folha sobe de baixo, 021)
   await expect(botaoDoMenu(page)).toHaveAttribute("aria-expanded", "false");
 
   await abrirMenuDaPessoa(page);

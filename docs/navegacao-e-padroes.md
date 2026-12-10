@@ -11,8 +11,8 @@ São **cinco**, iguais para qualquer papel, sempre nesta ordem. Ferramentas de a
 |---|---|---|
 | Início | `/inicio` | saudação, painel de atenção, informativos recentes |
 | Escalas | `/minhas-escalas` | Minhas escalas, Pedidos de troca, Disponibilidade (abas) e as telas de escalas e consultas de um ministério |
-| Informativos | `/informativos` | lista, arquivados, leitura e a gestão (ações "Novo" e "Gerenciar") |
-| Estudos | `/estudos` | lista, arquivados, leitura, quiz e a gestão |
+| Informativos | `/informativos` | lista, leitura e a gestão (ações "Novo" e "Gerenciar"); os arquivados abrem pelo link "Ver informativos arquivados" no fim da lista |
+| Estudos | `/estudos` | Estudos, Trilhas e Meu progresso (abas), leitura, quiz e a gestão; os arquivados abrem pelo link "Ver estudos arquivados" |
 | Ministérios | `/meus-ministerios` | Meus ministérios, Todos os ministérios (abas), a central de cada ministério e o Louvor |
 
 Conta, Pedidos e aprovações, Usuários, Termos e privacidade e Sair ficam no **menu da pessoa** (botão com as iniciais, no cabeçalho).
@@ -29,8 +29,8 @@ Tudo que lista destinos, abas, itens do menu, linhas do painel de atenção e a 
 | Quero… | Faço… |
 |---|---|
 | Criar uma tela nova na área logada | Acrescento a linha em `ROTAS` (padrão, rótulo, área, tela-pai). O teste `navegacao-rotas` falha se faltar |
-| Criar uma aba | Acrescento em `ABAS` e a linha em `ROTAS` (com `pai: "/inicio"`) |
-| Criar uma ação de criar/gerenciar na área | `ACOES_DA_AREA` |
+| Criar uma aba | Acrescento em `ABAS` e a linha em `ROTAS` (com `pai: "/inicio"`). **No máximo 3 abas por área** (o controle segmentado divide a linha em partes iguais, sem rolar); cada aba precisa de `rotuloCurto` se o nome inteiro não couber, e o nome completo continua sendo o nome acessível. Uma quarta tela irmã vira **link no fim da lista** (como "Ver informativos arquivados", `LinkArquivados`), com `pai` apontando para a lista |
+| Criar uma ação de criar/gerenciar na área | `ACOES_DA_AREA`. A ação principal de criar (`flutuante`) vira **botão flutuante abaixo de 1024 px** e botão na linha do título a partir daí; "Gerenciar" é link-ação no celular e botão secundário no computador. As telas **não** desenham esses botões: o casco (`AbasDeSecao`) é quem os mostra, só a quem já podia usá-los |
 | Mudar o menu da pessoa | `ITENS_DO_MENU` |
 | Acrescentar algo ao painel de atenção | `Pendencias` (`definicao.ts`), `obterPendencias` (`pendencias.ts`) e `linhasDoPainel` (`painel.ts`) |
 
@@ -55,6 +55,8 @@ Limites: no máximo **7 opções** no mesmo nível, e nenhuma tela a mais de **2
 | Média | 640 a 1023 px | barra inferior | grades de 2 colunas |
 | Larga (tablet na horizontal, computador) | ≥ 1024 px | coluna lateral fixa, sem barra inferior | colunas, tabelas largas; limite de 90 rem |
 
+**Barra de ação fixa (`BarraDeAcao`)**: formulários longos, leituras e o quiz põem o botão principal numa barra fixa no pé da tela (celular e tablet). Enquanto ela existe, a barra inferior de navegação **some por CSS** (`group-has-[[data-barra-de-acao]]/casco:max-lg:hidden` no casco, sem JavaScript) e o conteúdo ganha `pb-28`. A partir de 1024 px a barra vira a fileira de botões no fim do formulário. Quem usa `AcoesDoFormulario` já ganha isso; o botão principal é o **primeiro** filho.
+
 O comportamento é **só CSS** (`sm:`, `lg:`, `xl:` do Tailwind). **Nunca** troque componentes por JavaScript conforme a largura
 (`matchMedia`): isso remonta a tela e apaga o que a pessoa digitou ao girar o tablet ou redimensionar a janela.
 
@@ -72,10 +74,15 @@ O comportamento é **só CSS** (`sm:`, `lg:`, `xl:` do Tailwind). **Nunca** troq
 Regras: **nenhuma largura de contêiner** (`max-w-sm`…`max-w-7xl`, `max-w-[…]`) fora de `padroes/` e `casco/` (um teste confere);
 `max-w-none`, `max-w-full` e `max-w-prose` são permitidos.
 
-## 5. Checklist de PR para tela nova ou alterada
+## 5. Identidade visual
+
+Cores, fontes, formas e peças de base (`src/components/base/`) seguem o [guia visual](design/guia-visual.md) e o [ADR 0030](decisions/0030-nova-identidade-visual.md). Em resumo: **só tokens** (`bg-superficie`, `text-tinta`, `border-borda`, `bg-marca`…, nunca a paleta padrão do Tailwind), ícones pelo componente `Icone` (nunca emoji), botões por `classesBotao`/`BotaoEnviar`, campos por `Campo`/`CampoSenha`, etiquetas por `Etiqueta`. Telas de topo têm o título desenhado pelo casco (o `<h1>` da página continua no HTML, só oculto à vista).
+
+## 6. Checklist de PR para tela nova ou alterada
 
 - [ ] Linha em `ROTAS` (e aba/ação, se for o caso); nada de lista de links escrita à mão.
-- [ ] Usa um padrão de tela, sem largura de contêiner própria.
+- [ ] Usa um padrão de tela, sem largura de contêiner própria, e só tokens de cor (sem classes da paleta padrão do Tailwind).
+- [ ] Formulário longo ou leitura: o botão principal fica na `BarraDeAcao` e nenhum campo fica atrás dela (teste com o teclado do aparelho aberto).
 - [ ] Conferida em **360 px** e **1280 px** (e 1920 px se for leitura ou tabela), sem rolagem horizontal da página.
 - [ ] Zoom de 200% sem corte; rótulos da navegação inteiros.
 - [ ] Só pelo teclado: ordem lógica, foco visível, sem armadilha.

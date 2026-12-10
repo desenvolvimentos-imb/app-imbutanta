@@ -3,12 +3,11 @@
 // com o texto exato do contrato (rotas.md). Em falha de rede, o quiz fica como estava e a mensagem explica o que fazer.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { classesBotao } from "@/components/estilos-botao";
 import { excluirQuiz, mudarEstadoQuiz } from "@/app/(app)/estudos/gerenciar/[id]/quiz/acoes";
 
-const BOTAO =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-base font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60";
-const PERIGO =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-red-800 px-4 text-base font-semibold text-white hover:bg-red-700 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60";
+const BOTAO = classesBotao("secundario");
+const PERIGO = classesBotao("perigo");
 
 const MSG_SEM_CONEXAO = "Sem conexão. Verifique a internet e tente de novo. O quiz não foi alterado.";
 
@@ -43,19 +42,19 @@ export function AcoesQuiz({ estudoId, situacao }: { estudoId: string; situacao: 
 
   return (
     <section aria-labelledby="titulo-acoes-quiz" className="flex flex-col gap-3" data-testid="acoes-quiz">
-      <h2 id="titulo-acoes-quiz" className="text-lg font-semibold text-slate-900">
+      <h2 id="titulo-acoes-quiz" className="text-lg text-tinta">
         Mais ações do quiz
       </h2>
       {erro && (
-        <p role="alert" className="rounded-lg border-2 border-red-800 bg-red-50 p-3 text-base text-red-950" data-testid="erro-acoes-quiz">
+        <p role="alert" className="rounded-controle border-2 border-erro bg-erro-fundo p-3 text-base font-medium text-erro-texto" data-testid="erro-acoes-quiz">
           {erro}
         </p>
       )}
 
       {situacao === "publicado" &&
         (confirmando === "despublicar" ? (
-          <div role="alertdialog" aria-label="Voltar o quiz a rascunho?" className="flex flex-col gap-3 rounded-lg border-2 border-amber-800 bg-amber-50 p-3">
-            <p className="text-base text-amber-950" data-testid="aviso-despublicar">
+          <div role="alertdialog" aria-label="Voltar o quiz a rascunho?" className="flex flex-col gap-3 rounded-cartao border-2 border-atencao-texto bg-atencao-fundo p-4">
+            <p className="text-base text-atencao-texto" data-testid="aviso-despublicar">
               As pontuações já guardadas continuam registradas, mas podem não corresponder às perguntas novas. Quem estiver respondendo agora terá o envio recusado e poderá recomeçar.
             </p>
             <button type="button" className={PERIGO} disabled={ocupado} onClick={() => executar("despublicar")}>
@@ -72,8 +71,8 @@ export function AcoesQuiz({ estudoId, situacao }: { estudoId: string; situacao: 
         ))}
 
       {confirmando === "excluir" ? (
-        <div role="alertdialog" aria-label="Excluir o quiz?" className="flex flex-col gap-3 rounded-lg border-2 border-red-800 bg-red-50 p-3">
-          <p className="text-base text-red-950" data-testid="aviso-excluir">
+        <div role="alertdialog" aria-label="Excluir o quiz?" className="flex flex-col gap-3 rounded-cartao border-2 border-erro bg-erro-fundo p-4">
+          <p className="text-base text-erro-texto" data-testid="aviso-excluir">
             Excluir o quiz apaga também os resultados de todas as pessoas. Isso não pode ser desfeito.
           </p>
           <button type="button" className={PERIGO} disabled={ocupado} onClick={() => executar("excluir")}>

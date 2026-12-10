@@ -5,6 +5,7 @@
 // estudo todo, contando a capa (`imagens.vagas` diz quantas ainda cabem).
 import { useId, useRef, useState } from "react";
 import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_CAMPO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import type { Aplicar, ImagensDoEditor } from "@/components/EditorBlocos";
 import { adicionarFotos, editarFoto, moverFoto, removerFoto, type BlocoEditor, type FotoEditor } from "@/lib/estudos/editor";
 import { conferirArquivoOriginal, MAX_FOTOS_POR_ESTUDO, reduzirFoto } from "@/lib/estudos/imagem";
@@ -12,10 +13,8 @@ import { MAX_DESCRICAO, MAX_LEGENDA } from "@/lib/estudos/validacao";
 
 type Fotos = Extract<BlocoEditor, { tipo: "fotos" }>;
 
-const CAMPO =
-  "min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
 const BOTAO_PEQUENO =
-  "inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-500 bg-white px-3 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-controle border border-borda-controle bg-superficie px-3 text-base font-bold text-tinta hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:opacity-60";
 
 export function BlocoFotosEditor({
   bloco,
@@ -82,7 +81,7 @@ export function BlocoFotosEditor({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-base text-slate-800">
+      <p className="text-base text-tinta-suave">
         Toda foto precisa de uma descrição curta: é o que o leitor de tela lê para quem não enxerga a imagem. Aceitamos JPEG, PNG e WebP, de até 10 MB cada; o app reduz a foto antes de guardá-la. Cada estudo pode ter até {MAX_FOTOS_POR_ESTUDO} fotos, contando a capa
         {" "}({imagens.vagas > 0 ? `ainda cabem ${imagens.vagas}` : "o limite foi atingido"}).
       </p>
@@ -99,12 +98,12 @@ export function BlocoFotosEditor({
       />
 
       {preparando && (
-        <p role="status" className="text-base text-slate-800">
+        <p role="status" className="text-base text-tinta-suave">
           Preparando as fotos…
         </p>
       )}
       {problemas.length > 0 && (
-        <ul role="alert" className="flex list-disc flex-col gap-1 pl-5 text-sm font-medium text-red-800">
+        <ul role="alert" className="flex list-disc flex-col gap-1 pl-5 text-sm font-bold text-erro-texto">
           {problemas.map((p) => (
             <li key={p}>{p}</li>
           ))}
@@ -119,9 +118,9 @@ export function BlocoFotosEditor({
             const idLegenda = `${prefixo}-l-${foto.imagemId}`;
             const semDescricao = erro !== undefined && foto.descricao.trim() === "";
             return (
-              <li key={foto.imagemId} data-testid="foto-editor" className="flex flex-col gap-3 rounded-lg border border-slate-300 p-3">
+              <li key={foto.imagemId} data-testid="foto-editor" className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="text-base font-semibold text-slate-900">Foto {n}</h4>
+                  <h4 className="text-base font-extrabold text-tinta">Foto {n}</h4>
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -151,11 +150,11 @@ export function BlocoFotosEditor({
                   <img
                     src={foto.previaUrl}
                     alt={foto.descricao ? `Prévia: ${foto.descricao}` : `Prévia da foto ${n}`}
-                    className="max-h-48 w-auto self-start rounded border border-slate-300 object-contain"
+                    className="max-h-48 w-auto self-start rounded-controle border border-borda object-contain"
                   />
                 )}
-                <div className="flex flex-col gap-1">
-                  <label htmlFor={idDescricao} className="text-base font-medium text-slate-900">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor={idDescricao} className={CLASSES_ROTULO}>
                     Descrição da foto {n} (para quem usa leitor de tela)
                   </label>
                   <input
@@ -169,11 +168,11 @@ export function BlocoFotosEditor({
                       aplicar((s) => editarFoto(s, bloco.id, foto.imagemId, { descricao }));
                     }}
                     aria-invalid={semDescricao ? true : undefined}
-                    className={CAMPO}
+                    className={CLASSES_CAMPO}
                   />
                 </div>
-                <div className="flex flex-col gap-1">
-                  <label htmlFor={idLegenda} className="text-base font-medium text-slate-900">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor={idLegenda} className={CLASSES_ROTULO}>
                     Legenda da foto {n} (opcional)
                   </label>
                   <input
@@ -185,7 +184,7 @@ export function BlocoFotosEditor({
                       const legenda = e.currentTarget.value;
                       aplicar((s) => editarFoto(s, bloco.id, foto.imagemId, { legenda }));
                     }}
-                    className={CAMPO}
+                    className={CLASSES_CAMPO}
                   />
                 </div>
               </li>
@@ -199,7 +198,7 @@ export function BlocoFotosEditor({
       </button>
 
       {erro && (
-        <p role="alert" className="text-sm font-medium text-red-800">
+        <p role="alert" className="text-sm font-bold text-erro-texto">
           {erro}
         </p>
       )}

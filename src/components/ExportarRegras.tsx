@@ -3,7 +3,11 @@
 // navegador) ou copiar o prompt pronto. O aviso de privacidade aparece ANTES dos botões. Nada é enviado a
 // nenhum serviço: o líder faz a ponte levando o texto à IA que escolher.
 import { useRef, useState } from "react";
+import { classesCartao } from "./base/Cartao";
+import { Icone } from "./base/Icone";
 import { classesBotao } from "./estilos-botao";
+import { CLASSES_CAMPO, CLASSES_ROTULO } from "./estilos-campo";
+import { MensagemAtencao, MensagemInfo } from "./MensagemErro";
 
 type Props = { nomeDoArquivo: string; texto: string; prompt: string; origem: string };
 
@@ -35,33 +39,38 @@ export function ExportarRegras({ nomeDoArquivo, texto, prompt, origem }: Props) 
     }
   }
 
+  const cartao = `${classesCartao("padrao")} flex flex-col gap-3`;
   return (
-    <div className="flex flex-col gap-5">
-      <p role="note" className="rounded-lg border border-amber-800 bg-amber-50 p-3 text-base text-amber-950">
-        <span aria-hidden="true">⚠ </span>{AVISO_DE_IA_EXTERNA}
+    <div className="flex flex-col gap-4">
+      <p role="note" className="flex items-start gap-2.5 rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base text-atencao-texto">
+        <Icone nome="alerta" tamanho={22} className="mt-px" />
+        <span>{AVISO_DE_IA_EXTERNA}</span>
       </p>
-      <p className="text-base text-slate-800">Origem do conteúdo: <strong>{origem}</strong>.</p>
+      <p className="text-base text-tinta-suave">Origem do conteúdo: <strong>{origem}</strong>.</p>
 
-      <section aria-labelledby="titulo-arquivo" className="flex flex-col gap-2">
-        <h2 id="titulo-arquivo" className="text-xl font-semibold">Arquivo de regras</h2>
-        <p className="text-base">Um arquivo JSON com as regras, para guardar ou enviar a uma IA que aceite arquivos.</p>
-        <button type="button" onClick={baixar} className={classesBotao("primario")}>Baixar o arquivo de regras</button>
-      </section>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+        <section aria-labelledby="titulo-arquivo" className={cartao}>
+          <h2 id="titulo-arquivo" className="text-xl">Arquivo de regras</h2>
+          <p className="text-base text-tinta">Um arquivo JSON com as regras, para guardar ou enviar a uma IA que aceite arquivos.</p>
+          <button type="button" onClick={baixar} className={`${classesBotao("secundario")} sm:w-fit sm:self-start sm:px-8`}>Baixar o arquivo de regras</button>
+        </section>
 
-      <section aria-labelledby="titulo-prompt" className="flex flex-col gap-2">
-        <h2 id="titulo-prompt" className="text-xl font-semibold">Texto pronto para a IA (prompt)</h2>
-        <p className="text-base">
-          O texto explica o contexto, o formato e os tipos de regra, e já inclui o arquivo. Depois de colá-lo na IA, escreva o que você
-          quer mudar no lugar de <strong>{">>> ESCREVA AQUI O QUE VOCÊ QUER MUDAR <<<"}</strong>.
-        </p>
-        <p className="text-sm text-slate-700">{AVISO_DE_IA_EXTERNA}</p>
-        <button type="button" onClick={copiar} className={classesBotao("primario")}>Copiar o prompt</button>
-        {copiado === "sim" && <p role="status" className="rounded-lg border border-green-900 bg-green-50 p-3 text-base text-green-950"><span aria-hidden="true">✓ </span>Prompt copiado. Cole na IA e preencha o seu pedido no final.</p>}
-        {copiado === "manual" && <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">Não foi possível copiar automaticamente. O texto está selecionado: use o atalho de copiar do seu aparelho.</p>}
-        <label htmlFor="prompt-texto" className="text-base font-medium">Texto do prompt</label>
-        <textarea id="prompt-texto" ref={caixa} readOnly value={prompt} rows={10}
-                  className="rounded-lg border border-slate-500 bg-white p-3 font-mono text-sm focus:outline-3 focus:outline-offset-2 focus:outline-blue-700" />
-      </section>
+        <section aria-labelledby="titulo-prompt" className={cartao}>
+          <h2 id="titulo-prompt" className="text-xl">Texto pronto para a IA (prompt)</h2>
+          <p className="text-base text-tinta">
+            O texto explica o contexto, o formato e os tipos de regra, e já inclui o arquivo. Depois de colá-lo na IA, escreva o que você
+            quer mudar no lugar de <strong>{">>> ESCREVA AQUI O QUE VOCÊ QUER MUDAR <<<"}</strong>.
+          </p>
+          <p className="text-sm text-tinta-suave">{AVISO_DE_IA_EXTERNA}</p>
+          <button type="button" onClick={copiar} className={`${classesBotao("primario")} sm:w-fit sm:self-start sm:px-8`}>Copiar o prompt</button>
+          {copiado === "sim" && <MensagemInfo texto="Prompt copiado. Cole na IA e preencha o seu pedido no final." />}
+          {copiado === "manual" && <MensagemAtencao texto="Não foi possível copiar automaticamente. O texto está selecionado: use o atalho de copiar do seu aparelho." />}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="prompt-texto" className={CLASSES_ROTULO}>Texto do prompt</label>
+            <textarea id="prompt-texto" ref={caixa} readOnly value={prompt} rows={10} className={`${CLASSES_CAMPO} py-3 font-mono text-sm`} />
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

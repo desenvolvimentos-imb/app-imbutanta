@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
 import { CartaoMinisterio } from "@/components/CartaoMinisterio";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarMinisterios } from "@/lib/ministerios/consultas";
@@ -14,21 +15,26 @@ export default async function PaginaMinisterios() {
   const ativos = ministerios.filter((m) => m.ativo);
   const desativados = ministerios.filter((m) => !m.ativo);
   const ehAdmin = perfil.papel === "administrador";
+  const separar = ehAdmin && desativados.length > 0;
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Ministérios</h1>
+      <h1 className="text-[28px] leading-tight">Ministérios</h1>
 
       <section aria-labelledby="titulo-ativos" className="flex flex-col gap-3">
-        <h2 id="titulo-ativos" className="text-lg font-semibold">
+        {/* O rótulo só aparece quando existe o grupo dos desativados (administrador); nas demais telas ele é só para leitor de tela. */}
+        <h2
+          id="titulo-ativos"
+          className={separar ? "px-1 font-corpo text-xs font-extrabold uppercase tracking-[0.08em] text-tinta-suave" : "sr-only"}
+        >
           Ministérios ativos
         </h2>
         {ativos.length === 0 ? (
-          <p className="rounded-lg bg-slate-100 p-4 text-lg">
-            {ehAdmin
-              ? "Ainda não há ministérios. Crie o primeiro em “Novo ministério”."
-              : "Ainda não há ministérios cadastrados."}
-          </p>
+          <EstadoVazio
+            icone="pessoas"
+            titulo={ehAdmin ? "Ainda não há ministérios." : "Ainda não há ministérios cadastrados."}
+            texto={ehAdmin ? "Crie o primeiro em “Novo ministério”." : undefined}
+          />
         ) : (
           <GradeDeCartoes>
             {ativos.map((m) => (
@@ -40,9 +46,9 @@ export default async function PaginaMinisterios() {
         )}
       </section>
 
-      {ehAdmin && desativados.length > 0 && (
+      {separar && (
         <section aria-labelledby="titulo-desativados" className="flex flex-col gap-3">
-          <h2 id="titulo-desativados" className="text-lg font-semibold">
+          <h2 id="titulo-desativados" className="px-1 font-corpo text-xs font-extrabold uppercase tracking-[0.08em] text-tinta-suave">
             Ministérios desativados
           </h2>
           <GradeDeCartoes>

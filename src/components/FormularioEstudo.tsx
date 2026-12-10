@@ -3,18 +3,20 @@
 // `lib/estudos/editor.ts`); a gravação é uma Server Action que recebe o conteúdo inteiro. Por isso NADA se perde em erro:
 // título, resumo e blocos continuam na tela, com a mensagem no topo e junto do campo. "Salvar" só liga quando algo mudou, e
 // `AvisoSair` pergunta antes de abandonar o que não foi salvo.
+import { BarraDeAcao } from "@/components/padroes/BarraDeAcao";
 import {
-  AcoesDoFormulario,
   FormularioEmSecoes,
   SecaoDeFormulario,
 } from "@/components/padroes/FormularioEmSecoes";
 import { useReducer, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icone } from "@/components/base/Icone";
 import { AvisoSair } from "@/components/AvisoSair";
 import { CampoCapa } from "@/components/CampoCapa";
 import { EditorBlocos } from "@/components/EditorBlocos";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import {
   editarCampo,
   marcarSalvo,
@@ -53,8 +55,6 @@ type Falha = {
 };
 
 const MSG_SEM_CONEXAO = MENSAGEM_SEM_CONEXAO;
-const CAMPO =
-  "min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
 
 /** Uma imagem por chamada: o corpo da requisição cabe no limite mesmo com várias fotos no estudo. */
 function enviarImagemAoServidor(dados: ImagemLocal) {
@@ -202,11 +202,14 @@ export function FormularioEstudo(props: Props) {
       </div>
 
       <p
-        className="rounded-lg border border-amber-700 bg-amber-50 p-3 text-base text-amber-950"
+        className="flex items-start gap-2.5 rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base font-medium text-atencao-texto"
         data-testid="lembrete-privacidade"
       >
-        Não escreva dados pessoais de membros (nomes, telefones, saúde, família)
-        nos estudos.
+        <Icone nome="alerta" tamanho={22} className="mt-px" />
+        <span>
+          Não escreva dados pessoais de membros (nomes, telefones, saúde, família)
+          nos estudos.
+        </span>
       </p>
 
       <FormularioEmSecoes>
@@ -214,18 +217,18 @@ export function FormularioEstudo(props: Props) {
           {props.modo === "criar" ? (
             props.escopos.length === 1 ? (
               <div>
-                <p className="text-base font-medium text-slate-900">
+                <p className={CLASSES_ROTULO}>
                   Para quem é
                 </p>
-                <p className="text-base text-slate-900">
+                <p className="text-base text-tinta">
                   {props.escopos[0].nome}
                 </p>
               </div>
             ) : (
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="escopo"
-                  className="text-base font-medium text-slate-900"
+                  className={CLASSES_ROTULO}
                 >
                   Para quem é
                 </label>
@@ -236,7 +239,7 @@ export function FormularioEstudo(props: Props) {
                   onChange={(e) => setEscopo(e.currentTarget.value)}
                   aria-invalid={erroEscopo ? true : undefined}
                   aria-describedby={erroEscopo ? "escopo-erro" : undefined}
-                  className={CAMPO}
+                  className={CLASSES_CAMPO}
                 >
                   <option value="" disabled>
                     Escolha…
@@ -250,7 +253,7 @@ export function FormularioEstudo(props: Props) {
                 {erroEscopo && (
                   <p
                     id="escopo-erro"
-                    className="text-sm font-medium text-red-800"
+                    className={CLASSES_ERRO}
                   >
                     {erroEscopo}
                   </p>
@@ -259,26 +262,26 @@ export function FormularioEstudo(props: Props) {
             )
           ) : (
             <div>
-              <p className="text-base font-medium text-slate-900">
+              <p className={CLASSES_ROTULO}>
                 Para quem é
               </p>
               <p
-                className="text-base text-slate-900"
+                className="text-base text-tinta"
                 data-testid="escopo-leitura"
               >
                 {props.escopoNome}
               </p>
-              <p className="text-sm text-slate-700">
+              <p className={CLASSES_DICA}>
                 O escopo não muda depois de criado. Para mudar, crie outro
                 estudo.
               </p>
             </div>
           )}
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             <label
               htmlFor="titulo"
-              className="text-base font-medium text-slate-900"
+              className={CLASSES_ROTULO}
             >
               Título
             </label>
@@ -295,26 +298,26 @@ export function FormularioEstudo(props: Props) {
               }}
               aria-invalid={erroTitulo ? true : undefined}
               aria-describedby={erroTitulo ? "titulo-erro" : "titulo-contador"}
-              className={CAMPO}
+              className={CLASSES_CAMPO}
             />
             <p
               id="titulo-contador"
-              className="text-sm text-slate-700"
+              className={CLASSES_DICA}
               aria-live="polite"
             >
               {estado.titulo.length} de {MAX_TITULO}
             </p>
             {erroTitulo && (
-              <p id="titulo-erro" className="text-sm font-medium text-red-800">
+              <p id="titulo-erro" className={CLASSES_ERRO}>
                 {erroTitulo}
               </p>
             )}
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             <label
               htmlFor="resumo"
-              className="text-base font-medium text-slate-900"
+              className={CLASSES_ROTULO}
             >
               Resumo
             </label>
@@ -331,17 +334,17 @@ export function FormularioEstudo(props: Props) {
               }}
               aria-invalid={erroResumo ? true : undefined}
               aria-describedby={erroResumo ? "resumo-erro" : "resumo-contador"}
-              className={`${CAMPO} py-2`}
+              className={`${CLASSES_CAMPO} py-3`}
             />
             <p
               id="resumo-contador"
-              className="text-sm text-slate-700"
+              className={CLASSES_DICA}
               aria-live="polite"
             >
               {estado.resumo.length} de {MAX_RESUMO}
             </p>
             {erroResumo && (
-              <p id="resumo-erro" className="text-sm font-medium text-red-800">
+              <p id="resumo-erro" className={CLASSES_ERRO}>
                 {erroResumo}
               </p>
             )}
@@ -368,10 +371,16 @@ export function FormularioEstudo(props: Props) {
         </SecaoDeFormulario>
       </FormularioEmSecoes>
 
-      <AcoesDoFormulario>
+      {/* Botões de ação (não enviam formulário: todos são type="button"), então a ordem no HTML só decide qual é o principal. */}
+      <BarraDeAcao className="max-lg:[&>*]:!flex-1 max-lg:[&>*]:px-2">
+        {podePublicar && (
+          <button type="button" className={classesBotao("primario", "formulario")} disabled={ocupado} onClick={() => salvar("publicar")}>
+            Salvar e publicar
+          </button>
+        )}
         <button
           type="button"
-          className={classesBotao("secundario")}
+          className={classesBotao(podePublicar ? "secundario" : "primario", "formulario")}
           disabled={!podeSalvar}
           onClick={() => salvar("ficar")}
         >
@@ -379,7 +388,7 @@ export function FormularioEstudo(props: Props) {
         </button>
         <button
           type="button"
-          className={classesBotao("secundario")}
+          className={classesBotao("secundario", "formulario")}
           disabled={ocupado}
           onClick={() =>
             modo === "editar" && !estado.alterado
@@ -389,17 +398,7 @@ export function FormularioEstudo(props: Props) {
         >
           Salvar e ver a prévia
         </button>
-        {podePublicar && (
-          <button
-            type="button"
-            className={classesBotao("primario")}
-            disabled={ocupado}
-            onClick={() => salvar("publicar")}
-          >
-            Salvar e publicar
-          </button>
-        )}
-      </AcoesDoFormulario>
+      </BarraDeAcao>
     </form>
   );
 }

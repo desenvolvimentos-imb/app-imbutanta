@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { classesBotao } from "@/components/estilos-botao";
 import { ItemEstudo } from "@/components/ItemEstudo";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { Pagina } from "@/components/padroes/Pagina";
@@ -26,9 +28,9 @@ export default async function PaginaMeuProgresso({ searchParams }: { searchParam
 
   return (
     <Pagina>
-      <h1 className="text-2xl font-bold">Meu progresso</h1>
+      <h1 className="text-[28px] leading-tight">Meu progresso</h1>
       <Pagina variante="leitura">
-        <p className="text-base text-slate-800">
+        <p className="text-base text-tinta-suave">
           Aqui você acompanha os estudos que já leu e retoma de onde parou. Só você vê isto: a liderança vê apenas totais, sem nomes. Não é nota nem
           ranking, e o app nunca marca um estudo por você.
         </p>
@@ -36,20 +38,22 @@ export default async function PaginaMeuProgresso({ searchParams }: { searchParam
       {aviso === "limpo" && <MensagemInfo texto="Pronto: o seu progresso foi limpo." />}
       {aviso === "erro" && <MensagemErro texto="Não foi possível limpar o seu progresso agora. Tente de novo." />}
       {resumo ? (
-        <ResumoProgresso total={resumo.total} concluidos={resumo.concluidos} continuar={continuar} titulo="Resumo" />
+        <ResumoProgresso variante="destaque" total={resumo.total} concluidos={resumo.concluidos} continuar={continuar} titulo="Resumo" />
       ) : (
         <MensagemErro texto="Não foi possível carregar o resumo agora." />
       )}
 
       {pagina.itens.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800">
-          Ainda não há estudos disponíveis para você. Quando novos estudos forem publicados, eles aparecem aqui.
-        </p>
+        <EstadoVazio
+          icone="livro"
+          titulo="Ainda não há estudos disponíveis para você."
+          texto="Quando novos estudos forem publicados, eles aparecem aqui."
+        />
       ) : (
         <>
           {naoConcluidos.length > 0 && (
             <section aria-labelledby="titulo-nao-concluidos" className="flex flex-col gap-3">
-              <h2 id="titulo-nao-concluidos" className="text-xl font-semibold text-slate-900">
+              <h2 id="titulo-nao-concluidos" className="text-xl text-tinta">
                 Não concluídos
               </h2>
               <GradeDeCartoes>
@@ -63,7 +67,7 @@ export default async function PaginaMeuProgresso({ searchParams }: { searchParam
           )}
           {concluidos.length > 0 && (
             <section aria-labelledby="titulo-concluidos" className="flex flex-col gap-3">
-              <h2 id="titulo-concluidos" className="text-xl font-semibold text-slate-900">
+              <h2 id="titulo-concluidos" className="text-xl text-tinta">
                 Concluídos
               </h2>
               <GradeDeCartoes>
@@ -81,21 +85,21 @@ export default async function PaginaMeuProgresso({ searchParams }: { searchParam
         <Link
           href={`/estudos/meu-progresso?limite=${limite + LIMITE_PADRAO}`}
           scroll={false}
-          className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-lg font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className={`${classesBotao("secundario")} sm:!w-auto sm:self-center sm:px-8`}
         >
           Carregar mais
         </Link>
       )}
 
       <Pagina variante="leitura">
-        <section aria-labelledby="titulo-limpar" className="flex flex-col gap-2 border-t border-slate-300 pt-4">
-          <h2 id="titulo-limpar" className="text-lg font-semibold text-slate-900">
+        <section aria-labelledby="titulo-limpar" className="flex flex-col gap-2 border-t border-borda pt-4">
+          <h2 id="titulo-limpar" className="text-[17px] text-tinta">
             Começar de novo
           </h2>
-          <p className="text-base text-slate-800">Apaga todas as suas marcas de estudos concluídos. Os estudos continuam disponíveis.</p>
+          <p className="text-base text-tinta-suave">Apaga todas as suas marcas de estudos concluídos. Os estudos continuam disponíveis.</p>
           <Link
             href="/estudos/meu-progresso/limpar"
-            className="inline-flex min-h-12 w-fit items-center justify-center rounded-lg border-2 border-red-800 px-4 text-base font-semibold text-red-900 hover:bg-red-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+            className="inline-flex min-h-12 w-fit items-center justify-center rounded-controle border-2 border-erro px-5 text-base font-bold text-erro-texto hover:bg-erro-fundo focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca"
           >
             Limpar meu progresso
           </Link>

@@ -48,7 +48,7 @@ describe("indicadores", () => {
   });
   it("cada aba de Escalas mostra a sua contagem; abas sem indicador mostram 0", () => {
     expect(ABAS.escalas.map((a) => contagemDaAba(p, a))).toEqual([2, 1, 1]);
-    expect(ABAS.informativos.map((a) => contagemDaAba(p, a))).toEqual([0, 0]);
+    expect(ABAS.informativos.map((a) => contagemDaAba(p, a))).toEqual([0]);
   });
   it("sem dados, nenhum indicador", () => {
     expect(contagemDoDestino(null, "escalas")).toBe(0);

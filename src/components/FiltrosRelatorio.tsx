@@ -6,7 +6,7 @@ import type { Escolha } from "@/lib/relatorios/escolha";
 
 export type OpcaoDeEscopo = { id: string; nome: string };
 
-const CAMPO = "min-h-12 w-full rounded-lg border-2 border-slate-500 bg-white px-3 text-base focus:outline-3 focus:outline-offset-2 focus:outline-blue-700";
+const CAMPO = "min-h-12 w-full rounded-controle border-2 border-borda-controle bg-superficie px-3 text-base focus:outline-3 focus:outline-offset-2 focus:outline-marca";
 
 export function FiltrosRelatorio({
   escolha,
@@ -23,7 +23,7 @@ export function FiltrosRelatorio({
   return (
     <form role="search" aria-label="Filtros do relatório" className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end" onSubmit={(e) => e.preventDefault()}>
       <div className="flex min-w-0 flex-col gap-1 md:w-80">
-        <label htmlFor="filtro-escopo" className="text-base font-semibold">
+        <label htmlFor="filtro-escopo" className="text-sm font-bold">
           Ministério
         </label>
         <select id="filtro-escopo" value={escolha.escopo} onChange={(e) => aoMudar({ ...escolha, escopo: e.target.value })} className={CAMPO}>
@@ -35,7 +35,7 @@ export function FiltrosRelatorio({
         </select>
       </div>
       <div className="flex min-w-0 flex-col gap-1 md:w-64">
-        <label htmlFor="filtro-periodo" className="text-base font-semibold">
+        <label htmlFor="filtro-periodo" className="text-sm font-bold">
           Período
         </label>
         <select id="filtro-periodo" value={escolha.periodo} onChange={(e) => aoMudar({ ...escolha, periodo: e.target.value })} className={CAMPO}>
@@ -49,22 +49,22 @@ export function FiltrosRelatorio({
       {personalizado && (
         <>
           <div className="flex min-w-0 flex-col gap-1 md:w-48">
-            <label htmlFor="filtro-de" className="text-base font-semibold">
+            <label htmlFor="filtro-de" className="text-sm font-bold">
               De
             </label>
             <input id="filtro-de" type="date" value={escolha.de} onChange={(e) => aoMudar({ ...escolha, de: e.target.value })} className={CAMPO} aria-describedby={erroPeriodo ? "erro-periodo" : undefined} />
           </div>
           <div className="flex min-w-0 flex-col gap-1 md:w-48">
-            <label htmlFor="filtro-ate" className="text-base font-semibold">
+            <label htmlFor="filtro-ate" className="text-sm font-bold">
               Até
             </label>
             <input id="filtro-ate" type="date" value={escolha.ate} onChange={(e) => aoMudar({ ...escolha, ate: e.target.value })} className={CAMPO} aria-describedby={erroPeriodo ? "erro-periodo" : undefined} />
           </div>
-          <p className="w-full text-sm text-slate-700">O período personalizado pode ter no máximo 12 meses.</p>
+          <p className="w-full text-sm text-tinta-suave">O período personalizado pode ter no máximo 12 meses.</p>
         </>
       )}
       {erroPeriodo && (
-        <p id="erro-periodo" role="alert" className="w-full rounded-lg border border-red-800 bg-red-50 p-3 text-base text-red-900">
+        <p id="erro-periodo" role="alert" className="w-full rounded-controle border border-erro bg-erro-fundo p-3 text-base text-erro-texto">
           {erroPeriodo}
         </p>
       )}

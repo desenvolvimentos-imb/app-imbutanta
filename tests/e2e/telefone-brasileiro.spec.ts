@@ -1,6 +1,6 @@
 // 013 / História 2: telefone brasileiro com máscara, colar em vários formatos e recusas com a mensagem certa.
 import { expect, test } from "@playwright/test";
-import { preencherDadosPessoais } from "./ajuda/dados-pessoais";
+import { continuarParaSobreVoce, preencherDadosPessoais } from "./ajuda/dados-pessoais";
 import { emailNovo, SENHA } from "./ajuda/email";
 
 const CAMPO = "Telefone (WhatsApp)";
@@ -10,6 +10,7 @@ async function abrir(page: import("@playwright/test").Page) {
   await page.getByLabel("Nome", { exact: true }).fill("Pessoa Telefone");
   await page.getByLabel("Email").fill(emailNovo("tel"));
   await page.getByLabel("Senha").fill(SENHA);
+  await continuarParaSobreVoce(page); // 021: o telefone fica no passo 2
 }
 
 test("a máscara aparece enquanto digita e colar em três formatos dá o mesmo resultado", async ({ page }) => {

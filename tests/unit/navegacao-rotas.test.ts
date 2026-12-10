@@ -89,6 +89,13 @@ describe("voltar, trilha, nome da seção e abas", () => {
     expect(paiDe("/estudos/abc/quiz")).toBe("/estudos/abc");
     expect(paiDe("/inicio")).toBeNull();
     expect(paiDe("/minhas-escalas")).toBe("/inicio");
+    expect(paiDe("/informativos/arquivados")).toBe("/informativos");
+    expect(paiDe("/estudos/arquivados")).toBe("/estudos");
+  });
+  it("os endereços dos arquivados continuam no mapa, na mesma área de antes", () => {
+    expect(areaDe("/informativos/arquivados")).toBe("informativos");
+    expect(areaDe("/estudos/arquivados")).toBe("estudos");
+    expect(trilhaDe("/estudos/arquivados").map((p) => p.href)).toEqual(["/inicio", "/estudos", "/estudos/arquivados"]);
   });
   it("trilha vai do início à tela atual", () => {
     expect(trilhaDe("/ministerios/abc/louvor").map((p) => p.rotulo)).toEqual(["Início", "Todos os ministérios", "Ministério", "Louvor"]);
@@ -100,8 +107,11 @@ describe("voltar, trilha, nome da seção e abas", () => {
   });
   it("abas só aparecem nas telas que são aba", () => {
     expect(abasDe("/pedidos-de-troca")?.area).toBe("escalas");
-    expect(abasDe("/informativos/arquivados")?.area).toBe("informativos");
+    expect(abasDe("/informativos")?.area).toBe("informativos");
     expect(abasDe("/ministerios")?.area).toBe("ministerios");
+    // 021: os arquivados deixaram de ser aba; são telas internas, com Voltar para a lista e sem controle segmentado.
+    expect(abasDe("/informativos/arquivados")).toBeNull();
+    expect(abasDe("/estudos/arquivados")).toBeNull();
     expect(abasDe("/informativos/abc")).toBeNull();
     expect(abasDe("/ministerios/abc/escalas")).toBeNull();
   });

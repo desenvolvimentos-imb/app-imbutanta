@@ -3,6 +3,8 @@
 // (RF-008); sem prazo vencido, é um toque.
 import { useActionState } from "react";
 import { BotaoEnviar } from "@/components/Botao";
+import { Opcao } from "@/components/base/Opcao";
+import { CLASSES_CAMPO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 
@@ -33,7 +35,7 @@ export function AcoesConsulta({ ministerioId, consultaId, aberta, prazoVencido, 
       <form action={executarFechar} className="flex flex-col gap-3">
         <MensagemErro texto={estadoFechar.erro} />
         {campos}
-        <BotaoEnviar variante="secundario">Fechar consulta</BotaoEnviar>
+        <BotaoEnviar variante="secundario" className="lg:w-auto lg:self-start lg:px-8">Fechar consulta</BotaoEnviar>
       </form>
     );
   }
@@ -44,20 +46,16 @@ export function AcoesConsulta({ ministerioId, consultaId, aberta, prazoVencido, 
       <MensagemInfo texto={estadoReabrir.info} />
       {campos}
       {prazoVencido && (
-        <fieldset className="min-w-0 flex flex-col gap-3 rounded-lg border border-amber-800 bg-amber-50 p-3">
-          <legend className="px-1 text-base font-semibold text-amber-950">O prazo desta consulta já passou</legend>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="novo_prazo" className="text-base font-medium">Novo prazo</label>
-            <input id="novo_prazo" name="novo_prazo" type="date" min={hoje}
-                   className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base" />
+        <fieldset className="flex min-w-0 flex-col gap-3 rounded-cartao border-2 border-atencao-texto bg-atencao-fundo p-4">
+          <legend className="px-1 text-base font-extrabold text-atencao-texto">O prazo desta consulta já passou</legend>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="novo_prazo" className={`${CLASSES_ROTULO} text-atencao-texto`}>Novo prazo</label>
+            <input id="novo_prazo" name="novo_prazo" type="date" min={hoje} className={CLASSES_CAMPO} />
           </div>
-          <label className="flex min-h-12 items-center gap-3 text-base">
-            <input type="checkbox" name="remover_prazo" value="1" className="size-6" />
-            Reabrir sem prazo
-          </label>
+          <Opcao tipo="caixa" name="remover_prazo" value="1" rotulo="Reabrir sem prazo" />
         </fieldset>
       )}
-      <BotaoEnviar>Reabrir consulta</BotaoEnviar>
+      <BotaoEnviar tamanho="formulario" className="lg:w-auto lg:self-start lg:px-8">Reabrir consulta</BotaoEnviar>
     </form>
   );
 }

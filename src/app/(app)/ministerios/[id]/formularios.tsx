@@ -41,14 +41,14 @@ export function FormularioReativarMinisterio({ id, pessoas }: { id: string; pess
       <MensagemErro texto={estado.erro} />
       <input type="hidden" name="id" value={id} />
       <div className="flex flex-col gap-1">
-        <label htmlFor="lider" className="text-base font-medium text-slate-900">
+        <label htmlFor="lider" className="text-base font-medium text-tinta">
           Líder (só é necessário se o ministério ficou sem líder)
         </label>
         <select
           id="lider"
           name="lider"
           defaultValue=""
-          className="min-h-12 rounded-lg border border-slate-500 bg-white px-3 text-base text-slate-900 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className="min-h-12 rounded-lg border border-borda-controle bg-white px-3 text-base text-tinta focus:outline-3 focus:outline-offset-2 focus:outline-marca"
         >
           <option value="">Não preciso escolher</option>
           {pessoas.map((p) => (

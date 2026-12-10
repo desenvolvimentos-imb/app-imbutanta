@@ -42,17 +42,17 @@ test("sem tentativa mostra só a quantidade e Fazer quiz; depois de responder mo
   await page.goto(`/estudos/${estudo.id}`);
   const bloco = page.getByTestId("bloco-quiz");
   await expect(bloco).toContainText("3 perguntas");
-  await expect(bloco.getByRole("link", { name: "Fazer quiz", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Fazer quiz", exact: true })).toBeVisible();
   await expect(bloco.getByTestId("pontuacoes-quiz")).toHaveCount(0);
 
-  await bloco.getByRole("link", { name: "Fazer quiz", exact: true }).click();
+  await page.getByRole("link", { name: "Fazer quiz", exact: true }).click();
   await responder(page, "Ref1", [2, 3, 1]);
   await expect(page.getByText("Você acertou 3 de 3")).toBeVisible();
   await page.goto(`/estudos/${estudo.id}`);
   await expect(bloco.getByTestId("pontuacoes-quiz")).toContainText("Última tentativa: 3 de 3");
   await expect(bloco.getByTestId("pontuacoes-quiz")).toContainText("Melhor: 3 de 3");
-  await expect(bloco.getByRole("link", { name: "Refazer quiz" })).toBeVisible();
-  await expect(bloco.getByRole("link", { name: "Fazer quiz", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Refazer quiz" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Fazer quiz", exact: true })).toHaveCount(0);
 });
 
 test("três tentativas mostram a última e a melhor corretas e as anteriores não se apagam", async ({ page }) => {
@@ -121,7 +121,7 @@ test("com respostas em andamento aparece Continuar quiz; Começar de novo apaga"
   await page.goto(`/estudos/${estudo.id}`);
   await bloco.getByRole("button", { name: "Começar de novo" }).click();
   await expect(bloco.getByTestId("continuar-quiz")).toHaveCount(0);
-  await bloco.getByRole("link", { name: "Fazer quiz", exact: true }).click();
+  await page.getByRole("link", { name: "Fazer quiz", exact: true }).click();
   await expect(page.getByTestId("progresso-quiz")).toHaveText("Pergunta 1 de 3");
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
 });

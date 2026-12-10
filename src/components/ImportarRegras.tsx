@@ -6,9 +6,13 @@
 import { useActionState, useState, useTransition, type ChangeEvent, type FormEvent } from "react";
 import { importarRegras } from "@/app/(app)/ministerios/[id]/louvor/regras/acoes";
 import type { EstadoImportar } from "@/lib/louvor/estado";
+import { Icone } from "@/components/base/Icone";
+import { AcoesDoFormulario, SecaoDeFormulario } from "@/components/padroes/FormularioEmSecoes";
 import { BotaoEnviar } from "./Botao";
+import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ERRO, CLASSES_ROTULO } from "./estilos-campo";
 import { ListaDiferencas } from "./ListaDiferencas";
 import { ListaErrosRegras } from "./ListaErrosRegras";
+import { MensagemErro } from "./MensagemErro";
 
 export function ImportarRegras({ ministerioId, textoInicial = "" }: { ministerioId: string; textoInicial?: string }) {
   const [estado, acao] = useActionState<EstadoImportar, FormData>(importarRegras, {});
@@ -32,51 +36,56 @@ export function ImportarRegras({ ministerioId, textoInicial = "" }: { ministerio
   // O navegador troca as quebras de linha de uma caixa de texto por CRLF ao enviar o formulário: compara sem essa diferença.
   const resultadoVale = estado.texto !== undefined && estado.texto.replace(/\r\n/g, "\n") === texto.replace(/\r\n/g, "\n");
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-6">
       <input type="hidden" name="ministerio" value={ministerioId} />
-      <div className="flex flex-col gap-1">
-        <label htmlFor="texto" className="text-base font-medium">Cole aqui o arquivo de regras devolvido pela IA</label>
-        <textarea id="texto" name="texto" rows={10} value={texto} onChange={(e) => setTexto(e.target.value)} spellCheck={false}
-                  className="rounded-lg border border-slate-500 bg-white p-3 font-mono text-sm focus:outline-3 focus:outline-offset-2 focus:outline-blue-700" />
-        {textoInicial !== "" && (
-          <p className="text-sm text-slate-900">
-            A caixa já traz as regras da versão em edição, em JSON. Altere o texto, clique em <strong>Validar</strong> e, se estiver tudo certo,
-            em <strong>Confirmar importação</strong>. Se preferir outro arquivo, apague e cole o novo.
-          </p>
-        )}
-        <p className="text-sm text-slate-700">Pode colar o texto inteiro da resposta da IA se ele vier dentro de um bloco de código. Máximo de 100 KB.</p>
-      </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="arquivo" className="text-base font-medium">Ou escolha um arquivo</label>
-        <input id="arquivo" type="file" accept=".json,application/json,text/plain" onChange={lerArquivo}
-               className="min-h-12 rounded-lg border border-slate-500 bg-white p-2 text-base" />
-        <p className="text-sm text-slate-700">O arquivo é lido no seu aparelho e colocado na caixa acima; nada é guardado.</p>
-        {erroDoArquivo && <p role="alert" className="text-sm font-medium text-red-800">{erroDoArquivo}</p>}
-      </div>
+      <SecaoDeFormulario>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="texto" className={CLASSES_ROTULO}>Cole aqui o arquivo de regras devolvido pela IA</label>
+          <textarea id="texto" name="texto" rows={10} value={texto} onChange={(e) => setTexto(e.target.value)} spellCheck={false}
+                    className={`${CLASSES_CAMPO} py-3 font-mono text-sm`} />
+          {textoInicial !== "" && (
+            <p className="text-sm text-tinta">
+              A caixa já traz as regras da versão em edição, em JSON. Altere o texto, clique em <strong>Validar</strong> e, se estiver tudo certo,
+              em <strong>Confirmar importação</strong>. Se preferir outro arquivo, apague e cole o novo.
+            </p>
+          )}
+          <p className={CLASSES_DICA}>Pode colar o texto inteiro da resposta da IA se ele vier dentro de um bloco de código. Máximo de 100 KB.</p>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="arquivo" className={CLASSES_ROTULO}>Ou escolha um arquivo</label>
+          <input id="arquivo" type="file" accept=".json,application/json,text/plain" onChange={lerArquivo}
+                 className={`${CLASSES_CAMPO} py-2 text-base file:mr-3 file:min-h-9 file:rounded-controle file:border-0 file:bg-marca-clara file:px-3 file:font-bold file:text-marca`} />
+          <p className={CLASSES_DICA}>O arquivo é lido no seu aparelho e colocado na caixa acima; nada é guardado.</p>
+          {erroDoArquivo && <p role="alert" className={CLASSES_ERRO}><Icone nome="alerta" className="size-[18px]" />{erroDoArquivo}</p>}
+        </div>
+      </SecaoDeFormulario>
 
-      {estado.erro && <p role="alert" className="rounded-lg border border-red-800 bg-red-50 p-3 text-base text-red-900">{estado.erro}</p>}
+      <MensagemErro texto={estado.erro} />
       {resultadoVale && <ListaErrosRegras erros={estado.erros ?? []} titulo="O arquivo tem problemas e não foi importado:" />}
 
-      <BotaoEnviar variante={resultadoVale && estado.diferencas ? "secundario" : "primario"} disabled={trabalhando || texto.trim() === ""}>
-        {trabalhando ? "Validando..." : "Validar"}
-      </BotaoEnviar>
-
       {resultadoVale && estado.diferencas && (
-        <section aria-labelledby="titulo-diferencas" className="flex flex-col gap-3 rounded-lg border border-blue-900 bg-blue-50 p-3">
-          <h2 id="titulo-diferencas" className="text-xl font-semibold">Diferenças</h2>
-          <p className="text-base">
+        <section aria-labelledby="titulo-diferencas" className="flex flex-col gap-3 rounded-cartao border-2 border-marca bg-marca-clara p-4">
+          <h2 id="titulo-diferencas" className="text-xl">Diferenças</h2>
+          <p className="text-base text-tinta">
             O arquivo é válido. Comparado com {estado.origemDaComparacao === "edicao" ? "a versão em edição" : "a versão vigente"}, ele muda:
           </p>
           <ListaDiferencas diferencas={estado.diferencas} vazio="Sem diferenças: o arquivo é igual às regras atuais." />
           {estado.substituiEdicao && (
-            <p role="alert" className="rounded-lg border border-red-800 bg-red-50 p-3 text-base text-red-950">
-              <span aria-hidden="true">⚠ </span>A versão em edição, que já tem alterações suas, será substituída pelo conteúdo do arquivo. A versão vigente não muda.
+            <p role="alert" className="flex items-start gap-2.5 rounded-controle border-2 border-erro bg-erro-fundo p-3 text-base text-erro-texto">
+              <Icone nome="alerta" tamanho={22} className="mt-px" />
+              <span>A versão em edição, que já tem alterações suas, será substituída pelo conteúdo do arquivo. A versão vigente não muda.</span>
             </p>
           )}
-          <BotaoEnviar variante="primario" name="confirmar" value="1" disabled={trabalhando}>Confirmar importação</BotaoEnviar>
-          <p className="text-sm text-slate-700">A importação só altera a versão em edição. Depois, teste e publique como de costume.</p>
+          <BotaoEnviar variante="primario" name="confirmar" value="1" disabled={trabalhando} className="sm:w-fit sm:self-start sm:px-8">Confirmar importação</BotaoEnviar>
+          <p className="text-sm text-tinta-suave">A importação só altera a versão em edição. Depois, teste e publique como de costume.</p>
         </section>
       )}
+
+      <AcoesDoFormulario>
+        <BotaoEnviar tamanho="formulario" variante={resultadoVale && estado.diferencas ? "secundario" : "primario"} disabled={trabalhando || texto.trim() === ""}>
+          {trabalhando ? "Validando..." : "Validar"}
+        </BotaoEnviar>
+      </AcoesDoFormulario>
     </form>
   );
 }

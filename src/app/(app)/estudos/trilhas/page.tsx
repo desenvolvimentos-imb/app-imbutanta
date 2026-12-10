@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
 import { ItemTrilha } from "@/components/ItemTrilha";
 import { MensagemErro } from "@/components/MensagemErro";
 import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
@@ -21,17 +22,21 @@ export default async function PaginaTrilhas() {
   }
   return (
     <>
-      <h1 className="text-2xl font-bold">Trilhas</h1>
-      <p className="max-w-prose text-base text-slate-800">
+      <h1 className="text-[28px] leading-tight">Trilhas</h1>
+      <p className="max-w-prose text-base text-tinta-suave">
         Uma trilha é um caminho sugerido de estudos: mostra por onde começar e o que vem depois. A ordem é só uma sugestão, nada fica trancado, e o seu progresso é visto
         só por você.
       </p>
       <MensagemErro texto={falhou ? "Não foi possível carregar as trilhas agora. Tente de novo em instantes." : undefined} />
       {!falhou &&
         (trilhas.length === 0 ? (
-          <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800" data-testid="sem-trilhas">
-            Ainda não há trilhas para você. Quando a igreja ou o seu ministério publicarem uma, ela aparece aqui.
-          </p>
+          <div data-testid="sem-trilhas">
+            <EstadoVazio
+              icone="livro"
+              titulo="Ainda não há trilhas para você."
+              texto="Quando a igreja ou o seu ministério publicarem uma, ela aparece aqui."
+            />
+          </div>
         ) : (
           <GradeDeCartoes rotulo="Trilhas de estudo">
             {trilhas.map((t) => (

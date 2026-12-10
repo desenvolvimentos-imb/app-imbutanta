@@ -3,14 +3,14 @@
 // evitando cliques duplos (ex.: cadastro criado duas vezes).
 import { useFormStatus } from "react-dom";
 import type { ButtonHTMLAttributes } from "react";
-import { classesBotao, type Variante } from "./estilos-botao";
+import { classesBotao, type TamanhoBotao, type Variante } from "./estilos-botao";
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variante?: Variante };
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variante?: Variante; tamanho?: TamanhoBotao };
 
-export function BotaoEnviar({ variante = "primario", children, disabled, ...resto }: Props) {
+export function BotaoEnviar({ variante = "primario", tamanho = "padrao", className = "", children, disabled, ...resto }: Props) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={classesBotao(variante)} {...resto} disabled={pending || disabled}>
+    <button type="submit" className={`${classesBotao(variante, tamanho)} ${className}`.trim()} {...resto} disabled={pending || disabled}>
       {pending ? "Aguarde..." : children}
     </button>
   );

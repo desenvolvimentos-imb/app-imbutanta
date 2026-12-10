@@ -4,6 +4,8 @@
 import { useActionState } from "react";
 import { AcaoComConfirmacao } from "@/components/AcaoComConfirmacao";
 import { BotaoEnviar } from "@/components/Botao";
+import { classesCartao } from "@/components/base/Cartao";
+import { Etiqueta } from "@/components/base/Etiqueta";
 import { MensagemErro } from "@/components/MensagemErro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import type { Participante } from "@/lib/ministerios/consultas";
@@ -22,7 +24,7 @@ export function ListaParticipantes({ ministerioId, participantes, podeGerir, con
   const [estado, acaoPapel] = useActionState<EstadoForm, FormData>(alterarPapelNoMinisterio, {});
 
   if (participantes.length === 0) {
-    return <p className="rounded-lg bg-slate-100 p-4 text-lg">Ninguém participa deste ministério ainda.</p>;
+    return <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Ninguém participa deste ministério ainda.</p>;
   }
 
   return (
@@ -32,14 +34,10 @@ export function ListaParticipantes({ ministerioId, participantes, podeGerir, con
         {participantes.map((p) => {
           const ehLider = p.papel === "lider";
           return (
-            <li key={p.perfil_id} className="flex flex-col gap-3 rounded-lg border border-slate-400 p-4">
+            <li key={p.perfil_id} className={`${classesCartao("padrao")} flex flex-col gap-3`}>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-lg font-semibold">{p.nome}</p>
-                <span
-                  className={`rounded px-2 py-0.5 text-sm font-medium ${ehLider ? "bg-blue-100 text-blue-950" : "bg-slate-200 text-slate-800"}`}
-                >
-                  {ROTULO_PAPEL[p.papel]}
-                </span>
+                <p className="break-words text-[17px] font-extrabold">{p.nome}</p>
+                {ehLider ? <Etiqueta icone="confirmar">{ROTULO_PAPEL[p.papel]}</Etiqueta> : <Etiqueta className="bg-trilho! text-tinta-suave!">{ROTULO_PAPEL[p.papel]}</Etiqueta>}
               </div>
 
               {contatos[p.perfil_id]?.telefone && contatos[p.perfil_id]?.whatsapp && (

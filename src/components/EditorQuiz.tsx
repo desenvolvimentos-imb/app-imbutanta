@@ -5,7 +5,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Icone } from "@/components/base/Icone";
 import { AvisoSair } from "@/components/AvisoSair";
+import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_DICA } from "@/components/estilos-campo";
+import { BarraDeAcao } from "@/components/padroes/BarraDeAcao";
 import { idDoCampoComErro, PerguntaEditor } from "@/components/PerguntaEditor";
 import { enviarImagemQuiz, mudarEstadoQuiz, salvarQuiz } from "@/app/(app)/estudos/gerenciar/[id]/quiz/acoes";
 import {
@@ -37,10 +41,18 @@ import { urlDaImagem } from "@/lib/quiz/imagem-leitor";
 import { MAX_IMAGENS_QUIZ, MAX_PERGUNTAS } from "@/lib/quiz/limites";
 import { salvarQuizComImagens } from "@/lib/quiz/salvar-cliente";
 
-const BOTAO_PRIMARIO =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-blue-900 px-4 text-base font-semibold text-white hover:bg-blue-800 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60";
-const BOTAO_SECUNDARIO =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-base font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60";
+const BOTAO_PRIMARIO = classesBotao("primario");
+const BOTAO_SECUNDARIO = classesBotao("secundario");
+
+// A página recria o editor (`key` = versão do quiz) quando o servidor devolve a versão nova depois de salvar. O "Rascunho salvo." precisa
+// sobreviver a essa recriação, senão a pessoa salva e não vê nada: fica aqui, fora do componente, só pelos instantes da troca.
+let avisoDaRecriacao: string | null = null;
+function guardarAvisoPorUmInstante(texto: string) {
+  avisoDaRecriacao = texto;
+  setTimeout(() => {
+    avisoDaRecriacao = null;
+  }, 3000);
+}
 
 const MSG_SEM_CONEXAO =
   "Não foi possível falar com o servidor agora. O que você escreveu continua na tela: confira a conexão e tente de novo.";
@@ -66,7 +78,11 @@ export function EditorQuiz({
   const [ocupado, setOcupado] = useState(false);
   const [problema, setProblema] = useState<Problema | null>(null);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(() => {
+    const guardado = avisoDaRecriacao;
+    avisoDaRecriacao = null;
+    return guardado;
+  });
   const [pedindoSalvarPrevia, setPedindoSalvarPrevia] = useState(false);
   const resumo = useRef<HTMLDivElement>(null);
   // Imagens NOVAS (escolhidas agora, só no navegador): os arquivos já reduzidos, o endereço local da miniatura e o que já subiu numa
@@ -144,7 +160,10 @@ export function EditorQuiz({
     setAviso(null);
     setProblema(null);
     const ok = await gravar();
-    if (ok) setAviso("Rascunho salvo.");
+    if (ok) {
+      guardarAvisoPorUmInstante("Rascunho salvo.");
+      setAviso("Rascunho salvo.");
+    }
     setOcupado(false);
   }
 
@@ -211,25 +230,26 @@ export function EditorQuiz({
     <div className="flex flex-col gap-4" data-testid="editor-quiz">
       <AvisoSair alterado={alterado} />
 
-      <p className="text-base text-slate-800" data-testid="estado-quiz">
+      <p className="text-base text-tinta-suave" data-testid="estado-quiz">
         Estado do quiz: <strong>{situacao === "publicado" ? "Publicado" : "Rascunho"}</strong>
       </p>
       {somenteLeitura && (
-        <p role="status" className="rounded-lg border border-amber-800 bg-amber-50 p-3 text-base text-amber-950">
-          Para editar, volte o quiz a rascunho.
+        <p role="status" className="flex items-start gap-2.5 rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base font-medium text-atencao-texto">
+          <Icone nome="informacao" tamanho={22} className="mt-px" />
+          <span>Para editar, volte o quiz a rascunho.</span>
         </p>
       )}
-      <p className="text-sm text-slate-700" data-testid="limites-imagens">
+      <p className={CLASSES_DICA} data-testid="limites-imagens">
         Imagens: até {MAX_IMAGENS_QUIZ} por quiz (agora {imagensNoQuiz}), uma por pergunta e uma por alternativa, em JPEG, PNG ou WebP de até 10 MB. O app
         reduz o tamanho antes de guardar. Toda imagem precisa de uma descrição. Fotos de pessoas, principalmente de crianças, só devem ser enviadas com
         autorização.
       </p>
-      <p className="text-sm text-slate-700">
+      <p className={CLASSES_DICA}>
         Evite dados pessoais de membros nos textos. O quiz não mostra quem acertou ou errou: o resumo só aparece quando ao menos 3 pessoas responderam.
       </p>
 
       {problemasNaTela.length > 0 && (
-        <div ref={resumo} tabIndex={-1} role="alert" className="rounded-lg border-2 border-red-800 bg-red-50 p-3 text-base text-red-950 focus:outline-3 focus:outline-blue-700" data-testid="resumo-erros">
+        <div ref={resumo} tabIndex={-1} role="alert" className="rounded-controle border-2 border-erro bg-erro-fundo p-3 text-base text-erro-texto focus:outline-3 focus:outline-marca" data-testid="resumo-erros">
           <p className="font-semibold">Não foi possível continuar:</p>
           <ul className="mt-1 list-disc pl-5">
             {problemasNaTela.map((p) => (
@@ -247,12 +267,12 @@ export function EditorQuiz({
         </div>
       )}
       {erroGeral && (
-        <p role="alert" className="rounded-lg border-2 border-red-800 bg-red-50 p-3 text-base text-red-950" data-testid="erro-geral">
+        <p role="alert" className="rounded-controle border-2 border-erro bg-erro-fundo p-3 text-base font-medium text-erro-texto" data-testid="erro-geral">
           {erroGeral}
         </p>
       )}
       {aviso && (
-        <p role="status" className="rounded-lg border-2 border-green-800 bg-green-50 p-3 text-base text-green-950" data-testid="aviso-quiz">
+        <p role="status" className="rounded-controle border-2 border-sucesso-texto bg-sucesso-fundo p-3 text-base font-medium text-sucesso-texto" data-testid="aviso-quiz">
           {aviso}
         </p>
       )}
@@ -296,7 +316,7 @@ export function EditorQuiz({
               Adicionar pergunta
             </button>
           ) : (
-            <p className="text-base text-slate-800" data-testid="limite-perguntas">
+            <p className="text-base text-tinta-suave" data-testid="limite-perguntas">
               Um quiz pode ter no máximo {MAX_PERGUNTAS} perguntas.
             </p>
           )}
@@ -304,25 +324,11 @@ export function EditorQuiz({
       )}
 
       {!somenteLeitura && (
-        <div className="flex flex-col gap-3">
-          <button type="button" className={BOTAO_PRIMARIO} disabled={ocupado} onClick={aoSalvar}>
-            {ocupado ? "Aguarde…" : "Salvar rascunho"}
-          </button>
-          <button type="button" className={BOTAO_PRIMARIO} disabled={ocupado} onClick={aoPublicar}>
-            Publicar
-          </button>
-          <button
-            type="button"
-            className={BOTAO_SECUNDARIO}
-            disabled={ocupado || !previaDisponivel}
-            onClick={() => (alterado ? setPedindoSalvarPrevia(true) : aoAbrirPrevia(false))}
-          >
-            Prévia
-          </button>
-          {!previaDisponivel && <p className="text-sm text-slate-700">Salve o rascunho para ver a prévia.</p>}
+        <>
+          {!previaDisponivel && <p className={CLASSES_DICA}>Salve o rascunho para ver a prévia.</p>}
           {pedindoSalvarPrevia && (
-            <div role="alertdialog" aria-label="Salvar antes da prévia?" className="flex flex-col gap-2 rounded-lg border-2 border-amber-800 bg-amber-50 p-3">
-              <p className="text-base text-amber-950">Há alterações que ainda não foram salvas. A prévia mostra o quiz salvo.</p>
+            <div role="alertdialog" aria-label="Salvar antes da prévia?" className="flex flex-col gap-2 rounded-cartao border-2 border-atencao-texto bg-atencao-fundo p-4">
+              <p className="text-base text-atencao-texto">Há alterações que ainda não foram salvas. A prévia mostra o quiz salvo.</p>
               <button type="button" className={BOTAO_PRIMARIO} onClick={() => aoAbrirPrevia(true)}>
                 Salvar e abrir a prévia
               </button>
@@ -331,7 +337,23 @@ export function EditorQuiz({
               </button>
             </div>
           )}
-        </div>
+          <BarraDeAcao className="max-lg:[&>*]:!flex-1 max-lg:[&>*]:px-2">
+            <button type="button" className={classesBotao("primario", "formulario")} disabled={ocupado} onClick={aoSalvar}>
+              {ocupado ? "Aguarde…" : "Salvar rascunho"}
+            </button>
+            <button type="button" className={classesBotao("secundario", "formulario")} disabled={ocupado} onClick={aoPublicar}>
+              Publicar
+            </button>
+            <button
+              type="button"
+              className={classesBotao("secundario", "formulario")}
+              disabled={ocupado || !previaDisponivel}
+              onClick={() => (alterado ? setPedindoSalvarPrevia(true) : aoAbrirPrevia(false))}
+            >
+              Prévia
+            </button>
+          </BarraDeAcao>
+        </>
       )}
       {somenteLeitura && (
         <Link href={`/estudos/gerenciar/${estudoId}/quiz/previa`} className={BOTAO_SECUNDARIO}>
@@ -339,7 +361,7 @@ export function EditorQuiz({
         </Link>
       )}
 
-      <Link href={`/estudos/gerenciar/${estudoId}`} className="text-lg font-semibold text-blue-900 underline">
+      <Link href={`/estudos/gerenciar/${estudoId}`} className={`${classesBotao("link")} w-fit font-bold`}>
         Voltar ao estudo
       </Link>
     </div>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icone } from "@/components/base/Icone";
+import { classesBotao } from "@/components/estilos-botao";
 import { InformativoNaoEncontrado } from "@/components/InformativoNaoEncontrado";
 import { ItemInformativo } from "@/components/ItemInformativo";
 import { LeituraInformativo } from "@/components/LeituraInformativo";
@@ -39,27 +41,30 @@ export default async function PaginaVisualizarInformativo({ params }: { params: 
     <section className="flex flex-col gap-6">
       <p
         role="status"
-        className="rounded-lg border border-amber-800 bg-amber-50 p-3 text-base text-amber-950"
+        className="flex items-start gap-2.5 rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base font-medium text-atencao-texto"
         data-testid="faixa-visualizacao"
       >
-        {naoPublicado
-          ? "Visualização: os leitores ainda não veem este informativo."
-          : "Visualização: é assim que os leitores veem este informativo."}
+        <Icone nome="informacao" tamanho={22} className="mt-px" />
+        <span>
+          {naoPublicado
+            ? "Visualização: os leitores ainda não veem este informativo."
+            : "Visualização: é assim que os leitores veem este informativo."}
+        </span>
       </p>
       <Link
         href={`/informativos/gerenciar/${informativo.id}`}
-        className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-lg font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+        className={`${classesBotao("secundario")} sm:!w-auto sm:self-start sm:px-8`}
       >
         Voltar a editar
       </Link>
 
       <div className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold text-slate-900">Na lista</h2>
+        <h2 className="text-[17px] text-tinta">Na lista</h2>
         <ItemInformativo item={item} visualizacao />
       </div>
 
       <div className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold text-slate-900">Aberto</h2>
+        <h2 className="text-[17px] text-tinta">Aberto</h2>
         <LeituraInformativo
           id={informativo.id}
           titulo={informativo.titulo}

@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Cartao } from "@/components/base/Cartao";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { Icone } from "@/components/base/Icone";
+import { classesBotao } from "@/components/estilos-botao";
 import { FormularioGeracao } from "@/components/FormularioGeracao";
+import { MensagemInfo } from "@/components/MensagemErro";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { SeloConsulta } from "@/components/SeloDisponibilidade";
 import { lerConsultaGestor, listarConsultasMinisterio } from "@/lib/disponibilidade/consultas";
@@ -29,8 +34,8 @@ export default async function PaginaGerarEscalas({
   if (!ministerio.ativo) {
     return (
       <>
-        <h1 className="text-2xl font-bold">Gerar escalas</h1>
-        <p role="status" className="rounded-lg border border-slate-500 bg-slate-100 p-3 text-base">Ministério desativado: não é possível gerar escalas.</p>
+        <h1 className="text-[28px] leading-tight">Gerar escalas</h1>
+        <MensagemInfo texto="Ministério desativado: não é possível gerar escalas." />
       </>
     );
   }
@@ -61,10 +66,11 @@ export default async function PaginaGerarEscalas({
     };
     return (
       <>
-        <Link href={`/ministerios/${ministerio.id}/louvor/gerar`} className="text-base font-medium text-blue-900 underline">
-          ← Escolher outra consulta
+        <Link href={`/ministerios/${ministerio.id}/louvor/gerar`} className={`${classesBotao("link")} gap-1 self-start`}>
+          <Icone nome="voltar" tamanho={20} />
+          Escolher outra consulta
         </Link>
-        <h1 className="text-2xl font-bold">Gerar escalas</h1>
+        <h1 className="text-[28px] leading-tight">Gerar escalas</h1>
         <FormularioGeracao
           ministerioId={ministerio.id}
           consulta={{ id: grade.consulta.id, titulo: grade.consulta.titulo }}
@@ -80,33 +86,34 @@ export default async function PaginaGerarEscalas({
   const consultas = await listarConsultasMinisterio(ministerio.id);
   return (
     <>
-      <h1 className="text-2xl font-bold">Gerar escalas</h1>
-      <p className="text-lg text-slate-800">Escolha a consulta de disponibilidade que serve de base.</p>
+      <h1 className="text-[28px] leading-tight">Gerar escalas</h1>
+      <p className="text-base text-tinta-suave">Escolha a consulta de disponibilidade que serve de base.</p>
       {consultas.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg">
-          Ainda não há consulta de disponibilidade.{" "}
-          <Link href={`/ministerios/${ministerio.id}/disponibilidade/nova`} className="font-medium text-blue-900 underline">Criar uma consulta</Link>
-        </p>
+        <EstadoVazio
+          icone="calendario"
+          titulo="Ainda não há consulta de disponibilidade."
+          acao={<Link href={`/ministerios/${ministerio.id}/disponibilidade/nova`} className={classesBotao("primario")}>Criar uma consulta</Link>}
+        />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
           {consultas.map((c) => (
             <li key={c.id}>
-              <Link href={`/ministerios/${ministerio.id}/louvor/gerar?consulta=${c.id}`}
-                    className="flex flex-col gap-2 rounded-lg border border-slate-400 p-4 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-lg font-semibold">{c.titulo}</p>
-                  <SeloConsulta aberta={c.aberta} motivo={c.motivo_fechada} />
-                </div>
-                <p className="text-base text-slate-800">
-                  {c.total_datas} {c.total_datas === 1 ? "data" : "datas"}
-                  {c.prazo && ` · prazo ${formatarDataCompleta(c.prazo)}`}
-                </p>
-                {c.sem_resposta_nenhuma > 0 && (
-                  <p className="text-base font-medium text-amber-950">
-                    {c.sem_resposta_nenhuma} {c.sem_resposta_nenhuma === 1 ? "pessoa ainda não respondeu" : "pessoas ainda não responderam"}
-                  </p>
-                )}
-              </Link>
+              <Cartao como="a" href={`/ministerios/${ministerio.id}/louvor/gerar?consulta=${c.id}`} variante="acao" className="h-full">
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="font-titulo text-lg font-extrabold">{c.titulo}</span>
+                  <span className="text-base text-tinta-suave">
+                    {c.total_datas} {c.total_datas === 1 ? "data" : "datas"}
+                    {c.prazo && ` · prazo ${formatarDataCompleta(c.prazo)}`}
+                  </span>
+                  {c.sem_resposta_nenhuma > 0 && (
+                    <span className="text-base font-bold text-atencao-texto">
+                      {c.sem_resposta_nenhuma} {c.sem_resposta_nenhuma === 1 ? "pessoa ainda não respondeu" : "pessoas ainda não responderam"}
+                    </span>
+                  )}
+                </span>
+                <SeloConsulta aberta={c.aberta} motivo={c.motivo_fechada} />
+                <Icone nome="seta" tamanho={20} className="text-tinta-suave" />
+              </Cartao>
             </li>
           ))}
         </ul>

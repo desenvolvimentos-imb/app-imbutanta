@@ -1,19 +1,19 @@
 // Relatório de participações: nome, quantidade e observações. No celular, um cartão por pessoa; do
-// tamanho "md" para cima, uma tabela. A coluna de observações fica vazia quando não há o que
-// justificar. Só o conteúdo muda de forma; é o mesmo dado nas duas apresentações.
+// tamanho "md" para cima, uma tabela de trabalho (cartão de raio 24, cabeçalho em `th scope="col"`). A coluna de
+// observações fica vazia quando não há o que justificar. Só o conteúdo muda de forma; é o mesmo dado nas duas apresentações.
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { Etiqueta } from "@/components/base/Etiqueta";
 import { TabelaDeTrabalho } from "@/components/padroes/TabelaDeTrabalho";
 import type { LinhaRelatorio } from "@/lib/louvor/tipos";
 
 const participacoes = (n: number) =>
   `${n} ${n === 1 ? "participação" : "participações"}`;
 
+const CABECALHO = "bg-cabecalho-tabela px-4 py-3 text-[13px] font-bold text-tinta-suave";
+
 export function TabelaRelatorio({ linhas }: { linhas: LinhaRelatorio[] }) {
   if (linhas.length === 0) {
-    return (
-      <p className="rounded-lg bg-slate-100 p-4 text-lg">
-        Ninguém participa deste ministério ainda.
-      </p>
-    );
+    return <EstadoVazio icone="pessoas" titulo="Ninguém participa deste ministério ainda." />;
   }
   return (
     <>
@@ -21,12 +21,14 @@ export function TabelaRelatorio({ linhas }: { linhas: LinhaRelatorio[] }) {
         {linhas.map((l) => (
           <li
             key={l.pessoaId}
-            className="flex flex-col gap-1 rounded-lg border border-slate-400 p-4"
+            className="flex flex-col gap-2 rounded-cartao border border-borda bg-superficie p-4"
           >
-            <p className="text-lg font-semibold">{l.nome}</p>
-            <p className="text-base">{participacoes(l.participacoes)}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-base font-bold text-tinta">{l.nome}</p>
+              <Etiqueta tom="neutra">{participacoes(l.participacoes)}</Etiqueta>
+            </div>
             {l.observacoes && (
-              <p className="whitespace-pre-line text-base text-slate-800">
+              <p className="whitespace-pre-line text-sm text-tinta-suave">
                 {l.observacoes}
               </p>
             )}
@@ -40,14 +42,14 @@ export function TabelaRelatorio({ linhas }: { linhas: LinhaRelatorio[] }) {
         <table className="w-full border-collapse text-left text-base">
           <caption className="sr-only">Participações por pessoa no mês</caption>
           <thead>
-            <tr className="border-b border-slate-500">
-              <th scope="col" className="p-2">
+            <tr className="border-b border-borda">
+              <th scope="col" className={CABECALHO}>
                 Nome
               </th>
-              <th scope="col" className="p-2">
+              <th scope="col" className={CABECALHO}>
                 Participações
               </th>
-              <th scope="col" className="p-2">
+              <th scope="col" className={CABECALHO}>
                 Observações
               </th>
             </tr>
@@ -56,13 +58,13 @@ export function TabelaRelatorio({ linhas }: { linhas: LinhaRelatorio[] }) {
             {linhas.map((l) => (
               <tr
                 key={l.pessoaId}
-                className="border-b border-slate-300 align-top"
+                className="border-b border-linha-suave align-top last:border-b-0"
               >
-                <th scope="row" className="p-2 font-semibold">
+                <th scope="row" className="px-4 py-3.5 font-bold text-tinta">
                   {l.nome}
                 </th>
-                <td className="p-2">{l.participacoes}</td>
-                <td className="whitespace-pre-line p-2">{l.observacoes}</td>
+                <td className="px-4 py-3.5 text-tinta">{l.participacoes}</td>
+                <td className="whitespace-pre-line px-4 py-3.5 text-tinta">{l.observacoes}</td>
               </tr>
             ))}
           </tbody>

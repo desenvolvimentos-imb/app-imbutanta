@@ -23,7 +23,7 @@ export default async function PaginaQuizDoEstudo({ params }: { params: Promise<{
   const resumo = quiz ? await lerResumoQuiz(valido.valor) : null;
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold text-blue-950">Quiz: {dados.estudo.titulo}</h1>
+      <h1 className="break-words text-[28px] leading-tight">Quiz: {dados.estudo.titulo}</h1>
       {resumo && <ResumoQuiz resumo={resumo} />}
       <EditorQuiz
         key={quiz?.versao ?? "novo"}

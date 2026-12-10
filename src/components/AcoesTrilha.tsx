@@ -95,11 +95,11 @@ export function AcoesTrilha({ id, nome, versao, situacao, comecePorAqui, podeMar
         )}
       </div>
       {confirmando && (
-        <div role="group" aria-label={`Confirmar exclusão de ${nome}`} className="flex flex-col gap-3 rounded-lg border border-red-800 bg-red-50 p-3">
-          <p className="text-base text-red-950">Excluir a trilha é definitivo. Os estudos e as conclusões de quem os estudou continuam como estão.</p>
+        <div role="group" aria-label={`Confirmar exclusão de ${nome}`} className="flex flex-col gap-3 rounded-cartao border-2 border-erro bg-erro-fundo p-4">
+          <p className="text-base text-erro-texto">Excluir a trilha é definitivo. Os estudos e as conclusões de quem os estudou continuam como estão.</p>
           {situacao === "publicado" && (
             <>
-              <p className="text-base text-red-950">Se você só quer tirar a trilha da lista, arquive: dá para reativar depois.</p>
+              <p className="text-base text-erro-texto">Se você só quer tirar a trilha da lista, arquive: dá para reativar depois.</p>
               <button type="button" className={classesBotao("secundario")} disabled={ocupado} onClick={() => void mudar("arquivar")}>
                 Arquivar em vez de excluir
               </button>

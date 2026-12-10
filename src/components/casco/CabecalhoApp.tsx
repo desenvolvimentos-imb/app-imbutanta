@@ -1,10 +1,14 @@
 "use client";
-// Cabeçalho da área logada: nome da seção, botão Voltar nas telas internas, trilha em tela larga e menu da pessoa.
-// Tudo vem do mapa de rotas (`src/lib/navegacao`), então nenhuma página precisa montar o próprio "← voltar".
+// Cabeçalho da área logada (021): sem barra colorida. No celular, o título da seção (ou a logo e o nome da igreja no Início) à
+// esquerda, e o sino e as iniciais à direita; nas telas internas o lugar do título é do botão Voltar, que diz para onde volta.
+// No computador a coluna lateral já traz a identidade e o título da tela fica na própria página, então o cabeçalho tem só o sino,
+// as iniciais e, nas telas internas, a trilha. Tudo vem do mapa de rotas (`src/lib/navegacao`): nenhuma página monta o próprio "← voltar".
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icone } from "@/components/base/Icone";
+import { LogoIgreja } from "@/components/base/LogoIgreja";
 import type { Contexto, Pendencias } from "@/lib/navegacao/definicao";
-import { abasDe, nomeDaSecao, paiDe, trilhaDe } from "@/lib/navegacao/rotas";
+import { abasDe, casarRota, nomeDaSecao, paiDe, trilhaDe } from "@/lib/navegacao/rotas";
 import { MenuDaPessoa } from "./MenuDaPessoa";
 import { SinoDeAvisos } from "./SinoDeAvisos";
 
@@ -14,36 +18,51 @@ export function CabecalhoApp({ nome, contexto, pendencias }: { nome: string; con
   // Tela "interna" = tem nível acima e não é, ela mesma, uma aba da seção (abas e Início não mostram Voltar).
   const interna = pai !== null && abasDe(caminho) === null;
   const trilha = trilhaDe(caminho);
+  const nomeDoPai = pai ? (casarRota(pai)?.rota.rotulo ?? "Início") : "";
+  const noInicio = caminho === "/inicio";
 
   return (
-    <header className="bg-blue-900 px-4 py-2 text-white lg:px-8">
+    <header className="px-4 pb-2 pt-4 lg:px-8 lg:pt-5">
       <div className="flex min-h-11 items-center gap-3">
-        {interna && (
-          <Link
-            href={pai}
-            className="inline-flex min-h-11 items-center rounded-md px-2 font-medium underline hover:bg-blue-800 focus:outline-3 focus:outline-offset-2 focus:outline-white"
-          >
-            <span aria-hidden="true">←&nbsp;</span>Voltar
-          </Link>
-        )}
-        <p className="flex-1 truncate text-lg font-semibold">{nomeDaSecao(caminho)}</p>
+        <div className="min-w-0 flex-1">
+          {interna ? (
+            <Link
+              href={pai}
+              className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-controle pr-3 text-base font-bold text-marca hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca"
+            >
+              <Icone nome="voltar" tamanho={22} />
+              <span className="sr-only">Voltar para </span>
+              <span className="truncate">{nomeDoPai}</span>
+            </Link>
+          ) : noInicio ? (
+            <p className="flex items-center gap-3 lg:hidden">
+              <LogoIgreja tamanho={36} comNomeAoLado />
+              <span className="font-titulo text-base font-extrabold text-marca">IM Butantã</span>
+            </p>
+          ) : (
+            // O `<h1>` de verdade é o da página (fica na tela); este é o mesmo título, desenhado grande no celular.
+            <p aria-hidden="true" className="truncate font-titulo text-[28px] font-extrabold leading-tight text-tinta lg:hidden">
+              {nomeDaSecao(caminho)}
+            </p>
+          )}
+        </div>
         <SinoDeAvisos pendencias={pendencias} />
         <MenuDaPessoa nome={nome} contexto={contexto} pendencias={pendencias} />
       </div>
       {trilha.length > 1 && (
-        <nav aria-label="Trilha" className="hidden pb-1 text-sm text-blue-100 lg:block">
+        <nav aria-label="Trilha" className="hidden pt-2 text-sm text-tinta-suave lg:block">
           <ol className="flex flex-wrap items-center gap-1">
             {trilha.map((passo, i) => {
               const ultimo = i === trilha.length - 1;
               return (
                 <li key={passo.href} className="flex items-center gap-1">
-                  {i > 0 && <span aria-hidden="true">›</span>}
+                  {i > 0 && <Icone nome="seta" tamanho={20} className="size-3.5" />}
                   {ultimo ? (
-                    <span aria-current="page" className="font-semibold text-white">
+                    <span aria-current="page" className="font-bold text-tinta">
                       {passo.rotulo}
                     </span>
                   ) : (
-                    <Link href={passo.href} className="underline hover:text-white focus:outline-3 focus:outline-offset-2 focus:outline-white">
+                    <Link href={passo.href} className="font-semibold text-marca underline hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca">
                       {passo.rotulo}
                     </Link>
                   )}

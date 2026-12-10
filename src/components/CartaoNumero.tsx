@@ -1,5 +1,6 @@
 // Um número de relatório (feature 020): nome claro, o valor e, ao lado, COMO foi calculado (RF-023). Sem valor ("sem base") mostra "Nada neste período" em vez de
 // um zero enganoso. Variação ou alerta levam símbolo e texto, nunca só cor (RF-030). Componente puro: vale na tela, na impressão e na tela do servidor.
+import { Icone } from "@/components/base/Icone";
 import { TEXTOS } from "@/lib/relatorios/texto";
 
 export type TomDoCartao = "normal" | "atencao";
@@ -22,16 +23,16 @@ export function CartaoNumero({
   return (
     <div
       data-testid="cartao-numero"
-      className={`flex h-full flex-col gap-1 rounded-lg border-2 p-4 print:break-inside-avoid ${tom === "atencao" ? "border-amber-700 bg-amber-50" : "border-slate-300 bg-white"}`}
+      className={`flex h-full flex-col gap-1 rounded-cartao p-4 print:break-inside-avoid ${tom === "atencao" ? "border-2 border-atencao-texto bg-atencao-fundo" : "border border-borda bg-superficie"}`}
     >
-      <p className="text-base font-semibold text-slate-900">{nome}</p>
-      <p className={semBase ? "text-lg font-semibold text-slate-700" : "text-3xl font-bold text-blue-950"}>
-        {tom === "atencao" && !semBase ? <span aria-hidden="true">⚠ </span> : null}
+      <p className="text-base font-bold text-tinta">{nome}</p>
+      <p className={semBase ? "text-lg font-semibold text-tinta-suave" : "font-titulo text-3xl font-extrabold text-marca"}>
+        {tom === "atencao" && !semBase ? <Icone nome="alerta" tamanho={22} className="mr-1 inline" /> : null}
         {semBase ? TEXTOS.nadaNestePeriodo : valor}
         {tom === "atencao" && !semBase ? <span className="sr-only"> (precisa de atenção)</span> : null}
       </p>
       {complemento}
-      <p className="text-sm text-slate-700">
+      <p className="text-sm text-tinta-suave">
         <span className="font-semibold">Como foi calculado:</span> {formula}.
       </p>
     </div>

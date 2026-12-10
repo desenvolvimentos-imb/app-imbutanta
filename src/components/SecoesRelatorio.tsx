@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BarraPercentual } from "@/components/BarraPercentual";
 import { CartaoNumero, GradeDeNumeros } from "@/components/CartaoNumero";
+import { Etiqueta } from "@/components/base/Etiqueta";
 import { TabelaEmpilhavel } from "@/components/TabelaEmpilhavel";
 import { formatarData } from "@/lib/relatorios/periodo";
 import { NUMEROS, TEXTOS, textoTotalConclusao, textoTotalQuiz } from "@/lib/relatorios/texto";
@@ -11,7 +12,7 @@ import type { ConsultaDisponibilidade, Estudos, Pendencia, Resumo } from "@/lib/
 function Secao({ id, titulo, children }: { id: string; titulo: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3 print:break-inside-avoid-page">
-      <h2 id={id} className="text-xl font-semibold">
+      <h2 id={id} className="font-titulo text-[21px] leading-snug">
         {titulo}
       </h2>
       {children}
@@ -29,7 +30,7 @@ export function SecaoEscalas({ resumo, de, ate }: { resumo: Resumo; de: string; 
     <>
       <Secao id="titulo-escalas" titulo="Escalas">
         {sem ? (
-          <p className="rounded-lg bg-slate-100 p-4 text-base text-slate-800" data-testid="sem-escalas">
+          <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave" data-testid="sem-escalas">
             {TEXTOS.semEscalas(formatarData(de), formatarData(ate))}
           </p>
         ) : (
@@ -79,7 +80,7 @@ export function SecaoEscalas({ resumo, de, ate }: { resumo: Resumo; de: string; 
       </Secao>
       <Secao id="titulo-trocas" titulo="Pedidos de troca">
         {resumo.trocas.feitos === 0 ? (
-          <p className="rounded-lg bg-slate-100 p-4 text-base text-slate-800">{TEXTOS.semTrocas}</p>
+          <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">{TEXTOS.semTrocas}</p>
         ) : (
           <GradeDeNumeros rotulo="Pedidos de troca no período">
             <CartaoNumero nome={NUMEROS.trocasFeitos.nome} valor={resumo.trocas.feitos} formula={NUMEROS.trocasFeitos.formula} />
@@ -108,7 +109,7 @@ export function SecaoPessoas({ resumo }: { resumo: Resumo }) {
         <CartaoNumero nome={NUMEROS.entradas.nome} valor={p.entradas} formula={NUMEROS.entradas.formula} />
         <CartaoNumero nome={NUMEROS.saidas.nome} valor={p.saidas} formula={NUMEROS.saidas.formula} />
       </GradeDeNumeros>
-      <p className="text-sm text-slate-700">{TEXTOS.notaSaidas}</p>
+      <p className="text-sm text-tinta-suave">{TEXTOS.notaSaidas}</p>
     </Secao>
   );
 }
@@ -131,14 +132,14 @@ export function SecaoPendencias({ pendencias, comLinks = true }: { pendencias: P
           celulas: {
             data: formatarData(p.data),
             escala: comLinks ? (
-              <Link href={`/ministerios/${p.ministerio_id}/escalas/${p.escala_id}`} className="text-blue-900 underline focus:outline-3 focus:outline-offset-2 focus:outline-blue-700">
+              <Link href={`/ministerios/${p.ministerio_id}/escalas/${p.escala_id}`} className="text-marca underline focus:outline-3 focus:outline-offset-2 focus:outline-marca">
                 {p.evento}
               </Link>
             ) : (
               p.evento
             ),
-            vagas: p.vagas_sem_pessoa > 0 ? `⚠ ${p.vagas_sem_pessoa} sem pessoa` : "nenhuma",
-            respostas: p.respostas_pendentes > 0 ? `⚠ ${p.respostas_pendentes} pendentes` : "nenhuma",
+            vagas: p.vagas_sem_pessoa > 0 ? <Etiqueta tom="atencao" icone="alerta">{p.vagas_sem_pessoa} sem pessoa</Etiqueta> : "nenhuma",
+            respostas: p.respostas_pendentes > 0 ? <Etiqueta tom="atencao" icone="alerta">{p.respostas_pendentes} pendentes</Etiqueta> : "nenhuma",
           },
         }))}
       />
@@ -162,7 +163,7 @@ export function SecaoDisponibilidade({ consultas, ministerioId, comLinks = true 
           chave: c.consulta_id,
           celulas: {
             consulta: comLinks ? (
-              <Link href={`/ministerios/${ministerioId}/disponibilidade/${c.consulta_id}`} className="text-blue-900 underline focus:outline-3 focus:outline-offset-2 focus:outline-blue-700">
+              <Link href={`/ministerios/${ministerioId}/disponibilidade/${c.consulta_id}`} className="text-marca underline focus:outline-3 focus:outline-offset-2 focus:outline-marca">
                 {c.titulo}
               </Link>
             ) : (
@@ -170,7 +171,7 @@ export function SecaoDisponibilidade({ consultas, ministerioId, comLinks = true 
             ),
             situacao: c.aberta ? "Aberta" : "Encerrada",
             respondeu: c.percentual_respondido === null ? "—" : `${c.percentual_respondido}%`,
-            faltam: c.faltam === null ? "—" : c.faltam > 0 ? `⚠ faltam ${c.faltam}` : "nenhuma",
+            faltam: c.faltam === null ? "—" : c.faltam > 0 ? <Etiqueta tom="atencao" icone="alerta">faltam {c.faltam}</Etiqueta> : "nenhuma",
           },
         }))}
       />
@@ -183,7 +184,7 @@ export function SecaoEstudos({ estudos }: { estudos: Estudos }) {
   return (
     <Secao id="titulo-estudos" titulo="Estudos, trilhas e quiz">
       {vazio ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-base text-slate-800">{TEXTOS.semEstudos}</p>
+        <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">{TEXTOS.semEstudos}</p>
       ) : (
         <TabelaEmpilhavel
           legenda="Totais de estudos, trilhas e quizzes do ministério, sem identificar ninguém"

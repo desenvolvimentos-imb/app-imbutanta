@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BotaoCancelarPedido, BotaoPedirEntrada } from "@/components/AcoesPedido";
+import { classesCartao } from "@/components/base/Cartao";
+import { CirculoDeIniciais, iniciaisDeMinisterio } from "@/components/base/CirculoDeIniciais";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { Etiqueta } from "@/components/base/Etiqueta";
+import { Icone } from "@/components/base/Icone";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import {
   listarMeusPedidos,
@@ -13,7 +18,7 @@ import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Meus ministérios" };
 
-const ROTULO_PAPEL = { lider: "Líder", participante: "Participante" } as const;
+const ROTULO_PAPEL = { lider: "Você lidera", participante: "Participante" } as const;
 
 // "Meus ministérios": a tela existe para todos, inclusive para quem não participa de nenhum (RF-033).
 export default async function PaginaMeusMinisterios() {
@@ -35,61 +40,77 @@ export default async function PaginaMeusMinisterios() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Meus ministérios</h1>
+      <h1 className="text-[28px] leading-tight">Meus ministérios</h1>
 
       {participacoes.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg">
-          Você ainda não participa de nenhum ministério. Peça para entrar em um deles logo abaixo; o líder decide.
-        </p>
+        <EstadoVazio
+          icone="pessoas"
+          titulo="Você ainda não participa de nenhum ministério."
+          texto="Peça para entrar em um deles logo abaixo; o líder decide."
+        />
       ) : (
-        participacoes.map((p, i) => (
-          <section
-            key={p.ministerio_id}
-            aria-labelledby={`min-${p.ministerio_id}`}
-            className="flex flex-col gap-3 rounded-lg border border-slate-400 p-4"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h2 id={`min-${p.ministerio_id}`} className="text-lg font-semibold">
-                {p.nome}
-              </h2>
-              <span
-                className={`rounded px-2 py-0.5 text-sm font-medium ${p.papel === "lider" ? "bg-blue-100 text-blue-950" : "bg-slate-200 text-slate-800"}`}
+        <GradeDeCartoes>
+          {participacoes.map((p, i) => (
+            <li key={p.ministerio_id}>
+              {/* O cartão inteiro leva à central do ministério: o link (nome acessível "Abrir …") estica sobre o cartão. */}
+              <section
+                aria-labelledby={`min-${p.ministerio_id}`}
+                className={`${classesCartao()} relative flex h-full flex-col gap-3 hover:bg-fundo`}
               >
-                {ROTULO_PAPEL[p.papel]}
-              </span>
-            </div>
-            {p.descricao && <p className="text-base text-slate-800">{p.descricao}</p>}
-            <div>
-              <p className="text-sm font-medium text-slate-700">Quem faz parte</p>
-              <ul className="mt-1 flex flex-col gap-1 text-base">
-                {colegas[i].map((c) => (
-                  <li key={c.perfil_id}>
-                    {c.nome}
-                    {c.papel === "lider" && <span className="ml-2 text-sm text-slate-700">(líder)</span>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <Link href={`/ministerios/${p.ministerio_id}`} className="text-base font-semibold text-blue-900 underline">
-              Abrir {p.nome}
-            </Link>
-          </section>
-        ))
+                <div className="flex items-center gap-3.5">
+                  <CirculoDeIniciais texto={iniciaisDeMinisterio(p.nome)} tom="logo" />
+                  <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+                    <h2 id={`min-${p.ministerio_id}`} className="break-words text-[17px] leading-snug">
+                      {p.nome}
+                    </h2>
+                    <Etiqueta tom={p.papel === "lider" ? "neutra" : "discreta"}>{ROTULO_PAPEL[p.papel]}</Etiqueta>
+                  </div>
+                  <Link
+                    href={`/ministerios/${p.ministerio_id}`}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-controle text-tinta-suave after:absolute after:inset-0 after:rounded-cartao focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-2 focus-visible:after:outline-marca"
+                  >
+                    <span className="sr-only">Abrir {p.nome}</span>
+                    <Icone nome="seta" tamanho={20} />
+                  </Link>
+                </div>
+                {p.descricao && <p className="text-sm text-tinta-suave">{p.descricao}</p>}
+                <div>
+                  <p className="text-sm font-bold text-tinta-suave">Quem faz parte</p>
+                  <ul className="mt-1 flex flex-col gap-1 text-base">
+                    {colegas[i].map((c) => (
+                      <li key={c.perfil_id}>
+                        {c.nome}
+                        {c.papel === "lider" && <span className="ml-2 text-sm text-tinta-suave">(líder)</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            </li>
+          ))}
+        </GradeDeCartoes>
       )}
 
       {pedidos.length > 0 && (
         <section aria-labelledby="titulo-meus-pedidos" className="flex flex-col gap-3">
-          <h2 id="titulo-meus-pedidos" className="text-lg font-semibold">
+          <h2 id="titulo-meus-pedidos" className="text-[19px] leading-snug">
             Meus pedidos
           </h2>
           <GradeDeCartoes>
             {pedidos.map((p) => (
-              <li key={p.id} className="flex flex-col gap-2 rounded-lg border border-slate-400 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-lg font-semibold">{p.ministerio_nome}</span>
-                  <span className="text-base text-slate-800">
-                    {p.situacao === "pendente" ? "Aguardando o líder" : "Recusado"}
-                  </span>
+              <li key={p.id} className={`${classesCartao()} flex flex-col gap-3`}>
+                <div className="flex items-center gap-3.5">
+                  <CirculoDeIniciais texto={iniciaisDeMinisterio(p.ministerio_nome)} tom="logo" />
+                  <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+                    <span className="break-words text-[17px] font-extrabold leading-snug">{p.ministerio_nome}</span>
+                    {p.situacao === "pendente" ? (
+                      <Etiqueta tom="atencao" icone="relogio">
+                        Aguardando o líder
+                      </Etiqueta>
+                    ) : (
+                      <Etiqueta tom="erro">Recusado</Etiqueta>
+                    )}
+                  </div>
                 </div>
                 {p.situacao === "pendente" && (
                   <BotaoCancelarPedido pedidoId={p.id} ministerioId={p.ministerio_id} nome={p.ministerio_nome} />
@@ -101,17 +122,22 @@ export default async function PaginaMeusMinisterios() {
       )}
 
       <section aria-labelledby="titulo-pedir" className="flex flex-col gap-3">
-        <h2 id="titulo-pedir" className="text-lg font-semibold">
+        <h2 id="titulo-pedir" className="text-[19px] leading-snug">
           Pedir para entrar em outro ministério
         </h2>
         {disponiveis.length === 0 ? (
-          <p className="rounded-lg bg-slate-100 p-4 text-base">Não há outros ministérios disponíveis para pedir agora.</p>
+          <p className={`${classesCartao()} text-base text-tinta-suave`}>Não há outros ministérios disponíveis para pedir agora.</p>
         ) : (
           <GradeDeCartoes>
             {disponiveis.map((m) => (
-              <li key={m.id} className="flex flex-col gap-2 rounded-lg border border-slate-400 p-4">
-                <p className="text-lg font-semibold">{m.nome}</p>
-                {m.descricao && <p className="text-base text-slate-800">{m.descricao}</p>}
+              <li key={m.id} className={`${classesCartao()} flex flex-col gap-3`}>
+                <div className="flex items-center gap-3.5">
+                  <CirculoDeIniciais texto={iniciaisDeMinisterio(m.nome)} tom="logo" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <p className="break-words text-[17px] font-extrabold leading-snug">{m.nome}</p>
+                    {m.descricao && <p className="text-sm text-tinta-suave">{m.descricao}</p>}
+                  </div>
+                </div>
                 <BotaoPedirEntrada ministerioId={m.id} nome={m.nome} />
               </li>
             ))}

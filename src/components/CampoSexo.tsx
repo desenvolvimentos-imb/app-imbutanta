@@ -1,4 +1,6 @@
 // Escolha do sexo: "Masculino" ou "Feminino", sem valor marcado de antemão. Grupo com rótulo e erro anunciado.
+import { Icone } from "@/components/base/Icone";
+import { Opcao } from "@/components/base/Opcao";
 import { ExplicacaoDado, TEXTO_SEXO } from "./ExplicacaoDado";
 
 type Props = { erro?: string; defaultValue?: string; idBase?: string };
@@ -17,18 +19,16 @@ export function CampoSexo({ erro, defaultValue, idBase = "sexo" }: Props) {
       aria-describedby={[erro ? idErro : null, idDica].filter(Boolean).join(" ")}
       aria-invalid={erro ? true : undefined}
     >
-      <legend className="text-base font-medium text-slate-900">Sexo</legend>
-      <div className="flex flex-wrap gap-3">
+      <legend className="mb-1.5 text-[15px] font-bold text-tinta">Sexo</legend>
+      <div className="grid grid-cols-2 gap-3">
         {OPCOES.map((o) => (
-          <label key={o.valor} className="flex min-h-12 items-center gap-3 rounded-lg border border-slate-500 bg-white px-4 text-base text-slate-900">
-            <input type="radio" name="sexo" value={o.valor} defaultChecked={defaultValue === o.valor} required className="size-6 accent-blue-900" />
-            {o.rotulo}
-          </label>
+          <Opcao key={o.valor} tipo="radio" name="sexo" value={o.valor} defaultChecked={defaultValue === o.valor} required rotulo={o.rotulo} />
         ))}
       </div>
       <ExplicacaoDado id={idDica} texto={TEXTO_SEXO} />
       {erro && (
-        <p id={idErro} className="text-sm font-medium text-red-800">
+        <p id={idErro} className="flex items-center gap-1.5 text-sm font-semibold text-erro">
+          <Icone nome="alerta" className="size-[18px]" />
           {erro}
         </p>
       )}

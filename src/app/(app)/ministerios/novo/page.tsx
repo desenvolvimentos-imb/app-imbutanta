@@ -12,7 +12,7 @@ export default async function PaginaNovoMinisterio() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Novo ministério</h1>
+      <h1 className="text-[28px] leading-tight">Novo ministério</h1>
       <FormularioNovoMinisterio pessoas={pessoas} />
     </>
   );

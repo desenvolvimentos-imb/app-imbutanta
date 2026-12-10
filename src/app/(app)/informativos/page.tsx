@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { classesBotao } from "@/components/estilos-botao";
 import { FiltroInformativos } from "@/components/FiltroInformativos";
 import { ItemInformativo } from "@/components/ItemInformativo";
+import { LinkArquivados } from "@/components/LinkArquivados";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarInformativos, listarMinisteriosDoFiltro } from "@/lib/informativos/consultas";
 import { LIMITE_PADRAO, lerFiltrosDaLista } from "@/lib/informativos/validacao";
@@ -33,10 +36,21 @@ export default async function PaginaInformativos({
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Informativos</h1>
+      <h1 className="text-[28px] leading-tight">Informativos</h1>
       <FiltroInformativos base="/informativos" filtro={filtro} ministerios={ministerios} />
       {pagina.itens.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800">{vazio}</p>
+        <EstadoVazio
+          icone="informativos"
+          titulo={vazio}
+          texto="Quando houver um aviso novo para você, ele aparece aqui."
+          acao={
+            filtro.tipo !== "todos" ? (
+              <Link href="/informativos" className={classesBotao("secundario")}>
+                Ver todos os informativos
+              </Link>
+            ) : undefined
+          }
+        />
       ) : (
         <GradeDeCartoes>
           {pagina.itens.map((item) => (
@@ -49,11 +63,12 @@ export default async function PaginaInformativos({
       {pagina.temMais && (
         <Link
           href={`/informativos?${parametroFiltro}limite=${limite + LIMITE_PADRAO}`}
-          className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-blue-900 px-4 text-lg font-semibold text-blue-900 hover:bg-blue-50 focus:outline-3 focus:outline-offset-2 focus:outline-blue-700"
+          className={`${classesBotao("secundario")} sm:!w-auto sm:self-center sm:px-8`}
         >
           Mostrar mais
         </Link>
       )}
+      <LinkArquivados area="informativos" />
     </>
   );
 }

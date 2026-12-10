@@ -28,14 +28,14 @@ export default async function PaginaRelatorios() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Relatórios</h1>
-      <p className="max-w-prose text-base text-slate-800">
+      <h1 className="text-[28px] leading-tight">Relatórios</h1>
+      <p className="max-w-prose text-base text-tinta-suave">
         Números do ministério sobre escalas, respostas, trocas, disponibilidade e estudos. São totais calculados na hora a partir do que já existe no app: não avaliam
         pessoas e não formam ranking.
       </p>
       <MensagemErro texto={falhou ? TEXTOS.erroSemNumeros : undefined} />
       {!falhou && escopos.length === 0 ? (
-        <p className="rounded-lg bg-slate-100 p-4 text-lg text-slate-800">Não há ministérios para mostrar.</p>
+        <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Não há ministérios para mostrar.</p>
       ) : (
         !falhou && <PainelRelatorios escopos={escopos} />
       )}

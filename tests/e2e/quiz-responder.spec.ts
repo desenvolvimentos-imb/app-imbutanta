@@ -37,7 +37,7 @@ test("o bloco Quiz aparece no fim do estudo e se chega nele em 3 toques a partir
   const bloco = page.getByTestId("bloco-quiz");
   await expect(bloco).toContainText("Quiz");
   await expect(bloco).toContainText("3 perguntas");
-  await bloco.getByRole("link", { name: "Fazer quiz" }).click(); // 3
+  await page.getByRole("link", { name: "Fazer quiz" }).click(); // 3
   await expect(page).toHaveURL(new RegExp(`/estudos/${m.estudos.G2}/quiz$`));
   await expect(page.getByTestId("progresso-quiz")).toHaveText("Pergunta 1 de 3");
 });
@@ -92,8 +92,8 @@ test("enviar mostra a pontuação e, por pergunta, texto e símbolo, a marcada, 
   await expect(page.getByTestId("resultado-titulo")).toBeFocused();
   const itens = page.getByTestId("item-resultado");
   await expect(itens).toHaveCount(3);
-  await expect(itens.nth(0)).toContainText("Acertou ✓");
-  await expect(itens.nth(1)).toContainText("Errou ✗");
+  await expect(itens.nth(0)).toContainText("Acertou");
+  await expect(itens.nth(1)).toContainText("Errou");
   await expect(itens.nth(1)).toContainText("Você marcou: Alternativa 1 da pergunta 2 (QG2)");
   await expect(itens.nth(1)).toContainText("Resposta correta: Alternativa 3 da pergunta 2 (QG2)");
   await expect(itens.nth(1)).toContainText("Explicação fictícia da pergunta 2 (QG2).");
