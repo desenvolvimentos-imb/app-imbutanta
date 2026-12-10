@@ -54,8 +54,8 @@ export function ehNavegacaoInterna(c: CliqueNoLink, origem: string, enderecoAtua
   let destino: URL;
   let agora: URL;
   try {
-    destino = new URL(c.href, origem);
     agora = new URL(enderecoAtual, origem);
+    destino = new URL(c.href, agora); // relativo à tela atual: "#ancora" e "?filtro=1" continuam na mesma tela
   } catch {
     return false;
   }

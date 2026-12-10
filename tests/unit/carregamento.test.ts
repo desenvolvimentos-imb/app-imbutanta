@@ -10,6 +10,7 @@ const conta = (c: CliqueNoLink, atual = ATUAL) => ehNavegacaoInterna(c, ORIGEM, 
 describe("o que conta como navegação interna", () => {
   it("link interno comum conta", () => expect(conta(clique())).toBe(true));
   it("link absoluto do mesmo site conta", () => expect(conta(clique({ href: `${ORIGEM}/estudos?x=1` }))).toBe(true));
+  it("só a busca, relativa à tela atual, conta", () => expect(conta(clique({ href: "?aba=2" }))).toBe(true));
   it("mudar só a busca conta", () => expect(conta(clique({ href: "/inicio?aba=2" }))).toBe(true));
   it.each([
     ["botão do meio", { botao: 1 }],
@@ -21,6 +22,7 @@ describe("o que conta como navegação interna", () => {
     ["site de fora", { href: "https://outro.test/estudos" }],
     ["a mesma tela", { href: "/inicio" }],
     ["âncora na mesma tela", { href: "/inicio#conteudo" }],
+    ["âncora sozinha (relativa à tela atual)", { href: "#corrigir-abc" }],
     ["endereço inválido", { href: "http://[" }],
   ] satisfies Array<[string, Partial<CliqueNoLink>]>)("%s não conta", (_, extra) => expect(conta(clique(extra))).toBe(false));
   it("target _self conta", () => expect(conta(clique({ alvo: "_self" }))).toBe(true));
