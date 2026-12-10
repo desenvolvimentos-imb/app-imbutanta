@@ -96,3 +96,9 @@ description: "Lista de tarefas da funcionalidade Listas de Pessoas Compactas e F
 ## Estratégia
 
 MVP = Fase 2 + US1 (a tela onde o problema é maior). Depois US2, US3, US4 e US5 em sequência, cada uma com portão verde antes da seguinte.
+
+## Phase 9: Convergence
+
+- [X] T035 Acrescentar a `tests/e2e/listas-de-pessoas.spec.ts` o caso de 25 cadastros pendentes e 25 pedidos de entrada (10 cartões, "Mostrar mais cadastros"/"Mostrar mais pedidos", busca por nome) per US3/AC3 (partial)
+- [X] T036 Acrescentar a `tests/e2e/listas-de-pessoas.spec.ts` busca e "Mostrar mais" no sexo dos participantes do Louvor e nas linhas da grade de disponibilidade (≥ 21 pessoas) per US4/AC1 e US4/AC2 (partial)
+- [X] T037 Acrescentar a `tests/e2e/listas-de-pessoas.spec.ts` que o toque fora da folha de ações a fecha e devolve o foco, e a medição da altura da seção de participantes no celular (SC-002) per RF-015 e SC-002 (partial)

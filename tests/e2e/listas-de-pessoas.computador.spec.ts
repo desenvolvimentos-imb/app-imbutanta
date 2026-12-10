@@ -97,8 +97,8 @@ test("Usuários em tabela (administrador) tem as ações de hoje", async ({ page
   await page.goto("/usuarios");
   const tabela = page.getByRole("table", { name: "Aprovados" });
   await expect(tabela).toBeVisible();
-  const nome = grande.pessoas[0].nome;
-  await page.getByLabel("Buscar pessoa por nome").first().fill(nome);
+  const nome = "Marta Membro"; // conta do seed (o banco de teste acumula mais de 1000 contas)
+  await page.getByRole("region", { name: /^Aprovados/ }).getByRole("searchbox", { name: "Buscar pessoa por nome" }).fill(nome);
   await expect(tabela.getByLabel(`Papel de ${nome}`, { exact: true })).toBeVisible();
   await expect(tabela.getByRole("button", { name: `Alterar papel de ${nome}` })).toBeVisible();
   await expect(tabela.getByRole("button", { name: `Remover acesso de ${nome}` })).toBeVisible();

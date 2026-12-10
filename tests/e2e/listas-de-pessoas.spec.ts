@@ -5,6 +5,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { criarMinisterioGrande, type MinisterioGrande } from "./ajuda/ministerio-grande";
 import { entrarCom } from "./ajuda/login";
+import { DADOS_META } from "./ajuda/dados-pessoais";
+import { emailNovo, SENHA } from "./ajuda/email";
+import { criarPessoa as criarPessoaDisp, prepararMinisterio } from "./ajuda/disponibilidade";
+import { criarLouvorDeTeste } from "./ajuda/louvor";
 
 let grande: MinisterioGrande;
 
@@ -117,18 +121,19 @@ test("Meus ministérios: o cartão resume a equipe e tem o mesmo tamanho com 3 o
   await expect(page).toHaveURL(new RegExp(`/ministerios/${grande.id}`));
 });
 
+// Usa uma conta do seed (Marta Membro): a consulta de Usuários devolve até 1000 contas por ordem de nome e o banco de teste acumula muitas.
 test("Usuários (administrador): linhas compactas, busca e folha com as ações", async ({ page }) => {
   await entrarCom(page, "admin@teste.local");
   await page.goto("/usuarios");
   const aprovados = page.getByRole("list", { name: "Aprovados" });
   await expect(aprovados.getByRole("listitem")).toHaveCount(20);
-  await page.getByLabel("Buscar pessoa por nome").first().fill(grande.pessoas[40].nome);
+  await page.getByRole("region", { name: /^Aprovados/ }).getByRole("searchbox", { name: "Buscar pessoa por nome" }).fill("Marta Membro");
   await expect(aprovados.getByRole("listitem")).toHaveCount(1);
-  await page.getByRole("button", { name: `Ações de ${grande.pessoas[40].nome}` }).click();
-  const folha = page.getByRole("dialog", { name: grande.pessoas[40].nome });
-  await expect(folha.getByLabel(`Papel de ${grande.pessoas[40].nome}`, { exact: true })).toBeVisible();
-  await expect(folha.getByRole("button", { name: `Alterar papel de ${grande.pessoas[40].nome}` })).toBeVisible();
-  await expect(folha.getByRole("button", { name: `Remover acesso de ${grande.pessoas[40].nome}` })).toBeVisible();
+  await page.getByRole("button", { name: `Ações de ${"Marta Membro"}` }).click();
+  const folha = page.getByRole("dialog", { name: "Marta Membro" });
+  await expect(folha.getByLabel(`Papel de ${"Marta Membro"}`, { exact: true })).toBeVisible();
+  await expect(folha.getByRole("button", { name: `Alterar papel de ${"Marta Membro"}` })).toBeVisible();
+  await expect(folha.getByRole("button", { name: `Remover acesso de ${"Marta Membro"}` })).toBeVisible();
   await page.keyboard.press("Escape");
   await semRolagemLateral(page);
 });
@@ -171,4 +176,81 @@ test("a folha de ações aberta passa no axe", async ({ page }) => {
   await page.getByRole("dialog").waitFor();
   const resultado = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(resultado.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
+});
+
+// ---------- Convergência (T035 a T037) ----------
+
+test("cadastros pendentes: 10 cartões, busca e 'Mostrar mais cadastros' (administrador)", async ({ page }) => {
+  const admin = clienteAdmin();
+  const marca = `${Date.now()}`.slice(-6);
+  const nomes: string[] = [];
+  for (let i = 0; i < 12; i++) {
+    const nome = `Pendente Fila ${String(i).padStart(2, "0")} ${marca}`;
+    const { error } = await admin.auth.admin.createUser({
+      email: emailNovo(`fila${i}`), password: SENHA, email_confirm: true, user_metadata: { ...DADOS_META, nome },
+    });
+    if (error) throw error;
+    nomes.push(nome);
+  }
+  await entrarCom(page, "admin@teste.local");
+  await page.goto("/aprovacoes");
+  const fila = page.getByRole("list", { name: "Cadastros pendentes" });
+  await expect(fila.getByRole("listitem")).toHaveCount(10);
+  await page.getByRole("button", { name: "Mostrar mais cadastros" }).click();
+  expect(await fila.getByRole("listitem").count()).toBeGreaterThan(10);
+  await page.getByRole("searchbox", { name: "Buscar cadastro por nome" }).fill(nomes[11]);
+  await expect(fila.getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: `Aprovar ${nomes[11]}` })).toBeVisible();
+  await semRolagemLateral(page);
+});
+
+test("respostas de disponibilidade: a lista de preencher tem busca e 'Mostrar mais pessoas'", async ({ page }) => {
+  const m = await prepararMinisterio({ datas: [{ dias: 10 }, { dias: 17 }] });
+  const admin = clienteAdmin();
+  const extras = [];
+  for (let i = 0; i < 12; i++) extras.push(await criarPessoaDisp(`Resp${String(i).padStart(2, "0")}`, m.sufixo));
+  await admin.from("participacoes_ministerio").insert(extras.map((p) => ({ ministerio_id: m.ministerioId, perfil_id: p.id, papel: "participante" })));
+
+  await entrarCom(page, "lider@teste.local");
+  await page.goto(`/ministerios/${m.ministerioId}/disponibilidade/${m.consultaId}`);
+  const lista = page.getByRole("list", { name: "Preencher ou corrigir respostas" });
+  await expect(lista.getByRole("listitem")).toHaveCount(10);
+  await page.getByRole("button", { name: "Mostrar mais pessoas" }).click();
+  await expect(lista.getByRole("listitem")).toHaveCount(15); // 12 extras + Ana, Bia e Lucas
+  await page.getByRole("searchbox", { name: "Buscar pessoa por nome" }).fill(extras[11].nome);
+  await expect(lista.getByRole("listitem")).toHaveCount(1);
+  await semRolagemLateral(page);
+});
+
+test("sexo dos participantes do Louvor: busca e 'Mostrar mais pessoas'", async ({ page }) => {
+  const c = await criarLouvorDeTeste(22);
+  await entrarCom(page, "lider@teste.local");
+  await page.goto(`/ministerios/${c.ministerioId}/louvor/cadastros`);
+  const lista = page.getByRole("list", { name: "Sexo dos participantes" });
+  await expect(lista.getByRole("listitem")).toHaveCount(20);
+  await page.getByRole("button", { name: "Mostrar mais pessoas" }).click();
+  await expect(lista.getByRole("listitem")).toHaveCount(23); // 22 pessoas + Lucas
+  await page.getByRole("searchbox", { name: "Buscar pessoa por nome" }).fill(c.pessoas[21].nome);
+  await expect(lista.getByRole("listitem")).toHaveCount(1);
+  await semRolagemLateral(page);
+});
+
+test("tocar fora da folha de ações a fecha e devolve o foco; a seção é bem mais baixa que uma pilha de cartões", async ({ page }) => {
+  await entrarCom(page, "lider@teste.local");
+  await page.goto(`/ministerios/${grande.id}`);
+  const pessoa = grande.pessoas[1].nome;
+  await page.getByLabel("Buscar nos participantes").fill(pessoa);
+  const abrir = page.getByRole("button", { name: `Ações de ${pessoa}` });
+  await abrir.click();
+  const folha = page.getByRole("dialog", { name: pessoa });
+  await expect(folha).toBeVisible();
+  await page.mouse.click(200, 40); // no fundo escurecido, acima da folha
+  await expect(folha).toBeHidden();
+  await expect(abrir).toBeFocused();
+
+  // SC-002: 20 linhas compactas ocupam no máximo ~30% da altura de 61 cartões de pessoa (≥ 120 px cada).
+  await page.getByLabel("Buscar nos participantes").fill("");
+  const lista = page.getByRole("list", { name: "Participantes" });
+  const altura = (await lista.boundingBox())!.height;
+  expect(altura).toBeLessThan(61 * 120 * 0.3 + 200);
 });
