@@ -35,6 +35,8 @@ const SITUACAO_TROCA = {
   sem_efeito: "Sem efeito",
 };
 const LADO_TROCA = { pediu: "Você pediu a troca", foi_indicada: "Você foi indicada(o) para a troca" };
+const EMOJI_REACAO = { curtir: "Curtir", amei: "Amei", orar: "Orar", celebrar: "Celebrar", sorriso: "Sorriso" };
+const RESPOSTA_PRESENCA = { vou: "Vou", nao_vou: "Não vou" };
 const CANAL_AVISO = { app: "No app", aparelho: "No aparelho" };
 const LEMBRETE_ESCALA = { vespera: "Na véspera", tres_dias: "Três dias antes", ambos: "Na véspera e três dias antes" };
 const ESTADO_APARELHO = { ativo: "Ativo", desativado: "Desativado" };
@@ -171,6 +173,29 @@ const BLOCOS: Record<IdSecao, DefBloco[]> = {
       tipo: "lista",
       vazio: "Você não marcou nenhum estudo como concluído.",
       campos: [c("estudo", "Estudo"), c("concluido_em", "Concluído em", "datahora")],
+    },
+  ],
+  agenda: [
+    {
+      chave: "reacoes",
+      titulo: "Suas reações",
+      tipo: "lista",
+      vazio: "Você não reagiu a nenhum evento.",
+      campos: [c("evento", "Evento"), c("data", "Data", "data"), c("emoji", "Reação", { rotulos: EMOJI_REACAO }), c("criado_em", "Dada em", "datahora")],
+    },
+    {
+      chave: "presencas",
+      titulo: "Suas confirmações de presença",
+      tipo: "lista",
+      vazio: "Você não confirmou presença em nenhum evento.",
+      campos: [c("evento", "Evento"), c("data", "Data", "data"), c("resposta", "Resposta", { rotulos: RESPOSTA_PRESENCA }), c("criado_em", "Respondida em", "datahora")],
+    },
+    {
+      chave: "eventos",
+      titulo: "Eventos que você criou",
+      tipo: "lista",
+      vazio: "Você não criou eventos.",
+      campos: [c("titulo", "Título"), c("primeira_data", "Primeira data", "data"), c("criado_em", "Criado em", "datahora")],
     },
   ],
   avisos: [

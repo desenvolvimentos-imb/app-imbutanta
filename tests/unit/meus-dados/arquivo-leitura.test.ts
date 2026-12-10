@@ -13,7 +13,7 @@ describe("arquivo de leitura (HTML)", () => {
     expect(html).toMatch(/^<!DOCTYPE html>/);
     expect(html).toContain('<html lang="pt-BR">');
     expect(html).toContain(AVISO_CUIDADO);
-    expect((html.match(/<h2 /g) ?? []).length).toBe(10);
+    expect((html.match(/<h2 /g) ?? []).length).toBe(11);
     expect(html).toContain("Gerada em 08/12/2026 às 14:32");
   });
 

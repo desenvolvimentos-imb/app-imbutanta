@@ -192,12 +192,12 @@ description: "Lista de tarefas da funcionalidade Agenda da Igreja"
 
 **Teste independente**: reagir e confirmar, abrir "Meus dados", baixar a cópia, excluir evento e conta.
 
-- [ ] T064 [P] [US9] Escrever `supabase/tests/176_agenda_privacidade_cascata.test.sql` (**A15 A16**: excluir evento apaga ocorrências, reações, presenças e avisos; excluir conta apaga as reações e presenças dela e mantém o evento com `criado_por` nulo; `meus_dados()` traz só as da própria pessoa com título e data) — vermelho
-- [ ] T065 [P] [US9] Classificar em `src/lib/meus-dados/registro.ts` (`reacoes_evento` e `presencas_evento` com `secao: "agenda"`; `eventos.criado_por` como autoria de gestão; `ocorrencias_evento` e `eventos` como conteúdo; `avisos.evento_id` técnica) e rodar `tests/integration/registro-dados-pessoais.test.ts` (deve ficar vermelho antes e verde depois da T069)
-- [ ] T066 [P] [US9] Atualizar `src/lib/meus-dados/tipos.ts` (`IdSecao` com `"agenda"`), `secoes.ts` (título "Agenda", frase de finalidade) e `documento.ts` (linhas "Reação: Amei — Culto de domingo, 20/12/2026"; presença idem; cópia de leitura e estruturada) com seus testes unitários
-- [ ] T067 [US9] Criar `supabase/migrations/20261214120007_agenda_meus_dados.sql` copiando a versão **mais recente** de `meus_dados()` e acrescentando a seção `agenda` (só da própria pessoa; título e data do evento)
-- [ ] T068 [P] [US9] Atualizar a página de privacidade em `src/app/(legal)/privacidade/` (agenda, reações, confirmações de presença, finalidade, quem vê: totais a todos, nomes de presença só a quem gerencia; saem com o evento e a conta) e `tests/e2e/agenda-privacidade.spec.ts` (reagir, confirmar, "Meus dados", cópia baixada, trocar, excluir, página cita a agenda)
-- [ ] T069 [US9] Fazer pgTAP 176, `registro-dados-pessoais`, os testes de documento e `agenda-privacidade.spec.ts` verdes
+- [X] T064 [P] [US9] Escrever `supabase/tests/176_agenda_privacidade_cascata.test.sql` (**A15 A16**: excluir evento apaga ocorrências, reações, presenças e avisos; excluir conta apaga as reações e presenças dela e mantém o evento com `criado_por` nulo; `meus_dados()` traz só as da própria pessoa com título e data) — vermelho
+- [X] T065 [P] [US9] Classificar em `src/lib/meus-dados/registro.ts` (`reacoes_evento` e `presencas_evento` com `secao: "agenda"`; `eventos.criado_por` como autoria de gestão; `ocorrencias_evento` e `eventos` como conteúdo; `avisos.evento_id` técnica) e rodar `tests/integration/registro-dados-pessoais.test.ts` (deve ficar vermelho antes e verde depois da T069)
+- [X] T066 [P] [US9] Atualizar `src/lib/meus-dados/tipos.ts` (`IdSecao` com `"agenda"`), `secoes.ts` (título "Agenda", frase de finalidade) e `documento.ts` (linhas "Reação: Amei — Culto de domingo, 20/12/2026"; presença idem; cópia de leitura e estruturada) com seus testes unitários
+- [X] T067 [US9] Criar `supabase/migrations/20261214120007_agenda_meus_dados.sql` copiando a versão **mais recente** de `meus_dados()` e acrescentando a seção `agenda` (só da própria pessoa; título e data do evento)
+- [X] T068 [P] [US9] Atualizar a página de privacidade em `src/app/(legal)/privacidade/` (agenda, reações, confirmações de presença, finalidade, quem vê: totais a todos, nomes de presença só a quem gerencia; saem com o evento e a conta) e `tests/e2e/agenda-privacidade.spec.ts` (reagir, confirmar, "Meus dados", cópia baixada, trocar, excluir, página cita a agenda)
+- [X] T069 [US9] Fazer pgTAP 176, `registro-dados-pessoais`, os testes de documento e `agenda-privacidade.spec.ts` verdes
 
 ---
 

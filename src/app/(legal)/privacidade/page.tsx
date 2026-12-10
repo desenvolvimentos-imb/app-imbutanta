@@ -114,6 +114,20 @@ export default function PaginaPrivacidade() {
         existentes: o app não guarda quem escolheu seguir uma trilha.
       </p>
 
+      <h2>Agenda da igreja</h2>
+      <p>
+        Na agenda você pode dar <strong>uma reação</strong> (curtir, amei, orar, celebrar ou sorriso) a um evento e, nos
+        eventos que pedem, responder <strong>&ldquo;Vou&rdquo; ou &ldquo;Não vou&rdquo;</strong>. O app guarda qual
+        reação ou resposta, de quem, de qual evento e data, e quando, para a igreja saber o que acontece e se organizar.
+        Quem pode ver o evento vê os totais e <strong>os nomes</strong> de quem reagiu; os nomes de quem confirmou
+        presença aparecem só para quem gerencia o evento. Você pode trocar ou retirar a reação e a resposta quando
+        quiser, as vê em <em>Meus dados</em> (com o título e a data do evento), e elas saem na hora se o evento for
+        excluído ou se você excluir a conta. Não há comentários nem mensagens livres. Se você criar eventos, o app guarda
+        quem os criou. Por favor, <strong>não escreva dados pessoais de terceiros, principalmente de crianças</strong>, na
+        descrição de um evento. Se você pedir, avisaremos na véspera dos eventos em que confirmou presença, conforme as
+        suas preferências de avisos (categoria Agenda).
+      </p>
+
       <h2>Relatórios para a liderança</h2>
       <p>
         Administradores e líderes de ministério veem <strong>relatórios com números do ministério</strong> (escalas

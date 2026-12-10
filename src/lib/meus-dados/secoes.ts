@@ -61,6 +61,15 @@ export const SECOES: DefSecao[] = [
     caminhos: ["/estudos/meu-progresso"],
   },
   {
+    id: "agenda",
+    titulo: "Agenda da igreja",
+    paraQueServe:
+      "Guardam as reações que você deu aos eventos, as presenças que confirmou (\"Vou\" ou \"Não vou\") e os eventos que você criou (só o título e a data), para a igreja saber o que acontece e organizar os eventos.",
+    comoCorrigirOuApagar:
+      "Troque ou retire a reação e a presença na página do evento, em Agenda. Eventos que você criou: edite ou exclua em Gerenciar. Para apagar tudo, use Excluir conta.",
+    caminhos: ["/agenda"],
+  },
+  {
     id: "conteudos",
     titulo: "Conteúdos que você criou",
     paraQueServe: "Indicam os informativos e estudos que você criou (só o título e a data), para saber quem cuida de cada conteúdo.",
