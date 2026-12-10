@@ -51,3 +51,11 @@
 | **S5** | `editar_evento` `todas` apaga e recria ocorrências | A13 |
 | **S6** | `avisar_evento` ignora `pode_ver_evento` (avisa todos em evento só liderança) | A14 |
 | **S7** | `grant insert` direto em `reacoes_evento` | A5 |
+
+## 4. Sabotagens executadas (registro)
+
+| Sabotagem | Resultado | Data |
+|---|---|---|
+| **S1** `pode_ver_evento` ignora `so_lideranca` | pgTAP 168 ficou **vermelho** (7 de 38 falharam); regra restaurada, tudo verde | 2026-12-10 |
+| **S2** qualquer líder gere qualquer ministério | pgTAP 169 ficou **vermelho** (9 de 34); restaurada | 2026-12-10 |
+| **S5** "Todas" também altera o passado | pgTAP 170 ficou **vermelho** (1 de 36); restaurada | 2026-12-10 |
