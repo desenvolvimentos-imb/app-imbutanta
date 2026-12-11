@@ -5,6 +5,7 @@
 //   npm run test:e2e:area -- --completa   # a suíte inteira, mas em modo produção
 //   npm run test:e2e:area -- --sem-build  # reaproveita o build anterior (só se o código não mudou)
 //   npm run test:e2e:area -- --listar     # só mostra o que rodaria
+//   npm run test:e2e:area -- --reset-banco # `supabase db reset` antes (APAGA o banco local; os testes mudam dados do seed)
 // Por que não `npm run test:e2e` puro: ele usa o servidor de desenvolvimento, que compila cada tela na 1ª visita
 // e estoura o tempo dos testes (1,9 h e dezenas de falhas falsas contra ~12 min em produção).
 import { execFileSync, spawnSync } from "node:child_process";
@@ -55,6 +56,12 @@ if (tem("listar")) {
 
 const executar = (comando, argumentos, env = {}) =>
   spawnSync(comando, argumentos, { cwd: RAIZ, stdio: "inherit", env: { ...process.env, ...env } }).status ?? 1;
+
+// Nunca por padrão: o banco local pode ter dados reais de teste manual. A CI sempre parte de um banco novo.
+if (tem("reset-banco")) {
+  const status = executar("npx", ["supabase", "db", "reset"]);
+  if (status !== 0) process.exit(status);
+}
 
 if (!tem("sem-build")) {
   const status = executar("npm", ["run", "build"]);
