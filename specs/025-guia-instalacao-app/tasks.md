@@ -63,7 +63,7 @@ description: "Lista de tarefas da funcionalidade Guia de Instalação do App"
 ## Fase 4: História 2 — "Instalar agora" (P1)
 
 - [ ] T018 [US2] Em `GuiaDeInstalacao.tsx`, mostrar "Instalar agora" só quando `captura.ts` tem o aviso; recusa mostra os passos manuais; aceite mostra "Instalado! Procure o ícone IM Butantã na tela inicial" e conta a instalação uma vez
-- [ ] T019 [P] [US2] Criar `src/components/casco/../MonitorDeInstalacao.tsx` (cliente; ativa `captura.ts` no primeiro desenho) e montá-lo em `src/app/(app)/layout.tsx`
+- [ ] T019 [P] [US2] Criar `src/components/MonitorDeInstalacao.tsx` (cliente; ativa `captura.ts` no primeiro desenho) e montá-lo em `src/app/(app)/layout.tsx`
 - [ ] T020 [P] [US2] Escrever `tests/e2e/instalacao-instalar-agora.spec.ts` (dispara `beforeinstallprompt` simulado: botão aparece; sem o aviso, não aparece; recusa mostra passos; `appinstalled` mostra a mensagem)
 
 ## Fase 5: História 3 — Embutido, iOS antigo, não reconhecido (P1)
@@ -85,7 +85,7 @@ description: "Lista de tarefas da funcionalidade Guia de Instalação do App"
 ## Fase 8: História 6 — Reencontrar e controlar o convite (P2)
 
 - [ ] T028 [US6] Dispensar ("Agora não") e "Não quero instalar" gravam o estado em `ConviteInstalacao.tsx` (volta em 30 dias; nunca mais); no guia, "Não quero instalar" também grava
-- [ ] T029 [P] [US6] Acrescentar "Instalar o app" a `ITENS_DO_MENU` em `src/lib/navegacao/definicao.ts` (`quem: "todos"`, `href: "/instalar"`) e ajustar os testes do menu; no computador, `/instalar` mostra só a explicação curta
+- [ ] T029 [P] [US6] Acrescentar "Instalar o app" a `ITENS_DO_MENU` em `src/lib/navegacao/definicao.ts` (`quem: "todos"`, `href: "/instalar"`) e ajustar os testes do menu; no computador, `/instalar` mostra só a explicação curta (a tela é o `GuiaDeInstalacao` da T014)
 - [ ] T030 [P] [US6] Em `src/components/AtivarAvisosNoAparelho.tsx`, trocar os passos próprios de `ios_no_navegador` por um texto curto e o link "Ver como instalar" para `/instalar`; ajustar o teste que cobria esses passos
 - [ ] T031 [P] [US6] Escrever `tests/e2e/instalacao-convite.spec.ts` (dispensar; avançar 31 dias com o relógio do teste; "Não quero instalar"; item do menu; computador; link do convite de avisos no iPhone)
 
@@ -107,7 +107,7 @@ description: "Lista de tarefas da funcionalidade Guia de Instalação do App"
 ## Dependências
 
 - Fase 2 bloqueia todas as histórias; dentro dela: T003→T004, T005→T006, T007→T008, T009 e T010 em ordem, T013 depende de T009 e T010.
-- US1 (T014–T017) é o MVP; US2 depende de T012 e T014; US3 de T008 e T014; US4 de T006 e T019; US5 de T014; US6 de T006 e T016; US7 de T010, T013 e T014.
+- US1 (T014–T017) é o MVP; US2 depende de T012, T014 e T019; US3 de T008 e T014; US4 de T006 e T019; US5 de T014; US6 de T006 e T016; US7 de T010, T013 e T014.
 - Fase 10 depois das histórias; T039 e T040 por último.
 
 ## Paralelismo

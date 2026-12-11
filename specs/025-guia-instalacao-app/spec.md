@@ -227,7 +227,7 @@ Administradores veem em "Relatórios" um cartão "Instalação do app" com os to
 - **SC-003**: No computador e no app já instalado, o convite nunca aparece em 100% dos testes.
 - **SC-004**: Depois de dispensado, o cartão não reaparece antes de 30 dias e nunca reaparece depois de "Não quero instalar" ou de instalação confirmada, em 100% dos testes.
 - **SC-005**: A mensagem "Pronto! O app está instalado neste aparelho" aparece exatamente uma vez por aparelho.
-- **SC-006**: Em 100% dos testes, os contadores recusam valores fora do previsto e param de contar acima do limite por aparelho, e nenhum registro contém pessoa, conta, aparelho, endereço de rede ou texto completo do navegador.
+- **SC-006**: Em 100% dos testes, os contadores recusam valores fora do previsto, não contam acima do teto diário e o aparelho envia no máximo um "guia visto" por visita e uma "instalação confirmada" por aparelho; nenhum registro contém pessoa, conta, aparelho, endereço de rede ou texto completo do navegador.
 - **SC-007**: Em 100% dos testes de acesso, quem não é administrador não lê os totais.
 - **SC-008**: Com o envio dos contadores falhando, 100% dos fluxos do guia continuam funcionando.
 - **SC-009**: Nenhuma tela do guia tem rolagem lateral em retrato nem em paisagem, e todos os botões têm pelo menos 44 pixels.
