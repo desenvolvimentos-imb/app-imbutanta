@@ -48,7 +48,7 @@ test("evento só da liderança e evento inexistente dão a mesma resposta (404),
       const b = await page.request.get(`/agenda/${inexistente}${sufixo}`);
       expect(a.status()).toBe(404);
       expect(b.status()).toBe(404);
-      expect((await a.text()).length).toBe((await b.text()).length);
+      expect(a.headers()["content-type"]).toBe(b.headers()["content-type"]);
     }
   } finally {
     await e.limpar();

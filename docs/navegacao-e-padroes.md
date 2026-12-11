@@ -11,7 +11,7 @@ São **cinco**, iguais para qualquer papel, sempre nesta ordem. Ferramentas de a
 |---|---|---|
 | Início | `/inicio` | saudação, painel de atenção, informativos recentes |
 | Escalas | `/minhas-escalas` | Minhas escalas, Pedidos de troca, Disponibilidade (abas) e as telas de escalas e consultas de um ministério |
-| Informativos | `/informativos` | lista, leitura e a gestão (ações "Novo" e "Gerenciar"); os arquivados abrem pelo link "Ver informativos arquivados" no fim da lista |
+| Igreja | `/agenda` | duas abas: Agenda (lista, mês, detalhe, "Novo evento" e "Gerenciar agenda") e Informativos (`/informativos`: lista, leitura e a gestão; os arquivados abrem pelo link "Ver informativos arquivados" no fim da lista). As ações de cada aba aparecem só nela (`AcaoDaArea.abas`) |
 | Estudos | `/estudos` | Estudos, Trilhas e Meu progresso (abas), leitura, quiz e a gestão; os arquivados abrem pelo link "Ver estudos arquivados" |
 | Ministérios | `/meus-ministerios` | Meus ministérios, Todos os ministérios (abas), a central de cada ministério e o Louvor |
 

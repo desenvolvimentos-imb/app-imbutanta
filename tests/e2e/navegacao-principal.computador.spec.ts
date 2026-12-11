@@ -8,7 +8,7 @@ import { TAMANHOS } from "./ajuda/tamanhos";
 test("1280 px: coluna lateral fixa à esquerda, mesmos cinco destinos", async ({ page }) => {
   await entrarCom(page, "membro@teste.local");
   const nav = navegacaoPrincipal(page);
-  await expect(nav.getByRole("link")).toHaveText([/^Início$/, /^Escalas/, /^Informativos$/, /^Estudos$/, /^Ministérios$/]);
+  await expect(nav.getByRole("link")).toHaveText([/^Início$/, /^Escalas/, /^Igreja$/, /^Estudos$/, /^Ministérios$/]);
   const caixa = await nav.boundingBox();
   expect(caixa).not.toBeNull();
   expect(caixa!.x).toBe(0);

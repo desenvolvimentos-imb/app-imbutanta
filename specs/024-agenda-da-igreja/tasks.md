@@ -203,9 +203,9 @@ description: "Lista de tarefas da funcionalidade Agenda da Igreja"
 
 ## Fase 12: Acabamento e transversais
 
-- [ ] T070 [P] Escrever `tests/e2e/agenda-acessibilidade.spec.ts` e `agenda-acessibilidade.computador.spec.ts` (axe em lista, mês, detalhe, formulário e gerenciar; só teclado; "reduzir movimento"; zoom 200%; nome acessível de cada reação) e `tests/unit/agenda-tokens.test.ts` se algum teste de contraste ou "sem cores antigas" precisar cobrir os arquivos novos
-- [ ] T071 [P] Escrever `docs/decisions/0033-agenda-da-igreja.md` (contexto, decisões D1–D15, exceção do emoji, consequências) e atualizar `docs/estrutura.md` (linha da área na seção 2, tarefa "Agenda" na seção 3, ordem dos arquivos) e `docs/navegacao-e-padroes.md` (destino Igreja, abas, ação por aba, checklist)
-- [ ] T072 [P] Atualizar `README.md`/`CONTRIBUTING.md` apenas se citarem o destino "Informativos" ou o número de destinos
+- [X] T070 [P] Escrever `tests/e2e/agenda-acessibilidade.spec.ts` e `agenda-acessibilidade.computador.spec.ts` (axe em lista, mês, detalhe, formulário e gerenciar; só teclado; "reduzir movimento"; zoom 200%; nome acessível de cada reação) e `tests/unit/agenda-tokens.test.ts` se algum teste de contraste ou "sem cores antigas" precisar cobrir os arquivos novos
+- [X] T071 [P] Escrever `docs/decisions/0033-agenda-da-igreja.md` (contexto, decisões D1–D15, exceção do emoji, consequências) e atualizar `docs/estrutura.md` (linha da área na seção 2, tarefa "Agenda" na seção 3, ordem dos arquivos) e `docs/navegacao-e-padroes.md` (destino Igreja, abas, ação por aba, checklist)
+- [X] T072 [P] Atualizar `README.md`/`CONTRIBUTING.md` apenas se citarem o destino "Informativos" ou o número de destinos
 - [ ] T073 Medir desempenho (`scripts/auditoria/`): `/agenda` com 2 consultas, cartão do início com 1, abertura de `/inicio` dentro de +5%; registrar em `specs/024-agenda-da-igreja/relatorio-final.md`
 - [ ] T074 Rodar toda a verificação: `npm run lint`, `npm run typecheck`, `npm test`, `npx supabase db reset && npm run test:db`, `npm run test:integracao`, `npm run test:e2e` (suíte completa: o PR mexe em navegação global), `node scripts/ci/verificar-mapa.mjs`, e conferir as telas em 360 px e 1280 px (e 1920 px no mês)
 - [ ] T075 Executar o [quickstart.md](quickstart.md) inteiro (12 cenários) e registrar o resultado, as sabotagens S1–S7 e as lacunas em `specs/024-agenda-da-igreja/relatorio-final.md`
@@ -233,3 +233,9 @@ description: "Lista de tarefas da funcionalidade Agenda da Igreja"
 2. **MVP**: US1 + US3 + US4 (a igreja já vê, abre e cadastra eventos).
 3. US2 (mês), US5 (repetição), US6/US7 (reação e presença), US8 (avisos), US9 (privacidade), nessa ordem, cada uma com seus testes verdes antes da próxima.
 4. Acabamento (Fase 12) e PR único com o quickstart executado.
+
+## Phase 13: Convergence
+
+- [ ] T076 Medir `/inicio` (+5%) e as consultas de `/agenda` com `scripts/auditoria/medir-resposta.ts` e registrar em `relatorio-final.md` per plan: desempenho (missing)
+- [ ] T077 Reduzir `/agenda` de 4 para 2 consultas por carga (buscar só a janela da visão aberta ou unificar `ministerios` e `meus`) per plan: desempenho (partial)
+- [ ] T078 Conferir visualmente zoom 200% e o mês em 1920 px e registrar em `relatorio-final.md` per US2/AC (partial)

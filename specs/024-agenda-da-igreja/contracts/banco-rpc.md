@@ -17,7 +17,7 @@ Políticas: `eventos_ler` (`pode_ver_evento(ministerio_id, so_lideranca)`); `oco
 |---|---|
 | `agenda_leitura` (visão) | lista, mês, cartão do início e "Gerenciar" (filtro por `data`, `ministerio_id`) |
 | `reacoes_da_ocorrencia(p_ocorrencia uuid)` | linhas `{emoji, total, minha, nomes[]}`; vazio se a pessoa não vê o evento (mesma resposta que inexistente) |
-| `presencas_da_ocorrencia(p_ocorrencia uuid)` | `{vou, nao_vou, minha, nomes_vou[], nomes_nao_vou[]}`; os **nomes só vêm preenchidos se `pode_gerir_evento`**; vazio se não vê |
+| `presencas_da_ocorrencia(p_ocorrencia uuid)` | linhas `(resposta, total, minha, nomes)` (uma por resposta); os **nomes só vêm preenchidos se `pode_gerir_evento`**; vazio se não vê |
 | `datas_da_serie(p_inicio date, p_regra repeticao_evento, p_ate date)` | `setof date`, `immutable`, sem acesso a dados (a tela usa na prévia) |
 | `meus_dados()` (redefinida) | seção `agenda` com `{tipo: reacao|presenca, valor, evento (título), data, criado_em}` |
 
@@ -57,3 +57,5 @@ Validações: título (`btrim` 1–80), tipo, data válida, `hora_fim ≠ hora_i
 | Rota | Comportamento |
 |---|---|
 | `GET /agenda/[ocorrenciaId]/evento.ics` | lê a ocorrência pela visão `agenda_leitura` (RLS); inexistente **ou** proibida: **404** com o mesmo corpo; `Content-Type: text/calendar; charset=utf-8`, `Content-Disposition: attachment; filename="evento.ics"`; sem assinatura (sem `METHOD`, sem URL de feed) |
+
+> Ajustes feitos na implementação: `preferencia_efetiva` **não** foi redefinida (a regra atual já dá "No app" ligado e "No aparelho" desligado para a categoria `agenda`); o aviso usa `avisar_evento` (interna) sobre `criar_aviso`; e `gerar_lembretes_agenda` roda por `pg_cron` a cada 30 minutos (migração `…0006`).
