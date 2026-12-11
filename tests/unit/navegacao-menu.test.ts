@@ -10,14 +10,14 @@ const zero: Pendencias = { escalasSemResposta: 0, trocas: 0, consultasAguardando
 const rotulos = (c: Contexto, p: Pendencias | null = zero) => itensDoMenu(c, p).map((i) => i.rotulo);
 
 describe("itens do menu da pessoa", () => {
-  it("membro: Conta, Termos e privacidade e Sair", () => {
-    expect(rotulos(membro)).toEqual(["Conta", "Termos e privacidade", "Sair"]);
+  it("membro: Conta, Instalar o app (025), Termos e privacidade e Sair", () => {
+    expect(rotulos(membro)).toEqual(["Conta", "Instalar o app", "Termos e privacidade", "Sair"]);
   });
   it("líder: acrescenta Pedidos e aprovações e Relatórios (020)", () => {
-    expect(rotulos(lider)).toEqual(["Conta", "Pedidos e aprovações", "Relatórios", "Termos e privacidade", "Sair"]);
+    expect(rotulos(lider)).toEqual(["Conta", "Pedidos e aprovações", "Relatórios", "Instalar o app", "Termos e privacidade", "Sair"]);
   });
   it("administrador: acrescenta Pedidos e aprovações, Relatórios e Usuários, lidere ou não", () => {
-    const esperado = ["Conta", "Pedidos e aprovações", "Relatórios", "Usuários", "Termos e privacidade", "Sair"];
+    const esperado = ["Conta", "Pedidos e aprovações", "Relatórios", "Usuários", "Instalar o app", "Termos e privacidade", "Sair"];
     expect(rotulos(admin)).toEqual(esperado);
     expect(rotulos({ papel: "administrador", lidera: true })).toEqual(esperado);
   });

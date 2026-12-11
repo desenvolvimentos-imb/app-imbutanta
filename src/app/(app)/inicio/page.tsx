@@ -8,6 +8,7 @@ import { CartaoProximosEventos } from "@/components/CartaoProximosEventos";
 import { proximosEventos } from "@/lib/agenda/consultas";
 import { hojeEmBrasilia } from "@/lib/agenda/formatar";
 import { ConviteAvisos } from "@/components/ConviteAvisos";
+import { ConviteInstalacao } from "@/components/ConviteInstalacao";
 import { PainelDeAtencao } from "@/components/PainelDeAtencao";
 import { ResumoProgresso } from "@/components/ResumoProgresso";
 import { exigirAcesso } from "@/lib/auth/sessao";
@@ -71,6 +72,8 @@ export default async function PaginaInicio() {
         <CartaoProximaEscala escala={proxima} temMinisterio={temMinisterio} />
         <PainelDeAtencao pendencias={pendencias} contexto={{ papel: perfil.papel, lidera: perfil.lidera }} />
       </div>
+      {/* Guia de instalação (025): só celular e tablet, no navegador; decide no aparelho, sem consulta. */}
+      <ConviteInstalacao />
       {convidar && <ConviteAvisos />}
       {comecePorAqui && (
         <CartaoComecePorAqui

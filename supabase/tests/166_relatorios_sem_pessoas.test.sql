@@ -9,7 +9,7 @@ select plan(11);
 
 select ok(pg_temp.relatorios_ok(), 'a massa de teste dos relatórios existe');
 
-select is((select count(*)::int from pg_proc where pronamespace = 'public'::regnamespace and proname like 'relatorio\_%'), 6, 'existem as 6 funções de relatório');
+select is((select count(*)::int from pg_proc where pronamespace = 'public'::regnamespace and proname like 'relatorio\_%'), 7, 'existem as 7 funções de relatório (6 da 020 e relatorio_instalacao_app da 025, só contagens anônimas)');
 select is((select count(*)::int from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'p', 'v', 'm') and relname ilike '%relatorio%'), 0,
           'nenhuma tabela, visão ou visão materializada de relatório: tudo é calculado na hora');
 select is((select count(*)::int from pg_proc where pronamespace = 'public'::regnamespace and proname like 'relatorio\_%' and prosrc ~* '\m(insert|update|delete)\M'), 0,
