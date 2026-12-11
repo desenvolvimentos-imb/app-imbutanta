@@ -277,6 +277,29 @@
    ]
   },
   {
+   "nome": "instalacao-app",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/instalar/",
+    "src/lib/instalacao/",
+    "src/components/GuiaDeInstalacao",
+    "src/components/ConviteInstalacao",
+    "src/components/SeletorDeAparelho",
+    "src/components/MonitorDeInstalacao",
+    "src/components/PassoDeInstalacao",
+    "src/components/IconesDeInstalacao",
+    "src/components/CartaoInstalacaoApp",
+    "src/components/useInstalacao"
+   ],
+   "banco": [
+    "supabase/tests/177",
+    "supabase/tests/178"
+   ],
+   "e2e": [
+    "tests/e2e/instalacao-*.spec.ts"
+   ]
+  },
+  {
    "nome": "informativos",
    "obrigatoria": false,
    "codigo": [

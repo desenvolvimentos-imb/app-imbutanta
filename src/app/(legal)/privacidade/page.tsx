@@ -128,6 +128,16 @@ export default function PaginaPrivacidade() {
         suas preferências de avisos (categoria Agenda).
       </p>
 
+      <h2>Instalar o app no celular</h2>
+      <p>
+        O guia &ldquo;Instalar o app&rdquo; mostra o passo a passo do seu aparelho. Para isso, o <strong>seu próprio
+        aparelho</strong> identifica o sistema e o navegador; o que você escolhe (dispensar o convite, &ldquo;Não quero
+        instalar&rdquo;) e o fato de o app estar instalado ficam <strong>só no aparelho</strong>, e o app não guarda isso
+        em nenhuma conta. Para a administração saber onde as pessoas travam, o app soma <strong>contadores anônimos</strong>{" "}
+        (a data, o sistema, o navegador e se alguém viu o guia ou instalou): não há nome, conta, aparelho, endereço de
+        rede nem lista de quem instalou, e por isso nada disso aparece em <em>Meus dados</em>.
+      </p>
+
       <h2>Relatórios para a liderança</h2>
       <p>
         Administradores e líderes de ministério veem <strong>relatórios com números do ministério</strong> (escalas
