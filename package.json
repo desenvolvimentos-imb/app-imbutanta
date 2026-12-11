@@ -11,6 +11,8 @@
     "test": "vitest run",
     "test:db": "supabase test db",
     "test:e2e": "playwright test",
+    "test:e2e:area": "node scripts/e2e-local.mjs",
+    "test:e2e:rapido": "node scripts/e2e-local.mjs --completa",
     "test:integracao": "vitest run --config vitest.integration.config.mts",
     "louvor:local": "tsx scripts/louvor/gerar-local.ts",
     "louvor:carregar-local": "tsx scripts/louvor/carregar-local.ts"
