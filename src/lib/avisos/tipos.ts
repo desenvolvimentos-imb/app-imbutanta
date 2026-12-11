@@ -1,7 +1,7 @@
 // Tipos e constantes dos avisos (feature 015). ESPELHAM o banco (`tipo_aviso`, `categoria_aviso`, `canal_aviso`, `preferencia_efetiva`); o teste
 // `tests/integration/avisos-padroes.test.ts` confere que os padrões abaixo são iguais aos do banco. Contrato: specs/015-notificacoes-avisos/data-model.md.
 
-export const CATEGORIAS = ["escalas_trocas", "disponibilidade", "informativos", "estudos", "gestao"] as const;
+export const CATEGORIAS = ["escalas_trocas", "disponibilidade", "informativos", "estudos", "gestao", "agenda"] as const;
 export type Categoria = (typeof CATEGORIAS)[number];
 
 /** Por onde o aviso chega. WhatsApp entra no futuro como mais um canal, sem mudar a tela (RF-041). */
@@ -24,6 +24,10 @@ export const TIPOS = [
   "estudo_novo",
   "pedido_entrada",
   "conta_nova",
+  "evento_novo",
+  "evento_alterado",
+  "evento_cancelado",
+  "lembrete_evento_vespera",
 ] as const;
 export type TipoAviso = (typeof TIPOS)[number];
 
@@ -43,6 +47,10 @@ export const CATEGORIA_DO_TIPO: Record<TipoAviso, Categoria> = {
   estudo_novo: "estudos",
   pedido_entrada: "gestao",
   conta_nova: "gestao",
+  evento_novo: "agenda",
+  evento_alterado: "agenda",
+  evento_cancelado: "agenda",
+  lembrete_evento_vespera: "agenda",
 };
 
 /** O aviso pede uma ação da pessoa? Se sim, vira "resolvido" quando ela age (RF-006). */
@@ -62,6 +70,10 @@ export const PEDE_ACAO: Record<TipoAviso, boolean> = {
   estudo_novo: false,
   pedido_entrada: false,
   conta_nova: false,
+  evento_novo: false,
+  evento_alterado: false,
+  evento_cancelado: false,
+  lembrete_evento_vespera: false,
 };
 
 export const NOME_DA_CATEGORIA: Record<Categoria, string> = {
@@ -70,6 +82,7 @@ export const NOME_DA_CATEGORIA: Record<Categoria, string> = {
   informativos: "Informativos",
   estudos: "Estudos",
   gestao: "Gestão",
+  agenda: "Agenda",
 };
 
 /** Frase curta do que cada categoria traz, mostrada em "Preferências de avisos". */
@@ -79,15 +92,17 @@ export const FRASE_DA_CATEGORIA: Record<Categoria, string> = {
   informativos: "Quando um informativo novo é publicado para você.",
   estudos: "Quando um estudo novo é publicado para você.",
   gestao: "Pedidos de entrada nos ministérios que você lidera e, para administradores, contas novas para aprovar.",
+  agenda: "Quando um evento da agenda é criado, alterado ou cancelado e o lembrete na véspera dos eventos em que você confirmou presença.",
 };
 
-/** Padrões de preferência (RF-024): "No app" ligado em tudo; "No aparelho" ligado em Escalas e trocas, Disponibilidade e Gestão. */
+/** Padrões de preferência (RF-024): "No app" ligado em tudo; "No aparelho" ligado em Escalas e trocas, Disponibilidade e Gestão (a Agenda chega só no app, por padrão). */
 export const PADRAO_DE_PREFERENCIA: Record<Categoria, Record<Canal, boolean>> = {
   escalas_trocas: { app: true, aparelho: true },
   disponibilidade: { app: true, aparelho: true },
   informativos: { app: true, aparelho: false },
   estudos: { app: true, aparelho: false },
   gestao: { app: true, aparelho: true },
+  agenda: { app: true, aparelho: false },
 };
 
 /** Fatos mínimos guardados no aviso (nunca nome de pessoa, sexo nem telefone). Espelha o `check` da coluna `dados`. */

@@ -451,3 +451,30 @@ values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0101', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa0
 insert into public.aparelhos_aviso (perfil_id, nome, endpoint, chave_p256dh, chave_auth, ativado_em) values
   ('11111111-1111-1111-1111-111111111103', 'iPhone, Safari',      'https://push.teste.local/a', 'chave-publica-de-mentira-a', 'segredo-de-mentira-a', now() - interval '10 days'),
   ('11111111-1111-1111-1111-111111111103', 'Chrome no Windows',   'https://push.teste.local/b', 'chave-publica-de-mentira-b', 'segredo-de-mentira-b', now() - interval '2 days');
+
+-- ===== Agenda da igreja (specs/024-agenda-da-igreja) =====
+-- Eventos FICTÍCIOS, sempre relativos a hoje (Brasília) para a agenda nunca ficar vazia nem velha. Entram direto nas tabelas (como o seed faz com os demais):
+-- as funções de escrita exigem uma pessoa logada. Autor: a conta administradora de teste.
+insert into public.eventos (id, ministerio_id, titulo, tipo, local, descricao, so_lideranca, permite_reacoes, pede_presenca, repeticao, primeira_data, repete_ate, criado_por) values
+  ('dddddddd-dddd-dddd-dddd-dddddddd0001', null, 'Culto de domingo', 'culto', 'Templo principal', 'Venha como está. Mais informações em https://exemplo.teste.local/culto',
+     false, true, false, 'semanal', (now() at time zone 'America/Sao_Paulo')::date, ((now() at time zone 'America/Sao_Paulo')::date + 56), '11111111-1111-1111-1111-111111111101'),
+  ('dddddddd-dddd-dddd-dddd-dddddddd0002', '22222222-2222-2222-2222-222222222201', 'Ensaio do Louvor', 'reuniao', 'Sala de música', null,
+     false, true, true, 'nao_repete', (now() at time zone 'America/Sao_Paulo')::date + 2, null, '11111111-1111-1111-1111-111111111101'),
+  ('dddddddd-dddd-dddd-dddd-dddddddd0003', null, 'Reunião da liderança', 'reuniao', 'Sala 2', 'Pauta só para a liderança.',
+     true, false, false, 'nao_repete', (now() at time zone 'America/Sao_Paulo')::date + 3, null, '11111111-1111-1111-1111-111111111101'),
+  ('dddddddd-dddd-dddd-dddd-dddddddd0004', '22222222-2222-2222-2222-222222222202', 'Treinamento da Recepção', 'estudo', 'Salão', null,
+     false, true, false, 'nao_repete', (now() at time zone 'America/Sao_Paulo')::date + 5, null, '11111111-1111-1111-1111-111111111101'),
+  ('dddddddd-dddd-dddd-dddd-dddddddd0005', null, 'Festa de confraternização', 'especial', 'Salão de festas', null,
+     false, true, false, 'nao_repete', (now() at time zone 'America/Sao_Paulo')::date + 9, null, '11111111-1111-1111-1111-111111111101');
+
+insert into public.ocorrencias_evento (evento_id, data, hora_inicio, hora_fim, dia_inteiro, cancelada)
+select e.id, d,
+       case e.id when 'dddddddd-dddd-dddd-dddd-dddddddd0005' then null else
+         case e.id when 'dddddddd-dddd-dddd-dddd-dddddddd0001' then '19:00'::time else '18:30'::time end end,
+       case e.id when 'dddddddd-dddd-dddd-dddd-dddddddd0005' then null else
+         case e.id when 'dddddddd-dddd-dddd-dddd-dddddddd0001' then '21:00'::time else '20:00'::time end end,
+       e.id = 'dddddddd-dddd-dddd-dddd-dddddddd0005',
+       e.id = 'dddddddd-dddd-dddd-dddd-dddddddd0004'
+  from public.eventos e
+  cross join lateral public.datas_da_serie(e.primeira_data, e.repeticao, e.repete_ate) d
+ where e.id::text like 'dddddddd-dddd-dddd-dddd-dddddddd000%';

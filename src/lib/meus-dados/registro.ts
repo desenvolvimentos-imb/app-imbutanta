@@ -237,7 +237,7 @@ export const LOCAIS: Record<string, LocalPessoal> = {
   avisos: {
     secao: "avisos",
     colunas: {
-      ...tec("id", "perfil_id", "link", "ministerio_id", "escala_id", "consulta_id", "informativo_id", "estudo_id", "pedido_troca_id", "pedido_entrada_id", "chave"),
+      ...tec("id", "perfil_id", "link", "ministerio_id", "escala_id", "consulta_id", "informativo_id", "estudo_id", "pedido_troca_id", "pedido_entrada_id", "evento_id", "chave"),
       tipo: E,
       dados: { entra: true, nota: "só o que a mensagem mostra (datas, rótulos); nunca sexo, telefone nem dado que a pessoa não veja nas telas" },
       categoria: E,
@@ -282,6 +282,27 @@ export const LOCAIS: Record<string, LocalPessoal> = {
     colunas: { ...tec("estudo_id", "pessoa_id"), concluido_em: { entra: true, nota: "título do estudo (se a pessoa ainda pode lê-lo) e data da conclusão; finalidade: acompanhar os próprios estudos" } },
   },
 
+  // ---- Agenda da igreja (024) ----
+  // Reações e confirmações de presença são da própria pessoa; só ela as vê com o evento e a data (a lista de quem reagiu/foi é exibida aos que enxergam o evento, como a tela mostra).
+  reacoes_evento: {
+    secao: "agenda",
+    colunas: { ...tec("ocorrencia_id", "perfil_id"), emoji: E, criado_em: E },
+  },
+  presencas_evento: {
+    secao: "agenda",
+    colunas: { ...tec("ocorrencia_id", "perfil_id"), resposta: E, criado_em: E },
+  },
+  eventos: {
+    secao: "agenda",
+    colunas: {
+      ...tec("id", "ministerio_id", "tipo", "local", "link", "descricao", "so_lideranca", "permite_reacoes", "pede_presenca", "repeticao", "repete_ate", "versao", "atualizado_em", "editado_em"),
+      titulo: { entra: true, nota: "só o título e a data do evento; o restante é conteúdo da igreja" },
+      primeira_data: E,
+      criado_em: E,
+      criado_por: { entra: true, nota: "define quais eventos aparecem como criados pela pessoa" },
+    },
+  },
+
   // ---- Quiz ----
   tentativas_quiz: {
     secao: "quiz",
@@ -299,6 +320,7 @@ export const SEM_DADOS_PESSOAIS: Record<string, string> = {
   imagens_estudo: "imagens dos estudos; conteúdo da igreja",
   trilhas: "trilhas de estudo (nome, descrição, escopo); conteúdo da igreja, sem nenhuma pessoa associada (019)",
   passos_trilha: "estudos de cada trilha e sua ordem; conteúdo da igreja, sem pessoas (019)",
+  ocorrencias_evento: "datas, horários e local de cada ocorrência dos eventos; conteúdo da igreja, sem nenhuma pessoa associada (024)",
   imagens_quiz: "imagens das perguntas e alternativas dos quizzes; conteúdo da igreja",
   imagens_informativo: "imagens dos informativos; conteúdo da igreja",
   paises_telefone: "tabela de apoio com códigos e formatos de telefone por país",

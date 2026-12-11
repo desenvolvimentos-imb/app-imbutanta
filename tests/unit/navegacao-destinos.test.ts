@@ -8,7 +8,7 @@ describe("destinos da navegação principal", () => {
     expect(DESTINOS.map((d) => [d.rotulo, d.href])).toEqual([
       ["Início", "/inicio"],
       ["Escalas", "/minhas-escalas"],
-      ["Informativos", "/informativos"],
+      ["Igreja", "/agenda"],
       ["Estudos", "/estudos"],
       ["Ministérios", "/meus-ministerios"],
     ]);
@@ -26,7 +26,7 @@ describe("destinos da navegação principal", () => {
     expect(ABAS.escalas.map((a) => a.href)).toEqual(["/minhas-escalas", "/pedidos-de-troca", "/disponibilidade"]);
     expect(ABAS.ministerios.map((a) => a.href)).toEqual(["/meus-ministerios", "/ministerios"]);
     // 021: "Arquivados" saiu das abas (virou link no fim da lista); os endereços continuam existindo (ver navegacao-rotas.test.ts).
-    expect(ABAS.informativos.map((a) => a.href)).toEqual(["/informativos"]);
+    expect(ABAS.igreja.map((a) => a.href)).toEqual(["/agenda", "/informativos"]);
     expect(ABAS.estudos.map((a) => a.href)).toEqual(["/estudos", "/estudos/trilhas", "/estudos/meu-progresso"]);
   });
   it("nenhuma área tem mais de 3 abas: o controle segmentado divide a linha em partes iguais, sem rolagem lateral (021)", () => {
@@ -37,8 +37,8 @@ describe("destinos da navegação principal", () => {
     expect(ABAS.escalas.map((a) => a.rotuloCurto)).toEqual(["Minhas", "Trocas", undefined]);
     expect(ABAS.ministerios.map((a) => a.rotuloCurto)).toEqual(["Meus", "Todos"]);
   });
-  it("Novo informativo e Novo estudo são as ações que flutuam no celular; as demais não", () => {
+  it("Novo evento, Novo informativo e Novo estudo são as ações que flutuam no celular; as demais não", () => {
     const flutuantes = Object.values(ACOES_DA_AREA).flatMap((acoes) => (acoes ?? []).filter((a) => a.flutuante).map((a) => a.rotulo));
-    expect(flutuantes.sort()).toEqual(["Novo estudo", "Novo informativo"]);
+    expect(flutuantes.sort()).toEqual(["Novo estudo", "Novo evento", "Novo informativo"]);
   });
 });

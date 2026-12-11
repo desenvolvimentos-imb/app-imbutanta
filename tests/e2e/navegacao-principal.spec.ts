@@ -6,7 +6,7 @@ import { criarPessoaComEscalaSemResposta, navegacaoPrincipal, semRolagemHorizont
 import { TAMANHOS } from "./ajuda/tamanhos";
 
 // Escalas pode trazer o texto do indicador depois do rótulo ("Escalas, 2 pendências"), por isso `começa com`.
-const ROTULOS = [/^Início$/, /^Escalas/, /^Informativos$/, /^Estudos$/, /^Ministérios$/];
+const ROTULOS = [/^Início$/, /^Escalas/, /^Igreja$/, /^Estudos$/, /^Ministérios$/];
 
 for (const [papel, email] of [["membro", "membro@teste.local"], ["líder", "lider@teste.local"], ["administrador", "admin@teste.local"]] as const) {
   test(`${papel}: os mesmos cinco destinos, inteiros em 360 px e sem rolagem horizontal`, async ({ page }) => {
@@ -35,7 +35,7 @@ test("a tela atual fica marcada com aria-current, e o endereço antigo de uma te
   await page.goto("/ministerios");
   await expect(navegacaoPrincipal(page).getByRole("link", { name: "Ministérios" })).toHaveAttribute("aria-current", "page");
   await page.goto("/informativos/gerenciar");
-  await expect(navegacaoPrincipal(page).getByRole("link", { name: "Informativos" })).toHaveAttribute("aria-current", "page");
+  await expect(navegacaoPrincipal(page).getByRole("link", { name: "Igreja" })).toHaveAttribute("aria-current", "page");
 });
 
 test("Escalas mostra o indicador com texto para leitor de tela; os demais destinos não", async ({ page }) => {
@@ -43,5 +43,5 @@ test("Escalas mostra o indicador com texto para leitor de tela; os demais destin
   await entrarCom(page, pessoa.email);
   const escalas = navegacaoPrincipal(page).getByRole("link", { name: /^Escalas/ });
   await expect(escalas).toContainText("1 pendência");
-  await expect(navegacaoPrincipal(page).getByRole("link", { name: "Informativos" })).not.toContainText("pendência");
+  await expect(navegacaoPrincipal(page).getByRole("link", { name: "Igreja" })).not.toContainText("pendência");
 });

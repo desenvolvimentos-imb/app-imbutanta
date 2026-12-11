@@ -62,7 +62,7 @@ describe("área ativa (inclusive para endereços antigos ou salvos)", () => {
     expect(areaDe("/ministerios/abc/escalas/def")).toBe("escalas");
     expect(areaDe("/ministerios/abc/disponibilidade")).toBe("escalas");
     expect(areaDe("/estudos/gerenciar/abc/quiz/previa")).toBe("estudos");
-    expect(areaDe("/informativos/gerenciar")).toBe("informativos");
+    expect(areaDe("/informativos/gerenciar")).toBe("igreja");
     expect(areaDe("/pedidos-de-troca")).toBe("escalas");
   });
   it("fixo vence variável: /ministerios/novo não é /ministerios/[id]", () => {
@@ -93,7 +93,7 @@ describe("voltar, trilha, nome da seção e abas", () => {
     expect(paiDe("/estudos/arquivados")).toBe("/estudos");
   });
   it("os endereços dos arquivados continuam no mapa, na mesma área de antes", () => {
-    expect(areaDe("/informativos/arquivados")).toBe("informativos");
+    expect(areaDe("/informativos/arquivados")).toBe("igreja");
     expect(areaDe("/estudos/arquivados")).toBe("estudos");
     expect(trilhaDe("/estudos/arquivados").map((p) => p.href)).toEqual(["/inicio", "/estudos", "/estudos/arquivados"]);
   });
@@ -107,7 +107,7 @@ describe("voltar, trilha, nome da seção e abas", () => {
   });
   it("abas só aparecem nas telas que são aba", () => {
     expect(abasDe("/pedidos-de-troca")?.area).toBe("escalas");
-    expect(abasDe("/informativos")?.area).toBe("informativos");
+    expect(abasDe("/informativos")?.area).toBe("igreja");
     expect(abasDe("/ministerios")?.area).toBe("ministerios");
     // 021: os arquivados deixaram de ser aba; são telas internas, com Voltar para a lista e sem controle segmentado.
     expect(abasDe("/informativos/arquivados")).toBeNull();

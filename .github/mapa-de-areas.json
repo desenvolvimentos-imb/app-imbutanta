@@ -249,6 +249,34 @@
    ]
   },
   {
+   "nome": "agenda",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/agenda/",
+    "src/lib/agenda/",
+    "src/components/CartaoEvento",
+    "src/components/CartaoProximosEventos",
+    "src/components/ListaDaAgenda",
+    "src/components/FiltroDaAgenda",
+    "src/components/GradeDoMes",
+    "src/components/AlternadorDeVisao"
+   ],
+   "banco": [
+    "supabase/tests/168",
+    "supabase/tests/169",
+    "supabase/tests/170",
+    "supabase/tests/171",
+    "supabase/tests/172",
+    "supabase/tests/173",
+    "supabase/tests/174",
+    "supabase/tests/175",
+    "supabase/tests/176"
+   ],
+   "e2e": [
+    "tests/e2e/agenda-*.spec.ts"
+   ]
+  },
+  {
    "nome": "informativos",
    "obrigatoria": false,
    "codigo": [
@@ -497,7 +525,7 @@
     "tests/e2e/acessibilidade.computador.spec.ts",
     "tests/e2e/identidade-visual*.spec.ts",
     "tests/e2e/filtro-em-folha.spec.ts",
-  "tests/e2e/resposta-visual*.spec.ts"
+    "tests/e2e/resposta-visual*.spec.ts"
    ]
   }
  ]

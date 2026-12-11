@@ -4,6 +4,9 @@ import { redirect } from "next/navigation";
 import { cadastroAdiado, COOKIE_ADIAR_CADASTRO } from "@/lib/auth/adiar-cadastro";
 import { COMPLETAR_CADASTRO } from "@/lib/auth/permissoes";
 import { LIMITE_INFORMATIVOS_INICIO, SecaoInformativosInicio } from "@/components/SecaoInformativosInicio";
+import { CartaoProximosEventos } from "@/components/CartaoProximosEventos";
+import { proximosEventos } from "@/lib/agenda/consultas";
+import { hojeEmBrasilia } from "@/lib/agenda/formatar";
 import { ConviteAvisos } from "@/components/ConviteAvisos";
 import { PainelDeAtencao } from "@/components/PainelDeAtencao";
 import { ResumoProgresso } from "@/components/ResumoProgresso";
@@ -33,7 +36,7 @@ export default async function PaginaInicio() {
   // Conta aprovada sem sexo ou telefone: a tela "Complete seu cadastro" aparece aqui, a menos que a pessoa tenha tocado "Agora não" nesta
   // sessão. Nenhuma outra tela exige isso (RF-020): ler escalas, informativos e estudos nunca é bloqueado.
   if (!perfil.cadastro_completo && !cadastroAdiado((await cookies()).get(COOKIE_ADIAR_CADASTRO)?.value)) redirect(COMPLETAR_CADASTRO);
-  const [pendencias, informativos, avisos, progresso, continuar, comecePorAqui, escalas, participacoes] = await Promise.all([
+  const [pendencias, informativos, avisos, progresso, continuar, comecePorAqui, escalas, participacoes, eventos] = await Promise.all([
     obterPendencias(perfil.papel, perfil.lidera),
     listarInformativos({ limite: LIMITE_INFORMATIVOS_INICIO }),
     // Falha ao ler as preferências nunca derruba a tela inicial: o convite só não aparece.
@@ -46,6 +49,8 @@ export default async function PaginaInicio() {
     // Falha ao ler as escalas ou os ministérios também não derruba o Início: o cartão cai para "sem escala próxima".
     minhasEscalas().catch(() => []),
     listarMinhasParticipacoes().catch(() => null),
+    // Agenda (024): falha vira "sem eventos", nunca derruba o Início.
+    proximosEventos(hojeEmBrasilia()).catch(() => []),
   ]);
   // A próxima escala é a primeira que NÃO foi cancelada, por data e depois por horário (a tela de escalas já vem ordenada, mas não confiamos nisso).
   const proxima =
@@ -77,6 +82,7 @@ export default async function PaginaInicio() {
           concluidos={comecePorAqui.concluidos}
         />
       )}
+      <CartaoProximosEventos itens={eventos} hoje={hojeEmBrasilia()} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:items-start lg:gap-6">
         {progresso && <ResumoProgresso total={progresso.total} concluidos={progresso.concluidos} continuar={continuar} linkMeuProgresso titulo="Seus estudos" comNota={false} />}
         <div className={progresso ? "lg:col-span-2" : "lg:col-span-3"}>

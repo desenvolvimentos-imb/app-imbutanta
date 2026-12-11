@@ -7,7 +7,7 @@ import { respostaFicticia, respostaVazia } from "./resposta-ficticia";
 describe("montarDocumento", () => {
   it("traz as dez seções, na ordem, com os textos de cada uma", () => {
     const doc = montarDocumento(respostaFicticia());
-    expect(doc.secoes.map((s) => s.id)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "progresso", "conteudos", "avisos", "preferencias_avisos", "aparelhos_avisos"]);
+    expect(doc.secoes.map((s) => s.id)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "progresso", "agenda", "conteudos", "avisos", "preferencias_avisos", "aparelhos_avisos"]);
     for (const s of doc.secoes) {
       const def = SECOES.find((d) => d.id === s.id)!;
       expect(s.paraQueServe).toBe(def.paraQueServe);
@@ -41,7 +41,7 @@ describe("montarDocumento", () => {
   it("seção sem dados fica marcada como vazia; a conta nunca", () => {
     const doc = montarDocumento(respostaVazia());
     expect(doc.secoes.find((s) => s.id === "conta")!.vazia).toBe(false);
-    for (const id of ["ministerios", "escalas", "disponibilidade", "quiz", "progresso", "conteudos"]) {
+    for (const id of ["ministerios", "escalas", "disponibilidade", "quiz", "progresso", "agenda", "conteudos"]) {
       expect(doc.secoes.find((s) => s.id === id)!.vazia).toBe(true);
     }
   });

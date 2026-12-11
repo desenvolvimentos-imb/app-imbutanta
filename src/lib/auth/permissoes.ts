@@ -33,6 +33,8 @@ const REGRAS_DE_ROTA: RegraDeRota[] = [
   // Informativos: ler vale para toda pessoa aprovada (a barreira é do banco); gerenciar, só para quem
   // administra ou lidera algum ministério (o banco recusa o resto do mesmo jeito).
   { base: "/informativos/gerenciar", permite: ADMINISTRADOR_OU_LIDER },
+  // Agenda (024): gerenciar e criar só para administração e liderança; ler (`/agenda`, detalhe, .ics) vale para toda conta aprovada. A barreira de verdade é do banco.
+  { base: "/agenda/gerenciar", permite: ADMINISTRADOR_OU_LIDER },
   // Estudos (010): mesma lógica dos informativos. Ler (`/estudos`, `/estudos/<id>`, imagens) vale para toda
   // pessoa aprovada; a barreira de verdade é do banco.
   { base: "/estudos/gerenciar", permite: ADMINISTRADOR_OU_LIDER },

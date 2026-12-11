@@ -128,6 +128,9 @@ const ONDE_ENTRA: Record<string, [string, string | null]> = {
   informativos: ["conteudos", "informativos"],
   estudos: ["conteudos", "estudos"],
   quizzes: ["conteudos", "quizzes"],
+  reacoes_evento: ["agenda", "reacoes"],
+  presencas_evento: ["agenda", "presencas"],
+  eventos: ["agenda", "eventos"],
   avisos: ["avisos", "avisos"],
   preferencias_aviso: ["preferencias_avisos", "preferencias"],
   configuracoes_aviso: ["preferencias_avisos", null],
@@ -182,6 +185,10 @@ describe("cobertura da cópia", () => {
     const quiz = ok(await admin.from("quizzes").insert({ estudo_id: est, criado_por: p.id }).select("id").single()).id as string;
     await admin.from("tentativas_quiz").insert({ id: crypto.randomUUID(), quiz_id: quiz, pessoa_id: p.id, versao: crypto.randomUUID(), acertos: 1, total: 2 });
     await admin.from("conclusoes_estudo").insert({ estudo_id: est, pessoa_id: p.id });
+    const evt = ok(await admin.from("eventos").insert({ titulo: "Evento cobertura", tipo: "reuniao", primeira_data: "2027-03-01", criado_por: p.id }).select("id").single()).id as string;
+    const ocr = ok(await admin.from("ocorrencias_evento").insert({ evento_id: evt, data: "2027-03-01", hora_inicio: "19:00" }).select("id").single()).id as string;
+    await admin.from("reacoes_evento").insert({ ocorrencia_id: ocr, perfil_id: p.id, emoji: "amei" });
+    await admin.from("presencas_evento").insert({ ocorrencia_id: ocr, perfil_id: p.id, resposta: "vou" });
     await admin.from("informativos").insert({ titulo: "Aviso cobertura", texto: "t", criado_por: p.id });
     await admin.from("downloads_meus_dados").insert({ perfil_id: p.id, formato: "leitura" });
     await admin.from("avisos").insert({ perfil_id: p.id, categoria: "informativos", tipo: "informativo_novo", dados: {}, link: "/informativos", chave: `cob-${tag}` });
@@ -197,6 +204,7 @@ describe("cobertura da cópia", () => {
   afterAll(async () => {
     for (const id of ids) await admin.auth.admin.deleteUser(id);
     await admin.from("ministerios").delete().like("nome", `Cobertura%${tag}`);
+    await admin.from("eventos").delete().eq("titulo", "Evento cobertura");
   });
 
   it("toda tabela com coluna 'entra' está ligada a uma lista de meus_dados()", () => {

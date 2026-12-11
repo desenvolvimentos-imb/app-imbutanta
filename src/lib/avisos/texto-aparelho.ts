@@ -18,6 +18,10 @@ const TEXTOS: Record<TipoAviso | "teste", string> = {
   estudo_novo: "Novo estudo",
   pedido_entrada: "Há um pedido de entrada em um ministério",
   conta_nova: "Há uma nova conta para aprovar",
+  evento_novo: "Há novidade na agenda da igreja",
+  evento_alterado: "Há novidade na agenda da igreja",
+  evento_cancelado: "Há novidade na agenda da igreja",
+  lembrete_evento_vespera: "Lembrete: você tem um evento amanhã",
   teste: "Aviso de teste: está tudo certo",
 };
 

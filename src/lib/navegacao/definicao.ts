@@ -15,7 +15,7 @@ export const decide = (c: Contexto): boolean => c.papel === "administrador" || c
 /** Quem administra: só o administrador. */
 export const administra = (c: Contexto): boolean => c.papel === "administrador";
 
-export type AreaId = "inicio" | "escalas" | "informativos" | "estudos" | "ministerios";
+export type AreaId = "inicio" | "escalas" | "igreja" | "estudos" | "ministerios";
 
 /** Contagens do que espera ação da pessoa. Derivadas de dados que já existem; nada é guardado. */
 export type Pendencias = {
@@ -38,7 +38,8 @@ export type Destino = { id: AreaId; rotulo: string; href: string };
 export const DESTINOS: readonly Destino[] = [
   { id: "inicio", rotulo: "Início", href: "/inicio" },
   { id: "escalas", rotulo: "Escalas", href: "/minhas-escalas" },
-  { id: "informativos", rotulo: "Informativos", href: "/informativos" },
+  // 024: o destino que era "Informativos" passou a se chamar "Igreja" e tem as abas Agenda (primeira) e Informativos. Os endereços dos informativos não mudaram.
+  { id: "igreja", rotulo: "Igreja", href: "/agenda" },
   { id: "estudos", rotulo: "Estudos", href: "/estudos" },
   { id: "ministerios", rotulo: "Ministérios", href: "/meus-ministerios" },
 ];
@@ -65,7 +66,10 @@ export const ABAS: Record<AreaComAbas, readonly Aba[]> = {
     { rotulo: "Meus ministérios", rotuloCurto: "Meus", href: "/meus-ministerios" },
     { rotulo: "Todos os ministérios", rotuloCurto: "Todos", href: "/ministerios" },
   ],
-  informativos: [{ rotulo: "Informativos", href: "/informativos" }],
+  igreja: [
+    { rotulo: "Agenda", href: "/agenda" },
+    { rotulo: "Informativos", href: "/informativos" },
+  ],
   estudos: [
     { rotulo: "Estudos", href: "/estudos" },
     { rotulo: "Trilhas", href: "/estudos/trilhas" },
@@ -74,13 +78,22 @@ export const ABAS: Record<AreaComAbas, readonly Aba[]> = {
 };
 
 /** `flutuante`: no celular a ação vira o botão flutuante no canto (criar algo); no computador é um botão na linha do título. */
-export type AcaoDaArea = { rotulo: string; href: string; quem: "decide" | "administra"; flutuante?: boolean };
+export type AcaoDaArea = {
+  rotulo: string;
+  href: string;
+  quem: "decide" | "administra";
+  flutuante?: boolean;
+  /** Em que abas a ação aparece (endereços das abas). Sem o campo, aparece em todas as abas da área (024: Igreja tem duas abas com ações diferentes). */
+  abas?: readonly string[];
+};
 
 /** Ações de criar e gerenciar DENTRO da própria área (RF-014). */
 export const ACOES_DA_AREA: Partial<Record<AreaComAbas, readonly AcaoDaArea[]>> = {
-  informativos: [
-    { rotulo: "Novo informativo", href: "/informativos/gerenciar/novo", quem: "decide", flutuante: true },
-    { rotulo: "Gerenciar", href: "/informativos/gerenciar", quem: "decide" },
+  igreja: [
+    { rotulo: "Novo evento", href: "/agenda/gerenciar/novo", quem: "decide", flutuante: true, abas: ["/agenda"] },
+    { rotulo: "Gerenciar agenda", href: "/agenda/gerenciar", quem: "decide", abas: ["/agenda"] },
+    { rotulo: "Novo informativo", href: "/informativos/gerenciar/novo", quem: "decide", flutuante: true, abas: ["/informativos"] },
+    { rotulo: "Gerenciar", href: "/informativos/gerenciar", quem: "decide", abas: ["/informativos"] },
   ],
   estudos: [
     { rotulo: "Novo estudo", href: "/estudos/gerenciar/novo", quem: "decide", flutuante: true },
@@ -156,14 +169,21 @@ export const ROTAS: readonly RotaDoMapa[] = [
   { padrao: `${REGRAS}/publicar`, rotulo: "Publicar regras", area: "ministerios", pai: REGRAS },
   { padrao: `${REGRAS}/testar`, rotulo: "Testar regras", area: "ministerios", pai: REGRAS },
 
-  { padrao: "/informativos", rotulo: "Informativos", area: "informativos", pai: "/inicio" },
+  // Feature 024: a Agenda é a primeira aba do destino "Igreja"; detalhe e gestão ficam abaixo dela.
+  { padrao: "/agenda", rotulo: "Agenda", area: "igreja", pai: "/inicio" },
+  { padrao: "/agenda/[ocorrenciaId]", rotulo: "Evento", area: "igreja", pai: "/agenda" },
+  { padrao: "/agenda/gerenciar", rotulo: "Gerenciar agenda", area: "igreja", pai: "/agenda" },
+  { padrao: "/agenda/gerenciar/novo", rotulo: "Novo evento", area: "igreja", pai: "/agenda/gerenciar" },
+  { padrao: "/agenda/gerenciar/[eventoId]", rotulo: "Editar evento", area: "igreja", pai: "/agenda/gerenciar" },
+
+  { padrao: "/informativos", rotulo: "Informativos", area: "igreja", pai: "/inicio" },
   // 021: o endereço é o mesmo de sempre, mas deixou de ser aba: é tela interna (Voltar leva à lista), alcançada pelo link "Ver informativos arquivados".
-  { padrao: "/informativos/arquivados", rotulo: "Arquivados", area: "informativos", pai: "/informativos" },
-  { padrao: "/informativos/[id]", rotulo: "Informativo", area: "informativos", pai: "/informativos" },
-  { padrao: "/informativos/gerenciar", rotulo: "Gerenciar informativos", area: "informativos", pai: "/informativos" },
-  { padrao: "/informativos/gerenciar/novo", rotulo: "Novo informativo", area: "informativos", pai: "/informativos/gerenciar" },
-  { padrao: "/informativos/gerenciar/[id]", rotulo: "Editar informativo", area: "informativos", pai: "/informativos/gerenciar" },
-  { padrao: "/informativos/gerenciar/[id]/visualizar", rotulo: "Prévia", area: "informativos", pai: "/informativos/gerenciar/[id]" },
+  { padrao: "/informativos/arquivados", rotulo: "Arquivados", area: "igreja", pai: "/informativos" },
+  { padrao: "/informativos/[id]", rotulo: "Informativo", area: "igreja", pai: "/informativos" },
+  { padrao: "/informativos/gerenciar", rotulo: "Gerenciar informativos", area: "igreja", pai: "/informativos" },
+  { padrao: "/informativos/gerenciar/novo", rotulo: "Novo informativo", area: "igreja", pai: "/informativos/gerenciar" },
+  { padrao: "/informativos/gerenciar/[id]", rotulo: "Editar informativo", area: "igreja", pai: "/informativos/gerenciar" },
+  { padrao: "/informativos/gerenciar/[id]/visualizar", rotulo: "Prévia", area: "igreja", pai: "/informativos/gerenciar/[id]" },
 
   { padrao: "/estudos", rotulo: "Estudos", area: "estudos", pai: "/inicio" },
   { padrao: "/estudos/arquivados", rotulo: "Arquivados", area: "estudos", pai: "/estudos" },

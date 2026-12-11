@@ -78,3 +78,15 @@ describe("esqueleto por tela", () => {
   ];
   it.each(ESPERADO)("%s → %s", (url, forma) => expect(formaDoEsqueleto(url)).toBe(forma));
 });
+
+describe("formas de esqueleto da agenda (024)", () => {
+  it.each([
+    ["/agenda", "cartoes"],
+    ["/agenda/gerenciar", "tabela"],
+    ["/agenda/gerenciar/novo", "formulario"],
+    ["/agenda/gerenciar/abc", "formulario"],
+    ["/agenda/abc", "leitura"],
+  ])("%s → %s", (caminho, forma) => {
+    expect(formaDoEsqueleto(caminho)).toBe(forma);
+  });
+});
