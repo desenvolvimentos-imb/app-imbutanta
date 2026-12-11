@@ -108,14 +108,17 @@ test("navegador sem suporte: informa com clareza e não mostra ação que não f
 
 test.describe("iPhone no navegador", () => {
   test.use({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" });
-  test("mostra o passo a passo para instalar, sem botão de ativar", async ({ page }) => {
+  test("leva ao guia de instalação (025) em vez de repetir os passos, sem botão de ativar", async ({ page }) => {
     const pessoa = await criarPessoaSemPendencias("AvAp5");
     await simular(page, { suporte: false, permissao: "default", resposta: "granted", id: "x" });
     await entrarCom(page, pessoa.email);
     await page.goto("/conta/avisos");
     await expect(page.getByText(/só funcionam com o app instalado na tela inicial/)).toBeVisible();
-    await expect(page.getByText("Escolha \"Adicionar à Tela de Início\".")).toBeVisible();
+    await expect(page.getByText("Escolha \"Adicionar à Tela de Início\".")).toHaveCount(0);
     await expect(ativar(page)).toHaveCount(0);
+    await page.getByRole("link", { name: "Ver como instalar" }).click();
+    await expect(page).toHaveURL(/\/instalar$/);
+    await expect(page.getByRole("heading", { name: "Instalar no iPhone, pelo Safari" })).toBeVisible();
   });
 });
 
@@ -156,7 +159,9 @@ test("o convite da tela inicial: dispensável, volta só depois de 30 dias e 'N�
   const convite = page.getByRole("heading", { level: 2, name: "Receba seus avisos na tela do aparelho" });
   await expect(convite).toBeVisible();
   expect(await pedidos(page)).toBe(0);
-  await page.getByRole("button", { name: "Agora não" }).click();
+  // Há também o cartão de instalação do app (025), com botões de nome parecido: aqui só vale o cartão dos avisos.
+  const cartaoAvisos = page.getByRole("region", { name: "Receba seus avisos na tela do aparelho" });
+  await cartaoAvisos.getByRole("button", { name: "Agora não" }).click();
   await expect(convite).toHaveCount(0);
   await page.reload();
   await expect(convite).toHaveCount(0);
@@ -169,7 +174,7 @@ test("o convite da tela inicial: dispensável, volta só depois de 30 dias e 'N�
   await expect(page).toHaveURL(/\/conta\/avisos$/);
   expect(await pedidos(page)).toBe(0);
   await page.goto("/inicio");
-  await page.getByRole("button", { name: "Não quero" }).click();
+  await cartaoAvisos.getByRole("button", { name: "Não quero" }).click();
   await expect(convite).toHaveCount(0);
   await admin.from("configuracoes_aviso").update({ convite_dispensado_em: null }).eq("perfil_id", pessoa.id);
   await page.reload();

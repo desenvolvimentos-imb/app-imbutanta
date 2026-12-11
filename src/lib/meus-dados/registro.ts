@@ -320,6 +320,7 @@ export const SEM_DADOS_PESSOAIS: Record<string, string> = {
   imagens_estudo: "imagens dos estudos; conteúdo da igreja",
   trilhas: "trilhas de estudo (nome, descrição, escopo); conteúdo da igreja, sem nenhuma pessoa associada (019)",
   passos_trilha: "estudos de cada trilha e sua ordem; conteúdo da igreja, sem pessoas (019)",
+  instalacao_contadores: "contadores anônimos do guia de instalação do app (dia, sistema, navegador e tipo de evento); não guardam pessoa, conta, aparelho nem endereço de rede (025)",
   ocorrencias_evento: "datas, horários e local de cada ocorrência dos eventos; conteúdo da igreja, sem nenhuma pessoa associada (024)",
   imagens_quiz: "imagens das perguntas e alternativas dos quizzes; conteúdo da igreja",
   imagens_informativo: "imagens dos informativos; conteúdo da igreja",

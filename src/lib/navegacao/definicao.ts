@@ -114,6 +114,8 @@ export const ITENS_DO_MENU: readonly ItemDoMenu[] = [
   // Relatórios para a liderança (020): quem decide (administrador ou líder). Participante comum nem vê o item; a página responde "não existe" a quem digita o endereço.
   { tipo: "link", id: "relatorios", rotulo: "Relatórios", href: "/relatorios", quem: "decide" },
   { tipo: "link", id: "usuarios", rotulo: "Usuários", href: "/usuarios", quem: "administra" },
+  // Guia de instalação (025): sempre disponível, em qualquer aparelho; no computador a tela só explica.
+  { tipo: "link", id: "instalar", rotulo: "Instalar o app", href: "/instalar", quem: "todos" },
   { tipo: "link", id: "privacidade", rotulo: "Termos e privacidade", href: "/privacidade", quem: "todos" },
   { tipo: "sair", id: "sair", rotulo: "Sair", quem: "todos" },
 ];
@@ -212,6 +214,7 @@ export const ROTAS: readonly RotaDoMapa[] = [
   { padrao: "/conta", rotulo: "Conta", area: null, pai: "/inicio" },
   { padrao: "/avisos", rotulo: "Avisos", area: null, pai: "/inicio" },
   { padrao: "/avisos/[id]", rotulo: "Aviso", area: null, pai: "/avisos" },
+  { padrao: "/instalar", rotulo: "Instalar o app", area: null, pai: "/inicio" },
   { padrao: "/conta/avisos", rotulo: "Preferências de avisos", area: null, pai: "/conta" },
   // Feature 014: "Meus dados" vive no grupo `(titular)` (aceita qualquer situação de conta); o casco do app só aparece para conta aprovada.
   { padrao: "/meus-dados", rotulo: "Meus dados", area: null, pai: "/conta" },

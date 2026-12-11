@@ -2,9 +2,11 @@
 // "Avisos no aparelho" (feature 015, RF-029 a RF-034; contracts/rotas-e-telas.md): a explicação vem ANTES do pedido, o pedido de autorização do sistema só acontece ao
 // toque em "Ativar avisos neste aparelho" (nunca ao abrir a tela), e nenhuma ação que não funcione é mostrada. A lista mostra nome, data e situação (nunca o endereço de envio).
 import { useCallback, useEffect, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { classesCartao } from "@/components/base/Cartao";
 import { BotaoDeAcao } from "@/components/BotaoDeAcao";
+import { classesBotao } from "@/components/estilos-botao";
 import { MensagemAtencao, MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { ativarAparelho, enviarTeste, removerAparelho, sincronizarAparelho } from "@/app/(app)/conta/avisos/actions";
 import { ambienteAtual, assinar, cancelarAssinatura, enderecoAtual, nomeDoAparelho, situacaoDoAparelho, type AmbienteDoAparelho, type SituacaoDoAparelho } from "@/lib/avisos/aparelho-cliente";
@@ -144,12 +146,10 @@ export function AtivarAvisosNoAparelho({ aparelhos, chavePublica }: { aparelhos:
 
       {situacao === "ios_no_navegador" && (
         <div className="flex flex-col gap-2 text-base text-tinta-suave">
-          <p>No iPhone e no iPad, os avisos na tela só funcionam com o app instalado na tela inicial. Para instalar:</p>
-          <ol className="list-decimal pl-6">
-            <li>Toque no botão Compartilhar do navegador (um quadrado com uma seta para cima).</li>
-            <li>Escolha &quot;Adicionar à Tela de Início&quot;.</li>
-            <li>Abra o app pelo ícone novo e volte a esta tela para ativar.</li>
-          </ol>
+          <p>No iPhone e no iPad, os avisos na tela só funcionam com o app instalado na tela inicial. Depois de instalar, abra o app pelo ícone novo e volte a esta tela para ativar.</p>
+          <Link href="/instalar" className={`${classesBotao("primario")} sm:!w-auto`}>
+            Ver como instalar
+          </Link>
         </div>
       )}
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CartaoInstalacaoApp } from "@/components/CartaoInstalacaoApp";
 import { MensagemErro } from "@/components/MensagemErro";
 import { PainelRelatorios } from "@/components/PainelRelatorios";
 import { exigirAcesso } from "@/lib/auth/sessao";
@@ -33,6 +34,8 @@ export default async function PaginaRelatorios() {
         Números do ministério sobre escalas, respostas, trocas, disponibilidade e estudos. São totais calculados na hora a partir do que já existe no app: não avaliam
         pessoas e não formam ranking.
       </p>
+      {/* Guia de instalação (025): contadores anônimos, só para o administrador; fora da planilha e da impressão. */}
+      {administrador && <CartaoInstalacaoApp />}
       <MensagemErro texto={falhou ? TEXTOS.erroSemNumeros : undefined} />
       {!falhou && escopos.length === 0 ? (
         <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Não há ministérios para mostrar.</p>
