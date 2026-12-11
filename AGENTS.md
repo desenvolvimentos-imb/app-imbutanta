@@ -12,3 +12,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Antes de explorar o repositório, leia [docs/estrutura.md](docs/estrutura.md): o que existe em cada pasta, onde ficam
 as regras de cada área e **quais arquivos ler para cada tipo de tarefa** (e quais não precisam ser lidos).
+
+## Testes e2e
+
+Rode `npm run test:e2e` (build de produção, só as áreas tocadas; `npm run test:e2e:completo` para tudo). **Nunca** use o servidor de
+desenvolvimento para os e2e (lento, falhas falsas). A regra está no README (seção "e2e: o padrão é o build de produção"), no
+`playwright.config.ts` e é guardada por `tests/unit/e2e-padrao-producao.test.ts`.

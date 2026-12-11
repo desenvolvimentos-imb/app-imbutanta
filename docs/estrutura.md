@@ -14,6 +14,7 @@ precisar abrir o histórico. Para rodar o projeto, veja o [README](../README.md)
 | `src/proxy.ts` | Roda em toda requisição: renova a sessão e manda quem não está logado para `/entrar` |
 | `supabase/migrations/` | O banco, **só por migrações novas** (`AAAAMMDDHHMMSS_nome.sql`); `seed.sql` traz o administrador e dados de teste |
 | `supabase/tests/` | Testes de banco (pgTAP), numerados por área (seção 2) |
+| `scripts/e2e-local.mjs` | `npm run test:e2e`: e2e local **no build de produção e só nas áreas tocadas** (o padrão; o servidor de desenvolvimento é lento e dá falhas falsas, ver README) |
 | `tests/unit/`, `integration/`, `e2e/` | Unitários (Vitest), de integração com o banco (concorrência e API) e ponta a ponta (Playwright, celular) |
 | `scripts/louvor/` | Gerar escalas do Louvor no computador, com dados reais **só locais** |
 | `scripts/auditoria/` | Instrumentos de medição (tempo, chamadas, banco, CI, tamanho) |
