@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 import { URL_YOUTUBE_FALSO } from "./tests/e2e/ajuda/youtube";
 
@@ -5,9 +6,15 @@ import { URL_YOUTUBE_FALSO } from "./tests/e2e/ajuda/youtube";
 // `*.computador.spec.ts`, em tela de computador (funcionalidade 012). Os testes existentes seguem só no celular,
 // para não dobrar o tempo da CI.
 // Exigem o Supabase local rodando (`npx supabase start`) e o app em http://localhost:3000.
-// Servidor de produção (build) em CI e quando `E2E_PRODUCAO=1` (`npm run test:e2e:area`, `test:e2e:rapido`): o servidor
-// de desenvolvimento compila cada tela na 1ª visita e estoura o tempo dos testes na máquina local.
-const producao = Boolean(process.env.CI || process.env.E2E_PRODUCAO);
+// PADRÃO: os testes rodam contra o BUILD DE PRODUÇÃO (`npm run start`), na CI e na máquina local. O servidor de
+// desenvolvimento compila cada tela na 1ª visita e estoura o tempo dos testes (1,9 h e dezenas de falhas falsas, contra
+// ~12 min em produção). Só `E2E_DEV=1` (`npm run test:e2e:dev`) volta ao servidor de desenvolvimento, de propósito.
+// O jeito normal de rodar é `npm run test:e2e` (faz o build e escolhe as áreas; ver scripts/e2e-local.mjs e o README).
+// O teste `tests/unit/e2e-padrao-producao.test.ts` impede que este padrão seja desfeito sem querer.
+const producao = !process.env.E2E_DEV;
+if (producao && !process.env.CI && !existsSync(".next/BUILD_ID")) {
+  throw new Error("Não há build de produção. Rode `npm run test:e2e` (faz o build sozinho) ou `npm run build` antes do `playwright test`.");
+}
 
 export default defineConfig({
   testDir: "tests/e2e",

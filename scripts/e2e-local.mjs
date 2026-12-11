@@ -1,13 +1,13 @@
 // Roda os testes e2e na máquina de quem desenvolve, do jeito rápido: contra o BUILD DE PRODUÇÃO (como a CI),
 // e só nas áreas que a mudança toca (mesma decisão da CI, `scripts/ci/decidir-escopo.mjs`).
-//   npm run test:e2e:area                 # áreas tocadas desde a `develop` (inclui o que ainda não foi commitado)
-//   npm run test:e2e:area -- --base HEAD~3
-//   npm run test:e2e:area -- --completa   # a suíte inteira, mas em modo produção
-//   npm run test:e2e:area -- --sem-build  # reaproveita o build anterior (só se o código não mudou)
-//   npm run test:e2e:area -- --listar     # só mostra o que rodaria
-//   npm run test:e2e:area -- --reset-banco # `supabase db reset` antes (APAGA o banco local; os testes mudam dados do seed)
-// Por que não `npm run test:e2e` puro: ele usa o servidor de desenvolvimento, que compila cada tela na 1ª visita
-// e estoura o tempo dos testes (1,9 h e dezenas de falhas falsas contra ~12 min em produção).
+//   npm run test:e2e                 # áreas tocadas desde a `develop` (inclui o que ainda não foi commitado)
+//   npm run test:e2e -- --base HEAD~3
+//   npm run test:e2e -- --completa   # a suíte inteira, mas em modo produção
+//   npm run test:e2e -- --sem-build  # reaproveita o build anterior (só se o código não mudou)
+//   npm run test:e2e -- --listar     # só mostra o que rodaria
+//   npm run test:e2e -- --reset-banco # `supabase db reset` antes (APAGA o banco local; os testes mudam dados do seed)
+// É o `npm run test:e2e` (o padrão). Contra o servidor de desenvolvimento (`npm run test:e2e:dev`) cada tela compila na
+// 1ª visita e estoura o tempo dos testes (1,9 h e dezenas de falhas falsas contra ~12 min em produção).
 import { execFileSync, spawnSync } from "node:child_process";
 import { lerMapa, listarE2e, RAIZ } from "./ci/lib/arquivos.mjs";
 import { decidirEscopo } from "./ci/lib/escopo.mjs";
@@ -67,5 +67,5 @@ if (!tem("sem-build")) {
   const status = executar("npm", ["run", "build"]);
   if (status !== 0) process.exit(status);
 }
-// E2E_PRODUCAO=1: `playwright.config.ts` sobe `npm run start` (build) em vez de `npm run dev`.
-process.exit(executar("npx", ["playwright", "test", ...decisao.e2e], { E2E_PRODUCAO: "1" }));
+// `playwright.config.ts` já sobe `npm run start` (build de produção) por padrão.
+process.exit(executar("npx", ["playwright", "test", ...decisao.e2e], { E2E_DEV: "" }));

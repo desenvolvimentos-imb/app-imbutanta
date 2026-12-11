@@ -10,9 +10,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:db": "supabase test db",
-    "test:e2e": "playwright test",
-    "test:e2e:area": "node scripts/e2e-local.mjs",
-    "test:e2e:rapido": "node scripts/e2e-local.mjs --completa",
+    "test:e2e": "node scripts/e2e-local.mjs",
+    "test:e2e:completo": "node scripts/e2e-local.mjs --completa",
+    "test:e2e:dev": "E2E_DEV=1 playwright test",
     "test:integracao": "vitest run --config vitest.integration.config.mts",
     "louvor:local": "tsx scripts/louvor/gerar-local.ts",
     "louvor:carregar-local": "tsx scripts/louvor/carregar-local.ts"

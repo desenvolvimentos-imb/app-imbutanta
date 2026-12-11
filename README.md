@@ -199,9 +199,9 @@ npm run typecheck    # tipos TypeScript
 npm test             # testes unitários (Vitest)
 npm run test:db      # testes das regras do banco (pgTAP)
 npm run test:integracao # concorrência (escalas, disponibilidade, geração do Louvor e fixados) e as matrizes de permissões dos informativos e dos estudos pela API, com sessões reais (exige supabase start)
-npm run test:e2e     # testes ponta a ponta (Playwright, celular emulado)
-npm run test:e2e:area # e2e só das áreas que a mudança toca, no build de produção (rápido; veja abaixo)
-npm run test:e2e:rapido # e2e completo no build de produção (~12 min)
+npm run test:e2e     # e2e (Playwright) das áreas que a mudança toca, no BUILD DE PRODUÇÃO: é o padrão (veja abaixo)
+npm run test:e2e:completo # e2e de tudo, no build de produção (~12 min)
+npm run test:e2e:dev # e2e no servidor de desenvolvimento: LENTO e com falhas falsas; só para depurar um teste
 ```
 
 ## Estrutura
@@ -220,12 +220,14 @@ docs/auditoria/   relatório e medições da auditoria de desempenho
 
 O [guia de estrutura](docs/estrutura.md) diz onde fica cada área e o que ler para cada tipo de tarefa. O [guia de navegação e padrões de tela](docs/navegacao-e-padroes.md) diz onde cada tela nova entra e qual padrão usar.
 
-**e2e local rápido**: `npm run test:e2e` puro usa o servidor de desenvolvimento, que compila cada tela na 1ª visita (a suíte levou
-1,9 h e deu dezenas de falhas falsas por tempo esgotado). Prefira `npm run test:e2e:area`: faz o build, escolhe os arquivos pela
-mesma regra da CI (`.github/mapa-de-areas.json`, mudanças desde `origin/develop`, inclusive as não commitadas) e roda em modo
-produção. Opções: `-- --listar` (só mostra), `-- --base HEAD~3`, `-- --completa`, `-- --sem-build`, `-- --reset-banco`
-(`supabase db reset`; **apaga o banco local**, por isso nunca é automático). Os testes alteram dados do seed: se um teste falhar
-só por estado antigo (ex.: papel de um usuário), rode com `--reset-banco`. Mexer em arquivo "global" (`package.json`, `src/app/(app)/layout.tsx`…) escolhe a suíte completa, como na CI.
+**e2e: o padrão é o build de produção.** `npm run test:e2e` faz o build, escolhe os arquivos pela mesma regra da CI
+(`.github/mapa-de-areas.json`, mudanças desde `origin/develop`, inclusive as não commitadas) e roda contra `npm run start`. O
+servidor de desenvolvimento compila cada tela na 1ª visita e estoura o tempo dos testes (1,9 h e dezenas de falhas falsas,
+contra ~12 min em produção); por isso `playwright.config.ts` só o usa com `E2E_DEV=1` (`npm run test:e2e:dev`) e um teste
+(`tests/unit/e2e-padrao-producao.test.ts`) falha se esse padrão for desfeito. Opções: `-- --listar` (só mostra), `-- --base HEAD~3`,
+`-- --completa`, `-- --sem-build`, `-- --reset-banco` (`supabase db reset`; **apaga o banco local**, por isso nunca é automático).
+Os testes alteram dados do seed: se um falhar só por estado antigo (ex.: papel de um usuário), rode com `--reset-banco`. Mexer em
+arquivo "global" (`package.json`, `src/app/(app)/layout.tsx`…) escolhe a suíte completa, como na CI.
 
 Os testes e2e rodam em dois projetos do Playwright: `celular` (Pixel 7) e `computador` (1280×800, arquivos `*.computador.spec.ts`).
 
