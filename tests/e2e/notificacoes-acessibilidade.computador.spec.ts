@@ -25,7 +25,7 @@ test("computador: sino e lista pelo teclado, com foco visível", async ({ page }
   const pessoa = await pessoaComNotificacoes("A11yPcTeclado");
   await entrarCom(page, pessoa.email);
   await page.goto("/inicio");
-  await tabAte(page, /^Notificações, 1 não lido/);
+  await tabAte(page, /^Notificações, 1 não lida/);
   await focoVisivel(page);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/notificacoes$/);

@@ -30,7 +30,7 @@ test("o sino mostra o número de não lidos, '9+' acima de nove e um rótulo par
   const pessoa = await criarPessoaSemPendencias("Sino");
   await inserir(notificacoesDeAviso(pessoa.id, 3));
   await entrarCom(page, pessoa.email);
-  const sino = page.getByRole("link", { name: "Notificações, 3 não lidos" });
+  const sino = page.getByRole("link", { name: "Notificações, 3 não lidas" });
   await expect(sino).toBeVisible();
   await expect(sino.getByTestId("sino-numero")).toHaveText("3");
   const caixa = await sino.boundingBox();
@@ -39,13 +39,13 @@ test("o sino mostra o número de não lidos, '9+' acima de nove e um rótulo par
 
   await inserir(notificacoesDeAviso(pessoa.id, 7, 10, "mais"));
   await page.reload();
-  await expect(page.getByRole("link", { name: "Notificações, 10 não lidos" }).getByTestId("sino-numero")).toHaveText("9+");
+  await expect(page.getByRole("link", { name: "Notificações, 10 não lidas" }).getByTestId("sino-numero")).toHaveText("9+");
 });
 
 test("sem notificações o sino não mostra número e a tela diz que não há nada por enquanto", async ({ page }) => {
   const pessoa = await criarPessoaSemPendencias("Vazio");
   await entrarCom(page, pessoa.email);
-  const sino = page.getByRole("link", { name: "Notificações, nenhum não lido" });
+  const sino = page.getByRole("link", { name: "Notificações, nenhuma não lida" });
   await expect(sino).toBeVisible();
   await expect(sino.getByTestId("sino-numero")).toHaveCount(0);
   await sino.click();
@@ -77,7 +77,7 @@ test("a lista vai do mais recente ao mais antigo, agrupada por dia, com a situa�
   expect(textos[2]).toContain("Você foi escalado(a)");
   expect(textos[3]).toContain("Antigo");
   await expect(page.getByText("Nova", { exact: true })).toHaveCount(2);
-  await expect(page.getByText("Resolvido")).toBeVisible();
+  await expect(page.getByText("Resolvida")).toBeVisible();
   await expect(page.getByText("Lida", { exact: true })).toBeVisible();
   await expect(page.getByText("Escalas e trocas").first()).toBeVisible();
   await semRolagemHorizontal(page, "/notificacoes (celular)");
@@ -95,7 +95,7 @@ test("o filtro 'Não lidas' esconde lidos e resolvidos", async ({ page }) => {
   ]);
   await entrarCom(page, pessoa.email);
   await page.goto("/notificacoes");
-  await expect(page.getByRole("button", { name: "Todos", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Todas", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Não lidas" }).click();
   await expect(page).toHaveURL(/filtro=nao_lidos/);
   await expect(page.getByRole("button", { name: "Não lidas" })).toHaveAttribute("aria-pressed", "true");
@@ -109,23 +109,23 @@ test("abrir uma notificação o marca como lido, leva à tela relacionada e baix
   await inserir(notificacoesDeAviso(pessoa.id, 2));
   await entrarCom(page, pessoa.email);
   await page.goto("/notificacoes");
-  await expect(page.getByRole("link", { name: "Notificações, 2 não lidos" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Notificações, 2 não lidas" })).toBeVisible();
   await page.getByRole("link", { name: /Aviso inf 1/ }).click();
   await expect(page).toHaveURL(/\/avisos$/);
-  await expect(page.getByRole("link", { name: "Notificações, 1 não lido" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Notificações, 1 não lida" })).toBeVisible();
 });
 
 test("marcar todos como lidos zera o sino e desabilita a ação", async ({ page }) => {
-  const pessoa = await criarPessoaSemPendencias("Todos");
+  const pessoa = await criarPessoaSemPendencias("Todas");
   await inserir(notificacoesDeAviso(pessoa.id, 4));
   await entrarCom(page, pessoa.email);
   await page.goto("/notificacoes");
-  const marcar = page.getByRole("button", { name: "Marcar todos como lidos" });
+  const marcar = page.getByRole("button", { name: "Marcar todas como lidas" });
   await expect(marcar).toBeEnabled();
   await marcar.click();
   await expect(marcar).toBeDisabled();
   await expect(page.getByText("Nova", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Notificações, nenhum não lido" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Notificações, nenhuma não lida" })).toBeVisible();
 });
 
 test("são 20 por página e 'Carregar mais' traz o resto, sem repetir", async ({ page }) => {
@@ -167,5 +167,5 @@ test("a tela inicial continua mostrando as pendências, mesmo com notificações
   await entrarCom(page, pessoa.email);
   await page.goto("/inicio");
   await expect(page.getByText(/escalas? esperando sua resposta/).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Notificações, \d+ não lidos?$/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Notificações, \d+ não lidas?$/ })).toBeVisible();
 });

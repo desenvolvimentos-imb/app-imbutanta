@@ -8,7 +8,7 @@ test("/notificacoes com notificações novas, lidos e resolvidos, o filtro 'Não
   const pessoa = await pessoaComNotificacoes("A11yLista");
   await entrarCom(page, pessoa.email);
   await page.goto("/notificacoes");
-  await expect(page.getByRole("link", { name: "Notificações, 1 não lido" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Notificações, 1 não lida" })).toBeVisible();
   await semViolacoes(page, "/notificacoes");
   await page.getByRole("button", { name: "Não lidas" }).click();
   await expect(page).toHaveURL(/filtro=nao_lidos/);
@@ -22,18 +22,18 @@ test("o destaque dos não lidos e dos resolvidos vem em texto, não só em cor",
   await page.goto("/notificacoes");
   await expect(page.getByText("Nova", { exact: true })).toHaveCount(1);
   await expect(page.getByText("Lida", { exact: true })).toHaveCount(1);
-  await expect(page.getByText("Resolvido", { exact: true })).toHaveCount(1);
+  await expect(page.getByText("Resolvida", { exact: true })).toHaveCount(1);
 });
 
 test("só pelo teclado: do sino à lista, aos filtros e a abrir uma notificação, com foco visível", async ({ page }) => {
   const pessoa = await pessoaComNotificacoes("A11yTeclado");
   await entrarCom(page, pessoa.email);
   await page.goto("/inicio");
-  await tabAte(page, /^Notificações, 1 não lido/);
+  await tabAte(page, /^Notificações, 1 não lida/);
   await focoVisivel(page);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/notificacoes$/);
-  await tabAte(page, /^Não lidos$/);
+  await tabAte(page, /^Não lidas$/);
   await focoVisivel(page);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/filtro=nao_lidos/);

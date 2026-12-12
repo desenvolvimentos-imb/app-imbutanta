@@ -21,7 +21,7 @@ test("notificações no computador: lista em coluna de leitura, sem rolagem hori
   await entrarCom(page, "membro@teste.local");
   await page.goto("/notificacoes");
   await expect(page.getByRole("heading", { level: 1, name: "Notificações" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Notificacoes/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Notificações/ })).toBeVisible();
   await semRolagemHorizontal(page, "/notificacoes (computador)");
   const violacoes = (await new AxeBuilder({ page }).analyze()).violations;
   expect(violacoes, JSON.stringify(violacoes.map((v) => v.id))).toEqual([]);

@@ -126,7 +126,7 @@ export async function salvarVaga(_anterior: EstadoVaga, formData: FormData): Pro
       }
     } catch (e) {
       // Sem o retrato do Louvor a edição segue pelo caminho normal da 003 (o banco confere o resto).
-      console.error("[louvor] aviso de edição indisponível", e instanceof Error ? e.message : e);
+      console.error("[louvor] alerta de edição indisponível", e instanceof Error ? e.message : e);
     }
   }
   if (limite.length > 0 && !ciente) {

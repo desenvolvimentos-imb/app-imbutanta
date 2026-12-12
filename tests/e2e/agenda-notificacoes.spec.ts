@@ -29,13 +29,13 @@ test("sem marcar ninguém é avisado; marcando, quem pode ver recebe e quem salv
   await criar(page, "Evento de teste UI sem notificação", false);
   const outra = await browser.newPage();
   await entrarCom(outra, membro.email);
-  await expect(outra.getByRole("link", { name: "Notificações, nenhum não lido" })).toBeVisible();
+  await expect(outra.getByRole("link", { name: "Notificações, nenhuma não lida" })).toBeVisible();
 
   await criar(page, "Evento de teste UI com notificação", true);
   await outra.reload();
-  await expect(outra.getByRole("link", { name: "Notificações, 1 não lido" })).toBeVisible();
+  await expect(outra.getByRole("link", { name: "Notificações, 1 não lida" })).toBeVisible();
   await outra.goto("/notificacoes");
-  await expect(outra.getByText(/Novo evento na agenda: Evento de teste UI com notificacao/)).toBeVisible();
+  await expect(outra.getByText(/Novo evento na agenda: Evento de teste UI com notificação/)).toBeVisible();
   // Quem salvou não recebe notificação do que fez.
   const { count } = await clienteAdmin().from("notificacoes").select("*", { count: "exact", head: true }).eq("perfil_id", admin.id).eq("categoria", "agenda");
   expect(count).toBe(0);
