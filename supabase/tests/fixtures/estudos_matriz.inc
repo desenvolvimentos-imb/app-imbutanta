@@ -7,7 +7,7 @@
 -- encontra em `supabase/tests` como se fosse um teste, e este arquivo não é um teste.
 --
 -- Contrato: specs/010-estudos-texto-video-fotos/contracts/matriz-permissoes.md (§1, §2).
--- Repete os 13 atores e os ministérios X, Y e Z de `informativos_matriz.inc` com os MESMOS identificadores
+-- Repete os 13 atores e os ministérios X, Y e Z de `avisos_matriz.inc` com os MESMOS identificadores
 -- (decisão do research, risco R10): refatorar o arquivo da 007 seria uma tarefa à parte.
 --
 -- O que este arquivo cria:

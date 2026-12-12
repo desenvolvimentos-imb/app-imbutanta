@@ -1,17 +1,17 @@
--- Massa de teste da MATRIZ DE PERMISSÕES dos informativos (feature 007, T007).
--- Incluída por `\ir fixtures/informativos_matriz.inc` DENTRO de um teste pgTAP, depois de
+-- Massa de teste da MATRIZ DE PERMISSÕES dos avisos (feature 007, T007).
+-- Incluída por `\ir fixtures/avisos_matriz.inc` DENTRO de um teste pgTAP, depois de
 -- `begin;` e `create extension ... pgtap`. Tudo aqui vive na transação do teste (termina em
 -- `rollback`) e usa SÓ dados fictícios (repositório público, ADR 0010).
 --
 -- A extensão é `.inc` (e não `.sql`) de propósito: `supabase test db` executa TODO `.sql` que
 -- encontra em `supabase/tests` como se fosse um teste, e este arquivo não é um teste.
 --
--- Contrato: specs/007-informativos-igreja-ministerios/contracts/matriz-permissoes.md (§1, §2, §8).
+-- Contrato: specs/007-avisos-igreja-ministerios/contracts/matriz-permissoes.md (§1, §2, §8).
 --
 -- O que este arquivo cria:
 --   * os 13 atores da matriz (ANO é só o papel `anon`, sem conta) + PZ e LZ (extras do ministério Z);
 --   * os ministérios X e Y (ativos) e Z (desativado);
---   * os 12 informativos G1..G4, X1..X4, Y1, Y2, Z1, Z3 e as imagens dos seis marcados na §2;
+--   * os 12 avisos G1..G4, X1..X4, Y1, Y2, Z1, Z3 e as imagens dos seis marcados na §2;
 --   * auxiliares em `pg_temp` (somem com a sessão): `ator`, `inf`, `mi`, `como`, `mapa`, `esperado`,
 --     `tenta`, `mapa_tenta`, `esperado_tenta` e `massa_ok`.
 --
@@ -32,13 +32,13 @@ create function pg_temp.ator(p_sigla text) returns uuid language sql immutable a
                || lpad(array_position(pg_temp.siglas(), p_sigla)::text, 2, '0'))::uuid end
 $$;
 
--- Identificador fixo de cada informativo: pg_temp.inf('X2').
+-- Identificador fixo de cada aviso: pg_temp.inf('X2').
 create function pg_temp.inf(p_codigo text) returns uuid language sql immutable as $$
   select ('00000000-0000-0000-0000-00000000b0'
           || lpad(array_position(array['G1','G2','G3','G4','X1','X2','X3','X4','Y1','Y2','Z1','Z3'], p_codigo)::text, 2, '0'))::uuid
 $$;
 
--- Os 12 identificadores da massa. Os testes filtram por eles para não se confundirem com informativos
+-- Os 12 identificadores da massa. Os testes filtram por eles para não se confundirem com avisos
 -- que já existam no banco local (seed, testes de tela de execuções anteriores).
 create function pg_temp.ids_da_massa() returns uuid[] language sql immutable as $$
   select array(select pg_temp.inf(c) from unnest(array['G1','G2','G3','G4','X1','X2','X3','X4','Y1','Y2','Z1','Z3']) as c)
@@ -74,7 +74,7 @@ insert into public.participacoes_ministerio (ministerio_id, perfil_id, papel, de
   (pg_temp.mi('X'), pg_temp.ator('REC'), 'lider',        '2026-11-01 10:00+00'),
   (pg_temp.mi('X'), pg_temp.ator('PX'),  'participante', '2026-11-01 10:00+00'),
   (pg_temp.mi('X'), pg_temp.ator('REB'), 'participante', '2026-11-01 10:00+00'),
-  -- ENT entrou DEPOIS de os informativos de X serem publicados
+  -- ENT entrou DEPOIS de os avisos de X serem publicados
   (pg_temp.mi('X'), pg_temp.ator('ENT'), 'participante', '2026-12-08 10:00+00'),
   -- PEN: conta pendente com participação gravada direto (só o dono do banco consegue isso)
   (pg_temp.mi('X'), pg_temp.ator('PEN'), 'participante', '2026-11-01 10:00+00'),
@@ -92,15 +92,15 @@ update public.perfis set situacao = 'acesso_removido' where id = pg_temp.ator('R
 -- Z é desativado (como `desativar_ministerio` deixaria, sem arquivar nada: Z3 já nasce arquivado)
 update public.ministerios set ativo = false, desativado_em = '2026-12-01 10:00+00' where id = pg_temp.mi('Z');
 
--- Informativos (matriz §2) -------------------------------------------------------------------------
+-- Avisos (matriz §2) -------------------------------------------------------------------------
 -- (código, ministério, situação, fixado, validade, publicado em, com imagem)
-insert into public.informativos
+insert into public.avisos
   (id, ministerio_id, titulo, texto, situacao, fixado, validade, publicado_em, imagem_alt, imagem_versao, criado_por)
 select pg_temp.inf(v.codigo),
        case v.escopo when 'G' then null else pg_temp.mi(v.escopo) end,
-       'Informativo ' || v.codigo,
-       'Texto fictício do informativo ' || v.codigo || '.',
-       v.situacao::public.situacao_informativo, v.fixado, v.validade::date, v.publicado_em::timestamptz,
+       'Aviso ' || v.codigo,
+       'Texto fictício do aviso ' || v.codigo || '.',
+       v.situacao::public.situacao_aviso, v.fixado, v.validade::date, v.publicado_em::timestamptz,
        case when v.imagem then 'Descrição fictícia da imagem de ' || v.codigo end,
        case when v.imagem then '2026-11-30 10:00+00'::timestamptz end,
        pg_temp.ator('ADM')
@@ -120,9 +120,9 @@ select pg_temp.inf(v.codigo),
   ) as v (codigo, escopo, situacao, fixado, validade, publicado_em, imagem);
 
 -- JPEG mínimo válido (assinatura + marcador de fim), igual para todas as imagens da massa.
-insert into public.imagens_informativo (informativo_id, leitura, miniatura)
+insert into public.imagens_aviso (aviso_id, leitura, miniatura)
 select id, '\xffd8ffe000104a46494600010100000100010000ffd9'::bytea, '\xffd8ffe000104a46494600010100000100010000ffd9'::bytea
-  from public.informativos
+  from public.avisos
  where imagem_versao is not null and id = any (pg_temp.ids_da_massa());
 
 -- Auxiliares de teste (somem com a sessão) ----------------------------------------------------------
@@ -235,8 +235,8 @@ $$;
 
 -- Confere (como dono do banco) que a massa existe: sem isso, um "x" poderia ser só massa ausente.
 create function pg_temp.massa_ok() returns boolean language sql as $$
-  select (select count(*) from public.informativos where id = any (pg_temp.ids_da_massa())) = 12
-     and (select count(*) from public.imagens_informativo where informativo_id = any (pg_temp.ids_da_massa())) = 6
+  select (select count(*) from public.avisos where id = any (pg_temp.ids_da_massa())) = 12
+     and (select count(*) from public.imagens_aviso where aviso_id = any (pg_temp.ids_da_massa())) = 6
      and (select count(*) from public.perfis where id in (select pg_temp.ator(s) from unnest(pg_temp.siglas()) s where s <> 'ANO')) = 14
      and (select situacao::text from public.perfis where id = pg_temp.ator('PEN')) = 'pendente'
      and (select situacao::text from public.perfis where id = pg_temp.ator('REC')) = 'acesso_removido'

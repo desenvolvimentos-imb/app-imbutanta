@@ -6,7 +6,7 @@
 -- TODOS os locais que entram na cópia:
 --   * PX: vaga na escala E1 (função "Voz", ministério X), resposta de escala, pedido de TROCA com LX (PX pediu; LX foi indicado), resposta de
 --     disponibilidade PREENCHIDA PELO LÍDER LX, observação de disponibilidade, tentativa de quiz e pedido de entrada no ministério Y;
---   * LX: informativo, estudo e quiz criados por ele; vaga na escala E1 (a que PX pede para trocar não é a dele).
+--   * LX: aviso, estudo e quiz criados por ele; vaga na escala E1 (a que PX pede para trocar não é a dele).
 -- Auxiliares em `pg_temp`: `como_amr` (age como o ator com carimbo de entrada), `md` (meus_dados como o ator) e `massa_md_ok`.
 
 \ir perfil_matriz.inc
@@ -45,7 +45,7 @@ insert into public.quizzes (id, estudo_id, situacao, criado_por) values
   ('00000000-0000-0000-0000-0000000b1001', '00000000-0000-0000-0000-0000000b0001', 'rascunho', pg_temp.ator('LX'));
 insert into public.tentativas_quiz (id, quiz_id, pessoa_id, versao, acertos, total) values
   ('00000000-0000-0000-0000-0000000b2001', '00000000-0000-0000-0000-0000000b1001', pg_temp.ator('PX'), gen_random_uuid(), 3, 5);
-insert into public.informativos (id, ministerio_id, titulo, texto, situacao, publicado_em, criado_por) values
+insert into public.avisos (id, ministerio_id, titulo, texto, situacao, publicado_em, criado_por) values
   ('00000000-0000-0000-0000-0000000c0001', null, 'Aviso do Lucas (teste)', 'Texto do aviso', 'publicado', '2026-11-21 10:00+00', pg_temp.ator('LX'));
 
 -- Passa a agir COMO o ator, com o carimbo de entrada (`amr`) de `p_ts` (segundos desde 1970); nulo = token sem `amr`.

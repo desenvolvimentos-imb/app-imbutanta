@@ -44,7 +44,7 @@ create temp table reserva1 as select * from public.reservar_entregas_notificacao
 grant select on reserva1 to public;
 reset role;
 select is((select array_agg(c order by c) from (select column_name::text c from information_schema.columns where table_name = 'reserva1' and table_schema like 'pg_temp%') x),
-          array['aparelho_id', 'notificacao_id', 'chave_auth', 'chave_p256dh', 'endpoint', 'tipo'], 'devolve só o tipo, o notificacao e os dados do aparelho (sem título, dados nem mensagem)');
+          array['aparelho_id', 'chave_auth', 'chave_p256dh', 'endpoint', 'notificacao_id', 'tipo'], 'devolve só o tipo, o notificacao e os dados do aparelho (sem título, dados nem mensagem)');
 select is((select count(*) from reserva1 where notificacao_id = (select id from public.notificacoes where chave = 'e:px')), 1::bigint, 'o notificacao de PX vai só ao aparelho ativo antigo (o desativado e o novo não)');
 select is((select aparelho_id from reserva1 where notificacao_id = (select id from public.notificacoes where chave = 'e:px')), '00000000-0000-0000-0000-0000000d1001'::uuid, 'e é o aparelho certo');
 select is((select count(*) from reserva1 where notificacao_id = (select id from public.notificacoes where chave = 'e:lx')), 1::bigint, 'o notificacao de LX vai ao aparelho dele');

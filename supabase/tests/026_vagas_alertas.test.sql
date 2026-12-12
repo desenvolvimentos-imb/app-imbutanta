@@ -73,42 +73,42 @@ select throws_ok($$ select public.salvar_vaga('00000000-0000-0000-0000-00000026e
 
 -- ===== Notificações: sem aptidão =====
 select is((select (public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f002', '', '00000000-0000-0000-0000-000000002612')) -> 'alertas' -> 0 ->> 'tipo'),
-          'sem_aptidao', 'sem aptidão: devolve o notificacao');
+          'sem_aptidao', 'sem aptidão: devolve o alerta');
 select is((select (public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f002', '', '00000000-0000-0000-0000-000000002612')->>'salvo')::boolean),
           false, 'e NÃO grava sem a confirmação do líder');
 reset role;
 select is((select count(*) from public.vagas_escala where perfil_id = '00000000-0000-0000-0000-000000002612' and escala_id = '00000000-0000-0000-0000-00000026e00a'), 0::bigint, 'nada foi gravado');
 set local role authenticated;
 select is((select (public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f002', '', '00000000-0000-0000-0000-000000002612', true)->>'salvo')::boolean),
-          true, 'com p_ciente = true, grava mesmo com o notificacao');
+          true, 'com p_ciente = true, grava mesmo com o alerta');
 select is((select (public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f001', '', '00000000-0000-0000-0000-000000002611')) -> 'alertas' -> 0 ->> 'tipo'),
-          'outro_ministerio', 'P1 (apto) confirmou outra escala no mesmo dia: só o notificacao de outro ministério');
+          'outro_ministerio', 'P1 (apto) confirmou outra escala no mesmo dia: só o alerta de outro ministério');
 select is((select jsonb_array_length((public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f001', '', '00000000-0000-0000-0000-000000002611')) -> 'alertas')),
-          1, 'apto na função: nenhum notificacao de aptidão');
+          1, 'apto na função: nenhum alerta de aptidão');
 select is((select (public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f001', '', '00000000-0000-0000-0000-000000002611')) -> 'alertas' -> 0 ->> 'ministerio'),
-          'Teste Vagas 26 B', 'o notificacao mostra o ministério da outra escala');
+          'Teste Vagas 26 B', 'o alerta mostra o ministério da outra escala');
 select is((select (public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f001', '', '00000000-0000-0000-0000-000000002611')) -> 'alertas' -> 0 ->> 'evento'),
-          'Culto B publicado', 'o notificacao mostra o evento da outra escala');
+          'Culto B publicado', 'o alerta mostra o evento da outra escala');
 select is((select (public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f001', '', '00000000-0000-0000-0000-000000002611')) -> 'alertas' -> 0 ->> 'horario'),
-          '08:00', 'o notificacao mostra o horário de início da outra escala (sem compará-lo)');
+          '08:00', 'o alerta mostra o horário de início da outra escala (sem compará-lo)');
 
 -- ===== Notificações de outro ministério: só publicada + confirmada, no mesmo dia =====
 select is((select jsonb_array_length((public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f001', '', '00000000-0000-0000-0000-000000002612', true)) -> 'alertas')),
-          1, 'P2 (resposta pendente no B): só o notificacao de aptidão, sem notificacao de outro ministério');
+          1, 'P2 (resposta pendente no B): só o alerta de aptidão, sem alerta de outro ministério');
 select is((select (public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f001', '', '00000000-0000-0000-0000-000000002613')) -> 'alertas' -> 0 ->> 'tipo'),
-          'sem_aptidao', 'P3 (recusou no B): sem notificacao de outro ministério');
+          'sem_aptidao', 'P3 (recusou no B): sem alerta de outro ministério');
 select is((select jsonb_array_length((public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f001', '', '00000000-0000-0000-0000-000000002614')) -> 'alertas')),
-          1, 'P4 (só em rascunho no B): sem notificacao de outro ministério');
+          1, 'P4 (só em rascunho no B): sem alerta de outro ministério');
 select is((select jsonb_array_length((public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f001', '', '00000000-0000-0000-0000-000000002615')) -> 'alertas')),
-          1, 'P5 (escala cancelada no B): sem notificacao de outro ministério');
+          1, 'P5 (escala cancelada no B): sem alerta de outro ministério');
 select is((select jsonb_array_length((public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f001', '', '00000000-0000-0000-0000-000000002616')) -> 'alertas')),
-          1, 'P6 (confirmou no B, mas em OUTRO dia): sem notificacao de outro ministério');
+          1, 'P6 (confirmou no B, mas em OUTRO dia): sem alerta de outro ministério');
 
 -- ===== Mesma pessoa em duas vagas da mesma escala; mesmo ministério não gera notificação =====
 select is((select (public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f001', 'Vocal 3', '00000000-0000-0000-0000-000000002611', true)->>'salvo')::boolean),
-          true, 'P1 ocupa a primeira vaga (com ciência do notificacao)');
+          true, 'P1 ocupa a primeira vaga (com ciência do alerta)');
 select is((select jsonb_array_length((public.salvar_vaga('00000000-0000-0000-0000-00000026e00a', null, '00000000-0000-0000-0000-00000026f001', 'Vocal 4', '00000000-0000-0000-0000-000000002611')) -> 'alertas')),
-          0, 'segunda vaga da mesma pessoa na mesma escala: sem notificacao novo (o líder já o viu na primeira)');
+          0, 'segunda vaga da mesma pessoa na mesma escala: sem alerta novo (o líder já o viu na primeira)');
 reset role;
 select is((select count(distinct perfil_id) from public.vagas_escala where escala_id = '00000000-0000-0000-0000-00000026e00a' and perfil_id = '00000000-0000-0000-0000-000000002611'), 1::bigint, 'conta como uma pessoa só');
 set local role authenticated;
@@ -130,7 +130,7 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000
 set local role authenticated;
 select lives_ok($$ select public.salvar_vaga('00000000-0000-0000-0000-00000026e0b1',
    current_setting('t.vaga_p2')::uuid,
-   '00000000-0000-0000-0000-00000026f004', '', '00000000-0000-0000-0000-000000002614', true) $$, 'líder troca a pessoa de uma vaga publicada (com ciência do notificacao de aptidão)');
+   '00000000-0000-0000-0000-00000026f004', '', '00000000-0000-0000-0000-000000002614', true) $$, 'líder troca a pessoa de uma vaga publicada (com ciência do alerta de aptidão)');
 reset role;
 select is((select count(*) from public.vagas_escala where escala_id = '00000000-0000-0000-0000-00000026e0b1' and perfil_id = '00000000-0000-0000-0000-000000002614'), 1::bigint, 'a nova pessoa ocupa a vaga');
 select is((select count(*) from public.vagas_escala where escala_id = '00000000-0000-0000-0000-00000026e0b1' and perfil_id = '00000000-0000-0000-0000-000000002612'), 0::bigint, 'a anterior deixou de estar escalada');

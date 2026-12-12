@@ -57,7 +57,7 @@ select is((select coalesce(string_agg(c.relname || '.' || a.attname, ', '), '')
 select is((select string_agg(p.proname, ', ' order by p.proname collate "C")
              from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')),
-          'cancelar_pedidos_da_conta, datas_todas_no_mes, ler_imagem_aviso_publica, ler_aviso_publico, '
+          'cancelar_pedidos_da_conta, datas_todas_no_mes, ler_aviso_publico, ler_imagem_aviso_publica, '
           'liberar_vagas_ao_perder_acesso, liberar_vagas_ao_sair_do_ministerio, listar_avisos_publicos, '
           'nome_dos_metadados, normalizar_nome_grupo, normalizar_nome_ministerio, proteger_lideres_ao_perder_acesso, '
           'proteger_ultimo_administrador, proteger_ultimo_lider, regras_versao_publicada_imutavel, '
