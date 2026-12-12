@@ -1,5 +1,5 @@
 // Texto dos avisos: limpeza ao salvar, interpretação em árvore e trecho da lista.
-// Contrato: specs/007-avisos-igreja-ministerios/contracts/formato-texto.md.
+// Contrato: specs/007-informativos-igreja-ministerios/contracts/formato-texto.md.
 //
 // O texto é um SUBCONJUNTO de Markdown guardado como o autor escreveu (já limpo) e desenhado como
 // elementos React a partir da árvore devolvida aqui. Nunca vira HTML: nada deste arquivo produz

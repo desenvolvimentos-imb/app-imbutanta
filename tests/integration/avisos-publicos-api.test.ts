@@ -1,7 +1,7 @@
 // T027 (feature 008): as funções PÚBLICAS de avisos chamadas pela API REAL do Supabase (PostgREST), com a
 // chave pública e sem JWT (visitante) e com login de verdade (membro, administrador, conta pendente). Prova que
 // o resultado é IDÊNTICO para os 4 e que o visitante não alcança nada além das 3 funções: nem tabela, nem coluna,
-// nem escrita, nem as funções de gestão. Fonte: specs/008-pagina-publica-avisos/contracts/matriz-acesso-publico.md.
+// nem escrita, nem as funções de gestão. Fonte: specs/008-pagina-publica-informativos/contracts/matriz-acesso-publico.md.
 import { execSync } from "node:child_process";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";

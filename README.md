@@ -112,10 +112,10 @@ provada por uma **matriz de 13 papéis** (administrador, líder do ministério, 
 participante, membro de fora, ex-participante, conta pendente, entre outros) em três camadas: pgTAP
 (`supabase/tests/077` a `091`), integração pela API pública (`tests/integration/avisos-*`) e telas.
 A matriz está em
-[`specs/007-avisos-igreja-ministerios/contracts/matriz-permissoes.md`](specs/007-avisos-igreja-ministerios/contracts/matriz-permissoes.md).
-Detalhes em [`specs/007-avisos-igreja-ministerios`](specs/007-avisos-igreja-ministerios/spec.md)
-e nas ADRs [0013](docs/decisions/0013-avisos-acesso-por-linha.md) e
-[0014](docs/decisions/0014-avisos-imagem-e-texto.md).
+[`specs/007-informativos-igreja-ministerios/contracts/matriz-permissoes.md`](specs/007-informativos-igreja-ministerios/contracts/matriz-permissoes.md).
+Detalhes em [`specs/007-informativos-igreja-ministerios`](specs/007-informativos-igreja-ministerios/spec.md)
+e nas ADRs [0013](docs/decisions/0013-informativos-acesso-por-linha.md) e
+[0014](docs/decisions/0014-informativos-imagem-e-texto.md).
 
 ## Página pública de avisos
 
@@ -129,10 +129,10 @@ de mensagem. Tudo que não é público (rascunho, de ministério, não marcado, 
 não coleta dados** de quem a visita.
 
 **Acesso mínimo**: o visitante não tem permissão em **nenhuma tabela**; ele só executa 3 funções do banco que devolvem
-as colunas certas (ADR [0015](docs/decisions/0015-avisos-publicos-acesso-por-funcoes.md)). Provado em três
+as colunas certas (ADR [0015](docs/decisions/0015-informativos-publicos-acesso-por-funcoes.md)). Provado em três
 camadas: pgTAP (`supabase/tests/092` a `096`, com a **fotografia de privilégios** do `anon` no `095`), API real
 (`tests/integration/avisos-publicos-api.test.ts`) e telas (`tests/e2e/avisos-publicos-*`). A matriz está em
-[`specs/008-pagina-publica-avisos/contracts/matriz-acesso-publico.md`](specs/008-pagina-publica-avisos/contracts/matriz-acesso-publico.md).
+[`specs/008-pagina-publica-informativos/contracts/matriz-acesso-publico.md`](specs/008-pagina-publica-informativos/contracts/matriz-acesso-publico.md).
 
 **Alerta mensal**: como a página pública é aberta a qualquer pessoa, olhe uma vez por mês o **Egress do Supabase** e a
 **banda da Vercel** (planos gratuitos); se passar de ~2,5 GB, veja a "alavanca" na ADR 0015.
@@ -287,7 +287,7 @@ sabotagens que provam que os testes pegam erro de verdade estão em
 Cada pessoa recebe **notificações** dentro do app (sino no cabeçalho e tela **Notificações**) quando é escalada, recebe um pedido de troca, uma consulta é aberta, sai um aviso ou
 estudo, e **lembretes** antes de uma escala (véspera, entre 8h e 10h; três dias antes, se ainda não respondeu) e do prazo de uma consulta. Se quiser, ativa os **notificações no
 aparelho** (Web Push) em **Conta → Preferências de notificações**; o texto na tela de bloqueio é genérico, sem nomes nem títulos. Notificações ficam 90 dias. Decisões no
-[ADR 0024](docs/decisions/0024-notificacoes-e-aparelhos.md).
+[ADR 0024](docs/decisions/0024-avisos-e-aparelhos.md).
 
 **Variáveis** (só os nomes estão em `.env.example`; nunca versione valores): `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_ASSUNTO`,
 `SEGREDO_ENVIO_NOTIFICACOES` e `SUPABASE_SERVICE_ROLE_KEY` (esta só a rota de envio usa). Gere as chaves VAPID uma vez por ambiente com `npx web-push generate-vapid-keys`

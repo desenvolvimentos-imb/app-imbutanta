@@ -5,7 +5,7 @@
 -- (repositório público, ADR 0004 e 0010). A extensão é `.inc` para o `supabase test db` não a executar
 -- como se fosse um teste.
 --
--- Contrato: specs/008-pagina-publica-avisos/contracts/matriz-acesso-publico.md (§2 e §3).
+-- Contrato: specs/008-pagina-publica-informativos/contracts/matriz-acesso-publico.md (§2 e §3).
 --
 -- O que este arquivo faz:
 --   * APAGA os avisos da massa da 007 (e, em cascata, as imagens deles) para a lista pública

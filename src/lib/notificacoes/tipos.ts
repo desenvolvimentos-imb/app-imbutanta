@@ -1,5 +1,5 @@
 // Tipos e constantes das notificações (feature 015). ESPELHAM o banco (`tipo_notificacao`, `categoria_notificacao`, `canal_notificacao`, `preferencia_efetiva`); o teste
-// `tests/integration/notificacoes-padroes.test.ts` confere que os padrões abaixo são iguais aos do banco. Contrato: specs/015-notificacoes-notificacoes/data-model.md.
+// `tests/integration/notificacoes-padroes.test.ts` confere que os padrões abaixo são iguais aos do banco. Contrato: specs/015-notificacoes-avisos/data-model.md.
 
 export const CATEGORIAS = ["escalas_trocas", "disponibilidade", "avisos", "estudos", "gestao", "agenda"] as const;
 export type Categoria = (typeof CATEGORIAS)[number];

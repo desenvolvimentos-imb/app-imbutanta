@@ -1,5 +1,7 @@
 # 0024 — Avisos, lembretes e avisos no aparelho
 
+> **Nota (026):** o que esta decisão chama de "avisos" passou a se chamar **notificações** (ver [0036](0036-vocabulario-avisos-e-notificacoes.md)).
+
 - **Data**: 2026-12-09
 - **Situação**: Aceita
 - **Origem**: plano de `015-notificacoes-avisos` ([research](../../specs/015-notificacoes-avisos/research.md), decisões D1, D2, D6, D7, D8, D9, D11 e D18)

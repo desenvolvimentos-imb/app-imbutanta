@@ -3,7 +3,7 @@
 // ela também vale por onde o navegador e qualquer pessoa com a chave pública chegam: tabela, visão e
 // imagem. Os atores são os que a exigência pede (ADM, líder de outro ministério, participante,
 // ex-participante, membro de fora e conta PENDENTE com login válido) mais o líder do ministério e o
-// visitante sem login. Fonte: specs/007-avisos-igreja-ministerios/contracts/matriz-permissoes.md.
+// visitante sem login. Fonte: specs/007-informativos-igreja-ministerios/contracts/matriz-permissoes.md.
 import { execSync } from "node:child_process";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";

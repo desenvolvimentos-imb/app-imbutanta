@@ -3,7 +3,7 @@
 // com a matriz §4 (administrador: todos os escopos; líder: o ministério que lidera; os demais: nunca).
 // Cada chamada usa um aviso NOVO, na situação certa, montado pelo cliente de serviço; o estado depois
 // da chamada também é conferido (quem não pode, não altera nada). Fonte:
-// specs/007-avisos-igreja-ministerios/contracts/matriz-permissoes.md.
+// specs/007-informativos-igreja-ministerios/contracts/matriz-permissoes.md.
 import { execSync } from "node:child_process";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";

@@ -94,7 +94,7 @@ Toda mudança de banco é um arquivo novo em `supabase/migrations/`:
 4. Colar SQL à mão no painel só como contingência; registre o motivo no PR e conferir o histórico
    de migrações depois.
 5. Tabela com **acesso por linha** (hoje, os avisos): mudou quem lê ou quem altera? Atualize a
-   [matriz de permissões](specs/007-avisos-igreja-ministerios/contracts/matriz-permissoes.md) e
+   [matriz de permissões](specs/007-informativos-igreja-ministerios/contracts/matriz-permissoes.md) e
    acrescente o caso **nela** (pgTAP, integração pela API e tela), não ao lado: o teste de acesso novo
    entra na matriz. Teste sempre com o papel e o login da pessoa, nunca como dono do banco (que ignora a RLS).
 

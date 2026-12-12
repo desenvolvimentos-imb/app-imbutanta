@@ -6,7 +6,7 @@
 -- A extensão é `.inc` (e não `.sql`) de propósito: `supabase test db` executa TODO `.sql` que
 -- encontra em `supabase/tests` como se fosse um teste, e este arquivo não é um teste.
 --
--- Contrato: specs/007-avisos-igreja-ministerios/contracts/matriz-permissoes.md (§1, §2, §8).
+-- Contrato: specs/007-informativos-igreja-ministerios/contracts/matriz-permissoes.md (§1, §2, §8).
 --
 -- O que este arquivo cria:
 --   * os 13 atores da matriz (ANO é só o papel `anon`, sem conta) + PZ e LZ (extras do ministério Z);

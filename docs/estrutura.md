@@ -99,7 +99,7 @@ Os testes seguem o nome da área: `tests/e2e/escala-*.spec.ts`, `louvor-*`, `reg
 | Banco e integração | `npm run test:db`, `npm run test:integracao` |
 | Ponta a ponta | `npm run test:e2e` (precisa do Supabase local; em CI roda sobre o build, em fragmentos por área) |
 | O que a CI rodaria para minha mudança | `node scripts/ci/decidir-escopo.mjs --simular --base origin/develop --head HEAD`; o mapa: `node scripts/ci/verificar-mapa.mjs` |
-| Avisos no aparelho, local | `npm run build && npm start` (o service worker só registra em produção) e `specs/015-notificacoes-avisos/quickstart.md`, cenário 5 |
+| Notificações no aparelho, local | `npm run build && npm start` (o service worker só registra em produção) e `specs/015-notificacoes-avisos/quickstart.md`, cenário 5 |
 | pgTAP depois dos testes de integração | `npx supabase db reset` antes de `npm run test:db` (os testes de integração deixam dados que alteram contagens) |
 
 ## 6. O que NÃO precisa ler
