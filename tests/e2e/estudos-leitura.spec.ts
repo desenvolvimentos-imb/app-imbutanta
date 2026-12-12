@@ -5,7 +5,7 @@ import { abrirFiltro } from "./ajuda/filtro";
 import { clienteAdmin } from "./ajuda/admin";
 import { entrarCom } from "./ajuda/login";
 import { criarEstudoDireto, criarEstudosEmLote, haDias, limparEstudos, montarMatrizEstudos, type MatrizEstudos } from "./ajuda/estudos";
-import { criarMinisterio, criarPessoa, vincular } from "./ajuda/informativos";
+import { criarMinisterio, criarPessoa, vincular } from "./ajuda/avisos";
 
 let m: MatrizEstudos;
 

@@ -43,7 +43,7 @@ describe("notificações pela API pública", () => {
   async function notificacao(perfil: string, chave: string, extras: Record<string, unknown> = {}) {
     const r = await admin
       .from("notificacoes")
-      .insert({ perfil_id: perfil, categoria: "informativos", tipo: "informativo_novo", dados: {}, link: "/informativos", chave: `api:${tag}:${chave}`, ...extras })
+      .insert({ perfil_id: perfil, categoria: "avisos", tipo: "aviso_novo", dados: {}, link: "/avisos", chave: `api:${tag}:${chave}`, ...extras })
       .select("id")
       .single();
     if (r.error) throw r.error;
@@ -69,7 +69,7 @@ describe("notificações pela API pública", () => {
     notificacoes.PMIN = await notificacao(contas.PARTICIPANTE.id, "pmin", { categoria: "disponibilidade", tipo: "consulta_aberta", link: "/disponibilidade", ministerio_id: ministerio });
     await ins(admin.from("preferencias_notificacao").insert([
       { perfil_id: contas.PARTICIPANTE.id, categoria: "estudos", canal: "app", ligado: false },
-      { perfil_id: contas.LIDER.id, categoria: "informativos", canal: "app", ligado: false },
+      { perfil_id: contas.LIDER.id, categoria: "avisos", canal: "app", ligado: false },
     ]));
     await ins(admin.from("configuracoes_notificacao").insert([{ perfil_id: contas.PARTICIPANTE.id, lembrete_escala: "vespera" }, { perfil_id: contas.LIDER.id, lembrete_escala: "ambos" }]));
     await ins(admin.from("aparelhos_notificacao").insert({ perfil_id: contas.PARTICIPANTE.id, nome: "iPhone, Safari", endpoint: `https://push.teste.local/api-${tag}`, chave_p256dh: "x", chave_auth: "y" }));
@@ -92,7 +92,7 @@ describe("notificações pela API pública", () => {
   });
 
   it("cada pessoa lê só os PRÓPRIOS notificações (líder e administrador também)", async () => {
-    // Outros testes publicam informativos gerais ao mesmo tempo e isso avisa TODAS as contas aprovadas: só interessam as notificações criadas aqui.
+    // Outros testes publicam avisos gerais ao mesmo tempo e isso avisa TODAS as contas aprovadas: só interessam as notificações criadas aqui.
     const ler = async (c: SupabaseClient) => ((await c.from("notificacoes").select("id").like("chave", `api:${tag}:%`)).data ?? []).map((a) => a.id as string).sort();
     expect(await ler(contas.PARTICIPANTE.cliente)).toEqual([notificacoes.P1, notificacoes.P2, notificacoes.PMIN].sort());
     expect(await ler(contas.LIDER.cliente)).toEqual([notificacoes.L1]);
@@ -101,7 +101,7 @@ describe("notificações pela API pública", () => {
 
   it("preferências e configurações: só as próprias", async () => {
     const prefs = await contas.LIDER.cliente.from("preferencias_notificacao").select("perfil_id, categoria");
-    expect(prefs.data).toEqual([{ perfil_id: contas.LIDER.id, categoria: "informativos" }]);
+    expect(prefs.data).toEqual([{ perfil_id: contas.LIDER.id, categoria: "avisos" }]);
     const conf = await contas.PARTICIPANTE.cliente.from("configuracoes_notificacao").select("perfil_id, lembrete_escala");
     expect(conf.data).toEqual([{ perfil_id: contas.PARTICIPANTE.id, lembrete_escala: "vespera" }]);
     expect(((await contas.ADMIN.cliente.from("preferencias_notificacao").select("*")).data ?? []).length).toBe(0);
@@ -122,7 +122,7 @@ describe("notificações pela API pública", () => {
       c.from("notificacoes").insert({ perfil_id: contas.PARTICIPANTE.id, categoria: "estudos", tipo: "estudo_novo", dados: {}, link: "/estudos", chave: "x" }),
       c.from("notificacoes").update({ lido_em: new Date().toISOString() }).eq("id", notificacoes.P1),
       c.from("notificacoes").delete().eq("id", notificacoes.P1),
-      c.from("preferencias_notificacao").insert({ perfil_id: contas.PARTICIPANTE.id, categoria: "informativos", canal: "app", ligado: false }),
+      c.from("preferencias_notificacao").insert({ perfil_id: contas.PARTICIPANTE.id, categoria: "avisos", canal: "app", ligado: false }),
       c.from("preferencias_notificacao").update({ ligado: true }).eq("perfil_id", contas.PARTICIPANTE.id),
       c.from("preferencias_notificacao").delete().eq("perfil_id", contas.PARTICIPANTE.id),
       c.from("configuracoes_notificacao").insert({ perfil_id: contas.ADMIN.id }),
@@ -141,7 +141,7 @@ describe("notificações pela API pública", () => {
   });
 
   it("criar_notificacao e as funções internas não são executáveis por visitante nem por pessoa logada", async () => {
-    const pedido = { p_perfil: contas.PARTICIPANTE.id, p_tipo: "informativo_novo", p_dados: {}, p_link: "/informativos", p_chave: `api:${tag}:invasao` };
+    const pedido = { p_perfil: contas.PARTICIPANTE.id, p_tipo: "aviso_novo", p_dados: {}, p_link: "/avisos", p_chave: `api:${tag}:invasao` };
     for (const c of [visitante, contas.PARTICIPANTE.cliente, contas.ADMIN.cliente]) {
       const r = await c.rpc("criar_notificacao", pedido);
       expect(r.error?.code).toBe(NEGADO);

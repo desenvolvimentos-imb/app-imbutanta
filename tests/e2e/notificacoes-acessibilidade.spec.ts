@@ -37,10 +37,10 @@ test("só pelo teclado: do sino à lista, aos filtros e a abrir uma notificaçã
   await focoVisivel(page);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/filtro=nao_lidos/);
-  await tabAte(page, /Informativo novo/);
+  await tabAte(page, /Aviso novo/);
   await focoVisivel(page);
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/informativos$/);
+  await expect(page).toHaveURL(/\/avisos$/);
 });
 
 test("/conta/notificacoes: chaves e ações pelo teclado, nomes acessíveis e sem violações", async ({ page }) => {

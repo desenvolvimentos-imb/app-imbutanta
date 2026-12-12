@@ -33,7 +33,7 @@ function CartaoVazio({ linhas = 2 }: { linhas?: number }) {
   );
 }
 
-/** Lista de cartões: início, escalas, ministérios, avisos, informativos, estudos, trilhas. Mesma grade de 1, 2 e 3 colunas. */
+/** Lista de cartões: início, escalas, ministérios, avisos, avisos, estudos, trilhas. Mesma grade de 1, 2 e 3 colunas. */
 export function EsqueletoListaDeCartoes({ quantidade = 6 }: { quantidade?: number }) {
   return (
     <Raiz>
@@ -69,7 +69,7 @@ export function EsqueletoTabela({ linhas = 8 }: { linhas?: number }) {
   );
 }
 
-/** Bloco de leitura com largura de linha confortável: estudos, informativos, avisos. */
+/** Bloco de leitura com largura de linha confortável: estudos, avisos, avisos. */
 export function EsqueletoLeitura() {
   return (
     <Raiz largura="leitura">

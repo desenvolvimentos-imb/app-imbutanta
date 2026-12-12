@@ -37,7 +37,7 @@ export function respostaFicticia(sobrescrever: Partial<RespostaMeusDados["conta"
       eventos: [],
     },
     conteudos: {
-      informativos: [{ titulo: "Notificação da semana", criado_em: "2026-11-25T10:00:00+00:00" }],
+      avisos: [{ titulo: "Notificação da semana", criado_em: "2026-11-25T10:00:00+00:00" }],
       estudos: [],
       quizzes: [],
     },
@@ -51,7 +51,7 @@ export function respostaFicticia(sobrescrever: Partial<RespostaMeusDados["conta"
           lido_em: "2026-12-06T11:00:00+00:00",
           resolvido_em: null,
         },
-        { categoria: "informativos", tipo: "informativo_novo", dados: { titulo: "Notificação da semana" }, criado_em: "2026-12-05T10:00:00+00:00", lido_em: null, resolvido_em: null },
+        { categoria: "avisos", tipo: "aviso_novo", dados: { titulo: "Notificação da semana" }, criado_em: "2026-12-05T10:00:00+00:00", lido_em: null, resolvido_em: null },
       ],
     },
     preferencias_notificacoes: {
@@ -75,7 +75,7 @@ export function respostaVazia(): RespostaMeusDados {
     quiz: { tentativas: [] },
     progresso: { conclusoes: [] },
     agenda: { reacoes: [], presencas: [], eventos: [] },
-    conteudos: { informativos: [], estudos: [], quizzes: [] },
+    conteudos: { avisos: [], estudos: [], quizzes: [] },
     notificacoes: { notificacoes: [] },
     preferencias_notificacoes: { lembrete_escala: null, convite_recusado: null, convite_dispensado_em: null, preferencias: [] },
     aparelhos_notificacoes: { aparelhos: [] },

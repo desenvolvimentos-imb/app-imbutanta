@@ -72,10 +72,10 @@ export const SECOES: DefSecao[] = [
   {
     id: "conteudos",
     titulo: "Conteúdos que você criou",
-    paraQueServe: "Indicam os informativos e estudos que você criou (só o título e a data), para saber quem cuida de cada conteúdo.",
+    paraQueServe: "Indicam os avisos e estudos que você criou (só o título e a data), para saber quem cuida de cada conteúdo.",
     comoCorrigirOuApagar:
-      "Edite ou arquive em Informativos ou Estudos; ou peça a um administrador. Ao excluir a conta, os conteúdos continuam na igreja, sem o seu nome.",
-    caminhos: ["/informativos", "/estudos"],
+      "Edite ou arquive em Avisos ou Estudos; ou peça a um administrador. Ao excluir a conta, os conteúdos continuam na igreja, sem o seu nome.",
+    caminhos: ["/avisos", "/estudos"],
   },
   {
     id: "notificacoes",

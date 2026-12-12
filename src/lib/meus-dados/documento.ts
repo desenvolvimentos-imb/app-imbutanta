@@ -240,10 +240,10 @@ const BLOCOS: Record<IdSecao, DefBloco[]> = {
   ],
   conteudos: [
     {
-      chave: "informativos",
-      titulo: "Informativos que você criou",
+      chave: "avisos",
+      titulo: "Avisos que você criou",
       tipo: "lista",
-      vazio: "Você não criou informativos.",
+      vazio: "Você não criou avisos.",
       campos: [c("titulo", "Título"), c("criado_em", "Criado em", "datahora")],
     },
     {

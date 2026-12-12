@@ -18,16 +18,16 @@ test("Escalas: três abas, a atual destacada, e cada uma leva ao endereço de an
   await expect(page).toHaveURL(/\/disponibilidade$/);
 });
 
-test("Ministérios, Informativos e Estudos: abas com os mesmos endereços de hoje", async ({ page }) => {
+test("Ministérios, Avisos e Estudos: abas com os mesmos endereços de hoje", async ({ page }) => {
   await entrarCom(page, "membro@teste.local");
   await page.goto("/meus-ministerios");
   await abas(page, /Abas de Ministérios/).getByRole("link", { name: "Todos os ministérios" }).click();
   await expect(page).toHaveURL(/\/ministerios$/);
   // 021: "Arquivados" deixou de ser aba (o controle segmentado tem no máximo 3) e virou um link no fim da lista, para o mesmo endereço.
-  await page.goto("/informativos");
-  await expect(page.getByRole("navigation", { name: /^Abas de Informativos/ })).toHaveCount(0); // uma aba só: nenhum controle
-  await page.getByRole("link", { name: "Ver informativos arquivados" }).click();
-  await expect(page).toHaveURL(/\/informativos\/arquivados$/);
+  await page.goto("/avisos");
+  await expect(page.getByRole("navigation", { name: /^Abas de Avisos/ })).toHaveCount(0); // uma aba só: nenhum controle
+  await page.getByRole("link", { name: "Ver avisos arquivados" }).click();
+  await expect(page).toHaveURL(/\/avisos\/arquivados$/);
   await page.goto("/estudos");
   await expect(abas(page, /Abas de Estudos/).getByRole("link")).toHaveText([/^Estudos/, /^Trilhas/, /^Meu progresso/]);
   await page.getByRole("link", { name: "Ver estudos arquivados" }).click();
@@ -62,9 +62,9 @@ test("indicador por aba: Minhas escalas mostra a pendência com texto para leito
   await expect(abas(page, /Abas de Escalas/).getByRole("link", { name: /^Disponibilidade/ })).not.toContainText("pendência");
 });
 
-test("quem gerencia vê Novo e Gerenciar dentro de Informativos e Estudos; membro comum não", async ({ page }) => {
+test("quem gerencia vê Novo e Gerenciar dentro de Avisos e Estudos; membro comum não", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
-  for (const [area, novo] of [["informativos", "Novo informativo"], ["estudos", "Novo estudo"]] as const) {
+  for (const [area, novo] of [["avisos", "Novo aviso"], ["estudos", "Novo estudo"]] as const) {
     await page.goto(`/${area}`);
     await expect(page.getByRole("link", { name: novo })).toBeVisible();
     await page.getByRole("link", { name: "Gerenciar", exact: true }).click();
@@ -72,9 +72,9 @@ test("quem gerencia vê Novo e Gerenciar dentro de Informativos e Estudos; membr
   }
 });
 
-test("no celular, Novo informativo e Novo estudo flutuam no canto, com texto, acima da barra de navegação", async ({ page }) => {
+test("no celular, Novo aviso e Novo estudo flutuam no canto, com texto, acima da barra de navegação", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
-  for (const [area, novo] of [["informativos", "Novo informativo"], ["estudos", "Novo estudo"]] as const) {
+  for (const [area, novo] of [["avisos", "Novo aviso"], ["estudos", "Novo estudo"]] as const) {
     await page.goto(`/${area}`);
     const botao = page.getByRole("link", { name: novo });
     await expect(botao).toBeVisible();
@@ -89,10 +89,10 @@ test("no celular, Novo informativo e Novo estudo flutuam no canto, com texto, ac
 test("membro que não lidera nada não vê Novo nem Gerenciar", async ({ page }) => {
   // Pessoa nova: o membro do seed pode ter virado líder em outros testes.
   await entrarCom(page, (await criarPessoaSemPendencias("Comum")).email);
-  for (const area of ["informativos", "estudos"]) {
+  for (const area of ["avisos", "estudos"]) {
     await page.goto(`/${area}`);
     await expect(page.getByRole("link", { name: "Gerenciar", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /^Novo (informativo|estudo)/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /^Novo (aviso|estudo)/ })).toHaveCount(0);
   }
 });
 

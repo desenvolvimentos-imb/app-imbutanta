@@ -11,15 +11,15 @@ insert into public.notificacoes (id, perfil_id, categoria, tipo, dados, link, mi
   ('00000000-0000-0000-0000-0000000aa001', pg_temp.ator('PX'), 'escalas_trocas', 'escala_incluida', '{}', '/minhas-escalas', pg_temp.mi('X'), 'l:a1'),
   ('00000000-0000-0000-0000-0000000aa004', pg_temp.ator('PX'), 'disponibilidade', 'consulta_aberta', '{}', '/disponibilidade', pg_temp.mi('X'), 'l:a4');
 insert into public.notificacoes (id, perfil_id, categoria, tipo, dados, link, chave) values
-  ('00000000-0000-0000-0000-0000000aa003', pg_temp.ator('PX'), 'informativos', 'informativo_novo', '{}', '/informativos', 'l:a3'),
-  ('00000000-0000-0000-0000-0000000aa002', pg_temp.ator('LX'), 'informativos', 'informativo_novo', '{}', '/informativos', 'l:a2');
+  ('00000000-0000-0000-0000-0000000aa003', pg_temp.ator('PX'), 'avisos', 'aviso_novo', '{}', '/avisos', 'l:a3'),
+  ('00000000-0000-0000-0000-0000000aa002', pg_temp.ator('LX'), 'avisos', 'aviso_novo', '{}', '/avisos', 'l:a2');
 
 -- 1. Abrir o próprio notificação ----------------------------------------------------------------------------------------------------------------------
 select pg_temp.como('PX');
-select is(public.abrir_notificacao('00000000-0000-0000-0000-0000000aa003'), '/informativos', 'abrir devolve o link do notificacao');
+select is(public.abrir_notificacao('00000000-0000-0000-0000-0000000aa003'), '/avisos', 'abrir devolve o link do notificacao');
 select isnt((select lido_em from public.notificacoes where id = '00000000-0000-0000-0000-0000000aa003'), null, 'abrir marca como lido');
 select set_config('teste.lido', (select lido_em::text from public.notificacoes where id = '00000000-0000-0000-0000-0000000aa003'), true);
-select is(public.abrir_notificacao('00000000-0000-0000-0000-0000000aa003'), '/informativos', 'abrir de novo continua devolvendo o link');
+select is(public.abrir_notificacao('00000000-0000-0000-0000-0000000aa003'), '/avisos', 'abrir de novo continua devolvendo o link');
 select is((select lido_em::text from public.notificacoes where id = '00000000-0000-0000-0000-0000000aa003'), current_setting('teste.lido'), 'a data da primeira leitura não muda');
 
 -- 2. Notificação de outra pessoa e notificação inexistente --------------------------------------------------------------------------------------------------

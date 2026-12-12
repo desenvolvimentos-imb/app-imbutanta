@@ -199,13 +199,13 @@ export const LOCAIS: Record<string, LocalPessoal> = {
   },
 
   // ---- Conteúdos que a pessoa criou ----
-  informativos: {
+  avisos: {
     secao: "conteudos",
     colunas: {
       ...tec("id", "ministerio_id", "texto", "situacao", "fixado", "publico", "validade", "publicado_em", "editado_em", "imagem_alt", "imagem_versao", "atualizado_em"),
       titulo: { entra: true, nota: "só o título e a data de criação; o texto é conteúdo da igreja" },
       criado_em: E,
-      criado_por: { entra: true, nota: "define quais informativos aparecem como criados pela pessoa" },
+      criado_por: { entra: true, nota: "define quais avisos aparecem como criados pela pessoa" },
     },
   },
   estudos: {
@@ -237,7 +237,7 @@ export const LOCAIS: Record<string, LocalPessoal> = {
   notificacoes: {
     secao: "notificacoes",
     colunas: {
-      ...tec("id", "perfil_id", "link", "ministerio_id", "escala_id", "consulta_id", "informativo_id", "estudo_id", "pedido_troca_id", "pedido_entrada_id", "evento_id", "chave"),
+      ...tec("id", "perfil_id", "link", "ministerio_id", "escala_id", "consulta_id", "aviso_id", "estudo_id", "pedido_troca_id", "pedido_entrada_id", "evento_id", "chave"),
       tipo: E,
       dados: { entra: true, nota: "só o que a mensagem mostra (datas, rótulos); nunca sexo, telefone nem dado que a pessoa não veja nas telas" },
       categoria: E,
@@ -323,7 +323,7 @@ export const SEM_DADOS_PESSOAIS: Record<string, string> = {
   instalacao_contadores: "contadores anônimos do guia de instalação do app (dia, sistema, navegador e tipo de evento); não guardam pessoa, conta, aparelho nem endereço de rede (025)",
   ocorrencias_evento: "datas, horários e local de cada ocorrência dos eventos; conteúdo da igreja, sem nenhuma pessoa associada (024)",
   imagens_quiz: "imagens das perguntas e alternativas dos quizzes; conteúdo da igreja",
-  imagens_informativo: "imagens dos informativos; conteúdo da igreja",
+  imagens_aviso: "imagens dos avisos; conteúdo da igreja",
   paises_telefone: "tabela de apoio com códigos e formatos de telefone por país",
   regras_ministerio: "regras de montagem das escalas (códigos e parâmetros); não identificam pessoas",
   saidas_ministerio: "contagem anônima de saídas de ministério (só o ministério e a data; nenhuma pessoa associada) para o relatório de pessoas (020)",

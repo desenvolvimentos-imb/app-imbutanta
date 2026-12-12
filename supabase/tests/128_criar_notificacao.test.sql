@@ -24,12 +24,12 @@ select isnt(public.criar_notificacao(p_perfil => pg_temp.ator('LX'), p_tipo => '
 select set_config('request.jwt.claims', '', true);
 
 -- 3. Só conta aprovada ----------------------------------------------------------------------------------------------------------------------
-select is(public.criar_notificacao(p_perfil => pg_temp.ator('PEN'), p_tipo => 'informativo_novo', p_dados => '{}'::jsonb, p_link => '/informativos', p_chave => 'k3'),
+select is(public.criar_notificacao(p_perfil => pg_temp.ator('PEN'), p_tipo => 'aviso_novo', p_dados => '{}'::jsonb, p_link => '/avisos', p_chave => 'k3'),
           null, 'conta pendente não recebe');
-select is(public.criar_notificacao(p_perfil => pg_temp.ator('REC'), p_tipo => 'informativo_novo', p_dados => '{}'::jsonb, p_link => '/informativos', p_chave => 'k3'),
+select is(public.criar_notificacao(p_perfil => pg_temp.ator('REC'), p_tipo => 'aviso_novo', p_dados => '{}'::jsonb, p_link => '/avisos', p_chave => 'k3'),
           null, 'conta sem acesso não recebe');
 update public.perfis set situacao = 'recusado' where id = pg_temp.ator('PZ');
-select is(public.criar_notificacao(p_perfil => pg_temp.ator('PZ'), p_tipo => 'informativo_novo', p_dados => '{}'::jsonb, p_link => '/informativos', p_chave => 'k3'),
+select is(public.criar_notificacao(p_perfil => pg_temp.ator('PZ'), p_tipo => 'aviso_novo', p_dados => '{}'::jsonb, p_link => '/avisos', p_chave => 'k3'),
           null, 'conta recusada não recebe');
 
 -- 4. "No app" desligado impede a notificação -----------------------------------------------------------------------------------------------------
@@ -40,10 +40,10 @@ select is(public.criar_notificacao(p_perfil => pg_temp.ator('PY'), p_tipo => 'es
 -- 5. Entrega no aparelho só quando "No aparelho" está ligado -----------------------------------------------------------------------------
 select is((select count(*) from public.entregas_notificacao e join public.notificacoes a on a.id = e.notificacao_id where a.perfil_id = pg_temp.ator('PX') and a.chave = 'k1'), 1::bigint,
           'Escalas e trocas: o padrão liga o aparelho e cria a entrega');
-select isnt(public.criar_notificacao(p_perfil => pg_temp.ator('PX'), p_tipo => 'informativo_novo', p_dados => '{}'::jsonb, p_link => '/informativos', p_chave => 'k5'),
-            null, 'cria o notificacao de informativo');
+select isnt(public.criar_notificacao(p_perfil => pg_temp.ator('PX'), p_tipo => 'aviso_novo', p_dados => '{}'::jsonb, p_link => '/avisos', p_chave => 'k5'),
+            null, 'cria o notificacao de aviso');
 select is((select count(*) from public.entregas_notificacao e join public.notificacoes a on a.id = e.notificacao_id where a.chave = 'k5'), 0::bigint,
-          'Informativos: o padrão desliga o aparelho, então não há entrega');
+          'Avisos: o padrão desliga o aparelho, então não há entrega');
 insert into public.preferencias_notificacao (perfil_id, categoria, canal, ligado) values (pg_temp.ator('LX'), 'escalas_trocas', 'aparelho', false);
 select isnt(public.criar_notificacao(p_perfil => pg_temp.ator('LX'), p_tipo => 'escala_cancelada', p_dados => '{}'::jsonb, p_link => '/minhas-escalas', p_chave => 'k6'),
             null, 'cria o notificacao mesmo com o aparelho desligado');
@@ -53,7 +53,7 @@ select is((select count(*) from public.entregas_notificacao e join public.notifi
 -- 6. Padrões de preferência (RF-024) ----------------------------------------------------------------------------------------------------------
 select is(public.preferencia_efetiva(pg_temp.ator('ENT'), 'estudos', 'app'), true, 'padrão: Estudos no app ligado');
 select is(public.preferencia_efetiva(pg_temp.ator('ENT'), 'estudos', 'aparelho'), false, 'padrão: Estudos no aparelho desligado');
-select is(public.preferencia_efetiva(pg_temp.ator('ENT'), 'informativos', 'aparelho'), false, 'padrão: Informativos no aparelho desligado');
+select is(public.preferencia_efetiva(pg_temp.ator('ENT'), 'avisos', 'aparelho'), false, 'padrão: Avisos no aparelho desligado');
 select is(public.preferencia_efetiva(pg_temp.ator('ENT'), 'escalas_trocas', 'aparelho'), true, 'padrão: Escalas e trocas no aparelho ligado');
 select is(public.preferencia_efetiva(pg_temp.ator('ENT'), 'disponibilidade', 'aparelho'), true, 'padrão: Disponibilidade no aparelho ligada');
 select is(public.preferencia_efetiva(pg_temp.ator('ENT'), 'gestao', 'aparelho'), true, 'padrão: Gestão no aparelho ligada');
@@ -84,7 +84,7 @@ select is(public.categoria_do_tipo('escala_incluida')::text || ' ' || public.cat
           'escalas_trocas escalas_trocas escalas_trocas', 'escalas, trocas e lembretes de escala: Escalas e trocas');
 select is(public.categoria_do_tipo('consulta_aberta')::text || ' ' || public.categoria_do_tipo('lembrete_consulta_prazo')::text,
           'disponibilidade disponibilidade', 'consulta e lembrete de prazo: Disponibilidade');
-select is(public.categoria_do_tipo('informativo_novo')::text, 'informativos', 'informativo novo: Informativos');
+select is(public.categoria_do_tipo('aviso_novo')::text, 'avisos', 'aviso novo: Avisos');
 select is(public.categoria_do_tipo('estudo_novo')::text, 'estudos', 'estudo novo: Estudos');
 
 -- 11. Dados e link inválidos são recusados pelo banco ---------------------------------------------------------------------------------------

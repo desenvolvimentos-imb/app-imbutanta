@@ -43,7 +43,7 @@ export type RespostaMeusDados = {
     eventos: { titulo: string; primeira_data: string; criado_em: string }[];
   };
   conteudos: {
-    informativos: { titulo: string; criado_em: string }[];
+    avisos: { titulo: string; criado_em: string }[];
     estudos: { titulo: string; criado_em: string }[];
     quizzes: { estudo: string; criado_em: string }[];
   };

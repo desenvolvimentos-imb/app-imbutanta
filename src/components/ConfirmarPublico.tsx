@@ -1,19 +1,19 @@
 "use client";
-// Marcação "público" (RF-025 a RF-027 da 007; RF-018 a RF-020 da 008): só para administrador e só em informativo
-// GERAL (quem usa este componente decide isso). Marcar pede confirmação com o aviso de que o informativo fica
+// Marcação "público" (RF-025 a RF-027 da 007; RF-018 a RF-020 da 008): só para administrador e só em aviso
+// GERAL (quem usa este componente decide isso). Marcar pede confirmação com o aviso de que o aviso fica
 // VISÍVEL NA INTERNET, a qualquer pessoa; o texto muda conforme a situação (já publicado: aparece em poucos
 // minutos; senão: assim que for publicado). O campo só vale depois de confirmar. Desmarcar não pede confirmação.
 import { useEffect, useRef, useState } from "react";
 
-/** Em que ponto está o informativo que se está marcando (decide o texto do aviso). */
+/** Em que ponto está o aviso que se está marcando (decide o texto do aviso). */
 export type SituacaoParaAlerta = "novo" | "rascunho" | "publicado" | "arquivado";
 
 const ALERTA_POR_SITUACAO: Record<SituacaoParaAlerta, string> = {
-  novo: "Este informativo ficará visível na internet, a qualquer pessoa, assim que for publicado.",
-  rascunho: "Este informativo ficará visível na internet, a qualquer pessoa, assim que for publicado.",
+  novo: "Este aviso ficará visível na internet, a qualquer pessoa, assim que for publicado.",
+  rascunho: "Este aviso ficará visível na internet, a qualquer pessoa, assim que for publicado.",
   publicado:
-    "Este informativo já está publicado. Ao confirmar, ele passa a aparecer na página pública, visível na internet a qualquer pessoa, em poucos minutos.",
-  arquivado: "Este informativo ficará visível na internet, a qualquer pessoa, assim que for publicado de novo.",
+    "Este aviso já está publicado. Ao confirmar, ele passa a aparecer na página pública, visível na internet a qualquer pessoa, em poucos minutos.",
+  arquivado: "Este aviso ficará visível na internet, a qualquer pessoa, assim que for publicado de novo.",
 };
 
 const BOTAO =
@@ -56,7 +56,7 @@ export function ConfirmarPublico({ inicial, situacao }: { inicial: boolean; situ
           className="flex flex-col gap-3 rounded-lg border border-atencao-texto bg-atencao-fundo p-3"
         >
           <h2 id="titulo-publico" className="text-base font-semibold text-atencao-texto">
-            Marcar este informativo como público?
+            Marcar este aviso como público?
           </h2>
           <p id="texto-publico" className="text-base text-atencao-texto">
             {ALERTA_POR_SITUACAO[situacao]} Não inclua dados pessoais (telefones, endereços, nomes de crianças) no título,

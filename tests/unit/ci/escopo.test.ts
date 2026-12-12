@@ -31,7 +31,7 @@ const pr = (arquivos: string[] | null, extra = {}) =>
 describe("casa (padrões do mapa)", () => {
   it("pasta e prefixo", () => {
     expect(casa("src/lib/estudos/", "src/lib/estudos/editor.ts")).toBe(true);
-    expect(casa("src/components/ItemInformativo.", "src/components/ItemInformativoPublico.tsx")).toBe(false);
+    expect(casa("src/components/ItemAviso.", "src/components/ItemAvisoPublico.tsx")).toBe(false);
     expect(casa("src/components/Botao", "src/components/BotaoGoogle.tsx")).toBe(true);
   });
   it("curinga * não atravessa pasta e ** atravessa", () => {

@@ -46,7 +46,7 @@ describe("telefone e sexo não vazam", () => {
   });
 
   it("escalas, listas gerais e relatórios nunca importam o módulo de perfil", () => {
-    const pastas = [join("src", "lib", "escalas"), join("src", "lib", "informativos"), join("src", "lib", "estudos"), join("src", "lib", "quiz")];
+    const pastas = [join("src", "lib", "escalas"), join("src", "lib", "avisos"), join("src", "lib", "estudos"), join("src", "lib", "quiz")];
     const culpados = pastas.flatMap((p) => (statSync(p, { throwIfNoEntry: false }) ? arquivos(p) : [])).filter((f) => /@\/lib\/perfil\/consultas/.test(lido(f)));
     expect(culpados).toEqual([]);
   });

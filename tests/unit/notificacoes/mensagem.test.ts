@@ -31,8 +31,8 @@ describe("mensagemDoNotificacao", () => {
     expect(texto).toContain("Louvor");
   });
 
-  it("informativo e estudo novos trazem o título", () => {
-    expect(mensagemDoNotificacao("informativo_novo", dados)).toContain("Retiro de jovens");
+  it("aviso e estudo novos trazem o título", () => {
+    expect(mensagemDoNotificacao("aviso_novo", dados)).toContain("Retiro de jovens");
     expect(mensagemDoNotificacao("estudo_novo", dados)).toContain("Retiro de jovens");
   });
 

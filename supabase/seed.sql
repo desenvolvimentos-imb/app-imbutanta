@@ -12,9 +12,9 @@
 --
 -- Ministérios de teste: "Louvor" e "Recepção" (ativos) e "Teatro" (desativado, com histórico).
 -- Louvor fictício da funcionalidade 005: Pessoa 01 a 14 (louvor01@teste.local ... louvor14@teste.local).
--- Informativos fictícios da funcionalidade 007 (no fim do arquivo): um geral publicado e fixado, um geral
+-- Avisos fictícios da funcionalidade 007 (no fim do arquivo): um geral publicado e fixado, um geral
 -- publicado comum, um do Louvor publicado, um rascunho do Louvor e um arquivado da Recepção.
--- Informativos fictícios da funcionalidade 008 (no fim do arquivo): públicos (com e sem imagem) e os que a
+-- Avisos fictícios da funcionalidade 008 (no fim do arquivo): públicos (com e sem imagem) e os que a
 -- página pública NÃO deve mostrar (não marcado, rascunho, arquivado e de ministério).
 
 -- O administrador entra pelo mesmo caminho do dono do projeto em produção:
@@ -278,13 +278,13 @@ select d.id, p.perfil, case substr(p.padrao, d.n::int, 1) when 'D' then 'disponi
   join (select id, row_number() over (order by data) as n
           from public.datas_consulta where consulta_id = '66666666-6666-6666-6666-666666666603') d on true;
 
--- ===== Informativos (specs/007-informativos-igreja-ministerios) =====
+-- ===== Avisos (specs/007-avisos-igreja-ministerios) =====
 -- Conteúdo FICTÍCIO (repositório público, ADR 0010). Datas relativas a agora, para o "Novo" (≤ 7 dias) e
 -- a ordem da lista fazerem sentido em qualquer dia. O ministério é achado pelo nome.
-insert into public.informativos (id, ministerio_id, titulo, texto, situacao, fixado, publicado_em, criado_por)
+insert into public.avisos (id, ministerio_id, titulo, texto, situacao, fixado, publicado_em, criado_por)
 select v.id::uuid,
        (select m.id from public.ministerios m where m.nome = v.ministerio),
-       v.titulo, v.texto, v.situacao::public.situacao_informativo, v.fixado,
+       v.titulo, v.texto, v.situacao::public.situacao_aviso, v.fixado,
        case when v.situacao = 'rascunho' then null else now() - v.ha end,
        '11111111-1111-1111-1111-111111111101'
   from (values
@@ -310,16 +310,16 @@ select v.id::uuid,
      'arquivado', false, interval '40 days')
   ) as v (id, ministerio, titulo, texto, situacao, fixado, ha);
 
--- ===== Informativos PÚBLICOS (specs/008-pagina-publica-informativos) =====
--- Também FICTÍCIOS. Para ver a página pública (/informativos-publicos) e, ao mesmo tempo, o que ela NÃO mostra:
+-- ===== Avisos PÚBLICOS (specs/008-pagina-publica-avisos) =====
+-- Também FICTÍCIOS. Para ver a página pública (/avisos-publicos) e, ao mesmo tempo, o que ela NÃO mostra:
 --   aparecem: "Culto de Páscoa" (público, fixado, com imagem) e "Mutirão de limpeza" (público, sem imagem);
 --   não aparecem: um geral publicado SEM a marcação "público", um rascunho marcado público, um arquivado marcado
 --   público e um do Louvor (de ministério nunca é público).
-insert into public.informativos (id, ministerio_id, titulo, texto, situacao, fixado, publico, publicado_em, criado_por,
+insert into public.avisos (id, ministerio_id, titulo, texto, situacao, fixado, publico, publicado_em, criado_por,
                                   imagem_alt, imagem_versao)
 select v.id::uuid,
        (select m.id from public.ministerios m where m.nome = v.ministerio),
-       v.titulo, v.texto, v.situacao::public.situacao_informativo, v.fixado, v.publico,
+       v.titulo, v.texto, v.situacao::public.situacao_aviso, v.fixado, v.publico,
        case when v.situacao = 'rascunho' then null else now() - v.ha end,
        '11111111-1111-1111-1111-111111111101',
        v.imagem_alt,
@@ -352,7 +352,7 @@ select v.id::uuid,
   ) as v (id, ministerio, titulo, texto, situacao, fixado, publico, ha, imagem_alt);
 
 -- Imagem (JPEG mínimo, fictício) do "Culto de Páscoa".
-insert into public.imagens_informativo (informativo_id, leitura, miniatura)
+insert into public.imagens_aviso (aviso_id, leitura, miniatura)
 values ('88888888-8888-8888-8888-888888888811',
         '\xffd8ffe000104a46494600010100000100010000ffd9', '\xffd8ffe000104a46494600010100000100010000ffd9');
 
@@ -445,7 +445,7 @@ values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0101', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa0
        ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0103', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010301', null);
 
 -- ===== Notificações e aparelhos (specs/015-notificacoes-notificacoes) =====
--- As notificações de Marta, Lucas e Ana nascem sozinhos dos dados acima (escala publicada, consulta aberta, informativos e estudos publicados): os gatilhos rodam neste
+-- As notificações de Marta, Lucas e Ana nascem sozinhos dos dados acima (escala publicada, consulta aberta, avisos e estudos publicados): os gatilhos rodam neste
 -- seed. Aqui entram só dois aparelhos FICTÍCIOS de Marta, para os testes e a tela de aparelhos. Os endereços usam um domínio inexistente e as chaves são de mentira:
 -- nenhuma notificação chega a lugar nenhum. (Não há pedido de troca no seed de propósito: os testes criam os seus, sem mudar o painel das contas de teste.)
 insert into public.aparelhos_notificacao (perfil_id, nome, endpoint, chave_p256dh, chave_auth, ativado_em) values

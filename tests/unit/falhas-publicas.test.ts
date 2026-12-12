@@ -10,7 +10,7 @@ const ID = "3f2c9a52-7d1e-4c0b-9a5e-6b1d2c3e4f50";
 const rpc = vi.fn();
 vi.mock("@/lib/supabase/anonimo", () => ({ criarClienteAnonimo: () => ({ rpc }) }));
 
-const publicas = () => import("@/lib/informativos/publicas");
+const publicas = () => import("@/lib/avisos/publicas");
 
 beforeEach(() => {
   process.env.NEXT_PUBLIC_SUPABASE_URL = "http://supabase.invalido";
@@ -30,7 +30,7 @@ describe("falha do banco nas leituras públicas", () => {
     const { listarPublicos, ErroConsultaPublica } = await publicas();
     const erro = await listarPublicos(10).catch((e) => e);
     expect(erro).toBeInstanceOf(ErroConsultaPublica);
-    expect(erro.message).toBe("Não foi possível carregar os informativos agora.");
+    expect(erro.message).toBe("Não foi possível carregar os avisos agora.");
     expect(erro.message).not.toContain("connection refused");
   });
 
@@ -65,8 +65,8 @@ describe("falha do banco nas leituras públicas", () => {
 
 describe("rota da imagem pública", () => {
   const chamar = async (id: string, consulta = "") => {
-    const { GET } = await import("@/app/informativos-publicos/[id]/imagem/route");
-    return GET(new Request(`http://localhost/informativos-publicos/${id}/imagem${consulta}`), { params: Promise.resolve({ id }) });
+    const { GET } = await import("@/app/avisos-publicos/[id]/imagem/route");
+    return GET(new Request(`http://localhost/avisos-publicos/${id}/imagem${consulta}`), { params: Promise.resolve({ id }) });
   };
 
   it("falha do banco: 503 com no-store e sem detalhe técnico, diferente do 404", async () => {
@@ -96,9 +96,9 @@ describe("rota da imagem pública", () => {
 
 describe("tela de erro da página pública", () => {
   it("mostra a mensagem em português e 'Tentar de novo', sem o erro técnico", async () => {
-    const { default: Erro } = await import("@/app/informativos-publicos/error");
+    const { default: Erro } = await import("@/app/avisos-publicos/error");
     const html = renderToStaticMarkup(createElement(Erro, { error: new Error(DETALHE), retry: () => {} }));
-    expect(html).toContain("Não foi possível carregar os informativos agora.");
+    expect(html).toContain("Não foi possível carregar os avisos agora.");
     expect(html).toContain("Tentar de novo");
     expect(html).toContain('role="alert"');
     expect(html).not.toContain("connection refused");

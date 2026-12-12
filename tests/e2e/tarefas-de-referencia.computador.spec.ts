@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { criarPedidoDeEntradaPendente, criarPessoaComEscalaSemResposta } from "./ajuda/navegacao";
 import { criarLouvorDeTeste } from "./ajuda/louvor";
-import { criarInformativoDireto } from "./ajuda/informativos";
+import { criarAvisoDireto } from "./ajuda/avisos";
 import { prepararMinisterio } from "./ajuda/disponibilidade";
 
 async function cliques(page: Page, passos: Array<() => Promise<void>>): Promise<number> {
@@ -13,14 +13,14 @@ async function cliques(page: Page, passos: Array<() => Promise<void>>): Promise<
 }
 const nav = (page: Page, nome: RegExp | string) => page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: nome });
 
-test("ler um informativo: 1 clique a partir do início (≤ 3)", async ({ page }) => {
-  // Informativo próprio do teste: outros testes limpam os informativos, então não dá para depender do seed.
+test("ler um aviso: 1 clique a partir do início (≤ 3)", async ({ page }) => {
+  // Aviso próprio do teste: outros testes limpam os avisos, então não dá para depender do seed.
   const titulo = `Culto de referência ${Date.now()}`;
-  await criarInformativoDireto({ ministerioId: null, titulo });
+  await criarAvisoDireto({ ministerioId: null, titulo });
   await entrarCom(page, "membro@teste.local");
   const n = await cliques(page, [async () => { await page.getByRole("main").getByRole("link", { name: new RegExp(titulo) }).click(); }]);
   expect(n).toBeLessThanOrEqual(3);
-  await expect(page).toHaveURL(/\/informativos\/[0-9a-f-]+$/);
+  await expect(page).toHaveURL(/\/avisos\/[0-9a-f-]+$/);
 });
 
 test("abrir um estudo: Estudos → estudo (≤ 3)", async ({ page }) => {
@@ -94,13 +94,13 @@ test("quem gerencia: Nova escala em 3 cliques e Gerar escalas em 3 (≤ 4)", asy
   await expect(page).toHaveURL(/\/louvor\/gerar$/);
 });
 
-test("publicar informativo e estudo: Área → Novo (2, ou 3 na Igreja) + publicar (≤ 4)", async ({ page }) => {
+test("publicar aviso e estudo: Área → Novo (2, ou 3 na Igreja) + publicar (≤ 4)", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
-  for (const [area, novo, final] of [["Igreja", "Novo informativo", /informativos\/gerenciar\/novo$/], ["Estudos", "Novo estudo", /estudos\/gerenciar\/novo$/]] as const) {
+  for (const [area, novo, final] of [["Igreja", "Novo aviso", /avisos\/gerenciar\/novo$/], ["Estudos", "Novo estudo", /estudos\/gerenciar\/novo$/]] as const) {
     await page.goto("/inicio");
-    // A Igreja abre a Agenda: o informativo fica uma aba adiante (Igreja → aba Informativos → Novo = 3 cliques + publicar = 4).
+    // A Igreja abre a Agenda: o aviso fica uma aba adiante (Igreja → aba Avisos → Novo = 3 cliques + publicar = 4).
     const passos = [async () => { await nav(page, area).click(); }];
-    if (area === "Igreja") passos.push(async () => { await page.getByRole("link", { name: "Informativos", exact: true }).first().click(); });
+    if (area === "Igreja") passos.push(async () => { await page.getByRole("link", { name: "Avisos", exact: true }).first().click(); });
     passos.push(async () => { await page.getByRole("link", { name: novo }).click(); });
     const n = await cliques(page, passos);
     expect(n).toBeLessThanOrEqual(4);

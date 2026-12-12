@@ -59,7 +59,7 @@ export async function redirecionarSeLogado(): Promise<void> {
 }
 
 /**
- * Só responde "há alguém logado?". Usada pela página pública de informativos para escolher entre "Entrar" e
+ * Só responde "há alguém logado?". Usada pela página pública de avisos para escolher entre "Entrar" e
  * "Ir para o app". Não reaproveita `obterSessao` de propósito: aquela faz três consultas (usuário, perfil e
  * liderança) e aqui só se precisa de um sim ou não. Sem cookie de login, não há chamada de rede nenhuma.
  */

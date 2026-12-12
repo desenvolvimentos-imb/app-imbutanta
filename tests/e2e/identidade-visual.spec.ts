@@ -22,7 +22,7 @@ test.use({ viewport: TAMANHOS.celular });
 test.describe.configure({ timeout: 180_000 });
 
 test("telas públicas", async ({ page }) => {
-  for (const rota of ["/entrar", "/cadastrar", "/recuperar-senha", "/termos", "/privacidade", "/informativos-publicos"]) await conferir(page, rota);
+  for (const rota of ["/entrar", "/cadastrar", "/recuperar-senha", "/termos", "/privacidade", "/avisos-publicos"]) await conferir(page, rota);
 });
 
 test("cadastro: o passo 2 também passa no axe e não rola de lado", async ({ page }) => {
@@ -34,11 +34,11 @@ test("cadastro: o passo 2 também passa no axe e não rola de lado", async ({ pa
   await semRolagemHorizontal(page, "/cadastrar passo 2");
 });
 
-test("membro: início, escalas, disponibilidade, informativos, estudos, ministérios, notificações e conta", async ({ page }) => {
+test("membro: início, escalas, disponibilidade, avisos, estudos, ministérios, notificações e conta", async ({ page }) => {
   await entrarCom(page, "membro@teste.local");
   for (const rota of [
     "/inicio", "/minhas-escalas", "/pedidos-de-troca", "/disponibilidade",
-    "/informativos", "/informativos/arquivados",
+    "/avisos", "/avisos/arquivados",
     "/estudos", "/estudos/trilhas", "/estudos/meu-progresso", "/estudos/arquivados",
     "/meus-ministerios", "/ministerios", "/notificacoes", "/conta", "/conta/notificacoes", "/meus-dados",
   ]) await conferir(page, rota);
@@ -53,12 +53,12 @@ test("o menu da pessoa aberto (folha de baixo) passa no axe e não rola de lado"
   await semRolagemHorizontal(page, "menu da pessoa aberto");
 });
 
-test("líder: central do ministério, gestão de escalas, informativos e estudos, aprovações", async ({ page }) => {
+test("líder: central do ministério, gestão de escalas, avisos e estudos, aprovações", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
   for (const rota of [
     "/inicio", "/aprovacoes", `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/escalas`, `/ministerios/${LOUVOR}/escalas/nova`,
     `/ministerios/${LOUVOR}/disponibilidade`, `/ministerios/${LOUVOR}/disponibilidade/nova`, `/ministerios/${LOUVOR}/funcoes`, `/ministerios/${LOUVOR}/louvor`,
-    "/informativos", "/informativos/gerenciar", "/informativos/gerenciar/novo",
+    "/avisos", "/avisos/gerenciar", "/avisos/gerenciar/novo",
     "/estudos", "/estudos/gerenciar", "/estudos/gerenciar/novo", "/estudos/trilhas/gerenciar",
   ]) await conferir(page, rota);
 });

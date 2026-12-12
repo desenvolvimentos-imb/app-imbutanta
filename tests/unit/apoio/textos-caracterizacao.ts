@@ -1,6 +1,6 @@
 // Textos fixos do teste de caracterização do interpretador (T009 da 010). Inclui de propósito o que os estudos
 // passaram a tratar de outro jeito (`## x`, `*x*`, `***x***`), para provar que, com as opções DESLIGADAS (o padrão
-// dos informativos), a saída continua exatamente a de antes.
+// dos avisos), a saída continua exatamente a de antes.
 export const TEXTOS_CARACTERIZACAO: string[] = [
   "Texto simples de um parágrafo.",
   "Primeira linha\nsegunda linha\n\nOutro parágrafo.",

@@ -12,14 +12,14 @@ select has_table('public', 'configuracoes_notificacao', 'existe a tabela configu
 select has_table('public', 'aparelhos_notificacao', 'existe a tabela aparelhos_notificacao');
 select has_table('public', 'entregas_notificacao', 'existe a tabela entregas_notificacao');
 
--- Notificações de teste: A1 (PX, do ministério X, ligado à escala E1), A2 (LX, geral), A3 (PX, ligado ao informativo do Lucas), A4 (PX, da consulta).
+-- Notificações de teste: A1 (PX, do ministério X, ligado à escala E1), A2 (LX, geral), A3 (PX, ligado ao aviso do Lucas), A4 (PX, da consulta).
 insert into public.notificacoes (id, perfil_id, categoria, tipo, dados, link, ministerio_id, escala_id, chave) values
   ('00000000-0000-0000-0000-0000000aa001', pg_temp.ator('PX'), 'escalas_trocas', 'escala_incluida', '{"evento":"Culto de teste"}', '/minhas-escalas',
    pg_temp.mi('X'), '00000000-0000-0000-0000-0000000e0001', 'teste:a1');
 insert into public.notificacoes (id, perfil_id, categoria, tipo, dados, link, chave) values
-  ('00000000-0000-0000-0000-0000000aa002', pg_temp.ator('LX'), 'informativos', 'informativo_novo', '{}', '/informativos', 'teste:a2');
-insert into public.notificacoes (id, perfil_id, categoria, tipo, dados, link, informativo_id, chave) values
-  ('00000000-0000-0000-0000-0000000aa003', pg_temp.ator('PX'), 'informativos', 'informativo_novo', '{}', '/informativos', '00000000-0000-0000-0000-0000000c0001', 'teste:a3');
+  ('00000000-0000-0000-0000-0000000aa002', pg_temp.ator('LX'), 'avisos', 'aviso_novo', '{}', '/avisos', 'teste:a2');
+insert into public.notificacoes (id, perfil_id, categoria, tipo, dados, link, aviso_id, chave) values
+  ('00000000-0000-0000-0000-0000000aa003', pg_temp.ator('PX'), 'avisos', 'aviso_novo', '{}', '/avisos', '00000000-0000-0000-0000-0000000c0001', 'teste:a3');
 insert into public.notificacoes (id, perfil_id, categoria, tipo, dados, link, ministerio_id, consulta_id, chave) values
   ('00000000-0000-0000-0000-0000000aa004', pg_temp.ator('PX'), 'disponibilidade', 'consulta_aberta', '{}', '/disponibilidade', pg_temp.mi('X'),
    '00000000-0000-0000-0000-0000000a0001', 'teste:a4');
@@ -46,7 +46,7 @@ select is((select count(*) from public.notificacoes where id = '00000000-0000-00
 
 -- Ninguém escreve direto --------------------------------------------------------------------------------------------------------------------
 select throws_ok($$insert into public.notificacoes (perfil_id, categoria, tipo, dados, link, chave)
-                   values (pg_temp.ator('PX'), 'informativos', 'informativo_novo', '{}', '/informativos', 'x')$$, '42501', null, 'PX não insere notificacao direto');
+                   values (pg_temp.ator('PX'), 'avisos', 'aviso_novo', '{}', '/avisos', 'x')$$, '42501', null, 'PX não insere notificacao direto');
 select throws_ok($$update public.notificacoes set lido_em = now()$$, '42501', null, 'PX não altera notificacao direto');
 select throws_ok($$delete from public.notificacoes$$, '42501', null, 'PX não apaga notificacao direto');
 
@@ -69,8 +69,8 @@ select throws_ok($$insert into public.preferencias_notificacao (perfil_id, categ
 reset role;
 delete from public.escalas where id = '00000000-0000-0000-0000-0000000e0001';
 select is((select count(*) from public.notificacoes where id = '00000000-0000-0000-0000-0000000aa001'), 0::bigint, 'excluir a escala remove o notificacao dela');
-delete from public.informativos where id = '00000000-0000-0000-0000-0000000c0001';
-select is((select count(*) from public.notificacoes where id = '00000000-0000-0000-0000-0000000aa003'), 0::bigint, 'excluir o informativo remove o notificacao dele');
+delete from public.avisos where id = '00000000-0000-0000-0000-0000000c0001';
+select is((select count(*) from public.notificacoes where id = '00000000-0000-0000-0000-0000000aa003'), 0::bigint, 'excluir o aviso remove o notificacao dele');
 delete from public.consultas_disponibilidade where id = '00000000-0000-0000-0000-0000000a0001';
 select is((select count(*) from public.notificacoes where id = '00000000-0000-0000-0000-0000000aa004'), 0::bigint, 'excluir a consulta remove o notificacao dela');
 delete from auth.users where id = pg_temp.ator('LX');

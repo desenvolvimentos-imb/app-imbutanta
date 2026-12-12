@@ -23,8 +23,8 @@ select is(jsonb_array_length(pg_temp.md('ADM') #> '{disponibilidade,respostas}')
 select is(jsonb_array_length(pg_temp.md('LX') #> '{disponibilidade,observacoes}'), 0, 'o líder não recebe as observações de PX');
 
 -- Conteúdos criados: só os do autor ---------------------------------------------------------------------------------------------------------
-select is(jsonb_array_length(pg_temp.md('LX') #> '{conteudos,informativos}'), 1, 'LX vê o informativo que criou');
-select is(jsonb_array_length(pg_temp.md('PX') #> '{conteudos,informativos}'), 0, 'PX não vê o informativo de LX');
+select is(jsonb_array_length(pg_temp.md('LX') #> '{conteudos,avisos}'), 1, 'LX vê o aviso que criou');
+select is(jsonb_array_length(pg_temp.md('PX') #> '{conteudos,avisos}'), 0, 'PX não vê o aviso de LX');
 
 -- A situação da conta não importa -----------------------------------------------------------------------------------------------------------
 select is(pg_temp.md('PEN') #>> '{conta,situacao}', 'pendente', 'conta pendente recebe os próprios dados');

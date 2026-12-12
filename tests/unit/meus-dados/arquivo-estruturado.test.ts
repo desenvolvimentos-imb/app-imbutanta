@@ -30,7 +30,7 @@ describe("arquivo estruturado (JSON)", () => {
     expect(j.secoes.escalas.dados).toEqual({ vagas: [], respostas: [], trocas: [] });
     expect(j.secoes.quiz.dados).toEqual({ tentativas: [] });
     expect(j.secoes.progresso.dados).toEqual({ conclusoes: [] });
-    expect(j.secoes.conteudos.dados).toEqual({ informativos: [], estudos: [], quizzes: [] });
+    expect(j.secoes.conteudos.dados).toEqual({ avisos: [], estudos: [], quizzes: [] });
   });
 
   it("não traz id interno nem identificação de outra pessoa", () => {

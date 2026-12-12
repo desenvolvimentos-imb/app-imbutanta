@@ -1,4 +1,4 @@
--- Feature 015, T034: notificações de CONSULTA, INFORMATIVO, ESTUDO e GESTÃO criados por gatilho (contratos banco-rpc.md §3; spec, história 2, cenários 7 a 11; sabotagem 5).
+-- Feature 015, T034: notificações de CONSULTA, AVISO, ESTUDO e GESTÃO criados por gatilho (contratos banco-rpc.md §3; spec, história 2, cenários 7 a 11; sabotagem 5).
 -- Contas aprovadas: as 12 da massa (ADM, LX, LY, LXY, PX, REB, EXP, ENT, NM, PY, PZ e LZ) mais as do seed local; por isso o total de contas aprovadas é LIDO do banco.
 -- PEN é pendente e REC está sem acesso.
 -- Participantes aprovados de X: LX, LXY, PX, REB e ENT (5). Líderes aprovados de X: LX e LXY.
@@ -8,10 +8,10 @@ select plan(30);
 
 \ir fixtures/notificacoes_massa.inc
 
--- Informativos de teste: um geral e um de ministério, ainda em rascunho.
-insert into public.informativos (id, ministerio_id, titulo, texto, situacao, criado_por) values
-  ('00000000-0000-0000-0000-0000000c0101', null, 'Informativo geral (teste)', 'Texto fictício do informativo geral.', 'rascunho', pg_temp.ator('ADM')),
-  ('00000000-0000-0000-0000-0000000c0102', pg_temp.mi('X'), 'Informativo de X (teste)', 'Texto fictício do informativo de X.', 'rascunho', pg_temp.ator('ADM'));
+-- Avisos de teste: um geral e um de ministério, ainda em rascunho.
+insert into public.avisos (id, ministerio_id, titulo, texto, situacao, criado_por) values
+  ('00000000-0000-0000-0000-0000000c0101', null, 'Aviso geral (teste)', 'Texto fictício do aviso geral.', 'rascunho', pg_temp.ator('ADM')),
+  ('00000000-0000-0000-0000-0000000c0102', pg_temp.mi('X'), 'Aviso de X (teste)', 'Texto fictício do aviso de X.', 'rascunho', pg_temp.ator('ADM'));
 
 -- 1. Consulta de disponibilidade ------------------------------------------------------------------------------------------------------------------
 insert into public.consultas_disponibilidade (id, ministerio_id, titulo, criada_por) values
@@ -34,27 +34,27 @@ insert into public.consultas_disponibilidade (id, ministerio_id, titulo, fechada
   ('00000000-0000-0000-0000-0000000a0004', pg_temp.mi('X'), 'Consulta já fechada (teste)', true, pg_temp.ator('LX'));
 select is(pg_temp.notificacoes_tipo('consulta_aberta'), 9::bigint, 'consulta criada já fechada não avisa (5 da primeira e 4 da segunda, sem quem abriu)');
 
--- 2. Informativo geral: só na primeira publicação ------------------------------------------------------------------------------------------------
+-- 2. Aviso geral: só na primeira publicação ------------------------------------------------------------------------------------------------
 -- G1 é rascunho geral; a edição e o rascunho nunca avisam.
-update public.informativos set titulo = 'Informativo G1 editado' where id = '00000000-0000-0000-0000-0000000c0101'::uuid;
-select is(pg_temp.notificacoes_tipo('informativo_novo'), 0::bigint, 'editar um rascunho não avisa');
-update public.informativos set situacao = 'publicado', publicado_em = '2026-12-10 12:00+00' where id = '00000000-0000-0000-0000-0000000c0101'::uuid;
-select is(pg_temp.notificacoes_tipo('informativo_novo'), (select count(*) from public.perfis where situacao = 'aprovado'), 'a primeira publicação de um informativo geral avisa todas as contas aprovadas');
-select is(pg_temp.notificacoes_de('PEN', 'informativo_novo'), 0::bigint, 'conta pendente não recebe');
-select is(pg_temp.notificacoes_de('REC', 'informativo_novo'), 0::bigint, 'conta sem acesso não recebe');
-select is(pg_temp.notificacoes_de('NM', 'informativo_novo'), 1::bigint, 'quem não participa de nenhum ministério recebe o informativo geral');
-select is((select link from public.notificacoes where perfil_id = pg_temp.ator('PX') and tipo = 'informativo_novo'), '/informativos/00000000-0000-0000-0000-0000000c0101', 'o notificacao leva ao informativo');
-update public.informativos set texto = 'Texto novo do G1.' where id = '00000000-0000-0000-0000-0000000c0101'::uuid;
-update public.informativos set situacao = 'arquivado' where id = '00000000-0000-0000-0000-0000000c0101'::uuid;
-update public.informativos set situacao = 'publicado' where id = '00000000-0000-0000-0000-0000000c0101'::uuid;
-select is(pg_temp.notificacoes_tipo('informativo_novo'), (select count(*) from public.perfis where situacao = 'aprovado'), 'editar, arquivar e publicar de novo não geram novo notificacao');
+update public.avisos set titulo = 'Aviso G1 editado' where id = '00000000-0000-0000-0000-0000000c0101'::uuid;
+select is(pg_temp.notificacoes_tipo('aviso_novo'), 0::bigint, 'editar um rascunho não avisa');
+update public.avisos set situacao = 'publicado', publicado_em = '2026-12-10 12:00+00' where id = '00000000-0000-0000-0000-0000000c0101'::uuid;
+select is(pg_temp.notificacoes_tipo('aviso_novo'), (select count(*) from public.perfis where situacao = 'aprovado'), 'a primeira publicação de um aviso geral avisa todas as contas aprovadas');
+select is(pg_temp.notificacoes_de('PEN', 'aviso_novo'), 0::bigint, 'conta pendente não recebe');
+select is(pg_temp.notificacoes_de('REC', 'aviso_novo'), 0::bigint, 'conta sem acesso não recebe');
+select is(pg_temp.notificacoes_de('NM', 'aviso_novo'), 1::bigint, 'quem não participa de nenhum ministério recebe o aviso geral');
+select is((select link from public.notificacoes where perfil_id = pg_temp.ator('PX') and tipo = 'aviso_novo'), '/avisos/00000000-0000-0000-0000-0000000c0101', 'o notificacao leva ao aviso');
+update public.avisos set texto = 'Texto novo do G1.' where id = '00000000-0000-0000-0000-0000000c0101'::uuid;
+update public.avisos set situacao = 'arquivado' where id = '00000000-0000-0000-0000-0000000c0101'::uuid;
+update public.avisos set situacao = 'publicado' where id = '00000000-0000-0000-0000-0000000c0101'::uuid;
+select is(pg_temp.notificacoes_tipo('aviso_novo'), (select count(*) from public.perfis where situacao = 'aprovado'), 'editar, arquivar e publicar de novo não geram novo notificacao');
 
--- 3. Informativo de ministério: só participantes -----------------------------------------------------------------------------------------------
-update public.informativos set situacao = 'publicado', publicado_em = '2026-12-10 12:00+00' where id = '00000000-0000-0000-0000-0000000c0102'::uuid;
-select is(pg_temp.notificacoes_tipo('informativo_novo'), (select count(*) from public.perfis where situacao = 'aprovado') + 5, 'o informativo de X avisa só os 5 participantes aprovados');
-select is((select count(*) from public.notificacoes where informativo_id = '00000000-0000-0000-0000-0000000c0102'::uuid and perfil_id in (pg_temp.ator('PY'), pg_temp.ator('EXP'), pg_temp.ator('NM'))), 0::bigint,
-          'quem não participa de X não é avisado do informativo de X');
-select is((select ministerio_id from public.notificacoes where informativo_id = '00000000-0000-0000-0000-0000000c0102'::uuid and perfil_id = pg_temp.ator('PX')), pg_temp.mi('X'),
+-- 3. Aviso de ministério: só participantes -----------------------------------------------------------------------------------------------
+update public.avisos set situacao = 'publicado', publicado_em = '2026-12-10 12:00+00' where id = '00000000-0000-0000-0000-0000000c0102'::uuid;
+select is(pg_temp.notificacoes_tipo('aviso_novo'), (select count(*) from public.perfis where situacao = 'aprovado') + 5, 'o aviso de X avisa só os 5 participantes aprovados');
+select is((select count(*) from public.notificacoes where aviso_id = '00000000-0000-0000-0000-0000000c0102'::uuid and perfil_id in (pg_temp.ator('PY'), pg_temp.ator('EXP'), pg_temp.ator('NM'))), 0::bigint,
+          'quem não participa de X não é avisado do aviso de X');
+select is((select ministerio_id from public.notificacoes where aviso_id = '00000000-0000-0000-0000-0000000c0102'::uuid and perfil_id = pg_temp.ator('PX')), pg_temp.mi('X'),
           'o notificacao é do ministério (some se a pessoa sair dele)');
 
 -- 4. Estudo geral e de ministério ------------------------------------------------------------------------------------------------------------------

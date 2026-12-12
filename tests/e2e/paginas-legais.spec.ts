@@ -22,9 +22,9 @@ test("a política diz quais dados são guardados e como excluir a conta", async 
   await expect(page.getByText(/Excluir minha conta/).first()).toBeVisible();
 });
 
-test("a política fala da página pública de informativos: visível na internet e sem coletar dados de quem visita", async ({ page }) => {
+test("a política fala da página pública de avisos: visível na internet e sem coletar dados de quem visita", async ({ page }) => {
   await page.goto("/privacidade");
-  await expect(page.getByRole("heading", { level: 2, name: "Página pública de informativos" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Página pública de avisos" })).toBeVisible();
   await expect(page.getByText(/na internet, a qualquer pessoa, sem login/)).toBeVisible();
   await expect(page.getByText(/não coletamos dados de quem a visita/)).toBeVisible();
 });

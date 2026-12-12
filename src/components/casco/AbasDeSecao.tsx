@@ -3,7 +3,7 @@
 // mesmas, uma aba; nas telas internas quem orienta é o Voltar do cabeçalho. As abas são um controle segmentado de largura
 // igual (máx. 3, sem rolagem lateral); uma área com UMA aba só não mostra controle algum.
 //
-// Ações (decisão D8): "Novo informativo" e "Novo estudo" flutuam no canto abaixo de 1024 px e viram botão na linha do título a
+// Ações (decisão D8): "Novo aviso" e "Novo estudo" flutuam no canto abaixo de 1024 px e viram botão na linha do título a
 // partir daí; "Gerenciar" e "Gerenciar trilhas" são link-ação no celular e botão secundário no computador; "Novo ministério" é
 // botão primário em qualquer largura. Quem vê o quê continua sendo decidido por `acoesDaArea` (e, de verdade, pelo banco).
 import Link from "next/link";

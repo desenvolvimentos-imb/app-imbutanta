@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { entrarCom } from "./ajuda/login";
 import { criarEstudoDireto, limparEstudos } from "./ajuda/estudos";
-import { criarMinisterio, criarPessoa, vincular, type Pessoa } from "./ajuda/informativos";
+import { criarMinisterio, criarPessoa, vincular, type Pessoa } from "./ajuda/avisos";
 import { limparQuizzes } from "./ajuda/quiz";
 
 const sufixo = `${Date.now()}`.slice(-8);

@@ -47,8 +47,8 @@ export function psqlLocal(sql: string): SaidaDoPsql {
 /** Tamanho da massa de dados do banco local (vai para o perfil de medição). */
 export function lerMassa(): Massa {
   const { saida } = psqlLocal(
-    "select (select count(*) from public.perfis), (select count(*) from public.ministerios), (select count(*) from public.escalas), (select count(*) from public.informativos);",
+    "select (select count(*) from public.perfis), (select count(*) from public.ministerios), (select count(*) from public.escalas), (select count(*) from public.avisos);",
   );
-  const [pessoas, ministerios, escalas, informativos] = saida.trim().split("|").map(Number);
-  return { pessoas, ministerios, escalas, informativos };
+  const [pessoas, ministerios, escalas, avisos] = saida.trim().split("|").map(Number);
+  return { pessoas, ministerios, escalas, avisos };
 }

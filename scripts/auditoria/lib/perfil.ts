@@ -4,7 +4,7 @@
 // de quem mede, para ficarem registradas no arquivo.
 
 export type Rede = { descidaKbps: number; subidaKbps: number; latenciaMs: number };
-export type Massa = { pessoas: number; ministerios: number; escalas: number; informativos: number };
+export type Massa = { pessoas: number; ministerios: number; escalas: number; avisos: number };
 
 export type Perfil = {
   dispositivo: string;
@@ -72,7 +72,7 @@ export function diferencasDePerfil(a: Perfil, b: Perfil): DiferencasDePerfil {
   bloqueante("massa.pessoas", a.massa.pessoas, b.massa.pessoas);
   bloqueante("massa.ministerios", a.massa.ministerios, b.massa.ministerios);
   bloqueante("massa.escalas", a.massa.escalas, b.massa.escalas);
-  bloqueante("massa.informativos", a.massa.informativos, b.massa.informativos);
+  bloqueante("massa.avisos", a.massa.avisos, b.massa.avisos);
 
   alerta("repeticoes", a.repeticoes, b.repeticoes);
   alerta("node", a.node, b.node);

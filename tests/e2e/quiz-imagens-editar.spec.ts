@@ -3,7 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { criarEstudoDireto, limparEstudos } from "./ajuda/estudos";
-import { criarMinisterio, criarPessoa, vincular, type Pessoa } from "./ajuda/informativos";
+import { criarMinisterio, criarPessoa, vincular, type Pessoa } from "./ajuda/avisos";
 import { limparQuizzes } from "./ajuda/quiz";
 import { jpegFicticio } from "./ajuda/imagens-quiz";
 import { clienteAdmin } from "./ajuda/admin";

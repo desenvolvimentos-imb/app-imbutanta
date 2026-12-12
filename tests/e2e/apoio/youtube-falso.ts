@@ -4,7 +4,7 @@
 // vídeo por `/__estado?id=&modo=` (ex.: removido depois de publicado) e voltam ao normal por `/__reset`.
 // Subida: `npx tsx tests/e2e/apoio/youtube-falso.ts` (o Playwright faz isso como segundo `webServer`).
 import { createServer } from "node:http";
-import { jpegMinimo } from "../ajuda/informativos";
+import { jpegMinimo } from "../ajuda/avisos";
 import { PORTA_YOUTUBE_FALSO, VIDEO, type ModoDoVideo } from "../ajuda/youtube";
 
 const MODOS: ModoDoVideo[] = ["ok", "removido", "nao-incorporavel", "erro", "sem-maxres"];

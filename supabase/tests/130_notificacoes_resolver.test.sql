@@ -54,7 +54,7 @@ select ok(not pg_temp.resolvido('ab010'), 'o notificacao de outra pessoa na mesm
 update public.notificacoes set lido_em = '2026-12-01 10:00+00' where id = '00000000-0000-0000-0000-0000000ab001';
 update public.respostas_escala set resposta = 'confirmado' where escala_id = '00000000-0000-0000-0000-0000000e0001' and perfil_id = pg_temp.ator('PX');
 select is((select lido_em from public.notificacoes where id = '00000000-0000-0000-0000-0000000ab001'), '2026-12-01 10:00+00'::timestamptz, 'resolver não mexe em lido_em');
-select is((select count(*) from public.notificacoes where resolvido_em is not null and tipo::text in ('escala_cancelada', 'informativo_novo', 'estudo_novo')), 0::bigint,
+select is((select count(*) from public.notificacoes where resolvido_em is not null and tipo::text in ('escala_cancelada', 'aviso_novo', 'estudo_novo')), 0::bigint,
           'nenhum notificacao de tipo que não pede ação fica resolvido');
 
 select * from finish();

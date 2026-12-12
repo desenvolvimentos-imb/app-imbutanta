@@ -21,7 +21,7 @@ describe("documento: seções de notificações", () => {
     const itens = secao("notificacoes").blocos[0].itens;
     const mensagem = (i: number) => itens[i].find((c) => c.chave === "mensagem")?.valor;
     expect(mensagem(0)).toBe(mensagemDoNotificacao("escala_incluida", { evento: "Culto de domingo", data: "2026-12-20", horario: "19:00:00", ministerio: "Louvor" }));
-    expect(mensagem(1)).toBe(mensagemDoNotificacao("informativo_novo", { titulo: "Notificação da semana" }));
+    expect(mensagem(1)).toBe(mensagemDoNotificacao("aviso_novo", { titulo: "Notificação da semana" }));
   });
 
   it("categoria, canal, lembrete e situação saem em português; datas formatadas", () => {

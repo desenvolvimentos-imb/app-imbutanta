@@ -1,11 +1,11 @@
-// "Ver informativos arquivados" / "Ver estudos arquivados": o link-ação no fim da lista (021). Os arquivados são raros, então
+// "Ver avisos arquivados" / "Ver estudos arquivados": o link-ação no fim da lista (021). Os arquivados são raros, então
 // deixaram de ser uma aba (que ocupava lugar no controle segmentado) e viraram este link. Os endereços são os mesmos de sempre.
 import Link from "next/link";
 import { Icone } from "@/components/base/Icone";
 import { classesBotao } from "@/components/estilos-botao";
 
 const DESTINOS = {
-  informativos: { href: "/informativos/arquivados", texto: "Ver informativos arquivados" },
+  avisos: { href: "/avisos/arquivados", texto: "Ver avisos arquivados" },
   estudos: { href: "/estudos/arquivados", texto: "Ver estudos arquivados" },
 } as const;
 

@@ -13,7 +13,7 @@ const fonteCorpo = Figtree({ subsets: ["latin"], display: "swap", variable: "--f
 
 export const metadata: Metadata = {
   title: { default: "IM Butantã", template: "%s | IM Butantã" },
-  description: "Escalas, informativos e estudos da Igreja Metodista no Butantã.",
+  description: "Escalas, avisos e estudos da Igreja Metodista no Butantã.",
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 

@@ -4,7 +4,7 @@
 import { execSync } from "node:child_process";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
-import { SENHA } from "../e2e/ajuda/informativos";
+import { SENHA } from "../e2e/ajuda/avisos";
 import type { SiglaDoAtorEstudo } from "../e2e/ajuda/estudos";
 import { criarTentativaDireta, montarMatrizQuiz, type MatrizQuiz } from "../e2e/ajuda/quiz";
 

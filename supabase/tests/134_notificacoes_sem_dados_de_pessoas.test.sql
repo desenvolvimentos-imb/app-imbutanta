@@ -6,10 +6,10 @@ select plan(8);
 
 \ir fixtures/notificacoes_massa.inc
 
--- Informativos de teste: um geral e um de ministério, ainda em rascunho.
-insert into public.informativos (id, ministerio_id, titulo, texto, situacao, criado_por) values
-  ('00000000-0000-0000-0000-0000000c0101', null, 'Informativo geral (teste)', 'Texto fictício do informativo geral.', 'rascunho', pg_temp.ator('ADM')),
-  ('00000000-0000-0000-0000-0000000c0102', pg_temp.mi('X'), 'Informativo de X (teste)', 'Texto fictício do informativo de X.', 'rascunho', pg_temp.ator('ADM'));
+-- Avisos de teste: um geral e um de ministério, ainda em rascunho.
+insert into public.avisos (id, ministerio_id, titulo, texto, situacao, criado_por) values
+  ('00000000-0000-0000-0000-0000000c0101', null, 'Aviso geral (teste)', 'Texto fictício do aviso geral.', 'rascunho', pg_temp.ator('ADM')),
+  ('00000000-0000-0000-0000-0000000c0102', pg_temp.mi('X'), 'Aviso de X (teste)', 'Texto fictício do aviso de X.', 'rascunho', pg_temp.ator('ADM'));
 
 -- Um acontecimento de cada situação (como dono do banco, sem pessoa agindo).
 insert into public.escalas (id, ministerio_id, evento, data, horario, situacao) values
@@ -27,8 +27,8 @@ update public.vagas_escala set perfil_id = null where id = '00000000-0000-0000-0
 update public.escalas set situacao = 'cancelada' where id = '00000000-0000-0000-0000-0000000e0006';
 insert into public.consultas_disponibilidade (id, ministerio_id, titulo, criada_por) values
   ('00000000-0000-0000-0000-0000000a0006', pg_temp.mi('X'), 'Consulta de teste (varredura)', pg_temp.ator('LX'));
-update public.informativos set situacao = 'publicado', publicado_em = '2026-12-10 12:00+00' where id = '00000000-0000-0000-0000-0000000c0102'::uuid;
-update public.informativos set situacao = 'publicado', publicado_em = '2026-12-10 12:00+00' where id = '00000000-0000-0000-0000-0000000c0101'::uuid;
+update public.avisos set situacao = 'publicado', publicado_em = '2026-12-10 12:00+00' where id = '00000000-0000-0000-0000-0000000c0102'::uuid;
+update public.avisos set situacao = 'publicado', publicado_em = '2026-12-10 12:00+00' where id = '00000000-0000-0000-0000-0000000c0101'::uuid;
 insert into public.estudos (id, ministerio_id, titulo, resumo, situacao, publicado_em, criado_por) values
   ('00000000-0000-0000-0000-0000000b0006', null, 'Estudo de teste (varredura)', 'Resumo', 'publicado', '2026-12-10 12:00+00', pg_temp.ator('LX'));
 insert into public.pedidos_entrada_ministerio (id, ministerio_id, perfil_id) values
@@ -46,7 +46,7 @@ select is((select count(*) from public.notificacoes a where a.dados::text ~* 'at
 select is((select count(*) from public.notificacoes a where a.dados::text ~* '@|exemplo\.com'), 0::bigint, 'nenhum notificacao contém e-mail');
 select is((select count(*) from public.notificacoes a where a.dados::text ~* '(masculino|feminino|sexo)'), 0::bigint, 'nenhum notificacao contém sexo');
 select is((select count(*) from public.notificacoes a where a.dados::text ~ '\+?55119|\+351|9[0-9]{4}-?[0-9]{4}'), 0::bigint, 'nenhum notificacao contém telefone');
--- Identificador de pessoa: o link só pode ter o id do CONTEÚDO (consulta, informativo, estudo), nunca o de um perfil.
+-- Identificador de pessoa: o link só pode ter o id do CONTEÚDO (consulta, aviso, estudo), nunca o de um perfil.
 select is((select count(*) from public.notificacoes a where exists (select 1 from public.perfis p where a.link like '%' || p.id::text || '%' or a.dados::text like '%' || p.id::text || '%')),
           0::bigint, 'nenhum notificacao contém o identificador de uma pessoa');
 -- A notificação de pedido de entrada traz o ministério, nunca quem pediu.

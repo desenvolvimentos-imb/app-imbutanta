@@ -22,7 +22,7 @@ end $$;
 select is((select count(*) from public.preferencias_notificacao where perfil_id = pg_temp.ator('PX')), 0::bigint, 'PX começa sem preferência gravada');
 select is(pg_temp.opcao('PX', 'escalas_trocas', 'app') || pg_temp.opcao('PX', 'escalas_trocas', 'aparelho'), 'tt', 'padrão: Escalas e trocas ligada no app e no aparelho');
 select is(pg_temp.opcao('PX', 'disponibilidade', 'app') || pg_temp.opcao('PX', 'disponibilidade', 'aparelho'), 'tt', 'padrão: Disponibilidade ligada no app e no aparelho');
-select is(pg_temp.opcao('PX', 'informativos', 'app') || pg_temp.opcao('PX', 'informativos', 'aparelho'), 'tf', 'padrão: Informativos ligados no app e desligados no aparelho');
+select is(pg_temp.opcao('PX', 'avisos', 'app') || pg_temp.opcao('PX', 'avisos', 'aparelho'), 'tf', 'padrão: Avisos ligados no app e desligados no aparelho');
 select is(pg_temp.opcao('PX', 'estudos', 'app') || pg_temp.opcao('PX', 'estudos', 'aparelho'), 'tf', 'padrão: Estudos ligados no app e desligados no aparelho');
 select is((select count(*) from public.preferencias_notificacao where perfil_id = pg_temp.ator('PX')), 0::bigint, 'ler as preferências não grava nada');
 
@@ -37,12 +37,12 @@ select throws_ok($$select public.salvar_preferencia_notificacao('estudos', 'what
 select throws_ok($$select public.salvar_preferencia_notificacao('estudos', 'app', null)$$, 'P0001', 'categoria_invalida', 'valor nulo é recusado');
 
 -- 3. Só a mudança é gravada ----------------------------------------------------------------------------------------------------------------------------
-select public.salvar_preferencia_notificacao('informativos', 'aparelho', true);
+select public.salvar_preferencia_notificacao('avisos', 'aparelho', true);
 reset role;
 select is((select count(*) from public.preferencias_notificacao where perfil_id = pg_temp.ator('PX')), 1::bigint, 'ligar o que estava desligado por padrão grava uma linha');
-select is(pg_temp.opcao('PX', 'informativos', 'aparelho'), 't', 'a mudança aparece na leitura');
+select is(pg_temp.opcao('PX', 'avisos', 'aparelho'), 't', 'a mudança aparece na leitura');
 select pg_temp.como('PX');
-select public.salvar_preferencia_notificacao('informativos', 'aparelho', false);
+select public.salvar_preferencia_notificacao('avisos', 'aparelho', false);
 reset role;
 select is((select count(*) from public.preferencias_notificacao where perfil_id = pg_temp.ator('PX')), 0::bigint, 'voltar ao padrão apaga a linha (nada é guardado além do que a pessoa mudou)');
 

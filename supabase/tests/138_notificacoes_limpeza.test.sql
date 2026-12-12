@@ -6,10 +6,10 @@ select plan(9);
 \ir fixtures/notificacoes_massa.inc
 
 insert into public.notificacoes (id, perfil_id, categoria, tipo, dados, link, chave, criado_em) values
-  ('00000000-0000-0000-0000-0000000cc001', pg_temp.ator('PX'), 'informativos', 'informativo_novo', '{}', '/informativos', 'lp:velho',   '2026-09-01 10:00-03'),
-  ('00000000-0000-0000-0000-0000000cc002', pg_temp.ator('PX'), 'informativos', 'informativo_novo', '{}', '/informativos', 'lp:limite',  '2026-09-09 12:00-03'),
-  ('00000000-0000-0000-0000-0000000cc003', pg_temp.ator('PX'), 'informativos', 'informativo_novo', '{}', '/informativos', 'lp:novo',    '2026-12-01 10:00-03'),
-  ('00000000-0000-0000-0000-0000000cc004', pg_temp.ator('LX'), 'informativos', 'informativo_novo', '{}', '/informativos', 'lp:velho-lx', '2026-08-01 10:00-03');
+  ('00000000-0000-0000-0000-0000000cc001', pg_temp.ator('PX'), 'avisos', 'aviso_novo', '{}', '/avisos', 'lp:velho',   '2026-09-01 10:00-03'),
+  ('00000000-0000-0000-0000-0000000cc002', pg_temp.ator('PX'), 'avisos', 'aviso_novo', '{}', '/avisos', 'lp:limite',  '2026-09-09 12:00-03'),
+  ('00000000-0000-0000-0000-0000000cc003', pg_temp.ator('PX'), 'avisos', 'aviso_novo', '{}', '/avisos', 'lp:novo',    '2026-12-01 10:00-03'),
+  ('00000000-0000-0000-0000-0000000cc004', pg_temp.ator('LX'), 'avisos', 'aviso_novo', '{}', '/avisos', 'lp:velho-lx', '2026-08-01 10:00-03');
 insert into public.entregas_notificacao (notificacao_id, canal, enviar_apos, enviada_em) values
   ('00000000-0000-0000-0000-0000000cc001', 'aparelho', '2026-09-01 10:00-03', null),
   ('00000000-0000-0000-0000-0000000cc003', 'aparelho', '2026-12-05 10:00-03', '2026-12-05 10:02-03');

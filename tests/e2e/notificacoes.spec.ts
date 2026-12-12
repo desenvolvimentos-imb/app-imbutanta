@@ -8,14 +8,14 @@ import { criarPessoaComEscalaSemResposta, criarPessoaSemPendencias, semRolagemHo
 
 type Linha = { perfil_id: string; categoria: string; tipo: string; dados: object; link: string; chave: string; criado_em: string; lido_em?: string | null; resolvido_em?: string | null };
 
-/** `n` notificações de informativo, o mais novo há `inicio` minutos e cada um 1 minuto mais antigo que o anterior. */
-function notificacoesDeInformativo(perfil: string, n: number, inicio = 1, prefixo = "inf"): Linha[] {
+/** `n` notificações de aviso, o mais novo há `inicio` minutos e cada um 1 minuto mais antigo que o anterior. */
+function notificacoesDeAviso(perfil: string, n: number, inicio = 1, prefixo = "inf"): Linha[] {
   return Array.from({ length: n }, (_, i) => ({
     perfil_id: perfil,
-    categoria: "informativos",
-    tipo: "informativo_novo",
-    dados: { titulo: `Informativo ${prefixo} ${i + 1}` },
-    link: "/informativos",
+    categoria: "avisos",
+    tipo: "aviso_novo",
+    dados: { titulo: `Aviso ${prefixo} ${i + 1}` },
+    link: "/avisos",
     chave: `e2e:${prefixo}:${perfil}:${i}`,
     criado_em: new Date(Date.now() - (inicio + i) * 60_000).toISOString(),
   }));
@@ -28,7 +28,7 @@ async function inserir(linhas: Linha[]) {
 
 test("o sino mostra o número de não lidos, '9+' acima de nove e um rótulo para leitor de tela", async ({ page }) => {
   const pessoa = await criarPessoaSemPendencias("Sino");
-  await inserir(notificacoesDeInformativo(pessoa.id, 3));
+  await inserir(notificacoesDeAviso(pessoa.id, 3));
   await entrarCom(page, pessoa.email);
   const sino = page.getByRole("link", { name: "Notificações, 3 não lidos" });
   await expect(sino).toBeVisible();
@@ -37,7 +37,7 @@ test("o sino mostra o número de não lidos, '9+' acima de nove e um rótulo par
   expect(caixa!.width).toBeGreaterThanOrEqual(44);
   expect(caixa!.height).toBeGreaterThanOrEqual(44);
 
-  await inserir(notificacoesDeInformativo(pessoa.id, 7, 10, "mais"));
+  await inserir(notificacoesDeAviso(pessoa.id, 7, 10, "mais"));
   await page.reload();
   await expect(page.getByRole("link", { name: "Notificações, 10 não lidos" }).getByTestId("sino-numero")).toHaveText("9+");
 });
@@ -60,8 +60,8 @@ test("a lista vai do mais recente ao mais antigo, agrupada por dia, com a situa�
   const pessoa = await criarPessoaSemPendencias("Lista");
   const ontem = new Date(Date.now() - 26 * 3_600_000).toISOString();
   await inserir([
-    ...notificacoesDeInformativo(pessoa.id, 2),
-    { perfil_id: pessoa.id, categoria: "informativos", tipo: "informativo_novo", dados: { titulo: "Antigo" }, link: "/informativos", chave: "e2e:antigo", criado_em: ontem, lido_em: ontem },
+    ...notificacoesDeAviso(pessoa.id, 2),
+    { perfil_id: pessoa.id, categoria: "avisos", tipo: "aviso_novo", dados: { titulo: "Antigo" }, link: "/avisos", chave: "e2e:antigo", criado_em: ontem, lido_em: ontem },
     {
       perfil_id: pessoa.id, categoria: "escalas_trocas", tipo: "escala_incluida", dados: { evento: "Culto de teste" }, link: "/minhas-escalas", chave: "e2e:resolvido",
       criado_em: new Date(Date.now() - 5 * 60_000).toISOString(), resolvido_em: new Date().toISOString(),
@@ -72,8 +72,8 @@ test("a lista vai do mais recente ao mais antigo, agrupada por dia, com a situa�
   await expect(page.getByRole("heading", { level: 2, name: "Hoje" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Ontem" })).toBeVisible();
   const textos = await page.locator("main li").allInnerTexts();
-  expect(textos[0]).toContain("Informativo inf 1");
-  expect(textos[1]).toContain("Informativo inf 2");
+  expect(textos[0]).toContain("Aviso inf 1");
+  expect(textos[1]).toContain("Aviso inf 2");
   expect(textos[2]).toContain("Você foi escalado(a)");
   expect(textos[3]).toContain("Antigo");
   await expect(page.getByText("Nova", { exact: true })).toHaveCount(2);
@@ -89,8 +89,8 @@ test("o filtro 'Não lidas' esconde lidos e resolvidos", async ({ page }) => {
   const pessoa = await criarPessoaSemPendencias("Filtro");
   const agora = new Date().toISOString();
   await inserir([
-    ...notificacoesDeInformativo(pessoa.id, 1),
-    { perfil_id: pessoa.id, categoria: "informativos", tipo: "informativo_novo", dados: { titulo: "Já lido" }, link: "/informativos", chave: "e2e:lido", criado_em: agora, lido_em: agora },
+    ...notificacoesDeAviso(pessoa.id, 1),
+    { perfil_id: pessoa.id, categoria: "avisos", tipo: "aviso_novo", dados: { titulo: "Já lido" }, link: "/avisos", chave: "e2e:lido", criado_em: agora, lido_em: agora },
     { perfil_id: pessoa.id, categoria: "escalas_trocas", tipo: "escala_incluida", dados: { evento: "Resolvida" }, link: "/minhas-escalas", chave: "e2e:res", criado_em: agora, resolvido_em: agora },
   ]);
   await entrarCom(page, pessoa.email);
@@ -99,25 +99,25 @@ test("o filtro 'Não lidas' esconde lidos e resolvidos", async ({ page }) => {
   await page.getByRole("button", { name: "Não lidas" }).click();
   await expect(page).toHaveURL(/filtro=nao_lidos/);
   await expect(page.getByRole("button", { name: "Não lidas" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("Informativo inf 1")).toBeVisible();
+  await expect(page.getByText("Aviso inf 1")).toBeVisible();
   await expect(page.getByText("Já lido")).toHaveCount(0);
   await expect(page.getByText("Resolvida")).toHaveCount(0);
 });
 
 test("abrir uma notificação o marca como lido, leva à tela relacionada e baixa o sino", async ({ page }) => {
   const pessoa = await criarPessoaSemPendencias("Abrir");
-  await inserir(notificacoesDeInformativo(pessoa.id, 2));
+  await inserir(notificacoesDeAviso(pessoa.id, 2));
   await entrarCom(page, pessoa.email);
   await page.goto("/notificacoes");
   await expect(page.getByRole("link", { name: "Notificações, 2 não lidos" })).toBeVisible();
-  await page.getByRole("link", { name: /Informativo inf 1/ }).click();
-  await expect(page).toHaveURL(/\/informativos$/);
+  await page.getByRole("link", { name: /Aviso inf 1/ }).click();
+  await expect(page).toHaveURL(/\/avisos$/);
   await expect(page.getByRole("link", { name: "Notificações, 1 não lido" })).toBeVisible();
 });
 
 test("marcar todos como lidos zera o sino e desabilita a ação", async ({ page }) => {
   const pessoa = await criarPessoaSemPendencias("Todos");
-  await inserir(notificacoesDeInformativo(pessoa.id, 4));
+  await inserir(notificacoesDeAviso(pessoa.id, 4));
   await entrarCom(page, pessoa.email);
   await page.goto("/notificacoes");
   const marcar = page.getByRole("button", { name: "Marcar todos como lidos" });
@@ -130,7 +130,7 @@ test("marcar todos como lidos zera o sino e desabilita a ação", async ({ page 
 
 test("são 20 por página e 'Carregar mais' traz o resto, sem repetir", async ({ page }) => {
   const pessoa = await criarPessoaSemPendencias("Paginas");
-  await inserir(notificacoesDeInformativo(pessoa.id, 21));
+  await inserir(notificacoesDeAviso(pessoa.id, 21));
   await entrarCom(page, pessoa.email);
   await page.goto("/notificacoes");
   const itens = page.locator("main li");
@@ -138,7 +138,7 @@ test("são 20 por página e 'Carregar mais' traz o resto, sem repetir", async ({
   await page.getByRole("button", { name: "Carregar mais" }).click();
   await expect(itens).toHaveCount(21);
   await expect(page.getByRole("button", { name: "Carregar mais" })).toHaveCount(0);
-  await expect(page.getByText("Informativo inf 21")).toHaveCount(1);
+  await expect(page.getByText("Aviso inf 21")).toHaveCount(1);
 });
 
 test("notificação que já não está disponível mostra a tela padrão de 'não disponível'", async ({ page }) => {
@@ -163,7 +163,7 @@ test("notificação que já não está disponível mostra a tela padrão de 'nã
 
 test("a tela inicial continua mostrando as pendências, mesmo com notificações", async ({ page }) => {
   const pessoa = await criarPessoaComEscalaSemResposta("Pendencia");
-  await inserir(notificacoesDeInformativo(pessoa.id, 2));
+  await inserir(notificacoesDeAviso(pessoa.id, 2));
   await entrarCom(page, pessoa.email);
   await page.goto("/inicio");
   await expect(page.getByText(/escalas? esperando sua resposta/).first()).toBeVisible();

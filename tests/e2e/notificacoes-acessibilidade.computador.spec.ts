@@ -29,7 +29,7 @@ test("computador: sino e lista pelo teclado, com foco visível", async ({ page }
   await focoVisivel(page);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/notificacoes$/);
-  await tabAte(page, /Informativo novo/);
+  await tabAte(page, /Aviso novo/);
   await focoVisivel(page);
 });
 

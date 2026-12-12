@@ -36,14 +36,14 @@ describe("itens do menu da pessoa", () => {
 });
 
 describe("ações de criar e gerenciar dentro da área (RF-014)", () => {
-  it("igreja (agenda e informativos) e estudos: só para quem administra ou lidera", () => {
-    for (const area of ["informativos", "estudos"] as const) {
-      const id = area === "informativos" ? "igreja" : area;
+  it("igreja (agenda e avisos) e estudos: só para quem administra ou lidera", () => {
+    for (const area of ["avisos", "estudos"] as const) {
+      const id = area === "avisos" ? "igreja" : area;
       expect(acoesDaArea(id, membro)).toEqual([]);
       // Estudos ganhou "Gerenciar trilhas" (019).
       const extra = area === "estudos" ? ["/estudos/trilhas/gerenciar"] : [];
-      // Igreja traz as ações da Agenda antes das dos informativos (024); cada uma só aparece na sua aba.
-      const antes = area === "informativos" ? ["/agenda/gerenciar/novo", "/agenda/gerenciar"] : [];
+      // Igreja traz as ações da Agenda antes das dos avisos (024); cada uma só aparece na sua aba.
+      const antes = area === "avisos" ? ["/agenda/gerenciar/novo", "/agenda/gerenciar"] : [];
       const esperado = [...antes, `/${area}/gerenciar/novo`, `/${area}/gerenciar`, ...extra];
       expect(acoesDaArea(id, lider).map((a) => a.href)).toEqual(esperado);
       expect(acoesDaArea(id, admin).map((a) => a.href)).toEqual(esperado);

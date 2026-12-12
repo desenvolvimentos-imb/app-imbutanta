@@ -45,8 +45,8 @@ export default async function PaginaEntrar({ searchParams }: PageProps<"/entrar"
         </Link>
       </p>
       <p className="flex justify-center">
-        <Link href="/informativos-publicos" className={classesBotao("link")}>
-          Ver informativos públicos
+        <Link href="/avisos-publicos" className={classesBotao("link")}>
+          Ver avisos públicos
         </Link>
       </p>
     </>

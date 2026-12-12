@@ -38,7 +38,7 @@ describe("montarNotificacao", () => {
 });
 
 describe("enviarParaAparelhos", () => {
-  const n = montarNotificacao("informativo_novo", ID);
+  const n = montarNotificacao("aviso_novo", ID);
 
   it("envia a mesma notificação a todos os aparelhos", async () => {
     const recebidos: { id: string; carga: string }[] = [];

@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { entrarCom, sairDoApp } from "./ajuda/login";
 import { criarEstudoDireto, haDias, limparEstudos } from "./ajuda/estudos";
-import { criarMinisterio, criarPessoa, vincular, type Pessoa } from "./ajuda/informativos";
+import { criarMinisterio, criarPessoa, vincular, type Pessoa } from "./ajuda/avisos";
 
 const sufixo = `${Date.now()}`.slice(-8);
 let adm: Pessoa, lx: Pessoa, outroLider: Pessoa, px: Pessoa, nm: Pessoa;

@@ -20,7 +20,7 @@ export type ConsultaDeTela = {
 
 const PERFIL_DA_SESSAO = "select id, nome, email, situacao, papel from public.perfis where id = '{eu}'";
 const MES_ATUAL = "date_trunc('month', current_date)::date";
-const COLUNAS_INFORMATIVO =
+const COLUNAS_AVISO =
   "id, ministerio_id, ministerio_nome, titulo, trecho, situacao, situacao_efetiva, fixado, validade, publicado_em, editado_em, novo, imagem_alt, imagem_versao";
 
 export const CONSULTAS: readonly ConsultaDeTela[] = [
@@ -75,22 +75,22 @@ export const CONSULTAS: readonly ConsultaDeTela[] = [
   { tela: "louvor", nome: "dados-do-mes", ator: "lider", sql: `select * from public.ler_dados_louvor('{louvor}', ${MES_ATUAL})` },
   { tela: "louvor", nome: "conjunto-de-regras", ator: "lider", sql: "select * from public.ler_conjunto_regras('{louvor}')" },
 
-  // informativos
-  { tela: "informativos", nome: "perfil-da-sessao", ator: "membro", sql: PERFIL_DA_SESSAO },
+  // avisos
+  { tela: "avisos", nome: "perfil-da-sessao", ator: "membro", sql: PERFIL_DA_SESSAO },
   {
-    tela: "informativos",
+    tela: "avisos",
     nome: "lista",
     ator: "membro",
-    sql: `select ${COLUNAS_INFORMATIVO} from public.informativos_leitura where situacao_efetiva = 'publicado' order by fixado desc, publicado_em desc, id asc limit 21`,
+    sql: `select ${COLUNAS_AVISO} from public.avisos_leitura where situacao_efetiva = 'publicado' order by fixado desc, publicado_em desc, id asc limit 21`,
   },
-  { tela: "informativos", nome: "papel-da-pessoa", ator: "membro", sql: "select papel from public.perfis where id = '{eu}'" },
+  { tela: "avisos", nome: "papel-da-pessoa", ator: "membro", sql: "select papel from public.perfis where id = '{eu}'" },
   {
-    tela: "informativos",
+    tela: "avisos",
     nome: "ministerios-do-filtro",
     ator: "membro",
     sql: "select m.id, m.nome, m.ativo from public.participacoes_ministerio p join public.ministerios m on m.id = p.ministerio_id where p.perfil_id = '{eu}'",
   },
 
   // página pública
-  { tela: "publica", nome: "lista-publica", ator: "anonimo", sql: "select * from public.listar_informativos_publicos(21)" },
+  { tela: "publica", nome: "lista-publica", ator: "anonimo", sql: "select * from public.listar_avisos_publicos(21)" },
 ];

@@ -76,7 +76,7 @@ export default function PaginaPrivacidade() {
       <h2>Notificações no app e no aparelho</h2>
       <p>
         O app cria <strong>notificações</strong> para você: ser escalado(a), um pedido de troca, uma consulta de disponibilidade,
-        um informativo ou estudo novo e os lembretes das escalas. Guardamos o <strong>tipo</strong> da notificação, uma frase
+        um aviso ou estudo novo e os lembretes das escalas. Guardamos o <strong>tipo</strong> da notificação, uma frase
         curta com fatos que você já vê nas telas do app (como o dia e o evento), se você a <strong>leu e quando</strong>.
         Não guardamos por quanto tempo você leu nem outros hábitos de uso, e as notificações não trazem sexo, telefone nem
         dados de outras pessoas. Só você vê as suas notificações: líderes e administradores não veem os de ninguém. Elas são{" "}
@@ -93,7 +93,7 @@ export default function PaginaPrivacidade() {
         o aparelho em <em>Preferências de notificações</em> ou desligando a permissão nas configurações dele. Para enviar a notificação, guardamos dados técnicos de contato do aparelho, uma descrição (por exemplo, &ldquo;iPhone, Safari&rdquo;) e
         a data de ativação. Os dados técnicos não aparecem em nenhuma tela nem na cópia dos seus dados; a cópia mostra o
         nome do aparelho e a data. O texto que aparece na tela do aparelho é <strong>genérico</strong> (por exemplo,
-        &ldquo;Novo informativo&rdquo;), sem títulos, nomes de pessoas ou de ministérios, porque a tela de bloqueio pode
+        &ldquo;Novo aviso&rdquo;), sem títulos, nomes de pessoas ou de ministérios, porque a tela de bloqueio pode
         ser vista por outras pessoas. A notificação passa pelo serviço de entrega do fabricante do seu aparelho ou navegador
         (Apple, Google, Microsoft ou Mozilla), que a entrega ao aparelho.
       </p>
@@ -158,16 +158,16 @@ export default function PaginaPrivacidade() {
         <strong>pedir informações sobre elas</strong> ao líder do ministério ou à igreja (<Contato />).
       </p>
 
-      <h2>Página pública de informativos</h2>
+      <h2>Página pública de avisos</h2>
       <p>
-        Alguns informativos gerais são marcados pela administração como <strong>públicos</strong>. Eles
+        Alguns avisos gerais são marcados pela administração como <strong>públicos</strong>. Eles
         ficam visíveis <strong>na internet, a qualquer pessoa, sem login</strong>, na página{" "}
-        <strong>Informativos</strong>, e podem ser compartilhados por link. Quem visita essa página{" "}
+        <strong>Avisos</strong>, e podem ser compartilhados por link. Quem visita essa página{" "}
         <strong>não precisa criar conta</strong> e <strong>não coletamos dados de quem a visita</strong>:
         não pedimos cadastro, não usamos cookies de acompanhamento nem ferramentas de rastreamento, e
         não guardamos um registro de quem acessou. Por isso, pedimos à administração que{" "}
         <strong>não inclua dados pessoais</strong> (telefones, endereços, nomes de crianças) em
-        informativos públicos.
+        avisos públicos.
       </p>
 
       <h2>Para que usamos</h2>

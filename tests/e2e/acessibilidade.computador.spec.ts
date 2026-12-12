@@ -17,7 +17,7 @@ async function verificar(page: Page, descricao: string) {
 test("membro: início, abas, estudos e menu da pessoa aberto", async ({ page }) => {
   const pessoa = await criarPessoaComEscalaSemResposta("Axe");
   await entrarCom(page, pessoa.email);
-  for (const rota of ["/inicio", "/minhas-escalas", "/pedidos-de-troca", "/disponibilidade", "/informativos", "/estudos", "/meus-ministerios", "/ministerios", "/conta"]) {
+  for (const rota of ["/inicio", "/minhas-escalas", "/pedidos-de-troca", "/disponibilidade", "/avisos", "/estudos", "/meus-ministerios", "/ministerios", "/conta"]) {
     await page.goto(rota);
     await verificar(page, `${rota} (computador)`);
   }
@@ -36,7 +36,7 @@ test("complete seu cadastro e cadastro público (computador)", async ({ page }) 
 
 test("administrador e líder: centrais, aprovações, usuários e telas de gestão", async ({ page }) => {
   await entrarCom(page, "admin@teste.local");
-  for (const rota of ["/inicio", "/usuarios", "/aprovacoes", `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/louvor`, `/ministerios/${LOUVOR}/louvor/regras`, `/informativos/gerenciar/novo`, "/estudos/gerenciar/novo"]) {
+  for (const rota of ["/inicio", "/usuarios", "/aprovacoes", `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/louvor`, `/ministerios/${LOUVOR}/louvor/regras`, `/avisos/gerenciar/novo`, "/estudos/gerenciar/novo"]) {
     await page.goto(rota);
     await verificar(page, `${rota} (computador)`);
   }

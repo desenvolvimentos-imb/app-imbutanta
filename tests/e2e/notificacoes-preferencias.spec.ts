@@ -13,7 +13,7 @@ test("a tela mostra uma escolha por categoria com as três opções, e Gestão n
   await entrarCom(page, "membro@teste.local"); // Marta: participante, não líder
   await page.goto("/conta/notificacoes");
   await expect(page.getByRole("heading", { level: 1, name: "Preferências de notificações" })).toBeVisible();
-  for (const nome of ["Escalas e trocas", "Disponibilidade", "Informativos", "Estudos"]) {
+  for (const nome of ["Escalas e trocas", "Disponibilidade", "Avisos", "Estudos"]) {
     await expect(page.getByRole("heading", { level: 2, name: nome, exact: true })).toBeVisible();
     for (const escolha of ["Não me notificar", "Só dentro do app", "Dentro do app e notificação no celular"] as const) await expect(opcao(page, nome, escolha)).toBeVisible();
   }
@@ -36,9 +36,9 @@ test("os padrões da spec aparecem, e a notificação no celular fica desabilita
   const CELULAR = "Dentro do app e notificação no celular";
   await expect(opcao(page, "Escalas e trocas", CELULAR)).toBeChecked();
   await expect(opcao(page, "Disponibilidade", CELULAR)).toBeChecked();
-  for (const nome of ["Informativos", "Estudos", "Agenda"]) await expect(opcao(page, nome, "Só dentro do app")).toBeChecked();
+  for (const nome of ["Avisos", "Estudos", "Agenda"]) await expect(opcao(page, nome, "Só dentro do app")).toBeChecked();
   await expect(opcao(page, "Escalas e trocas", CELULAR)).toBeDisabled();
-  await expect(opcao(page, "Informativos", "Só dentro do app")).toBeEnabled();
+  await expect(opcao(page, "Avisos", "Só dentro do app")).toBeEnabled();
   await expect(page.getByText("Para receber notificação no celular, ative primeiro este aparelho, no topo da página.").first()).toBeVisible();
 });
 
@@ -63,28 +63,28 @@ test("pelo teclado: as opções são um grupo de escolha que anuncia o estado e 
   const pessoa = await criarPessoaSemPendencias("Teclado");
   await entrarCom(page, pessoa.email);
   await page.goto("/conta/notificacoes");
-  const grupo = page.getByRole("radiogroup", { name: "Informativos", exact: true });
+  const grupo = page.getByRole("radiogroup", { name: "Avisos", exact: true });
   await expect(grupo).toBeVisible();
-  const atual = opcao(page, "Informativos", "Só dentro do app");
+  const atual = opcao(page, "Avisos", "Só dentro do app");
   await atual.focus();
   await expect(atual).toBeFocused();
   await expect(atual).toBeChecked();
   await page.keyboard.press("ArrowUp");
-  await expect(opcao(page, "Informativos", "Não me notificar")).toBeChecked();
+  await expect(opcao(page, "Avisos", "Não me notificar")).toBeChecked();
 });
 
 test("desligar uma categoria impede a notificação nova; quem não desligou recebe", async ({ page }) => {
   const [desligou, controle] = await Promise.all([criarPessoaSemPendencias("Desliga"), criarPessoaSemPendencias("Controle")]);
   await entrarCom(page, desligou.email);
   await page.goto("/conta/notificacoes");
-  await opcao(page, "Informativos", "Não me notificar").check();
-  await expect(opcao(page, "Informativos", "Não me notificar")).toBeChecked();
+  await opcao(page, "Avisos", "Não me notificar").check();
+  await expect(opcao(page, "Avisos", "Não me notificar")).toBeChecked();
 
-  // Outra conta (o administrador do banco local) publica um informativo geral: os gatilhos criam as notificações.
+  // Outra conta (o administrador do banco local) publica um aviso geral: os gatilhos criam as notificações.
   const admin = clienteAdmin();
-  const { data: informativo, error } = await admin
-    .from("informativos")
-    .insert({ titulo: `Informativo de preferências ${Date.now()}`, texto: "Texto fictício.", situacao: "publicado", publicado_em: new Date().toISOString() })
+  const { data: aviso, error } = await admin
+    .from("avisos")
+    .insert({ titulo: `Aviso de preferências ${Date.now()}`, texto: "Texto fictício.", situacao: "publicado", publicado_em: new Date().toISOString() })
     .select("id")
     .single();
   if (error) throw error;
@@ -94,9 +94,9 @@ test("desligar uma categoria impede a notificação nova; quem não desligou rec
     await page.context().clearCookies();
     await entrarCom(page, controle.email);
     await page.goto("/notificacoes");
-    await expect(page.getByText(/Novo informativo/)).toBeVisible();
+    await expect(page.getByText(/Novo aviso/)).toBeVisible();
   } finally {
-    await admin.from("informativos").delete().eq("id", informativo!.id);
+    await admin.from("avisos").delete().eq("id", aviso!.id);
   }
 });
 

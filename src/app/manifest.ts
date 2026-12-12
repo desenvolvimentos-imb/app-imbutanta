@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "IM Butantã - Igreja Metodista no Butantã",
     short_name: "IM Butantã",
-    description: "Escalas, informativos e estudos da Igreja Metodista no Butantã.",
+    description: "Escalas, avisos e estudos da Igreja Metodista no Butantã.",
     lang: "pt-BR",
     start_url: "/inicio",
     scope: "/",

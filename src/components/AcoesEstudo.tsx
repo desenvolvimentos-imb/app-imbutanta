@@ -1,5 +1,5 @@
 "use client";
-// Ações de um estudo NA GESTÃO, conforme o estado (a lógica dos informativos):
+// Ações de um estudo NA GESTÃO, conforme o estado (a lógica dos avisos):
 //   rascunho:  editar, publicar, excluir
 //   publicado: editar, voltar a rascunho, arquivar, excluir
 //   arquivado: editar, desarquivar, excluir

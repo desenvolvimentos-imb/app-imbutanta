@@ -15,14 +15,14 @@ describe("textoDoAparelho", () => {
   it("não tem como carregar título, nome de pessoa ou ministério: a função só aceita o tipo", () => {
     expect(textoDoAparelho.length).toBe(1);
     // Mesmo que alguém passe dados por engano, eles são ignorados.
-    const comLixo = (textoDoAparelho as unknown as (t: string, d: unknown) => string)("informativo_novo", { titulo: "Retiro secreto", ministerio: "Louvor" });
-    expect(comLixo).toBe("Novo informativo");
+    const comLixo = (textoDoAparelho as unknown as (t: string, d: unknown) => string)("aviso_novo", { titulo: "Retiro secreto", ministerio: "Louvor" });
+    expect(comLixo).toBe("Novo aviso");
     expect(comLixo).not.toMatch(/Retiro|Louvor/);
   });
 
   it("textos de exemplo da spec", () => {
     expect(textoDoAparelho("escala_incluida")).toBe("Você foi escalado(a) para uma nova escala");
-    expect(textoDoAparelho("informativo_novo")).toBe("Novo informativo");
+    expect(textoDoAparelho("aviso_novo")).toBe("Novo aviso");
   });
 
   it("nenhum texto cita nome de ministério nem usa tom de urgência exagerada", () => {

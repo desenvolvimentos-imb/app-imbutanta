@@ -18,7 +18,7 @@ const base: Perfil = criarPerfil({
   next: "16.4.6",
   playwright: "1.65.1",
   supabaseCli: "3.2.0",
-  massa: { pessoas: 200, ministerios: 8, escalas: 220, informativos: 100 },
+  massa: { pessoas: 200, ministerios: 8, escalas: 220, avisos: 100 },
   data: "2026-12-04",
 });
 
@@ -55,7 +55,7 @@ describe("perfisIguais / diferencasDePerfil", () => {
     ["rede.latenciaMs", (p: Perfil) => ({ ...p, rede: { ...p.rede, latenciaMs: 40 } })],
     ["cpu", (p: Perfil) => ({ ...p, cpu: 1 })],
     ["massa.pessoas", (p: Perfil) => ({ ...p, massa: { ...p.massa, pessoas: 20 } })],
-    ["massa.informativos", (p: Perfil) => ({ ...p, massa: { ...p.massa, informativos: 5 } })],
+    ["massa.avisos", (p: Perfil) => ({ ...p, massa: { ...p.massa, avisos: 5 } })],
   ])("diferença em %s é bloqueante", (campo, alterar) => {
     const outro = alterar(base);
     expect(perfisIguais(base, outro)).toBe(false);

@@ -9,8 +9,8 @@ export async function pessoaComNotificacoes(prefixo: string) {
   const pessoa = await criarPessoaSemPendencias(prefixo);
   const agora = new Date().toISOString();
   const { error } = await clienteAdmin().from("notificacoes").insert([
-    { perfil_id: pessoa.id, categoria: "informativos", tipo: "informativo_novo", dados: { titulo: "Informativo novo" }, link: "/informativos", chave: `a11y:novo:${pessoa.id}`, criado_em: agora },
-    { perfil_id: pessoa.id, categoria: "informativos", tipo: "informativo_novo", dados: { titulo: "Informativo lido" }, link: "/informativos", chave: `a11y:lido:${pessoa.id}`, criado_em: agora, lido_em: agora },
+    { perfil_id: pessoa.id, categoria: "avisos", tipo: "aviso_novo", dados: { titulo: "Aviso novo" }, link: "/avisos", chave: `a11y:novo:${pessoa.id}`, criado_em: agora },
+    { perfil_id: pessoa.id, categoria: "avisos", tipo: "aviso_novo", dados: { titulo: "Aviso lido" }, link: "/avisos", chave: `a11y:lido:${pessoa.id}`, criado_em: agora, lido_em: agora },
     { perfil_id: pessoa.id, categoria: "escalas_trocas", tipo: "escala_incluida", dados: { evento: "Culto de teste" }, link: "/minhas-escalas", chave: `a11y:res:${pessoa.id}`, criado_em: agora, resolvido_em: agora },
   ]);
   if (error) throw error;

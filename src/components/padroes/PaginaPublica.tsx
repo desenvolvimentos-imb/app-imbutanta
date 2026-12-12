@@ -1,4 +1,4 @@
-// Padrão das páginas públicas com cabeçalho próprio (termos, privacidade, informativos públicos). `cabecalho` é o conteúdo da
+// Padrão das páginas públicas com cabeçalho próprio (termos, privacidade, avisos públicos). `cabecalho` é o conteúdo da
 // faixa do topo (cor da logo); `largura` escolhe a coluna: "leitura" (texto) ou "leitura-lateral" (texto com coluna ao lado em tela larga, ver `LeituraComLateral`) ou "lista" (cartões, com mais colunas em tela larga).
 type Props = { cabecalho: React.ReactNode; largura: "leitura" | "leitura-lateral" | "lista"; children: React.ReactNode; rodape?: React.ReactNode };
 

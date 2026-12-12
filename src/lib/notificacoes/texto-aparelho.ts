@@ -1,5 +1,5 @@
 // Texto na tela do aparelho (feature 015, RF-036). GENÉRICO e curto: a tela de bloqueio pode ser vista por outras pessoas.
-// A função recebe SÓ o tipo: por construção, título de informativo ou estudo, nome de pessoa e nome de ministério não conseguem chegar aqui.
+// A função recebe SÓ o tipo: por construção, título de aviso ou estudo, nome de pessoa e nome de ministério não conseguem chegar aqui.
 import type { TipoNotificacao } from "./tipos";
 
 const TEXTOS: Record<TipoNotificacao | "teste", string> = {
@@ -14,7 +14,7 @@ const TEXTOS: Record<TipoNotificacao | "teste", string> = {
   lembrete_escala_resposta: "Falta você responder a uma escala",
   consulta_aberta: "Nova consulta de disponibilidade",
   lembrete_consulta_prazo: "Falta pouco para responder a uma consulta",
-  informativo_novo: "Novo informativo",
+  aviso_novo: "Novo aviso",
   estudo_novo: "Novo estudo",
   pedido_entrada: "Há um pedido de entrada em um ministério",
   conta_nova: "Há uma nova conta para aprovar",

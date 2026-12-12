@@ -187,23 +187,23 @@ begin
     join t_part p on p.ministerio_id = d.ministerio_id
   on conflict do nothing;
 
-  -- ===== Informativos: 100 (parte pública, de ministério, rascunhos e arquivados) =====
-  insert into public.informativos (id, ministerio_id, titulo, texto, situacao, fixado, publico, publicado_em, criado_por, imagem_alt, imagem_versao)
-  select md5('massa-informativo-' || n)::uuid,
+  -- ===== Avisos: 100 (parte pública, de ministério, rascunhos e arquivados) =====
+  insert into public.avisos (id, ministerio_id, titulo, texto, situacao, fixado, publico, publicado_em, criado_por, imagem_alt, imagem_versao)
+  select md5('massa-aviso-' || n)::uuid,
          case when n between 61 and 85 then (select id from t_min where idx = ((n % 7) + 1)) else null end,
-         'Informativo fictício ' || lpad(n::text, 3, '0'),
-         'Texto fictício do informativo ' || n || E'.\n\nEste conteúdo existe só para dar volume à medição: **nenhuma informação real**, apenas frases genéricas repetidas para preencher a tela com algumas linhas de texto, como um aviso comum de uma igreja teria.\n\n- Primeiro ponto do aviso\n- Segundo ponto do aviso',
-         case when n between 86 and 95 then 'rascunho' when n > 95 then 'arquivado' else 'publicado' end::public.situacao_informativo,
+         'Aviso fictício ' || lpad(n::text, 3, '0'),
+         'Texto fictício do aviso ' || n || E'.\n\nEste conteúdo existe só para dar volume à medição: **nenhuma informação real**, apenas frases genéricas repetidas para preencher a tela com algumas linhas de texto, como um aviso comum de uma igreja teria.\n\n- Primeiro ponto do aviso\n- Segundo ponto do aviso',
+         case when n between 86 and 95 then 'rascunho' when n > 95 then 'arquivado' else 'publicado' end::public.situacao_aviso,
          n in (1),
          n <= 40,
          case when n between 86 and 95 then null else now() - (n || ' hours')::interval end,
          v_admin,
-         case when n <= 5 then 'Imagem fictícia do informativo ' || n end,
+         case when n <= 5 then 'Imagem fictícia do aviso ' || n end,
          case when n <= 5 then now() - (n || ' hours')::interval end
     from generate_series(1, 100) as n;
 
-  insert into public.imagens_informativo (informativo_id, leitura, miniatura)
-  select md5('massa-informativo-' || n)::uuid,
+  insert into public.imagens_aviso (aviso_id, leitura, miniatura)
+  select md5('massa-aviso-' || n)::uuid,
          '\xffd8ffe000104a46494600010100000100010000ffd9', '\xffd8ffe000104a46494600010100000100010000ffd9'
     from generate_series(1, 5) as n;
 

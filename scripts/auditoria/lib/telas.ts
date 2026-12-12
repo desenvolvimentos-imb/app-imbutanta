@@ -25,8 +25,8 @@ export const TELAS: readonly DefinicaoDeTela[] = [
   { id: "escalas-lider", rota: `/ministerios/${LOUVOR}/escalas`, ator: "lider", producao: false },
   { id: "disponibilidade", rota: "/disponibilidade", ator: "membro", producao: false },
   { id: "louvor", rota: `/ministerios/${LOUVOR}/louvor`, ator: "lider", producao: false },
-  { id: "informativos", rota: "/informativos", ator: "membro", producao: false },
-  { id: "publica", rota: "/informativos-publicos", ator: "visitante", producao: true },
+  { id: "avisos", rota: "/avisos", ator: "membro", producao: false },
+  { id: "publica", rota: "/avisos-publicos", ator: "visitante", producao: true },
   { id: "entrada", rota: "/entrar", ator: "visitante", producao: true },
 ];
 

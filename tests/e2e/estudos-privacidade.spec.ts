@@ -3,7 +3,7 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { criarEstudoDireto, limparEstudos } from "./ajuda/estudos";
-import { criarMinisterio, criarPessoa, vincular, type Pessoa } from "./ajuda/informativos";
+import { criarMinisterio, criarPessoa, vincular, type Pessoa } from "./ajuda/avisos";
 import { requisicoesAoYoutubeFalso, restaurarVideosFalsos, VIDEO } from "./ajuda/youtube";
 
 const sufixo = `${Date.now()}`.slice(-8);

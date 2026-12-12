@@ -17,8 +17,8 @@ const REGRAS: Array<[RegExp, FormaDoEsqueleto]> = [
   [new RegExp(`^/estudos/trilhas/gerenciar/(novo|${ID})(/|$)`), "formulario"],
   [new RegExp(`^/estudos/trilhas/(?!gerenciar$)${ID}$`), "leitura"],
   [new RegExp(`^/estudos/(?!arquivados$|gerenciar$|meu-progresso$|trilhas$)${ID}$`), "leitura"],
-  [new RegExp(`^/informativos/gerenciar/(novo|${ID})(/|$)`), "formulario"],
-  [new RegExp(`^/informativos/(?!arquivados$|gerenciar$)${ID}$`), "leitura"],
+  [new RegExp(`^/avisos/gerenciar/(novo|${ID})(/|$)`), "formulario"],
+  [new RegExp(`^/avisos/(?!arquivados$|gerenciar$)${ID}$`), "leitura"],
   // Agenda (024): gestão é tabela; novo e editar são formulário; o detalhe do evento é leitura.
   [/^\/agenda\/gerenciar$/, "tabela"],
   [new RegExp(`^/agenda/gerenciar/(novo|${ID})$`), "formulario"],

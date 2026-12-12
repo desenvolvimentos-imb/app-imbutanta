@@ -25,7 +25,7 @@ describe("classificar pelo caminho", () => {
     ["/auth/v1/token?grant_type=refresh_token", "auth"],
     ["/rest/v1/perfis?select=*", "tabelas"],
     ["/rest/v1/escalas?id=eq.1", "tabelas"],
-    ["/rest/v1/rpc/listar_informativos_publicos", "funcoes"],
+    ["/rest/v1/rpc/listar_avisos_publicos", "funcoes"],
     ["/storage/v1/object/public/imagens/a.png", "outras"],
   ])("%s → %s", (caminho, esperado) => {
     expect(classificar(caminho)).toBe(esperado);

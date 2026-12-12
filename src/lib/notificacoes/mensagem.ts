@@ -43,8 +43,8 @@ export function mensagemDoNotificacao(tipo: TipoNotificacao, dados: DadosDoNotif
       const prazo = dados.data ? ` (responda até ${formatarData(dados.data)})` : "";
       return `Falta pouco para responder a uma consulta de disponibilidade${com(titulo)}${prazo}`;
     }
-    case "informativo_novo":
-      return `Novo informativo${com(`${titulo}${emMinisterio}`.trim())}`;
+    case "aviso_novo":
+      return `Novo aviso${com(`${titulo}${emMinisterio}`.trim())}`;
     case "estudo_novo":
       return `Novo estudo${com(`${titulo}${emMinisterio}`.trim())}`;
     case "pedido_entrada":

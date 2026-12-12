@@ -1,9 +1,9 @@
-// T025 (RF-025, CS-008 da 008): o texto que o visitante lê nunca executa nada. Desenha `TextoInformativo` (o
+// T025 (RF-025, CS-008 da 008): o texto que o visitante lê nunca executa nada. Desenha `TextoAviso` (o
 // mesmo componente da página pública) com amostras HOSTIS e confere que a saída não tem marca executável.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { TextoInformativo } from "@/components/TextoInformativo";
+import { TextoAviso } from "@/components/TextoAviso";
 
 const HOSTIS = [
   "<script>alert(1)</script>",
@@ -17,7 +17,7 @@ const HOSTIS = [
   "[x](vbscript:msgbox(1))",
 ];
 
-const desenhar = (texto: string) => renderToStaticMarkup(createElement(TextoInformativo, { texto }));
+const desenhar = (texto: string) => renderToStaticMarkup(createElement(TextoAviso, { texto }));
 
 describe("texto hostil na página pública", () => {
   it.each(HOSTIS)("não deixa marca executável: %s", (amostra) => {

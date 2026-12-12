@@ -65,7 +65,7 @@ Cor de destaque da barra do navegador (`themeColor`) e ícones do app instalado 
 | Títulos de seção (`h2`) | Montserrat | 17–21 px, 800 | seções, cartões |
 | Número grande | Montserrat | 30–34 px, 800 | relatórios, resultado do quiz |
 | Corpo | Figtree | 15–16 px, 400–600 | tudo mais |
-| Leitura (estudo, informativo) | Figtree | 17 px / 27 px | texto corrido |
+| Leitura (estudo, aviso) | Figtree | 17 px / 27 px | texto corrido |
 | Rótulo pequeno em maiúsculas | Figtree | 12 px, 700, espaçamento 0,08em | "SUA PRÓXIMA ESCALA", "PRECISA DA SUA RESPOSTA" |
 | Apoio | Figtree | 13–14 px, `tinta-suave` | datas, descrições |
 
@@ -95,8 +95,8 @@ Cada componente abaixo existe em pelo menos uma tela de referência (indicada). 
 | Primário | fundo `marca`, texto branco, 700, altura 48 (52 em formulário e barra fixa), raio 14 | todas |
 | Secundário | fundo branco, borda 2 px `borda-controle`, texto `tinta`, 700 | `escalas`, `pedidos-e-aprovacoes` |
 | Sobre cartão de destaque | primário vira fundo branco com texto `marca`; secundário vira contorno 2 px `#8DB1BA` com texto branco | `inicio-celular` |
-| Link-ação | sem fundo, texto `marca`, 700, altura mínima 44 | "Esqueci a minha senha", "Ver informativos arquivados" |
-| Botão flutuante (criar) | pílula de 56 px, `marca`, ícone "+" e **texto** ("Novo informativo"), sombra suave, canto inferior direito acima da barra de navegação | `informativos`, `estudos` |
+| Link-ação | sem fundo, texto `marca`, 700, altura mínima 44 | "Esqueci a minha senha", "Ver avisos arquivados" |
+| Botão flutuante (criar) | pílula de 56 px, `marca`, ícone "+" e **texto** ("Novo aviso"), sombra suave, canto inferior direito acima da barra de navegação | `avisos`, `estudos` |
 
 ```
 primário:   min-h-12 rounded-[14px] bg-marca px-5 text-base font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca
@@ -105,7 +105,7 @@ flutuante:  fixed bottom-[88px] right-4 flex h-14 items-center gap-2.5 rounded-f
 ```
 
 - O botão de criar **só aparece para quem pode criar** (regra existente), e fica longe das iniciais da pessoa.
-- **No computador** o mesmo "Novo …" é um botão primário comum, na linha do título, à direita (`informativos-computador`). O flutuante some (`lg:hidden`).
+- **No computador** o mesmo "Novo …" é um botão primário comum, na linha do título, à direita (`avisos-computador`). O flutuante some (`lg:hidden`).
 - `BotaoEnviar` continua desativando durante o envio ("Aguarde...").
 
 ### 3.2 Campo de formulário
@@ -154,7 +154,7 @@ Trilho de 6–8 px, raio total, preenchimento `marca`; ao lado ou abaixo o texto
 
 ### 3.9 Navegação
 
-- **Celular (< 1024 px): barra inferior** de 72 px, branca, borda superior `borda`. Cinco itens iguais (Início, Escalas, Informativos, Estudos, Ministérios), ícone de 22 px + rótulo de 11 px. **Item atual:** ícone dentro de uma pílula `marca-clara` de 52×30, texto `marca` em 600, `aria-current="page"`. Indicador de pendência no ícone, com texto para leitor de tela.
+- **Celular (< 1024 px): barra inferior** de 72 px, branca, borda superior `borda`. Cinco itens iguais (Início, Escalas, Avisos, Estudos, Ministérios), ícone de 22 px + rótulo de 11 px. **Item atual:** ícone dentro de uma pílula `marca-clara` de 52×30, texto `marca` em 600, `aria-current="page"`. Indicador de pendência no ícone, com texto para leitor de tela.
 - **Computador (≥ 1024 px): coluna lateral** de 248 px, fixa, branca, borda direita `borda`; logo e nome no topo; itens de 48 px com raio 14; atual: fundo `marca-clara`, texto `marca`, 700.
 - **Uma só `<nav>`**, reposicionada por CSS (regra existente: sem trocar componente por JavaScript conforme a largura).
 - **Cabeçalho:** título da tela à esquerda; sino de notificações e iniciais da pessoa à direita (44 px, redondos). Telas internas: botão **Voltar** com seta e o nome da tela-pai, 44 px de altura, `marca`, 700.
@@ -191,8 +191,8 @@ Os seis padrões que já existem em `src/components/padroes/` (`Pagina`, `GradeD
 
 | Padrão | Como fica | Referência |
 |---|---|---|
-| Início | saudação, cartão de destaque da próxima escala, lista "Precisa de você", cartões de estudo e informativo | `inicio-celular`, `inicio-computador`, `inicio-novo-membro` |
-| Lista de cartões (`GradeDeCartoes`) | 1 coluna no celular, 2 e 3 colunas nas telas maiores; cartão com etiqueta, título, prévia e data; "Ver … arquivados" como link ao fim | `informativos`, `informativos-computador`, `ministerios` |
+| Início | saudação, cartão de destaque da próxima escala, lista "Precisa de você", cartões de estudo e aviso | `inicio-celular`, `inicio-computador`, `inicio-novo-membro` |
+| Lista de cartões (`GradeDeCartoes`) | 1 coluna no celular, 2 e 3 colunas nas telas maiores; cartão com etiqueta, título, prévia e data; "Ver … arquivados" como link ao fim | `avisos`, `avisos-computador`, `ministerios` |
 | Formulário (`FormularioEmSecoes`) | campos de 3.2, opções de 3.3, barra fixa de ação; formulário longo pode ser dividido em passos (seção 8) | `nova-escala`, `cadastro-passo-1`, `cadastro-passo-2` |
 | Leitura (`LeituraComLateral`) | voltar, rótulo em maiúsculas, título, meta, texto de 17 px, destaque "Para pensar" em `marca-clara`, barra fixa com a ação | `leitura-estudo` |
 | Central (`CentralDeArea`) | título, descrição, etiqueta de papel e grupos nomeados em cartões de lista | `central-do-ministerio` |
@@ -219,10 +219,10 @@ As telas marcadas **desenhada** têm referência. As demais **não foram desenha
 | Responder consulta de disponibilidade | **desenhada:** `responder-disponibilidade` |
 | Consultas de disponibilidade (líder), nova consulta | lista de cartões + formulário (`nova-escala`) |
 | Escalas do ministério, nova escala, editar escala | **desenhada:** `nova-escala`; lista de escalas como cartões (`escalas`) |
-| Informativos: lista, arquivados | **desenhada:** `informativos`, `informativos-computador` |
-| Informativo (leitura) | `leitura-estudo` |
-| Gerenciar e criar informativo | formulário + lista de cartões; botão "Novo informativo" como em 3.1 |
-| Página pública de informativos | lista de cartões com `CabecalhoPublico` e a faixa/logo de `entrar` |
+| Avisos: lista, arquivados | **desenhada:** `avisos`, `avisos-computador` |
+| Aviso (leitura) | `leitura-estudo` |
+| Gerenciar e criar aviso | formulário + lista de cartões; botão "Novo aviso" como em 3.1 |
+| Página pública de avisos | lista de cartões com `CabecalhoPublico` e a faixa/logo de `entrar` |
 | Estudos: lista, trilhas, meu progresso, arquivados | **desenhada:** `estudos` (segmentado de 3 + link "arquivados") |
 | Estudo (leitura), trilhas (leitura) | **desenhada:** `leitura-estudo` |
 | Quiz: responder e resultado | **desenhada:** `quiz-pergunta`, `quiz-resultado` |
@@ -266,8 +266,8 @@ Regras de negócio, permissões, banco de dados, migrações, endereços das tel
 
 Estas mudanças **vão além de cor e espaço**; cada uma precisa de teste e foi decidida na conversa de design:
 
-1. **Abas viram controle segmentado de largura igual, sem rolagem lateral.** "Arquivados" (informativos e estudos) deixa de ser aba e vira o link "Ver … arquivados" no fim da lista; a rota continua a mesma. A definição de abas em `definicao.ts` e os testes de navegação mudam de acordo.
-2. **Botão de criar** (novo informativo, novo estudo): flutuante com texto no celular, botão comum na linha do título no computador, só para quem já pode criar hoje.
+1. **Abas viram controle segmentado de largura igual, sem rolagem lateral.** "Arquivados" (avisos e estudos) deixa de ser aba e vira o link "Ver … arquivados" no fim da lista; a rota continua a mesma. A definição de abas em `definicao.ts` e os testes de navegação mudam de acordo.
+2. **Botão de criar** (novo aviso, novo estudo): flutuante com texto no celular, botão comum na linha do título no computador, só para quem já pode criar hoje.
 3. **Cartão da próxima escala no Início** traz "Confirmar presença" e "Pedir troca" no próprio cartão (usam as ações que a pessoa já tem, sem regra nova: confirmar responde na hora; "Pedir troca" é um **link para a tela da escala**, onde hoje cada vaga da pessoa tem o pedido de troca, em que ela escolhe quem assume a vaga — o pedido é por vaga e depende da lista de candidatos, que só essa tela consulta). Em Escalas, o botão "Não posso" é a ação "Recusar" de hoje (motivo opcional incluído); o texto visível pode ser mais próximo, mas **o nome acessível continua "Recusar: …"**. Se a escala já foi confirmada, o cartão mostra "Confirmada" no lugar dos botões. Se a pessoa **não participa de nenhum ministério**, aparece o cartão de boas-vindas; se participa mas não tem escala próxima, o cartão diz "Você não tem escala próxima" e leva a Escalas.
 4. **Cadastro em dois passos** (acesso; depois sobre você), com os mesmos campos e validações. Os dados do passo 1 ficam só na própria tela enquanto a pessoa avança e volta (**nada é gravado no aparelho nem no servidor antes do envio final, e a senha nunca é guardada fora do formulário**); quem entra pelo Google continua sem o passo 1. Nada muda no que é gravado.
 5. **"Mostrar" na senha** (entrar e criar conta).
@@ -296,7 +296,7 @@ A ordem reduz retrabalho porque cada camada herda da anterior. Cada camada pode 
 2. **Componentes básicos:** `Botao`/`estilos-botao`, `Campo`, caixas de opção, selos, contadores, mensagens, barra de progresso, estados vazio e de erro.
 3. **Casco e navegação:** barra inferior, coluna lateral, cabeçalho, voltar, menu da pessoa em folha de baixo, sino, controle segmentado no lugar das abas, botão flutuante.
 4. **Padrões de tela:** `Pagina`, `GradeDeCartoes`, `FormularioEmSecoes`, `LeituraComLateral`, `CentralDeArea`, `TabelaDeTrabalho`, mais a barra fixa de ação.
-5. **Telas desenhadas, por área, nesta ordem:** Entrar e cadastro; Início; Escalas e disponibilidade; Informativos; Estudos, leitura e quiz; Ministérios e central; Notificações e conta; Pedidos e aprovações e Relatórios.
+5. **Telas desenhadas, por área, nesta ordem:** Entrar e cadastro; Início; Escalas e disponibilidade; Avisos; Estudos, leitura e quiz; Ministérios e central; Notificações e conta; Pedidos e aprovações e Relatórios.
 6. **Telas sem desenho:** conferir uma a uma que herdaram o visual dos padrões; ajustar o que sobrar (Louvor, editores, gestão, Usuários).
 7. **Conferência final:** 360 px e 1280 px, zoom de 200%, contraste, teclado e leitor de tela nas telas principais; suíte de testes inteira.
 

@@ -9,7 +9,7 @@ import { baixarPrevia, consultarOembed, extrairIdYoutube } from "@/lib/estudos/y
 import { traduzirErroEstudo } from "@/lib/estudos/erros";
 import type { ResultadoAcao } from "@/lib/estudos/resultado-acao";
 import { MAX_BYTES_FOTO, MAX_BYTES_MINIATURA_CAPA } from "@/lib/estudos/imagem";
-import { conferirAssinaturaJpeg } from "@/lib/informativos/imagem";
+import { conferirAssinaturaJpeg } from "@/lib/avisos/imagem";
 import {
   montarJsonDoBanco,
   validarConteudoDoEstudo,

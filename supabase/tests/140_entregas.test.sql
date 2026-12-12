@@ -21,12 +21,12 @@ insert into public.aparelhos_notificacao (id, perfil_id, nome, endpoint, chave_p
   ('00000000-0000-0000-0000-0000000d1003', pg_temp.ator('PX'), 'PX novo',       'https://push.teste.local/px-novo',  'p', 'a', 'ativo',      '2026-12-10 13:00-03'),
   ('00000000-0000-0000-0000-0000000d1004', pg_temp.ator('LX'), 'LX ativo',      'https://push.teste.local/lx-ativo', 'p', 'a', 'ativo',      '2026-12-01 10:00-03');
 
--- Notificações criadas pelo caminho de verdade (`criar_notificacao`): PX e LX recebem um de escala; PEN (pendente) e REC (sem acesso) não geram nada; informativo não vai ao aparelho por padrão.
+-- Notificações criadas pelo caminho de verdade (`criar_notificacao`): PX e LX recebem um de escala; PEN (pendente) e REC (sem acesso) não geram nada; aviso não vai ao aparelho por padrão.
 select public.criar_notificacao(pg_temp.ator('PX'), 'escala_incluida', '{"evento":"Culto"}', '/minhas-escalas', 'e:px');
 select public.criar_notificacao(pg_temp.ator('LX'), 'troca_pedida', '{}', '/minhas-escalas', 'e:lx');
 select public.criar_notificacao(pg_temp.ator('PEN'), 'escala_incluida', '{}', '/minhas-escalas', 'e:pen');
 select public.criar_notificacao(pg_temp.ator('REC'), 'escala_incluida', '{}', '/minhas-escalas', 'e:rec');
-select public.criar_notificacao(pg_temp.ator('PX'), 'informativo_novo', '{"titulo":"Retiro de março"}', '/informativos', 'e:inf');
+select public.criar_notificacao(pg_temp.ator('PX'), 'aviso_novo', '{"titulo":"Retiro de março"}', '/avisos', 'e:inf');
 select is((select count(*) from public.entregas_notificacao), 2::bigint, 'só os notificacoes de quem tem acesso e de categoria ligada no aparelho geram entrega');
 
 -- 1. Permissões: só o servidor de envio -----------------------------------------------------------------------------------------------------------------------

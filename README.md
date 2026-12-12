@@ -1,6 +1,6 @@
 # IM Butantã
 
-App web (PWA) da Igreja Metodista no Butantã: escalas dos ministérios, informativos e área de
+App web (PWA) da Igreja Metodista no Butantã: escalas dos ministérios, avisos e área de
 estudos. Tudo é escrito em português do Brasil. Regras do projeto: veja a
 [constituição](.specify/memory/constitution.md) e o [guia de contribuição](CONTRIBUTING.md).
 
@@ -95,44 +95,44 @@ Detalhes em [`specs/006-regras-editaveis-louvor`](specs/006-regras-editaveis-lou
 > aplicação da migração (merge em `develop` ou `main`) e o deploy do app novo, gerar escalas falha com
 > uma mensagem de erro, sem dado parcial; basta esperar o deploy terminar.
 
-## Informativos da igreja e dos ministérios
+## Avisos da igreja e dos ministérios
 
-O administrador (informativos gerais e de qualquer ministério) e o líder (os do ministério que lidera)
-criam, editam, publicam, arquivam e excluem **informativos**: título, texto com formatação simples
-(negrito, listas e links), imagem opcional com descrição, **validade** (depois dela o informativo vai
+O administrador (avisos gerais e de qualquer ministério) e o líder (os do ministério que lidera)
+criam, editam, publicam, arquivam e excluem **avisos**: título, texto com formatação simples
+(negrito, listas e links), imagem opcional com descrição, **validade** (depois dela o aviso vai
 sozinho para *Arquivados*), **fixado** (no máximo 3 publicados por escopo: o geral e cada ministério) e,
 só no geral e só para o administrador, **público** (aparece na página pública, abaixo). O
-informativo nasce como rascunho e pode ser visualizado como os leitores o verão. Todo membro com conta
-aprovada lê, em *Informativos*, os gerais e os dos ministérios de que participa; quem sai de um ministério
-deixa de ver os dele na hora. Desativar um ministério arquiva os informativos publicados dele (reativar
+aviso nasce como rascunho e pode ser visualizado como os leitores o verão. Todo membro com conta
+aprovada lê, em *Avisos*, os gerais e os dos ministérios de que participa; quem sai de um ministério
+deixa de ver os dele na hora. Desativar um ministério arquiva os avisos publicados dele (reativar
 não os republica). A tela inicial mostra até cinco, com o acesso à lista completa e à seção *Arquivados*.
 
-**Acesso por linha**: a regra de quem pode ler cada informativo está no banco (RLS e uma função única) e é
+**Acesso por linha**: a regra de quem pode ler cada aviso está no banco (RLS e uma função única) e é
 provada por uma **matriz de 13 papéis** (administrador, líder do ministério, líder de outro ministério,
 participante, membro de fora, ex-participante, conta pendente, entre outros) em três camadas: pgTAP
-(`supabase/tests/077` a `091`), integração pela API pública (`tests/integration/informativos-*`) e telas.
+(`supabase/tests/077` a `091`), integração pela API pública (`tests/integration/avisos-*`) e telas.
 A matriz está em
-[`specs/007-informativos-igreja-ministerios/contracts/matriz-permissoes.md`](specs/007-informativos-igreja-ministerios/contracts/matriz-permissoes.md).
-Detalhes em [`specs/007-informativos-igreja-ministerios`](specs/007-informativos-igreja-ministerios/spec.md)
-e nas ADRs [0013](docs/decisions/0013-informativos-acesso-por-linha.md) e
-[0014](docs/decisions/0014-informativos-imagem-e-texto.md).
+[`specs/007-avisos-igreja-ministerios/contracts/matriz-permissoes.md`](specs/007-avisos-igreja-ministerios/contracts/matriz-permissoes.md).
+Detalhes em [`specs/007-avisos-igreja-ministerios`](specs/007-avisos-igreja-ministerios/spec.md)
+e nas ADRs [0013](docs/decisions/0013-avisos-acesso-por-linha.md) e
+[0014](docs/decisions/0014-avisos-imagem-e-texto.md).
 
-## Página pública de informativos
+## Página pública de avisos
 
-Qualquer pessoa, **sem login**, lê em **`/informativos-publicos`** os informativos **gerais, publicados, marcados como
-"público" e dentro da validade**: lista (fixados no topo, 10 por vez com "Carregar mais"), informativo completo por
-**link permanente** (`/informativos-publicos/<id>`) e **prévia** (título, trecho e imagem) ao colar o link em aplicativos
+Qualquer pessoa, **sem login**, lê em **`/avisos-publicos`** os avisos **gerais, publicados, marcados como
+"público" e dentro da validade**: lista (fixados no topo, 10 por vez com "Carregar mais"), aviso completo por
+**link permanente** (`/avisos-publicos/<id>`) e **prévia** (título, trecho e imagem) ao colar o link em aplicativos
 de mensagem. Tudo que não é público (rascunho, de ministério, não marcado, arquivado, vencido, excluído) dá o mesmo
-**404 "Informativo não disponível"**. O administrador usa **"Copiar link público"** em *Gerenciar informativos*. Para
+**404 "Aviso não disponível"**. O administrador usa **"Copiar link público"** em *Gerenciar avisos*. Para
 **retirar**: desmarcar "público", arquivar, deixar vencer ou excluir; a retirada vale na hora na lista e no link e em
 **no máximo 5 minutos** na imagem (único cache, na rede de distribuição). A página **não usa cookies, não rastreia e
 não coleta dados** de quem a visita.
 
 **Acesso mínimo**: o visitante não tem permissão em **nenhuma tabela**; ele só executa 3 funções do banco que devolvem
-as colunas certas (ADR [0015](docs/decisions/0015-informativos-publicos-acesso-por-funcoes.md)). Provado em três
+as colunas certas (ADR [0015](docs/decisions/0015-avisos-publicos-acesso-por-funcoes.md)). Provado em três
 camadas: pgTAP (`supabase/tests/092` a `096`, com a **fotografia de privilégios** do `anon` no `095`), API real
-(`tests/integration/informativos-publicos-api.test.ts`) e telas (`tests/e2e/informativos-publicos-*`). A matriz está em
-[`specs/008-pagina-publica-informativos/contracts/matriz-acesso-publico.md`](specs/008-pagina-publica-informativos/contracts/matriz-acesso-publico.md).
+(`tests/integration/avisos-publicos-api.test.ts`) e telas (`tests/e2e/avisos-publicos-*`). A matriz está em
+[`specs/008-pagina-publica-avisos/contracts/matriz-acesso-publico.md`](specs/008-pagina-publica-avisos/contracts/matriz-acesso-publico.md).
 
 **Alerta mensal**: como a página pública é aberta a qualquer pessoa, olhe uma vez por mês o **Egress do Supabase** e a
 **banda da Vercel** (planos gratuitos); se passar de ~2,5 GB, veja a "alavanca" na ADR 0015.
@@ -151,7 +151,7 @@ Desativar um ministério arquiva os estudos publicados dele por um gatilho do ba
 imagem de pré-visualização); o aparelho de quem lê só contacta o YouTube **depois do toque em Assistir**, em modo de privacidade
 reforçada. As fotos são reduzidas no navegador antes de subir e entregues por uma rota protegida pela sessão, com cache de um ano.
 
-**Acesso por linha**: como nos informativos, a regra de quem lê e quem gerencia está no banco (RLS e funções únicas). Provado em
+**Acesso por linha**: como nos avisos, a regra de quem lê e quem gerencia está no banco (RLS e funções únicas). Provado em
 três camadas: pgTAP (`supabase/tests/097` a `105`), API real (`tests/integration/estudos-*`) e telas (`tests/e2e/estudos-*`). A
 matriz está em [`specs/010-estudos-texto-video-fotos/contracts/matriz-permissoes.md`](specs/010-estudos-texto-video-fotos/contracts/matriz-permissoes.md);
 detalhes em [`specs/010-estudos-texto-video-fotos`](specs/010-estudos-texto-video-fotos/spec.md) e nas ADRs
@@ -198,7 +198,7 @@ npm run lint         # estilo do código
 npm run typecheck    # tipos TypeScript
 npm test             # testes unitários (Vitest)
 npm run test:db      # testes das regras do banco (pgTAP)
-npm run test:integracao # concorrência (escalas, disponibilidade, geração do Louvor e fixados) e as matrizes de permissões dos informativos e dos estudos pela API, com sessões reais (exige supabase start)
+npm run test:integracao # concorrência (escalas, disponibilidade, geração do Louvor e fixados) e as matrizes de permissões dos avisos e dos estudos pela API, com sessões reais (exige supabase start)
 npm run test:e2e     # e2e (Playwright) das áreas que a mudança toca, no BUILD DE PRODUÇÃO: é o padrão (veja abaixo)
 npm run test:e2e:completo # e2e de tudo, no build de produção (~12 min)
 npm run test:e2e:dev # e2e no servidor de desenvolvimento: LENTO e com falhas falsas; só para depurar um teste
@@ -207,8 +207,8 @@ npm run test:e2e:dev # e2e no servidor de desenvolvimento: LENTO e com falhas fa
 ## Estrutura
 
 ```text
-src/app/          telas e rotas (grupos: (publico), (situacao), (app), (legal); informativos-publicos/ é aberta a visitantes)
-src/lib/          regras e consultas por área (escalas, louvor, informativos...), clientes Supabase e permissões
+src/app/          telas e rotas (grupos: (publico), (situacao), (app), (legal); avisos-publicos/ é aberta a visitantes)
+src/lib/          regras e consultas por área (escalas, louvor, avisos...), clientes Supabase e permissões
 src/components/   componentes de interface
 supabase/         configuração, migrações SQL, dados de teste e testes de banco
 tests/            testes unitários, de integração e ponta a ponta
@@ -284,7 +284,7 @@ sabotagens que provam que os testes pegam erro de verdade estão em
 
 ## Notificações, lembretes e notificações no aparelho
 
-Cada pessoa recebe **notificações** dentro do app (sino no cabeçalho e tela **Notificações**) quando é escalada, recebe um pedido de troca, uma consulta é aberta, sai um informativo ou
+Cada pessoa recebe **notificações** dentro do app (sino no cabeçalho e tela **Notificações**) quando é escalada, recebe um pedido de troca, uma consulta é aberta, sai um aviso ou
 estudo, e **lembretes** antes de uma escala (véspera, entre 8h e 10h; três dias antes, se ainda não respondeu) e do prazo de uma consulta. Se quiser, ativa os **notificações no
 aparelho** (Web Push) em **Conta → Preferências de notificações**; o texto na tela de bloqueio é genérico, sem nomes nem títulos. Notificações ficam 90 dias. Decisões no
 [ADR 0024](docs/decisions/0024-notificacoes-e-aparelhos.md).

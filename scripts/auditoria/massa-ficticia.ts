@@ -20,7 +20,7 @@ function principal(): void {
 
   const massa = lerMassa();
   console.log(JSON.stringify(massa));
-  console.error(`Tamanho da massa: ${massa.pessoas} pessoas, ${massa.ministerios} ministérios, ${massa.escalas} escalas, ${massa.informativos} informativos.`);
+  console.error(`Tamanho da massa: ${massa.pessoas} pessoas, ${massa.ministerios} ministérios, ${massa.escalas} escalas, ${massa.avisos} avisos.`);
 }
 
 principal();

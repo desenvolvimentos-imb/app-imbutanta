@@ -6,9 +6,9 @@ select plan(16);
 \ir fixtures/notificacoes_massa.inc
 
 insert into public.notificacoes (id, perfil_id, categoria, tipo, dados, link, chave, lido_em, resolvido_em) values
-  ('00000000-0000-0000-0000-0000000bb001', pg_temp.ator('PX'), 'informativos', 'informativo_novo', '{"titulo": "Retiro de março"}', '/informativos', 'md:1', now(), null),
+  ('00000000-0000-0000-0000-0000000bb001', pg_temp.ator('PX'), 'avisos', 'aviso_novo', '{"titulo": "Retiro de março"}', '/avisos', 'md:1', now(), null),
   ('00000000-0000-0000-0000-0000000bb002', pg_temp.ator('PX'), 'escalas_trocas', 'escala_incluida', '{"evento": "Culto"}', '/minhas-escalas', 'md:2', null, now()),
-  ('00000000-0000-0000-0000-0000000bb003', pg_temp.ator('LX'), 'informativos', 'informativo_novo', '{"titulo": "Só do LX"}', '/informativos', 'md:3', null, null);
+  ('00000000-0000-0000-0000-0000000bb003', pg_temp.ator('LX'), 'avisos', 'aviso_novo', '{"titulo": "Só do LX"}', '/avisos', 'md:3', null, null);
 insert into public.preferencias_notificacao (perfil_id, categoria, canal, ligado) values (pg_temp.ator('PX'), 'estudos', 'app', false);
 insert into public.configuracoes_notificacao (perfil_id, lembrete_escala) values (pg_temp.ator('PX'), 'vespera');
 insert into public.aparelhos_notificacao (perfil_id, nome, endpoint, chave_p256dh, chave_auth) values

@@ -1,7 +1,7 @@
 // Tipos e constantes das notificações (feature 015). ESPELHAM o banco (`tipo_notificacao`, `categoria_notificacao`, `canal_notificacao`, `preferencia_efetiva`); o teste
 // `tests/integration/notificacoes-padroes.test.ts` confere que os padrões abaixo são iguais aos do banco. Contrato: specs/015-notificacoes-notificacoes/data-model.md.
 
-export const CATEGORIAS = ["escalas_trocas", "disponibilidade", "informativos", "estudos", "gestao", "agenda"] as const;
+export const CATEGORIAS = ["escalas_trocas", "disponibilidade", "avisos", "estudos", "gestao", "agenda"] as const;
 export type Categoria = (typeof CATEGORIAS)[number];
 
 /** Por onde a notificação chega. WhatsApp entra no futuro como mais um canal, sem mudar a tela (RF-041). */
@@ -24,7 +24,7 @@ export const TIPOS = [
   "lembrete_escala_resposta",
   "consulta_aberta",
   "lembrete_consulta_prazo",
-  "informativo_novo",
+  "aviso_novo",
   "estudo_novo",
   "pedido_entrada",
   "conta_nova",
@@ -47,7 +47,7 @@ export const CATEGORIA_DO_TIPO: Record<TipoNotificacao, Categoria> = {
   lembrete_escala_resposta: "escalas_trocas",
   consulta_aberta: "disponibilidade",
   lembrete_consulta_prazo: "disponibilidade",
-  informativo_novo: "informativos",
+  aviso_novo: "avisos",
   estudo_novo: "estudos",
   pedido_entrada: "gestao",
   conta_nova: "gestao",
@@ -70,7 +70,7 @@ export const PEDE_ACAO: Record<TipoNotificacao, boolean> = {
   lembrete_escala_resposta: true,
   consulta_aberta: true,
   lembrete_consulta_prazo: true,
-  informativo_novo: false,
+  aviso_novo: false,
   estudo_novo: false,
   pedido_entrada: false,
   conta_nova: false,
@@ -83,7 +83,7 @@ export const PEDE_ACAO: Record<TipoNotificacao, boolean> = {
 export const NOME_DA_CATEGORIA: Record<Categoria, string> = {
   escalas_trocas: "Escalas e trocas",
   disponibilidade: "Disponibilidade",
-  informativos: "Informativos",
+  avisos: "Avisos",
   estudos: "Estudos",
   gestao: "Gestão",
   agenda: "Agenda",
@@ -93,7 +93,7 @@ export const NOME_DA_CATEGORIA: Record<Categoria, string> = {
 export const FRASE_DA_CATEGORIA: Record<Categoria, string> = {
   escalas_trocas: "Quando você é escalado(a), uma escala sua muda ou alguém pede uma troca, e os lembretes das escalas.",
   disponibilidade: "Quando uma consulta de disponibilidade é aberta e o lembrete do prazo.",
-  informativos: "Quando um informativo novo é publicado para você.",
+  avisos: "Quando um aviso novo é publicado para você.",
   estudos: "Quando um estudo novo é publicado para você.",
   gestao: "Pedidos de entrada nos ministérios que você lidera e, para administradores, contas novas para aprovar.",
   agenda: "Quando um evento da agenda é criado, alterado ou cancelado e o lembrete na véspera dos eventos em que você confirmou presença.",
@@ -103,7 +103,7 @@ export const FRASE_DA_CATEGORIA: Record<Categoria, string> = {
 export const PADRAO_DE_PREFERENCIA: Record<Categoria, Record<Canal, boolean>> = {
   escalas_trocas: { app: true, aparelho: true },
   disponibilidade: { app: true, aparelho: true },
-  informativos: { app: true, aparelho: false },
+  avisos: { app: true, aparelho: false },
   estudos: { app: true, aparelho: false },
   gestao: { app: true, aparelho: true },
   agenda: { app: true, aparelho: false },

@@ -1,7 +1,7 @@
 // T026 (RF-015): o cache da imagem pública, somado, não passa de 5 minutos. É o único dado guardado em cache
 // da página pública; a lista e a leitura são dinâmicas.
 import { describe, expect, it } from "vitest";
-import { CACHE_CONTROL_IMAGEM_PUBLICA, TEMPO_MAXIMO_DE_CACHE_SEGUNDOS } from "@/lib/informativos/publicas";
+import { CACHE_CONTROL_IMAGEM_PUBLICA, TEMPO_MAXIMO_DE_CACHE_SEGUNDOS } from "@/lib/avisos/publicas";
 
 describe("cache da imagem pública", () => {
   it("é exatamente o combinado", () => {

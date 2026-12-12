@@ -162,15 +162,15 @@ select is(pg_temp.tenta('LZ', 'select public.arquivar_estudo(''00000000-0000-000
 select is(pg_temp.tenta('LZ', format('select public.excluir_estudo(%L)', pg_temp.est('Z3'))), 'sem_permissao', 'Z: o líder de Z não exclui em Z desativado');
 
 -- Regressão de desativar_ministerio (013, 039 e 046 seguem valendo) ------------------------------------------------------
-insert into public.informativos (id, ministerio_id, titulo, texto, situacao, publicado_em, criado_por)
-values ('00000000-0000-0000-0000-00000000b0fe', pg_temp.mi('Y'), 'Informativo Y9', 'Texto fictício.', 'publicado', '2026-12-05 12:00+00', pg_temp.ator('ADM'));
+insert into public.avisos (id, ministerio_id, titulo, texto, situacao, publicado_em, criado_por)
+values ('00000000-0000-0000-0000-00000000b0fe', pg_temp.mi('Y'), 'Aviso Y9', 'Texto fictício.', 'publicado', '2026-12-05 12:00+00', pg_temp.ator('ADM'));
 select is(pg_temp.tenta('LY', format('select public.desativar_ministerio(%L)', pg_temp.mi('Y'))), 'sem_permissao', 'desativar_ministerio: quem não é administrador continua recusado');
 select pg_temp.faz('ADM', format('select public.desativar_ministerio(%L)', pg_temp.mi('Y')));
 select ok(not (select ativo from public.ministerios where id = pg_temp.mi('Y')), 'desativar_ministerio: Y ficou desativado');
 select is(pg_temp.situacao('Y2'), 'arquivado', 'desativar_ministerio: o estudo publicado de Y foi arquivado');
 select is(pg_temp.situacao('Y1'), 'rascunho', 'desativar_ministerio: o rascunho de Y continua rascunho');
-select is((select situacao::text from public.informativos where id = '00000000-0000-0000-0000-00000000b0fe'), 'arquivado',
-          'desativar_ministerio: o informativo publicado de Y continua sendo arquivado');
+select is((select situacao::text from public.avisos where id = '00000000-0000-0000-0000-00000000b0fe'), 'arquivado',
+          'desativar_ministerio: o aviso publicado de Y continua sendo arquivado');
 select is(pg_temp.tenta('ADM', format('select public.desativar_ministerio(%L)', pg_temp.mi('Y'))), 'ok_desfazer', 'desativar_ministerio: é idempotente');
 select is(pg_temp.tenta('ADM', 'select public.desativar_ministerio(''00000000-0000-0000-0000-0000000000ee'')'), 'nao_encontrado',
           'desativar_ministerio: ministério inexistente continua dando nao_encontrado');

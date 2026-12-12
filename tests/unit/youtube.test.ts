@@ -10,7 +10,7 @@ import {
   urlDeIncorporacao,
   urlDoVideo,
 } from "@/lib/estudos/youtube";
-import { jpegMinimo } from "../e2e/ajuda/informativos";
+import { jpegMinimo } from "../e2e/ajuda/avisos";
 
 const ID = "dQw4w9WgXcQ";
 

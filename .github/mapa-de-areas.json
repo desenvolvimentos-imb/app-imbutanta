@@ -300,44 +300,44 @@
    ]
   },
   {
-   "nome": "informativos",
+   "nome": "avisos",
    "obrigatoria": false,
    "codigo": [
-    "src/app/(app)/informativos/",
-    "src/lib/informativos/",
-    "src/components/AcoesInformativo",
+    "src/app/(app)/avisos/",
+    "src/lib/avisos/",
+    "src/components/AcoesAviso",
     "src/components/AcoesDaEdicao",
     "src/components/AlertaLimiteFixados",
     "src/components/AlertaAfrouxar",
-    "src/components/FiltroInformativos",
-    "src/components/FormularioInformativo",
-    "src/components/InformativoIndisponivel",
-    "src/components/InformativoNaoEncontrado",
-    "src/components/ItemInformativo.",
-    "src/components/LeituraInformativo.",
-    "src/components/MiniaturaInformativo",
-    "src/components/SecaoInformativosInicio",
-    "src/components/SelosInformativo",
-    "src/components/TextoInformativo"
+    "src/components/FiltroAvisos",
+    "src/components/FormularioAviso",
+    "src/components/AvisoIndisponivel",
+    "src/components/AvisoNaoEncontrado",
+    "src/components/ItemAviso.",
+    "src/components/LeituraAviso.",
+    "src/components/MiniaturaAviso",
+    "src/components/SecaoAvisosInicio",
+    "src/components/SelosAviso",
+    "src/components/TextoAviso"
    ],
    "e2e": [
-    "tests/e2e/informativos-*.spec.ts"
+    "tests/e2e/avisos-*.spec.ts"
    ]
   },
   {
-   "nome": "informativos-publicos",
+   "nome": "avisos-publicos",
    "obrigatoria": false,
    "codigo": [
-    "src/app/informativos-publicos/",
+    "src/app/avisos-publicos/",
     "src/components/CabecalhoPublico",
-    "src/components/ItemInformativoPublico",
-    "src/components/LeituraInformativoPublico",
+    "src/components/ItemAvisoPublico",
+    "src/components/LeituraAvisoPublico",
     "src/components/CopiarLinkPublico",
     "src/components/ConfirmarPublico"
    ],
    "e2e": [
-    "tests/e2e/informativos-publicos-*.spec.ts",
-    "tests/e2e/informativos-publico.spec.ts",
+    "tests/e2e/avisos-publicos-*.spec.ts",
+    "tests/e2e/avisos-publico.spec.ts",
     "tests/e2e/publicas.computador.spec.ts"
    ]
   },

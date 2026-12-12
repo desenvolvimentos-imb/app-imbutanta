@@ -1,7 +1,7 @@
 // Apoio dos testes dos relatórios (020): cria, pelo cliente administrativo do Supabase LOCAL, uma escala publicada ontem (PX e ENT, com resposta) e outra daqui a 3 dias com
 // uma vaga vazia e uma pessoa sem resposta (gera pendência), no ministério X da matriz dos estudos. Só dados fictícios.
 import { clienteAdmin } from "./admin";
-import { diaEm } from "./informativos";
+import { diaEm } from "./avisos";
 import type { MatrizEstudos } from "./estudos";
 
 export async function criarEscalasDeRelatorio(m: MatrizEstudos) {

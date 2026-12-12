@@ -16,7 +16,7 @@ import { NOME_DA_CATEGORIA, situacaoDoNotificacao, type Notificacao, type Catego
 import type { FiltroDeNotificacoes } from "@/lib/notificacoes/consultas";
 
 // Um ícone desenhado por área (nada de emoji: ele muda de aparência em cada aparelho).
-const ICONE: Record<Categoria, NomeDoIcone> = { escalas_trocas: "calendario", disponibilidade: "enquete", informativos: "informativos", estudos: "livro", gestao: "pessoas", agenda: "calendario" };
+const ICONE: Record<Categoria, NomeDoIcone> = { escalas_trocas: "calendario", disponibilidade: "enquete", avisos: "avisos", estudos: "livro", gestao: "pessoas", agenda: "calendario" };
 
 /** A situação em forma e em texto: o não lido tem ponto E negrito (e o texto "Novo" para leitor de tela); o resolvido, etiqueta; o lido, o texto "Lido" só para leitor de tela. */
 function Situacao({ notificacao }: { notificacao: Notificacao }) {
