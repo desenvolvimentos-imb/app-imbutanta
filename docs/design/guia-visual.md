@@ -47,9 +47,9 @@ A cor da logo (`#7A9FA8`) tem contraste de 2,8:1 com branco: **serve para decora
 | `marca-clara` | `#DCE9EC` | fundo do item atual, etiquetas, opção marcada | texto `marca` sobre ela: > 6:1 |
 | `marca-logo` | `#7A9FA8` | só decoração (faixa da tela Entrar, círculo de ministério com texto `#0F2A33`) | texto escuro sobre ela: 5,3:1 |
 | `sobre-marca` | `#D6E6EA` e `#B9D3D9` | texto secundário e rótulo dentro do cartão `marca` | 6,1:1 e 5,1:1 |
-| `atencao-fundo` / `atencao-texto` | `#FDEBC8` / `#7A3E00` | pendência, "sem resposta", aviso temporário | 7,2:1 |
+| `atencao-fundo` / `atencao-texto` | `#FDEBC8` / `#7A3E00` | pendência, "sem resposta", notificação temporário | 7,2:1 |
 | `sucesso-fundo` / `sucesso-texto` | `#DCFCE7` / `#14532D` | confirmada, aberta, acertou | > 7:1 |
-| `erro` | `#B42318` | borda e texto de erro, contador de aviso novo | 6,6:1 com branco |
+| `erro` | `#B42318` | borda e texto de erro, contador de notificação nova | 6,6:1 com branco |
 | `erro-fundo` / `erro-texto` | `#FDECEA` / `#7A1A12` | mensagem de erro, "errou" | > 7:1 |
 | `trilho` | `#E5DED2` e `#EAE4D9` | trilho de barra de progresso; fundo do controle segmentado | decorativa |
 
@@ -110,7 +110,7 @@ flutuante:  fixed bottom-[88px] right-4 flex h-14 items-center gap-2.5 rounded-f
 
 ### 3.2 Campo de formulário
 
-Rótulo **sempre visível acima**, 15 px, 700. Campo com 52 px de altura, borda 2 px `borda-controle`, raio 14, texto 16 px. Dica abaixo, 13 px `tinta-suave`. Erro: borda 2 px `erro`, ícone de aviso e mensagem 14 px em `erro` (700) abaixo, ligada ao campo por `aria-describedby`. Foco: contorno de 3 px na cor `marca`. Referências: `entrar`, `entrar-com-erro`, `cadastro-passo-1`, `nova-escala`.
+Rótulo **sempre visível acima**, 15 px, 700. Campo com 52 px de altura, borda 2 px `borda-controle`, raio 14, texto 16 px. Dica abaixo, 13 px `tinta-suave`. Erro: borda 2 px `erro`, ícone de notificação e mensagem 14 px em `erro` (700) abaixo, ligada ao campo por `aria-describedby`. Foco: contorno de 3 px na cor `marca`. Referências: `entrar`, `entrar-com-erro`, `cadastro-passo-1`, `nova-escala`.
 
 ```
 rótulo:  text-[15px] font-bold
@@ -126,7 +126,7 @@ Cada opção é um **cartão clicável inteiro** de no mínimo 52–64 px, raio 
 
 ### 3.4 Controle segmentado (substitui as abas arredondadas)
 
-Faixa `#EAE4D9` com raio 16 e 4 px de respiro, opções de **largura igual** ocupando toda a largura, altura 44. Atual: fundo branco, texto `marca`, 800, sombra leve, `aria-current="page"`. Contador de pendência: selo âmbar no canto superior direito da opção. Rótulos curtos no celular ("Minhas", "Trocas", "Disponibilidade"), **mantendo o nome completo para leitor de tela** (`aria-label="Minhas escalas"`). Referência: `escalas`, `estudos`, `ministerios`, `avisos`.
+Faixa `#EAE4D9` com raio 16 e 4 px de respiro, opções de **largura igual** ocupando toda a largura, altura 44. Atual: fundo branco, texto `marca`, 800, sombra leve, `aria-current="page"`. Contador de pendência: selo âmbar no canto superior direito da opção. Rótulos curtos no celular ("Minhas", "Trocas", "Disponibilidade"), **mantendo o nome completo para leitor de tela** (`aria-label="Minhas escalas"`). Referência: `escalas`, `estudos`, `ministerios`, `notificacoes`.
 
 Regra de uso: **até 3 opções** = controle segmentado. **Mais de 3**: as principais viram segmentado e as raras viram link no fim da lista ("Ver … arquivados"). Nunca rolagem lateral.
 
@@ -145,8 +145,8 @@ Dentro de um cartão: linhas de no mínimo 56–64 px separadas por `linha-suave
 ### 3.7 Etiqueta, selo e contador
 
 - **Etiqueta (pílula):** 12 px, 700, padding 4×10. Neutra (`marca-clara`/`marca`, ex.: ministério), atenção, sucesso ou erro (pares de cor da seção 2.1). **Sempre com texto**.
-- **Contador de pendência:** círculo ou pílula de 24 px, fundo `atencao-fundo`, número 13 px 800 em `atencao-texto`. Sino de avisos: contador `erro` com texto branco.
-- **Aviso não lido:** ponto `erro` de 10 px **mais** título em negrito (nunca só o ponto).
+- **Contador de pendência:** círculo ou pílula de 24 px, fundo `atencao-fundo`, número 13 px 800 em `atencao-texto`. Sino de notificações: contador `erro` com texto branco.
+- **Notificação não lido:** ponto `erro` de 10 px **mais** título em negrito (nunca só o ponto).
 
 ### 3.8 Barra de progresso
 
@@ -157,7 +157,7 @@ Trilho de 6–8 px, raio total, preenchimento `marca`; ao lado ou abaixo o texto
 - **Celular (< 1024 px): barra inferior** de 72 px, branca, borda superior `borda`. Cinco itens iguais (Início, Escalas, Informativos, Estudos, Ministérios), ícone de 22 px + rótulo de 11 px. **Item atual:** ícone dentro de uma pílula `marca-clara` de 52×30, texto `marca` em 600, `aria-current="page"`. Indicador de pendência no ícone, com texto para leitor de tela.
 - **Computador (≥ 1024 px): coluna lateral** de 248 px, fixa, branca, borda direita `borda`; logo e nome no topo; itens de 48 px com raio 14; atual: fundo `marca-clara`, texto `marca`, 700.
 - **Uma só `<nav>`**, reposicionada por CSS (regra existente: sem trocar componente por JavaScript conforme a largura).
-- **Cabeçalho:** título da tela à esquerda; sino de avisos e iniciais da pessoa à direita (44 px, redondos). Telas internas: botão **Voltar** com seta e o nome da tela-pai, 44 px de altura, `marca`, 700.
+- **Cabeçalho:** título da tela à esquerda; sino de notificações e iniciais da pessoa à direita (44 px, redondos). Telas internas: botão **Voltar** com seta e o nome da tela-pai, 44 px de altura, `marca`, 700.
 
 ### 3.10 Barra fixa de ação
 
@@ -234,7 +234,7 @@ As telas marcadas **desenhada** têm referência. As demais **não foram desenha
 | Pedidos e aprovações | **desenhada:** `pedidos-e-aprovacoes` |
 | Usuários | tabela de trabalho (3.14) no computador, lista de cartões no celular |
 | Relatórios e impressão | **desenhada:** `relatorios-computador`; a página de impressão **não** usa o novo visual de tela (continua sóbria, preto no branco, logo preta) |
-| Avisos (lista e detalhe), preferências de avisos | **desenhada:** `avisos` |
+| Notificações (lista e detalhe), preferências de notificações | **desenhada:** `notificacoes` |
 | Minha conta | **desenhada:** `conta` |
 | Meus dados, confirmar, baixar | leitura + cartões como `conta` |
 | Termos e privacidade | leitura (`leitura-estudo`) |
@@ -271,7 +271,7 @@ Estas mudanças **vão além de cor e espaço**; cada uma precisa de teste e foi
 3. **Cartão da próxima escala no Início** traz "Confirmar presença" e "Pedir troca" no próprio cartão (usam as ações que a pessoa já tem, sem regra nova: confirmar responde na hora; "Pedir troca" é um **link para a tela da escala**, onde hoje cada vaga da pessoa tem o pedido de troca, em que ela escolhe quem assume a vaga — o pedido é por vaga e depende da lista de candidatos, que só essa tela consulta). Em Escalas, o botão "Não posso" é a ação "Recusar" de hoje (motivo opcional incluído); o texto visível pode ser mais próximo, mas **o nome acessível continua "Recusar: …"**. Se a escala já foi confirmada, o cartão mostra "Confirmada" no lugar dos botões. Se a pessoa **não participa de nenhum ministério**, aparece o cartão de boas-vindas; se participa mas não tem escala próxima, o cartão diz "Você não tem escala próxima" e leva a Escalas.
 4. **Cadastro em dois passos** (acesso; depois sobre você), com os mesmos campos e validações. Os dados do passo 1 ficam só na própria tela enquanto a pessoa avança e volta (**nada é gravado no aparelho nem no servidor antes do envio final, e a senha nunca é guardada fora do formulário**); quem entra pelo Google continua sem o passo 1. Nada muda no que é gravado.
 5. **"Mostrar" na senha** (entrar e criar conta).
-6. **Ícones desenhados no lugar de emoji** na lista de avisos e onde mais houver.
+6. **Ícones desenhados no lugar de emoji** na lista de notificações e onde mais houver.
 7. **Barra de navegação some nas telas de leitura, formulário e quiz**, dando lugar a uma barra fixa de ação.
 8. **Estados vazios e de erro** com texto e caminho (botão) em vez de tela vazia.
 
@@ -296,7 +296,7 @@ A ordem reduz retrabalho porque cada camada herda da anterior. Cada camada pode 
 2. **Componentes básicos:** `Botao`/`estilos-botao`, `Campo`, caixas de opção, selos, contadores, mensagens, barra de progresso, estados vazio e de erro.
 3. **Casco e navegação:** barra inferior, coluna lateral, cabeçalho, voltar, menu da pessoa em folha de baixo, sino, controle segmentado no lugar das abas, botão flutuante.
 4. **Padrões de tela:** `Pagina`, `GradeDeCartoes`, `FormularioEmSecoes`, `LeituraComLateral`, `CentralDeArea`, `TabelaDeTrabalho`, mais a barra fixa de ação.
-5. **Telas desenhadas, por área, nesta ordem:** Entrar e cadastro; Início; Escalas e disponibilidade; Informativos; Estudos, leitura e quiz; Ministérios e central; Avisos e conta; Pedidos e aprovações e Relatórios.
+5. **Telas desenhadas, por área, nesta ordem:** Entrar e cadastro; Início; Escalas e disponibilidade; Informativos; Estudos, leitura e quiz; Ministérios e central; Notificações e conta; Pedidos e aprovações e Relatórios.
 6. **Telas sem desenho:** conferir uma a uma que herdaram o visual dos padrões; ajustar o que sobrar (Louvor, editores, gestão, Usuários).
 7. **Conferência final:** 360 px e 1280 px, zoom de 200%, contraste, teclado e leitor de tela nas telas principais; suíte de testes inteira.
 
@@ -304,6 +304,6 @@ A ordem reduz retrabalho porque cada camada herda da anterior. Cada camada pode 
 
 ## 11. Diferenças conhecidas entre as telas de referência e a realidade
 
-- Dados e textos de exemplo são fictícios e podem diferir dos reais (nomes, datas, mensagens de aviso).
+- Dados e textos de exemplo são fictícios e podem diferir dos reais (nomes, datas, mensagens de notificação).
 - As telas de referência foram desenhadas só para o celular (390 px) e, em quatro casos, para o computador (1280 px). Tablet (640–1023 px) segue o celular com grades de 2 colunas, como já é hoje.
 - O logo nas telas aparece sobre fundo branco; em fundo colorido use sempre o quadrado branco de 3.15.

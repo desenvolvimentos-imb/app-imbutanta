@@ -5,7 +5,7 @@ import { entrarCom } from "./ajuda/login";
 import { limparEstudos, montarMatrizEstudos, type MatrizEstudos } from "./ajuda/estudos";
 import { criarQuizDireto, limparQuizzes, type QuizCriado } from "./ajuda/quiz";
 import { criarImagemDireta } from "./ajuda/imagens-quiz";
-import { focoVisivel, semViolacoes } from "./ajuda/avisos-acessibilidade";
+import { focoVisivel, semViolacoes } from "./ajuda/notificacoes-acessibilidade";
 
 let m: MatrizEstudos;
 let quiz: QuizCriado;

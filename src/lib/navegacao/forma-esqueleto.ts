@@ -23,7 +23,7 @@ const REGRAS: Array<[RegExp, FormaDoEsqueleto]> = [
   [/^\/agenda\/gerenciar$/, "tabela"],
   [new RegExp(`^/agenda/gerenciar/(novo|${ID})$`), "formulario"],
   [new RegExp(`^/agenda/(?!gerenciar$)${ID}$`), "leitura"],
-  [new RegExp(`^/avisos/${ID}$`), "leitura"],
+  [new RegExp(`^/notificacoes/${ID}$`), "leitura"],
   // Guia de instalação (025): passos para ler.
   [/^\/instalar$/, "leitura"],
 ];

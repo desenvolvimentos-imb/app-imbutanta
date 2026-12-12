@@ -18,7 +18,7 @@ self.addEventListener("push", (evento) => {
   const titulo = typeof dados.titulo === "string" && dados.titulo ? dados.titulo : "IM Butantã";
   const corpo = typeof dados.corpo === "string" ? dados.corpo : "Você tem um aviso novo";
   // Só caminho interno do app: qualquer outra coisa vira a tela de avisos.
-  const url = typeof dados.url === "string" && /^\/[A-Za-z0-9/_-]*$/.test(dados.url) ? dados.url : "/avisos";
+  const url = typeof dados.url === "string" && /^\/[A-Za-z0-9/_-]*$/.test(dados.url) ? dados.url : "/notificacoes";
   const etiqueta = typeof dados.etiqueta === "string" ? dados.etiqueta : undefined;
   evento.waitUntil(
     self.registration.showNotification(titulo, {
@@ -33,7 +33,7 @@ self.addEventListener("push", (evento) => {
 
 self.addEventListener("notificationclick", (evento) => {
   evento.notification.close();
-  const url = (evento.notification.data && evento.notification.data.url) || "/avisos";
+  const url = (evento.notification.data && evento.notification.data.url) || "/notificacoes";
   evento.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((janelas) => {
       for (const janela of janelas) {

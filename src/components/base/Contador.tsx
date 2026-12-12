@@ -1,4 +1,4 @@
-// Bolinha de quantidade (pendências, avisos novos). O número é só para quem enxerga; o texto equivalente (`sr-only`) é o que o
+// Bolinha de quantidade (pendências, notificações novas). O número é só para quem enxerga; o texto equivalente (`sr-only`) é o que o
 // leitor de tela lê. Some quando é zero: contador só existe para o que exige ação.
 import { textoDoContador, textoParaLeitor } from "./contador-texto";
 

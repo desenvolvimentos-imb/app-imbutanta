@@ -47,19 +47,19 @@ export type RespostaMeusDados = {
     estudos: { titulo: string; criado_em: string }[];
     quizzes: { estudo: string; criado_em: string }[];
   };
-  avisos: {
-    avisos: { categoria: string; tipo: string; dados: Record<string, string>; criado_em: string; lido_em: string | null; resolvido_em: string | null }[];
+  notificacoes: {
+    notificacoes: { categoria: string; tipo: string; dados: Record<string, string>; criado_em: string; lido_em: string | null; resolvido_em: string | null }[];
   };
-  preferencias_avisos: {
+  preferencias_notificacoes: {
     lembrete_escala: string | null;
     convite_recusado: boolean | null;
     convite_dispensado_em: string | null;
     preferencias: { categoria: string; canal: string; ligado: boolean }[];
   };
-  aparelhos_avisos: { aparelhos: { nome: string; ativado_em: string; estado: string }[] };
+  aparelhos_notificacoes: { aparelhos: { nome: string; ativado_em: string; estado: string }[] };
 };
 
-export type IdSecao = "conta" | "ministerios" | "escalas" | "disponibilidade" | "quiz" | "progresso" | "agenda" | "conteudos" | "avisos" | "preferencias_avisos" | "aparelhos_avisos";
+export type IdSecao = "conta" | "ministerios" | "escalas" | "disponibilidade" | "quiz" | "progresso" | "agenda" | "conteudos" | "notificacoes" | "preferencias_notificacoes" | "aparelhos_notificacoes";
 
 /** Um dado: `valor` é o texto da tela e do arquivo de leitura; `bruto` é o valor do arquivo estruturado. */
 export type Campo = { chave: string; rotulo: string; valor: string; bruto: string | number | boolean | null };

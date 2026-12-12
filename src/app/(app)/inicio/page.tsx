@@ -7,13 +7,13 @@ import { LIMITE_INFORMATIVOS_INICIO, SecaoInformativosInicio } from "@/component
 import { CartaoProximosEventos } from "@/components/CartaoProximosEventos";
 import { proximosEventos } from "@/lib/agenda/consultas";
 import { hojeEmBrasilia } from "@/lib/agenda/formatar";
-import { ConviteAvisos } from "@/components/ConviteAvisos";
+import { ConviteNotificacoes } from "@/components/ConviteNotificacoes";
 import { ConviteInstalacao } from "@/components/ConviteInstalacao";
 import { PainelDeAtencao } from "@/components/PainelDeAtencao";
 import { ResumoProgresso } from "@/components/ResumoProgresso";
 import { exigirAcesso } from "@/lib/auth/sessao";
-import { devoMostrarConvite } from "@/lib/avisos/convite";
-import { lerPreferencias } from "@/lib/avisos/consultas";
+import { devoMostrarConvite } from "@/lib/notificacoes/convite";
+import { lerPreferencias } from "@/lib/notificacoes/consultas";
 import { minhasEscalas } from "@/lib/escalas/consultas";
 import { formatarHojePorExtenso } from "@/lib/escalas/datas";
 import { listarInformativos } from "@/lib/informativos/consultas";
@@ -37,7 +37,7 @@ export default async function PaginaInicio() {
   // Conta aprovada sem sexo ou telefone: a tela "Complete seu cadastro" aparece aqui, a menos que a pessoa tenha tocado "Agora não" nesta
   // sessão. Nenhuma outra tela exige isso (RF-020): ler escalas, informativos e estudos nunca é bloqueado.
   if (!perfil.cadastro_completo && !cadastroAdiado((await cookies()).get(COOKIE_ADIAR_CADASTRO)?.value)) redirect(COMPLETAR_CADASTRO);
-  const [pendencias, informativos, avisos, progresso, continuar, comecePorAqui, escalas, participacoes, eventos] = await Promise.all([
+  const [pendencias, informativos, notificacoes, progresso, continuar, comecePorAqui, escalas, participacoes, eventos] = await Promise.all([
     obterPendencias(perfil.papel, perfil.lidera),
     listarInformativos({ limite: LIMITE_INFORMATIVOS_INICIO }),
     // Falha ao ler as preferências nunca derruba a tela inicial: o convite só não aparece.
@@ -60,7 +60,7 @@ export default async function PaginaInicio() {
       .sort((a, b) => a.data.localeCompare(b.data) || a.horario.localeCompare(b.horario))[0] ?? null;
   // Sem conseguir ler os ministérios, não afirmamos que a pessoa não tem nenhum: o cartão só diz que não há escala próxima.
   const temMinisterio = participacoes === null || participacoes.length > 0;
-  const convidar = avisos !== null && devoMostrarConvite({ temAparelho: avisos.tem_aparelho, recusado: avisos.convite.recusado, dispensadoEm: avisos.convite.dispensado_em }, new Date());
+  const convidar = notificacoes !== null && devoMostrarConvite({ temAparelho: notificacoes.tem_aparelho, recusado: notificacoes.convite.recusado, dispensadoEm: notificacoes.convite.dispensado_em }, new Date());
 
   return (
     <>
@@ -74,7 +74,7 @@ export default async function PaginaInicio() {
       </div>
       {/* Guia de instalação (025): só celular e tablet, no navegador; decide no aparelho, sem consulta. */}
       <ConviteInstalacao />
-      {convidar && <ConviteAvisos />}
+      {convidar && <ConviteNotificacoes />}
       {comecePorAqui && (
         <CartaoComecePorAqui
           id={comecePorAqui.id}

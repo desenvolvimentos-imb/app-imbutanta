@@ -37,12 +37,12 @@ export function respostaFicticia(sobrescrever: Partial<RespostaMeusDados["conta"
       eventos: [],
     },
     conteudos: {
-      informativos: [{ titulo: "Aviso da semana", criado_em: "2026-11-25T10:00:00+00:00" }],
+      informativos: [{ titulo: "Notificação da semana", criado_em: "2026-11-25T10:00:00+00:00" }],
       estudos: [],
       quizzes: [],
     },
-    avisos: {
-      avisos: [
+    notificacoes: {
+      notificacoes: [
         {
           categoria: "escalas_trocas",
           tipo: "escala_incluida",
@@ -51,16 +51,16 @@ export function respostaFicticia(sobrescrever: Partial<RespostaMeusDados["conta"
           lido_em: "2026-12-06T11:00:00+00:00",
           resolvido_em: null,
         },
-        { categoria: "informativos", tipo: "informativo_novo", dados: { titulo: "Aviso da semana" }, criado_em: "2026-12-05T10:00:00+00:00", lido_em: null, resolvido_em: null },
+        { categoria: "informativos", tipo: "informativo_novo", dados: { titulo: "Notificação da semana" }, criado_em: "2026-12-05T10:00:00+00:00", lido_em: null, resolvido_em: null },
       ],
     },
-    preferencias_avisos: {
+    preferencias_notificacoes: {
       lembrete_escala: "vespera",
       convite_recusado: false,
       convite_dispensado_em: null,
       preferencias: [{ categoria: "estudos", canal: "app", ligado: false }],
     },
-    aparelhos_avisos: { aparelhos: [{ nome: "iPhone, Safari", ativado_em: "2026-12-01T10:00:00+00:00", estado: "ativo" }] },
+    aparelhos_notificacoes: { aparelhos: [{ nome: "iPhone, Safari", ativado_em: "2026-12-01T10:00:00+00:00", estado: "ativo" }] },
   };
 }
 
@@ -76,8 +76,8 @@ export function respostaVazia(): RespostaMeusDados {
     progresso: { conclusoes: [] },
     agenda: { reacoes: [], presencas: [], eventos: [] },
     conteudos: { informativos: [], estudos: [], quizzes: [] },
-    avisos: { avisos: [] },
-    preferencias_avisos: { lembrete_escala: null, convite_recusado: null, convite_dispensado_em: null, preferencias: [] },
-    aparelhos_avisos: { aparelhos: [] },
+    notificacoes: { notificacoes: [] },
+    preferencias_notificacoes: { lembrete_escala: null, convite_recusado: null, convite_dispensado_em: null, preferencias: [] },
+    aparelhos_notificacoes: { aparelhos: [] },
   };
 }

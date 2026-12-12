@@ -1,5 +1,5 @@
 // Feature 025: a confirmação (abertura em tela cheia, uma vez por aparelho), o controle do cartão (dispensar, 30 dias, "Não quero instalar"), o item do menu e o
-// (o link do convite de avisos do iPhone para o guia é coberto em `avisos-aparelho.spec.ts`). Dados FICTÍCIOS.
+// (o link do convite de notificações do iPhone para o guia é coberto em `notificacoes-aparelho.spec.ts`). Dados FICTÍCIOS.
 import { expect, test } from "@playwright/test";
 import { dispararInstalacaoConcluida, guiaPronto, simularTelaCheia, UA } from "./ajuda/instalacao";
 import { entrarCom } from "./ajuda/login";

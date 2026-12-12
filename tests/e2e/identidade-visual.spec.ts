@@ -34,13 +34,13 @@ test("cadastro: o passo 2 também passa no axe e não rola de lado", async ({ pa
   await semRolagemHorizontal(page, "/cadastrar passo 2");
 });
 
-test("membro: início, escalas, disponibilidade, informativos, estudos, ministérios, avisos e conta", async ({ page }) => {
+test("membro: início, escalas, disponibilidade, informativos, estudos, ministérios, notificações e conta", async ({ page }) => {
   await entrarCom(page, "membro@teste.local");
   for (const rota of [
     "/inicio", "/minhas-escalas", "/pedidos-de-troca", "/disponibilidade",
     "/informativos", "/informativos/arquivados",
     "/estudos", "/estudos/trilhas", "/estudos/meu-progresso", "/estudos/arquivados",
-    "/meus-ministerios", "/ministerios", "/avisos", "/conta", "/conta/avisos", "/meus-dados",
+    "/meus-ministerios", "/ministerios", "/notificacoes", "/conta", "/conta/notificacoes", "/meus-dados",
   ]) await conferir(page, rota);
 });
 

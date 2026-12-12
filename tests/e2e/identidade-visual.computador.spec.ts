@@ -33,7 +33,7 @@ for (const [nome, tamanho] of [["1280 px", TAMANHOS.computador], ["1920 px", TAM
       const caixa = await navegacaoPrincipal(page).boundingBox();
       expect(caixa!.x, "a navegação fica na coluna da esquerda").toBeLessThan(10);
       expect(caixa!.width, "e é uma coluna, não uma barra").toBeLessThan(400);
-      for (const rota of ["/inicio", "/minhas-escalas", "/disponibilidade", "/informativos", "/estudos", "/estudos/trilhas", "/meus-ministerios", "/avisos", "/conta"]) {
+      for (const rota of ["/inicio", "/minhas-escalas", "/disponibilidade", "/informativos", "/estudos", "/estudos/trilhas", "/meus-ministerios", "/notificacoes", "/conta"]) {
         await conferir(page, rota, tamanho.width);
       }
     });

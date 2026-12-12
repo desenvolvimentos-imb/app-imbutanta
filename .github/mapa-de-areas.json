@@ -462,23 +462,23 @@
    ]
   },
   {
-   "nome": "avisos",
+   "nome": "notificacoes",
    "obrigatoria": false,
    "codigo": [
-    "src/app/(app)/avisos/",
-    "src/app/(app)/conta/avisos/",
-    "src/app/api/avisos/",
-    "src/lib/avisos/",
-    "src/components/AtivarAvisosNoAparelho",
+    "src/app/(app)/notificacoes/",
+    "src/app/(app)/conta/notificacoes/",
+    "src/app/api/notificacoes/",
+    "src/lib/notificacoes/",
+    "src/components/AtivarNotificacoesNoAparelho",
     "src/components/AlertasVaga",
-    "src/components/ConviteAvisos",
-    "src/components/ListaDeAvisos",
-    "src/components/PreferenciasDeAvisos",
+    "src/components/ConviteNotificacoes",
+    "src/components/ListaDeNotificacoes",
+    "src/components/PreferenciasDeNotificacoes",
     "src/components/RegistrarServiceWorker",
     "src/components/SincronizarAparelho"
    ],
    "e2e": [
-    "tests/e2e/avisos*.spec.ts"
+    "tests/e2e/notificacoes*.spec.ts"
    ]
   },
   {

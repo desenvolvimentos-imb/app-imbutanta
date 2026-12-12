@@ -1,4 +1,4 @@
-// Textos do contador (bolinha de pendências e de avisos novos). Fica fora do componente para ser testado sem navegador.
+// Textos do contador (bolinha de pendências e de notificações novas). Fica fora do componente para ser testado sem navegador.
 
 /** O que se vê dentro da bolinha: o número até 99 e "99+" acima disso, para não estourar o espaço. */
 export function textoDoContador(quantidade: number): string {

@@ -26,7 +26,7 @@ test.beforeAll(async () => {
   await vincular(px.id, X.id, "participante");
 });
 
-const URL_EDICAO = /\/informativos\/gerenciar\/[0-9a-f-]{36}\?aviso=/;
+const URL_EDICAO = /\/informativos\/gerenciar\/[0-9a-f-]{36}\?alerta=/;
 
 async function preencher(page: Page, titulo: string, texto: string) {
   await page.getByLabel("Título", { exact: true }).fill(titulo);
@@ -133,10 +133,10 @@ test("os botões Negrito, Lista e Link inserem as marcas", async ({ page }) => {
   let passo = 0;
   page.on("dialog", (d) => {
     passo += 1;
-    void d.accept(passo === 1 ? "Nosso site" : "https://exemplo.com/avisos");
+    void d.accept(passo === 1 ? "Nosso site" : "https://exemplo.com/notificacoes");
   });
   await page.getByRole("button", { name: "Link" }).click();
-  await expect(texto).toHaveValue("[Nosso site](https://exemplo.com/avisos)");
+  await expect(texto).toHaveValue("[Nosso site](https://exemplo.com/notificacoes)");
   // o contador acompanha
   await expect(page.getByText(/\d+ de 10\.000/)).toBeVisible();
 });

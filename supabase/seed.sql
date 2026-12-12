@@ -96,7 +96,7 @@ insert into public.pedidos_entrada_ministerio (ministerio_id, perfil_id, origem_
 
 -- ===== Escalas (specs/003-escalas-ministerios) =====
 -- Ana (líder da Recepção) CONFIRMOU a escala da Recepção no mesmo dia da escala publicada do Louvor.
--- Para ver o aviso "participante já escalado em outro ministério neste mesmo dia", adicione a Ana como
+-- Para ver a notificação "participante já escalado em outro ministério neste mesmo dia", adicione a Ana como
 -- participante do Louvor (pela tela do ministério) e escale-a numa vaga do Louvor desse dia.
 -- (Ela não é participante do Louvor no seed para não alterar os testes das funcionalidades 001 e 002.)
 
@@ -134,7 +134,7 @@ insert into public.respostas_escala (escala_id, perfil_id, resposta, motivo) val
 
 -- ===== Disponibilidade (specs/004-disponibilidade-participantes) =====
 -- Louvor: consulta ABERTA "Escala de dezembro" com 4 datas (a primeira coincide com a escala publicada
--- de exemplo, para validar o aviso ao escalar, e traz o rótulo "Culto especial") e prazo daqui a
+-- de exemplo, para validar a notificação ao escalar, e traz o rótulo "Culto especial") e prazo daqui a
 -- alguns dias. Marta respondeu parte (a segunda resposta foi preenchida pelo líder), Lucas ainda não
 -- respondeu nada. Mais uma consulta FECHADA, no histórico.
 insert into public.consultas_disponibilidade (id, ministerio_id, titulo, mensagem, prazo, fechada, criada_por) values
@@ -334,8 +334,8 @@ select v.id::uuid,
      E'No sábado, às 9h, faremos um mutirão de limpeza do salão. Traga luvas e vontade de ajudar.',
      'publicado', false, true, interval '6 days', null),
     ('88888888-8888-8888-8888-888888888813', null,
-     'Aviso só para membros',
-     E'Este aviso é interno: a reunião de membros será na quarta-feira.',
+     'Notificacao só para membros',
+     E'Este notificacao é interno: a reunião de membros será na quarta-feira.',
      'publicado', false, false, interval '4 days', null),
     ('88888888-8888-8888-8888-888888888814', null,
      'Retiro de jovens (rascunho)',
@@ -444,11 +444,11 @@ values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0101', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa0
        ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0102', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010202', 'São a oração do povo de Deus, de todos os tempos.'),
        ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0103', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa010301', null);
 
--- ===== Avisos e aparelhos (specs/015-notificacoes-avisos) =====
--- Os avisos de Marta, Lucas e Ana nascem sozinhos dos dados acima (escala publicada, consulta aberta, informativos e estudos publicados): os gatilhos rodam neste
+-- ===== Notificações e aparelhos (specs/015-notificacoes-notificacoes) =====
+-- As notificações de Marta, Lucas e Ana nascem sozinhos dos dados acima (escala publicada, consulta aberta, informativos e estudos publicados): os gatilhos rodam neste
 -- seed. Aqui entram só dois aparelhos FICTÍCIOS de Marta, para os testes e a tela de aparelhos. Os endereços usam um domínio inexistente e as chaves são de mentira:
--- nenhum aviso chega a lugar nenhum. (Não há pedido de troca no seed de propósito: os testes criam os seus, sem mudar o painel das contas de teste.)
-insert into public.aparelhos_aviso (perfil_id, nome, endpoint, chave_p256dh, chave_auth, ativado_em) values
+-- nenhuma notificação chega a lugar nenhum. (Não há pedido de troca no seed de propósito: os testes criam os seus, sem mudar o painel das contas de teste.)
+insert into public.aparelhos_notificacao (perfil_id, nome, endpoint, chave_p256dh, chave_auth, ativado_em) values
   ('11111111-1111-1111-1111-111111111103', 'iPhone, Safari',      'https://push.teste.local/a', 'chave-publica-de-mentira-a', 'segredo-de-mentira-a', now() - interval '10 days'),
   ('11111111-1111-1111-1111-111111111103', 'Chrome no Windows',   'https://push.teste.local/b', 'chave-publica-de-mentira-b', 'segredo-de-mentira-b', now() - interval '2 days');
 

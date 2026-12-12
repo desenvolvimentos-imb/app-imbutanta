@@ -17,7 +17,7 @@ insert into public.presencas_evento (ocorrencia_id, perfil_id, resposta) values
   (pg_temp.oc('EV4'), pg_temp.ator('LY'), 'vou');
 
 create function pg_temp.lembretes(p_ator text) returns integer language sql as $$
-  select count(*)::integer from public.avisos where perfil_id = pg_temp.ator(p_ator) and tipo = 'lembrete_evento_vespera'
+  select count(*)::integer from public.notificacoes where perfil_id = pg_temp.ator(p_ator) and tipo = 'lembrete_evento_vespera'
 $$;
 
 -- Janela de 8h às 9h59 de São Paulo (UTC-3): 07:59 e 10:00 ficam de fora.
@@ -34,7 +34,7 @@ insert into public.presencas_evento (ocorrencia_id, perfil_id, resposta) values 
 update public.ocorrencias_evento set cancelada = true where id = pg_temp.oc('EV5');
 select is(public.gerar_lembretes_agenda('2026-12-17 11:00:00+00'), 0, 'ocorrência cancelada não gera lembrete');
 update public.ocorrencias_evento set cancelada = false where id = pg_temp.oc('EV5');
-insert into public.preferencias_aviso (perfil_id, categoria, canal, ligado) values (pg_temp.ator('NM'), 'agenda', 'app', false);
+insert into public.preferencias_notificacao (perfil_id, categoria, canal, ligado) values (pg_temp.ator('NM'), 'agenda', 'app', false);
 select is(public.gerar_lembretes_agenda('2026-12-17 11:00:00+00'), 1, 'com "No app" desligado, NM não recebe; PX recebe');
 select is(pg_temp.lembretes('NM'), 1, 'NM continua com o lembrete antigo, sem novo');
 

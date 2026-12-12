@@ -27,7 +27,7 @@ select is(pg_temp.dados('EXP') -> 'progresso' -> 'conclusoes' -> 0 ->> 'concluid
 -- Nada de outra pessoa; formato anterior preservado -------------------------------------------------------------------------------------------
 select ok(position(pg_temp.ator('LX')::text in pg_temp.dados('PX')::text) = 0 and position(pg_temp.ator('NM')::text in pg_temp.dados('PX')::text) = 0,
           'a cópia de PX não contém o id de outra pessoa');
-select ok(pg_temp.dados('PX') ?& array['conta', 'ministerios', 'escalas', 'disponibilidade', 'quiz', 'conteudos', 'avisos', 'preferencias_avisos', 'aparelhos_avisos', 'progresso'],
+select ok(pg_temp.dados('PX') ?& array['conta', 'ministerios', 'escalas', 'disponibilidade', 'quiz', 'conteudos', 'notificacoes', 'preferencias_notificacoes', 'aparelhos_notificacoes', 'progresso'],
           'todas as chaves anteriores continuam, mais progresso');
 select is(pg_temp.exec('ANO', 'select public.meus_dados()'), 'negado_banco', 'visitante não executa');
 
