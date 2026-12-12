@@ -8,6 +8,10 @@ export type Categoria = (typeof CATEGORIAS)[number];
 export const CANAIS = ["app", "aparelho"] as const;
 export type Canal = (typeof CANAIS)[number];
 
+/** O que a pessoa escolhe por categoria na tela de preferências: nada, só a lista do app (o sino) ou a lista e a notificação no aparelho. Nunca "só aparelho". */
+export const ESCOLHAS_DE_AVISO = ["nenhuma", "so_app", "app_e_celular"] as const;
+export type EscolhaDeAviso = (typeof ESCOLHAS_DE_AVISO)[number];
+
 export const TIPOS = [
   "escala_incluida",
   "escala_alterada",

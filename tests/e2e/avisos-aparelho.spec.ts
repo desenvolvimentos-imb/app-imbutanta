@@ -77,8 +77,8 @@ test("ativar só depois do toque: o aparelho aparece com nome e data, e pode ser
   await expect(item).toBeVisible();
   await expect(item).toContainText(/Ativado em \d{2}\/\d{2}\/\d{4}/);
   await expect(item).toContainText("Ativo");
-  // "No aparelho" passa a valer.
-  await expect(page.getByRole("switch", { name: /^No aparelho/ }).first()).toBeEnabled();
+  // A notificação no celular passa a valer.
+  await expect(page.getByRole("radio", { name: "Dentro do app e notificação no celular", exact: true }).first()).toBeEnabled();
   // Nada técnico na página.
   expect(await page.content()).not.toMatch(/push\.teste\.local|P-b-|A-b-/);
   await item.getByRole("button", { name: /Remover o aparelho/ }).click();

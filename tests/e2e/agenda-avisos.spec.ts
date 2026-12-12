@@ -42,11 +42,11 @@ test("sem marcar ninguém é avisado; marcando, quem pode ver recebe e quem salv
   await outra.close();
 });
 
-test("as preferências mostram 'Agenda' com 'No app' ligado e 'No aparelho' desligado", async ({ page }) => {
+test("as preferências mostram 'Agenda' só dentro do app, sem notificação no celular", async ({ page }) => {
   const p = await criarPessoaSemPendencias("AvisoPref");
   await entrarCom(page, p.email);
   await page.goto("/conta/avisos");
   const linha = page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2, name: "Agenda", exact: true }) });
-  await expect(linha.getByRole("switch", { name: /^No app/ })).toBeChecked();
-  await expect(linha.getByRole("switch", { name: /^No aparelho/ })).not.toBeChecked();
+  await expect(linha.getByRole("radio", { name: "Só dentro do app", exact: true })).toBeChecked();
+  await expect(linha.getByRole("radio", { name: "Dentro do app e notificação no celular", exact: true })).not.toBeChecked();
 });

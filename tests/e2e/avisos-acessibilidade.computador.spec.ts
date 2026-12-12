@@ -16,10 +16,9 @@ test("computador: /avisos e /conta/avisos sem violações, sem rolagem horizonta
   await semViolacoes(page, "/conta/avisos (computador)");
   const larguraPref = await page.locator("main ul").first().evaluate((e) => e.getBoundingClientRect().width);
   expect(larguraPref).toBeLessThanOrEqual(900);
-  // As duas chaves de uma categoria ficam lado a lado.
-  const chaves = page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2, name: "Escalas e trocas", exact: true }) }).getByRole("switch");
-  const [a, b] = [await chaves.nth(0).boundingBox(), await chaves.nth(1).boundingBox()];
-  expect(Math.abs(a!.y - b!.y)).toBeLessThan(8);
+  // As três opções de uma categoria aparecem, uma sob a outra, dentro da largura de leitura.
+  const opcoes = page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2, name: "Escalas e trocas", exact: true }) }).getByRole("radio");
+  await expect(opcoes).toHaveCount(3);
 });
 
 test("computador: sino e lista pelo teclado, com foco visível", async ({ page }) => {
