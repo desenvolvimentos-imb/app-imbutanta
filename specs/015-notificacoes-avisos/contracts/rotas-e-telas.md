@@ -8,7 +8,7 @@ Padrões de tela: `docs/navegacao-e-padroes.md` e `src/components/padroes/` (012
 |---|---|---|
 | `/avisos` | tela | lista "Avisos" (agrupada por dia, filtros, "Marcar todos como lidos", "Carregar mais") |
 | `/avisos/[id]` | tela sem conteúdo | abre o aviso: marca como lido e redireciona ao destino; sem acesso, mostra "não disponível" |
-| `/conta/avisos` | tela | "Preferências de avisos": categorias, "No app"/"No aparelho", lembrete de escala, ativação e lista de aparelhos |
+| `/conta/avisos` | tela | "Preferências de avisos": categorias (três opções cada), lembrete de escala, ativação e lista de aparelhos |
 | `POST /api/avisos/enviar` | rota do servidor | usada só pelo agendador do banco; ver [envio-aparelho.md](envio-aparelho.md) |
 | `GET /sw.js` | arquivo | service worker com `push` e `notificationclick` (já existe; ganha os eventos) |
 
@@ -30,8 +30,8 @@ Outros pontos de contato: sino no cabeçalho (`CabecalhoApp`), convite na tela i
 
 ## Tela "Preferências de avisos"
 
-- Uma linha por categoria que cabe à pessoa (Gestão só para quem decide): nome, frase curta do que traz e duas chaves rotuladas **"No app"** e **"No aparelho"** (com `role="switch"` e estado anunciado).
-- "No aparelho" fica **desabilitada com explicação** quando "No app" está desligado ou quando não há aparelho ativado ("Só funciona depois de ativar este ou outro aparelho").
+- Uma linha por categoria que cabe à pessoa (Gestão só para quem decide): nome, frase curta do que traz e **uma escolha entre três opções** (`radiogroup`): "Não me notificar", "Só dentro do app" (aparece no sino) e "Dentro do app e notificação no celular". Por baixo continuam os dois canais do banco; "só aparelho" não existe. Mudança marcada na hora (otimista) e desfeita se o servidor recusar. Antes da decisão 0035 eram duas chaves, "No app" e "No aparelho".
+- "Dentro do app e notificação no celular" fica **desabilitada com explicação** quando não há aparelho ativado ("Para receber notificação no celular, ative primeiro este aparelho, no topo da página").
 - Bloco "Lembrete de escala": "Na véspera", "Três dias antes (se eu ainda não respondi)" ou "Os dois".
 - Bloco "Avisos no aparelho": explicação, depois a ação **"Ativar avisos neste aparelho"**, e a lista dos aparelhos (nome, "ativado em DD/MM/AAAA", situação, "Remover") e **"Enviar aviso de teste"** para o aparelho atual.
 

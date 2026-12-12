@@ -8,9 +8,10 @@ import { MSG_FALHA, traduzirErroAvisos } from "@/lib/avisos/mensagens-erro";
 import type { PreferenciasDeAvisos } from "@/lib/avisos/consultas";
 import { enviadorDoAmbiente } from "@/lib/avisos/enviador";
 import { enviarParaAparelhos, montarNotificacao } from "@/lib/avisos/enviar";
-import { CANAIS, CATEGORIAS } from "@/lib/avisos/tipos";
+import { CANAIS, CATEGORIAS, ESCOLHAS_DE_AVISO } from "@/lib/avisos/tipos";
 
 const Preferencia = z.object({ categoria: z.enum(CATEGORIAS), canal: z.enum(CANAIS), ligado: z.boolean() });
+const Escolha = z.object({ categoria: z.enum(CATEGORIAS), escolha: z.enum(ESCOLHAS_DE_AVISO) });
 const Lembrete = z.enum(["vespera", "tres_dias", "ambos"]);
 
 export type ResultadoPreferencias = { ok: true; preferencias: PreferenciasDeAvisos } | { ok: false; erro: string };
@@ -24,6 +25,23 @@ export async function salvarPreferencia(categoria: string, canal: string, ligado
   if (error) return { ok: false, erro: traduzirErroAvisos(error.message) };
   revalidatePath("/conta/avisos");
   return { ok: true, preferencias: data as unknown as PreferenciasDeAvisos };
+}
+
+/**
+ * Uma escolha por categoria (três opções) traduzida nos dois canais do banco. "Não me notificar" desliga só o app (o aparelho nunca vale sem o app);
+ * "Só dentro do app" liga o app e desliga o aparelho; a terceira liga os dois. A última resposta do banco já traz o estado final.
+ */
+export async function salvarEscolhaDeCategoria(categoria: string, escolha: string): Promise<ResultadoPreferencias> {
+  const pedido = Escolha.safeParse({ categoria, escolha });
+  if (!pedido.success) return { ok: false, erro: MSG_FALHA };
+  const passos: [string, boolean][] =
+    pedido.data.escolha === "nenhuma" ? [["app", false]] : [["app", true], ["aparelho", pedido.data.escolha === "app_e_celular"]];
+  let ultima: ResultadoPreferencias = { ok: false, erro: MSG_FALHA };
+  for (const [canal, ligado] of passos) {
+    ultima = await salvarPreferencia(pedido.data.categoria, canal, ligado);
+    if (!ultima.ok) return ultima;
+  }
+  return ultima;
 }
 
 export async function salvarLembreteEscala(valor: string): Promise<ResultadoSimples> {

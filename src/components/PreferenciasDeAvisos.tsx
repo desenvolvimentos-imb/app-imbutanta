@@ -1,38 +1,14 @@
 "use client";
-// "Preferências de avisos" (feature 015, RF-024 a RF-028; contracts/rotas-e-telas.md): uma linha por categoria com duas chaves, "No app" e "No aparelho",
-// e a escolha do lembrete de escala. Cada mudança é gravada na hora. A chave é um botão com `role="switch"` (estado anunciado, teclado e 44 px).
+// "Preferências de avisos" (feature 015, RF-024 a RF-028; contracts/rotas-e-telas.md): uma escolha por categoria entre três opções (não notificar, só dentro do
+// app, dentro do app e notificação no celular) e a escolha do lembrete de escala. Cada mudança é gravada na hora. Por baixo continuam os dois canais do banco
+// ("app" e "aparelho"); a tela só impede a combinação sem sentido (aparelho sem app).
 import { useState, useTransition } from "react";
 import { classesCartao } from "@/components/base/Cartao";
 import { Opcao } from "@/components/base/Opcao";
 import { MensagemErro } from "@/components/MensagemErro";
-import { salvarLembreteEscala, salvarPreferencia } from "@/app/(app)/conta/avisos/actions";
+import { salvarEscolhaDeCategoria, salvarLembreteEscala } from "@/app/(app)/conta/avisos/actions";
 import type { LembreteDeEscala, PreferenciasDeAvisos } from "@/lib/avisos/consultas";
-import { FRASE_DA_CATEGORIA, NOME_DA_CATEGORIA, type Canal } from "@/lib/avisos/tipos";
-
-function Chave({ rotulo, ligada, desabilitada, descricaoId, aoMudar }: { rotulo: string; ligada: boolean; desabilitada?: boolean; descricaoId?: string; aoMudar: () => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={ligada}
-      aria-describedby={descricaoId}
-      disabled={desabilitada}
-      onClick={aoMudar}
-      className={`flex min-h-12 flex-1 items-center gap-3 rounded-controle border-2 px-3.5 text-left font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:opacity-60 ${
-        ligada ? "border-marca bg-marca-clara" : "border-borda-controle bg-superficie"
-      }`}
-    >
-      <span
-        aria-hidden="true"
-        className={`inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 ${ligada ? "justify-end bg-marca" : "justify-start bg-borda-controle"}`}
-      >
-        <span className="size-5 rounded-full bg-white" />
-      </span>
-      <span>{rotulo}</span>
-      <span className="text-sm font-normal text-tinta-suave">{ligada ? "Ligado" : "Desligado"}</span>
-    </button>
-  );
-}
+import { FRASE_DA_CATEGORIA, NOME_DA_CATEGORIA, type EscolhaDeAviso } from "@/lib/avisos/tipos";
 
 const OPCOES_LEMBRETE: { valor: LembreteDeEscala; rotulo: string }[] = [
   { valor: "vespera", rotulo: "Na véspera" },
@@ -45,12 +21,21 @@ export function PreferenciasDeAvisosForm({ inicial }: { inicial: PreferenciasDeA
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
 
-  function mudar(categoria: string, canal: Canal, ligado: boolean) {
+  function mudar(categoria: string, escolha: EscolhaDeAviso) {
     setErro(null);
+    const anterior = prefs;
+    // Marca na hora (resposta imediata ao toque); se o servidor recusar, volta ao que estava.
+    setPrefs((p) => ({
+      ...p,
+      categorias: p.categorias.map((c) => (c.categoria === categoria ? { ...c, app: escolha !== "nenhuma", aparelho: escolha === "app_e_celular" } : c)),
+    }));
     iniciar(async () => {
-      const r = await salvarPreferencia(categoria, canal, ligado);
+      const r = await salvarEscolhaDeCategoria(categoria, escolha);
       if (r.ok) setPrefs(r.preferencias);
-      else setErro(r.erro);
+      else {
+        setPrefs(anterior);
+        setErro(r.erro);
+      }
     });
   }
 
@@ -71,37 +56,34 @@ export function PreferenciasDeAvisosForm({ inicial }: { inicial: PreferenciasDeA
     <div className="flex flex-col gap-6">
       <MensagemErro texto={erro ?? undefined} />
 
-      <p className="text-base text-tinta-suave">
-        Escolha de quais avisos você quer ser avisado e por onde. &quot;No app&quot; é a lista de avisos aqui dentro; &quot;No aparelho&quot; é o aviso na tela do seu celular, tablet ou computador.
-      </p>
-
       <ul className="flex flex-col gap-4">
         {prefs.categorias.map((c) => {
-          const idApp = `dica-app-${c.categoria}`;
-          const idAparelho = `dica-aparelho-${c.categoria}`;
+          const idTitulo = `titulo-${c.categoria}`;
+          const idSemAparelho = `sem-aparelho-${c.categoria}`;
+          const atual: EscolhaDeAviso = !c.app ? "nenhuma" : c.aparelho ? "app_e_celular" : "so_app";
           return (
             <li key={c.categoria} className={`${classesCartao()} flex flex-col gap-3`}>
               <div>
-                <h2 className="text-[17px] leading-snug">{NOME_DA_CATEGORIA[c.categoria]}</h2>
+                <h2 id={idTitulo} className="text-[17px] leading-snug">{NOME_DA_CATEGORIA[c.categoria]}</h2>
                 <p className="text-[15px] text-tinta-suave">{FRASE_DA_CATEGORIA[c.categoria]}</p>
               </div>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <Chave rotulo="No app" ligada={c.app} aoMudar={() => mudar(c.categoria, "app", !c.app)} />
-                <Chave
-                  rotulo="No aparelho"
-                  ligada={c.aparelho}
-                  desabilitada={!c.app || !prefs.tem_aparelho}
-                  descricaoId={!c.app ? idApp : !prefs.tem_aparelho ? idAparelho : undefined}
-                  aoMudar={() => mudar(c.categoria, "aparelho", !c.aparelho)}
+              <div role="radiogroup" aria-labelledby={idTitulo} className="flex flex-col gap-2">
+                <Opcao tipo="radio" name={`aviso-${c.categoria}`} rotulo="Não me notificar" checked={atual === "nenhuma"} onChange={() => mudar(c.categoria, "nenhuma")} />
+                <Opcao tipo="radio" name={`aviso-${c.categoria}`} rotulo="Só dentro do app" dica="Aparece no sino" checked={atual === "so_app"} onChange={() => mudar(c.categoria, "so_app")} />
+                <Opcao
+                  tipo="radio"
+                  name={`aviso-${c.categoria}`}
+                  rotulo="Dentro do app e notificação no celular"
+                  dica="Aparece no sino e na tela do aparelho"
+                  aria-describedby={!prefs.tem_aparelho ? idSemAparelho : undefined}
+                  disabled={!prefs.tem_aparelho}
+                  checked={atual === "app_e_celular"}
+                  onChange={() => mudar(c.categoria, "app_e_celular")}
                 />
               </div>
-              {!c.app ? (
-                <p id={idApp} className="text-sm text-tinta-suave">
-                  Ligue &quot;No app&quot; para receber também no aparelho.
-                </p>
-              ) : !prefs.tem_aparelho ? (
-                <p id={idAparelho} className="text-sm text-tinta-suave">
-                  Só funciona depois de ativar este ou outro aparelho.
+              {!prefs.tem_aparelho ? (
+                <p id={idSemAparelho} className="text-sm text-tinta-suave">
+                  Para receber notificação no celular, ative primeiro este aparelho, no topo da página.
                 </p>
               ) : null}
             </li>

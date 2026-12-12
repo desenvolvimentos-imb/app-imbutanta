@@ -48,12 +48,18 @@ test("/conta/avisos: chaves e ações pelo teclado, nomes acessíveis e sem viol
   await entrarCom(page, pessoa.email);
   await page.goto("/conta/avisos");
   await semViolacoes(page, "/conta/avisos");
-  await tabAte(page, /^No app/);
-  await focoVisivel(page);
-  const antes = await page.evaluate(() => document.activeElement?.getAttribute("aria-checked"));
-  await page.keyboard.press("Space");
-  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("aria-checked"))).not.toBe(antes);
-  await expect(page.getByRole("switch", { name: /^No app/ }).first()).toBeVisible();
+  // Tab entra no primeiro grupo de opções (o campo de escolha não tem texto, então o foco é conferido pelo tipo).
+  for (let i = 0; i < 40 && !(await page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.type === "radio")); i += 1) await page.keyboard.press("Tab");
+  // O contorno de foco é desenhado no cartão da opção (o campo em si é transparente), como nas demais telas que usam `Opcao`.
+  const contorno = await page.evaluate(() => {
+    const c = getComputedStyle((document.activeElement as HTMLElement).closest("label") as HTMLElement);
+    return { estilo: c.outlineStyle, largura: parseFloat(c.outlineWidth) };
+  });
+  expect(contorno.estilo).not.toBe("none");
+  expect(contorno.largura).toBeGreaterThanOrEqual(2);
+  await page.keyboard.press("ArrowUp");
+  await expect.poll(() => page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.checked)).toBe(true);
+  await expect(page.getByRole("radiogroup").first()).toBeVisible();
   await semRolagemHorizontal(page, "/conta/avisos (celular)");
 });
 
