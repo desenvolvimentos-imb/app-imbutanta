@@ -86,7 +86,7 @@ select is((select situacao::text from public.pedidos_troca where id = '00000000-
 -- ===== Aprovar b002 (P2 → P4, Vocal): P4 não é apto => aviso, sem gravar nada =====
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000003502", "role": "authenticated"}', true);
 set local role authenticated;
-select is((public.decidir_troca_lider('00000000-0000-0000-0000-00000035b002', true) -> 'avisos' -> 0 ->> 'tipo'), 'sem_aptidao', 'indicada sem aptidão: devolve o aviso');
+select is((public.decidir_troca_lider('00000000-0000-0000-0000-00000035b002', true) -> 'alertas' -> 0 ->> 'tipo'), 'sem_aptidao', 'indicada sem aptidão: devolve o aviso');
 select is((public.decidir_troca_lider('00000000-0000-0000-0000-00000035b002', true) ->> 'decidido')::boolean, false, 'e não decide sem a confirmação do líder');
 reset role;
 select is((select situacao::text from public.pedidos_troca where id = '00000000-0000-0000-0000-00000035b002'), 'aguardando_lider', 'o pedido continua aguardando');
