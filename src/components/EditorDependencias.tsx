@@ -37,7 +37,7 @@ export function EditorDependencias({ ministerioId, dependencias, participantes }
             <li key={`${d.dependente_id}-${d.requerida_id}`} className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-4">
               <p className="text-base text-tinta"><strong>{nomeDe(d.dependente_id)}</strong> só é escalada(o) com <strong>{nomeDe(d.requerida_id)}</strong>.</p>
               <AcaoComConfirmacao rotulo="Remover dependência" rotuloConfirmar="Confirmar remoção"
-                aviso="Remover esta dependência? A pessoa poderá ser escalada sem a outra."
+                alerta="Remover esta dependência? A pessoa poderá ser escalada sem a outra."
                 acao={removerDependencia} campos={{ ministerio: ministerioId, dependente: d.dependente_id, requerida: d.requerida_id }}
                 nomeAcessivel={`Remover a dependência de ${nomeDe(d.dependente_id)}`}
                 nomeAcessivelConfirmar={`Confirmar remoção da dependência de ${nomeDe(d.dependente_id)}`} />

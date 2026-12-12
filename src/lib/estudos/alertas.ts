@@ -1,5 +1,5 @@
-// Avisos curtos que as telas de gestão mostram depois de uma ação (vêm em `?aviso=<código>`; o texto é sempre desta tabela).
-export const AVISOS_ESTUDO: Record<string, string> = {
+// Avisos curtos que as telas de gestão mostram depois de uma ação (vêm em `?alerta=<código>`; o texto é sempre desta tabela).
+export const ALERTAS_ESTUDO: Record<string, string> = {
   salvo: "Estudo salvo.",
   publicado: "Estudo publicado.",
   despublicado: "O estudo voltou a ser rascunho: os leitores não o veem mais.",

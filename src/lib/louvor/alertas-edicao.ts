@@ -6,7 +6,7 @@
 // conferência.
 import type { DadosLouvor, VagaEscala } from "./tipos";
 import { verificar } from "./verificar";
-import type { AvisoLimiteRegra } from "@/lib/escalas/avisos";
+import type { AlertaLimiteRegra } from "@/lib/escalas/alertas";
 import { criarContexto } from "./contexto";
 import { codigosAceitaveis } from "./regras";
 
@@ -19,8 +19,8 @@ export type EdicaoDeVaga = {
   pessoaId: string | null;
 };
 
-/** O mesmo tipo do aviso de escala (a tela e o texto vivem em `lib/escalas/avisos.ts`). */
-export type { AvisoLimiteRegra } from "@/lib/escalas/avisos";
+/** O mesmo tipo do aviso de escala (a tela e o texto vivem em `lib/escalas/alertas.ts`). */
+export type { AlertaLimiteRegra } from "@/lib/escalas/alertas";
 
 const chave = (v: { codigo: string; data: string; pessoaId: string | null; dados: Record<string, unknown> }) =>
   `${v.codigo}|${v.data}|${v.pessoaId}|${String(v.dados.motivo ?? "")}|${String(v.dados.escalaId ?? "")}`;
@@ -36,22 +36,22 @@ function aposAEdicao(dados: DadosLouvor, e: EdicaoDeVaga): DadosLouvor | null {
   return { ...dados, escalas: dados.escalas.map((x) => (x.id === escala.id ? { ...x, vagas } : x)) };
 }
 
-export function avisosDeEdicao(dados: DadosLouvor, edicao: EdicaoDeVaga): AvisoLimiteRegra[] {
+export function alertasDeEdicao(dados: DadosLouvor, edicao: EdicaoDeVaga): AlertaLimiteRegra[] {
   const depois = aposAEdicao(dados, edicao);
   if (!depois) return [];
   const antes = new Set(verificar(dados).violacoes.map(chave));
   const ctx = criarContexto(dados);
   // Mesmo conjunto que o líder pode aceitar como exceção na conferência (limites obrigatórios e "uma função por culto").
-  const regrasComAviso = codigosAceitaveis(dados.regras);
-  const avisos: AvisoLimiteRegra[] = [];
+  const regrasComAlerta = codigosAceitaveis(dados.regras);
+  const alertas: AlertaLimiteRegra[] = [];
   const jaAvisados = new Set<string>();
   for (const v of verificar(depois).violacoes) {
-    if (!regrasComAviso.has(v.codigo) || v.pessoaId === null || antes.has(chave(v))) continue;
+    if (!regrasComAlerta.has(v.codigo) || v.pessoaId === null || antes.has(chave(v))) continue;
     const k = `${v.codigo}|${v.pessoaId}`;
     if (jaAvisados.has(k)) continue;
     jaAvisados.add(k);
     const parametros = dados.regras.find((r) => r.codigo === v.codigo)?.parametros ?? {};
-    avisos.push({
+    alertas.push({
       tipo: "limite_regra", regra: v.codigo, pessoaId: v.pessoaId, pessoa: ctx.nome(v.pessoaId),
       // O texto do aviso precisa da função e do máximo (limite por função) ou do teto (limite mensal rígido).
       ...(v.dados.motivo === "acima_do_limite_rigido" ? { limite: Number(v.dados.limite) } : {}),
@@ -59,5 +59,5 @@ export function avisosDeEdicao(dados: DadosLouvor, edicao: EdicaoDeVaga): AvisoL
         ? { funcao: String(parametros.funcao ?? "Vocal 3"), maximo: Number(parametros.maximo_por_mes ?? 1) } : {}),
     });
   }
-  return avisos;
+  return alertas;
 }

@@ -6,9 +6,9 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Em que ponto está o informativo que se está marcando (decide o texto do aviso). */
-export type SituacaoParaAviso = "novo" | "rascunho" | "publicado" | "arquivado";
+export type SituacaoParaAlerta = "novo" | "rascunho" | "publicado" | "arquivado";
 
-const AVISO_POR_SITUACAO: Record<SituacaoParaAviso, string> = {
+const ALERTA_POR_SITUACAO: Record<SituacaoParaAlerta, string> = {
   novo: "Este informativo ficará visível na internet, a qualquer pessoa, assim que for publicado.",
   rascunho: "Este informativo ficará visível na internet, a qualquer pessoa, assim que for publicado.",
   publicado:
@@ -19,7 +19,7 @@ const AVISO_POR_SITUACAO: Record<SituacaoParaAviso, string> = {
 const BOTAO =
   "inline-flex min-h-12 w-full items-center justify-center rounded-lg px-4 text-base font-semibold focus:outline-3 focus:outline-offset-2 focus:outline-marca";
 
-export function ConfirmarPublico({ inicial, situacao }: { inicial: boolean; situacao: SituacaoParaAviso }) {
+export function ConfirmarPublico({ inicial, situacao }: { inicial: boolean; situacao: SituacaoParaAlerta }) {
   const [marcado, setMarcado] = useState(inicial);
   const [pedindo, setPedindo] = useState(false);
   const cancelar = useRef<HTMLButtonElement>(null);
@@ -59,7 +59,7 @@ export function ConfirmarPublico({ inicial, situacao }: { inicial: boolean; situ
             Marcar este informativo como público?
           </h2>
           <p id="texto-publico" className="text-base text-atencao-texto">
-            {AVISO_POR_SITUACAO[situacao]} Não inclua dados pessoais (telefones, endereços, nomes de crianças) no título,
+            {ALERTA_POR_SITUACAO[situacao]} Não inclua dados pessoais (telefones, endereços, nomes de crianças) no título,
             no texto ou na imagem.
           </p>
           <button

@@ -7,7 +7,7 @@ import { atualizarPendencias } from "@/lib/navegacao/atualizar";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
-import { lerAvisos } from "@/lib/escalas/avisos";
+import { lerAlertas } from "@/lib/escalas/alertas";
 import type { EstadoVaga } from "@/lib/escalas/estado";
 import { validarId } from "@/lib/escalas/validacao";
 
@@ -69,8 +69,8 @@ export async function decidirTroca(_anterior: EstadoVaga, formData: FormData): P
   });
   atualizar(formData);
   if (error) return { erro: traduzirErro(error) };
-  const resultado = data as { decidido: boolean; avisos?: unknown };
-  if (!resultado.decidido) return { avisos: lerAvisos(resultado.avisos) };
+  const resultado = data as { decidido: boolean; alertas?: unknown };
+  if (!resultado.decidido) return { alertas: lerAlertas(resultado.alertas) };
   return {};
 }
 

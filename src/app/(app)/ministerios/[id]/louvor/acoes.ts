@@ -125,8 +125,8 @@ function lerJson(formData: FormData, campo: string): unknown | null | undefined 
   }
 }
 
-function datasDoAviso(avisos: { codigo: string; detalhes?: Record<string, unknown> }[], codigo: string): string[] {
-  const datas = avisos.find((a) => a.codigo === codigo)?.detalhes?.datas;
+function datasDoAlerta(alertas: { codigo: string; detalhes?: Record<string, unknown> }[], codigo: string): string[] {
+  const datas = alertas.find((a) => a.codigo === codigo)?.detalhes?.datas;
   return Array.isArray(datas) ? (datas as string[]) : [];
 }
 
@@ -177,10 +177,10 @@ export async function gerarEscalas(_anterior: EstadoGeracao, formData: FormData)
     const dados = restricoesDoMes ? { ...retrato.dados, restricoesMes: restricoesDoMes } : retrato.dados;
 
     const validacao = validarPedido(dados, pedido);
-    if (validacao.erros.length > 0) return { erros: validacao.erros, avisos: validacao.avisos, valores };
-    const datasComRascunho = datasDoAviso(validacao.avisos, "datas_com_rascunho");
-    const datasPublicadas = datasDoAviso(validacao.avisos, "datas_publicadas");
-    const base = { avisos: validacao.avisos, datasComRascunho, datasPublicadas, valores };
+    if (validacao.erros.length > 0) return { erros: validacao.erros, alertas: validacao.alertas, valores };
+    const datasComRascunho = datasDoAlerta(validacao.alertas, "datas_com_rascunho");
+    const datasPublicadas = datasDoAlerta(validacao.alertas, "datas_publicadas");
+    const base = { alertas: validacao.alertas, datasComRascunho, datasPublicadas, valores };
 
     if (etapa === "conferir") return { etapa: "conferir", ...base };
     if (datasComRascunho.length > 0 && !confirmou) {

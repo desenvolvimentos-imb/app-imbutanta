@@ -11,12 +11,12 @@ import { assinaturaDaTrilha, dispensar, foiDispensada } from "@/lib/trilhas/disp
 import { textoTrilha } from "@/lib/trilhas/texto";
 
 const EVENTO = "trilha-dispensada";
-const inscrever = (aviso: () => void) => {
-  window.addEventListener(EVENTO, aviso);
-  window.addEventListener("storage", aviso);
+const inscrever = (alerta: () => void) => {
+  window.addEventListener(EVENTO, alerta);
+  window.addEventListener("storage", alerta);
   return () => {
-    window.removeEventListener(EVENTO, aviso);
-    window.removeEventListener("storage", aviso);
+    window.removeEventListener(EVENTO, alerta);
+    window.removeEventListener("storage", alerta);
   };
 };
 

@@ -24,7 +24,7 @@ function linhasDoRelatorio(r: RelatorioSemNomes): Linha[] {
   ];
 
   if (r.visaoGeral) {
-    linhas.push(["Visão geral dos ministérios"], [TEXTOS.avisoComparacao], ["Ministério", "Vagas preenchidas", "Vagas totais", "Respostas pendentes", "Pedidos de troca em aberto"]);
+    linhas.push(["Visão geral dos ministérios"], [TEXTOS.alertaComparacao], ["Ministério", "Vagas preenchidas", "Vagas totais", "Respostas pendentes", "Pedidos de troca em aberto"]);
     for (const m of r.visaoGeral) linhas.push([m.nome, m.vagas_preenchidas, m.vagas_total, m.respostas_pendentes, m.trocas_em_aberto]);
     return linhas;
   }

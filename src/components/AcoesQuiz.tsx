@@ -27,7 +27,7 @@ export function AcoesQuiz({ estudoId, situacao }: { estudoId: string; situacao: 
         setConfirmando(null);
         return;
       }
-      if (acao === "excluir") router.replace(`/estudos/gerenciar/${estudoId}?aviso=quiz-excluido`);
+      if (acao === "excluir") router.replace(`/estudos/gerenciar/${estudoId}?alerta=quiz-excluido`);
       else {
         setConfirmando(null);
         router.refresh();
@@ -54,7 +54,7 @@ export function AcoesQuiz({ estudoId, situacao }: { estudoId: string; situacao: 
       {situacao === "publicado" &&
         (confirmando === "despublicar" ? (
           <div role="alertdialog" aria-label="Voltar o quiz a rascunho?" className="flex flex-col gap-3 rounded-cartao border-2 border-atencao-texto bg-atencao-fundo p-4">
-            <p className="text-base text-atencao-texto" data-testid="aviso-despublicar">
+            <p className="text-base text-atencao-texto" data-testid="alerta-despublicar">
               As pontuações já guardadas continuam registradas, mas podem não corresponder às perguntas novas. Quem estiver respondendo agora terá o envio recusado e poderá recomeçar.
             </p>
             <button type="button" className={PERIGO} disabled={ocupado} onClick={() => executar("despublicar")}>
@@ -72,7 +72,7 @@ export function AcoesQuiz({ estudoId, situacao }: { estudoId: string; situacao: 
 
       {confirmando === "excluir" ? (
         <div role="alertdialog" aria-label="Excluir o quiz?" className="flex flex-col gap-3 rounded-cartao border-2 border-erro bg-erro-fundo p-4">
-          <p className="text-base text-erro-texto" data-testid="aviso-excluir">
+          <p className="text-base text-erro-texto" data-testid="alerta-excluir">
             Excluir o quiz apaga também os resultados de todas as pessoas. Isso não pode ser desfeito.
           </p>
           <button type="button" className={PERIGO} disabled={ocupado} onClick={() => executar("excluir")}>

@@ -36,6 +36,6 @@ describe("textos dos números", () => {
     expect(textoVezes(0)).toBe("0 vezes");
   });
   it("o aviso de comparação diz que os números não comparam o valor dos ministérios", () => {
-    expect(TEXTOS.avisoComparacao).toContain("não comparam o valor dos ministérios");
+    expect(TEXTOS.alertaComparacao).toContain("não comparam o valor dos ministérios");
   });
 });

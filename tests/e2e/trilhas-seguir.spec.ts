@@ -32,8 +32,8 @@ test("lista, passos na ordem, Continuar e aviso no estudo; concluir tudo mostra 
   await expect(page.getByTestId("passo-trilha").first()).toContainText("Leia antes do encontro");
   await page.getByTestId("continuar-trilha").click();
   await expect(page).toHaveURL(new RegExp(`/estudos/${m.estudos.G2}`));
-  await expect(page.getByTestId("aviso-trilhas")).toContainText("Primeiros passos");
-  await expect(page.getByTestId("aviso-trilhas")).toContainText("passo 1 de 2");
+  await expect(page.getByTestId("alerta-trilhas")).toContainText("Primeiros passos");
+  await expect(page.getByTestId("alerta-trilhas")).toContainText("passo 1 de 2");
 
   // A ordem é só sugestão: conclui o segundo passo primeiro.
   await page.goto(`/estudos/${extra}`);

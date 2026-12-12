@@ -78,7 +78,7 @@ insert into leituras values
   ('listar_dados_apoio', $$public.listar_dados_apoio('00000000-0000-0000-0000-00000065000a')::text$$, null),
   ('ler_dados_louvor', $$public.ler_dados_louvor('00000000-0000-0000-0000-00000065000a', '2026-11-01')::text$$, null),
   ('ler_ultima_geracao', $$public.ler_ultima_geracao('00000000-0000-0000-0000-00000065000a')::text$$, null),
-  ('avisos_da_vaga', $$public.avisos_da_vaga('00000000-0000-0000-0000-00000065e001', '00000000-0000-0000-0000-000000006503', '00000000-0000-0000-0000-00000065f001')::text$$, null),
+  ('alertas_da_vaga', $$public.alertas_da_vaga('00000000-0000-0000-0000-00000065e001', '00000000-0000-0000-0000-000000006503', '00000000-0000-0000-0000-00000065f001')::text$$, null),
   ('ministerio_tem_geracao', $$public.ministerio_tem_geracao('00000000-0000-0000-0000-00000065000a')::text$$, 'false');
 create temp table resultados (quem text, nome text, valor text);
 grant all on resultados to authenticated;

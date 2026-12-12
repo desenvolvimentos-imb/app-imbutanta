@@ -11,7 +11,7 @@ import { MensagemAtencao, MensagemInfo } from "./MensagemErro";
 
 type Props = { nomeDoArquivo: string; texto: string; prompt: string; origem: string };
 
-export const AVISO_DE_IA_EXTERNA =
+export const ALERTA_DE_IA_EXTERNA =
   "Ao copiar este texto, você vai levá-lo para uma inteligência artificial fora do aplicativo. Ele contém só as regras, sem nenhum dado de pessoas. Não acrescente nomes de participantes ao pedir alterações.";
 
 export function ExportarRegras({ nomeDoArquivo, texto, prompt, origem }: Props) {
@@ -44,7 +44,7 @@ export function ExportarRegras({ nomeDoArquivo, texto, prompt, origem }: Props) 
     <div className="flex flex-col gap-4">
       <p role="note" className="flex items-start gap-2.5 rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base text-atencao-texto">
         <Icone nome="alerta" tamanho={22} className="mt-px" />
-        <span>{AVISO_DE_IA_EXTERNA}</span>
+        <span>{ALERTA_DE_IA_EXTERNA}</span>
       </p>
       <p className="text-base text-tinta-suave">Origem do conteúdo: <strong>{origem}</strong>.</p>
 
@@ -61,7 +61,7 @@ export function ExportarRegras({ nomeDoArquivo, texto, prompt, origem }: Props) 
             O texto explica o contexto, o formato e os tipos de regra, e já inclui o arquivo. Depois de colá-lo na IA, escreva o que você
             quer mudar no lugar de <strong>{">>> ESCREVA AQUI O QUE VOCÊ QUER MUDAR <<<"}</strong>.
           </p>
-          <p className="text-sm text-tinta-suave">{AVISO_DE_IA_EXTERNA}</p>
+          <p className="text-sm text-tinta-suave">{ALERTA_DE_IA_EXTERNA}</p>
           <button type="button" onClick={copiar} className={`${classesBotao("primario")} sm:w-fit sm:self-start sm:px-8`}>Copiar o prompt</button>
           {copiado === "sim" && <MensagemInfo texto="Prompt copiado. Cole na IA e preencha o seu pedido no final." />}
           {copiado === "manual" && <MensagemAtencao texto="Não foi possível copiar automaticamente. O texto está selecionado: use o atalho de copiar do seu aparelho." />}

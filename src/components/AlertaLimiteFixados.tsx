@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { FixadoDoEscopo } from "@/lib/informativos/estado";
 
-export function AvisoLimiteFixados({ fixados }: { fixados: FixadoDoEscopo[] }) {
+export function AlertaLimiteFixados({ fixados }: { fixados: FixadoDoEscopo[] }) {
   return (
     <section role="alert" aria-labelledby="titulo-limite-fixados" className="flex flex-col gap-2 rounded-lg border border-erro bg-erro-fundo p-3">
       <h2 id="titulo-limite-fixados" className="text-base font-semibold text-erro-texto">

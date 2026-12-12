@@ -37,7 +37,7 @@ test("quiz publicado abre somente leitura e voltar a rascunho avisa, cancela e c
   await expect(page.getByRole("button", { name: "Salvar rascunho" })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Voltar a rascunho" }).click();
-  await expect(page.getByTestId("aviso-despublicar")).toHaveText(
+  await expect(page.getByTestId("alerta-despublicar")).toHaveText(
     "As pontuações já guardadas continuam registradas, mas podem não corresponder às perguntas novas. Quem estiver respondendo agora terá o envio recusado e poderá recomeçar.",
   );
   await page.getByRole("button", { name: "Cancelar" }).click();
@@ -56,13 +56,13 @@ test("excluir pede confirmação, avisa que apaga resultados e volta ao estudo",
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/estudos/gerenciar/${estudo.id}/quiz`);
   await page.getByRole("button", { name: "Excluir quiz" }).click();
-  await expect(page.getByTestId("aviso-excluir")).toHaveText("Excluir o quiz apaga também os resultados de todas as pessoas. Isso não pode ser desfeito.");
+  await expect(page.getByTestId("alerta-excluir")).toHaveText("Excluir o quiz apaga também os resultados de todas as pessoas. Isso não pode ser desfeito.");
   await page.getByRole("button", { name: "Cancelar" }).click();
   expect(await situacao(estudo.id)).toBe("publicado");
 
   await page.getByRole("button", { name: "Excluir quiz" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Excluir quiz" }).click();
-  await expect(page).toHaveURL(new RegExp(`/estudos/gerenciar/${estudo.id}\\?aviso=quiz-excluido`));
+  await expect(page).toHaveURL(new RegExp(`/estudos/gerenciar/${estudo.id}\\?alerta=quiz-excluido`));
   expect(await situacao(estudo.id)).toBeNull();
   const { count } = await clienteAdmin().from("tentativas_quiz").select("id", { count: "exact", head: true }).eq("quiz_id", quiz.quizId);
   expect(count).toBe(0);

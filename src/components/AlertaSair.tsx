@@ -12,7 +12,7 @@ type Pendente = { tipo: "link"; href: string } | { tipo: "voltar" };
 const BOTAO =
   "inline-flex min-h-12 items-center justify-center rounded-lg border px-4 text-base font-semibold focus:outline-3 focus:outline-offset-2 focus:outline-marca";
 
-export function AvisoSair({ alterado }: { alterado: boolean }) {
+export function AlertaSair({ alterado }: { alterado: boolean }) {
   const router = useRouter();
   const dialogo = useRef<HTMLDialogElement>(null);
   const [pendente, setPendente] = useState<Pendente | null>(null);
@@ -84,10 +84,10 @@ export function AvisoSair({ alterado }: { alterado: boolean }) {
         e.preventDefault();
         setPendente(null);
       }}
-      aria-labelledby="aviso-sair-titulo"
+      aria-labelledby="alerta-sair-titulo"
       className={`${JANELA_DE_CONFIRMACAO} rounded-xl border border-borda-controle bg-white p-5 text-tinta shadow-xl backdrop:bg-tinta/50`}
     >
-      <h2 id="aviso-sair-titulo" className="text-xl font-bold text-marca">
+      <h2 id="alerta-sair-titulo" className="text-xl font-bold text-marca">
         Sair sem salvar?
       </h2>
       <p className="mt-2 text-base">Você tem alterações que ainda não foram salvas. Se sair agora, elas serão perdidas.</p>

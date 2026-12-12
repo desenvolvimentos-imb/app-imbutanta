@@ -44,6 +44,6 @@ export async function confirmarComGoogle(formData: FormData) {
     // `prompt=login` faz o Google pedir a conta de novo, em vez de reaproveitar a sessão que já estava aberta.
     options: { redirectTo: `${await urlDoSite()}/auth/callback`, queryParams: { prompt: "login" } },
   });
-  if (error || !data.url) redirect("/meus-dados?aviso=falha");
+  if (error || !data.url) redirect("/meus-dados?alerta=falha");
   redirect(data.url);
 }

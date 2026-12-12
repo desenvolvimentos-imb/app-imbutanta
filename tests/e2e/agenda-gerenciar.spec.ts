@@ -31,7 +31,7 @@ test("o líder só vê o próprio ministério no seletor e cria o evento", async
   await page.getByLabel("Ministério").selectOption({ label: m.ministerios.X.nome });
   await preencherBasico(page, "Evento de teste UI criado");
   await page.getByRole("button", { name: "Salvar evento" }).click();
-  await expect(page).toHaveURL(/\/agenda\/[0-9a-f-]{36}\?aviso=criado/);
+  await expect(page).toHaveURL(/\/agenda\/[0-9a-f-]{36}\?alerta=criado/);
   await expect(page.getByRole("heading", { level: 1, name: "Evento de teste UI criado" })).toBeVisible();
   await expect(page.getByText("Evento criado.")).toBeVisible();
 });
@@ -58,12 +58,12 @@ test("editar mostra 'editado em'; cancelar mantém visível como 'Cancelado'; ex
   await page.getByLabel("Ministério").selectOption({ label: m.ministerios.X.nome });
   await preencherBasico(page, "Evento de teste UI ciclo");
   await page.getByRole("button", { name: "Salvar evento" }).click();
-  await expect(page).toHaveURL(/aviso=criado/);
+  await expect(page).toHaveURL(/alerta=criado/);
 
   await page.getByRole("link", { name: "Editar" }).click();
   await page.getByLabel("Local (opcional)").fill("Sala nova");
   await page.getByRole("button", { name: "Salvar alterações" }).click();
-  await expect(page).toHaveURL(/aviso=editado/);
+  await expect(page).toHaveURL(/alerta=editado/);
   await expect(page.getByText(/Editado em/)).toBeVisible();
   await expect(page.getByText("Sala nova")).toBeVisible();
 
@@ -77,7 +77,7 @@ test("editar mostra 'editado em'; cancelar mantém visível como 'Cancelado'; ex
   await page.getByRole("button", { name: "Excluir evento" }).click();
   await expect(page.getByText(/Não dá para desfazer/)).toBeVisible();
   await page.getByRole("button", { name: "Confirmar exclusão" }).click();
-  await expect(page).toHaveURL(/\/agenda\/gerenciar\?aviso=excluido/);
+  await expect(page).toHaveURL(/\/agenda\/gerenciar\?alerta=excluido/);
   await expect(page.getByText("Evento excluído.")).toBeVisible();
 });
 
@@ -87,7 +87,7 @@ test("edição ao mesmo tempo: o aviso aparece, o texto fica e 'Salvar mesmo ass
   await page.getByLabel("Ministério").selectOption({ label: m.ministerios.X.nome });
   await preencherBasico(page, "Evento de teste UI conflito");
   await page.getByRole("button", { name: "Salvar evento" }).click();
-  await expect(page).toHaveURL(/aviso=criado/);
+  await expect(page).toHaveURL(/alerta=criado/);
   await page.getByRole("link", { name: "Editar" }).click();
   await page.getByLabel(/^Descrição/).fill("Minha versão do texto");
   // Outra pessoa altera antes: a versão do banco sobe.
@@ -98,7 +98,7 @@ test("edição ao mesmo tempo: o aviso aparece, o texto fica e 'Salvar mesmo ass
   await expect(page.getByText(/Alguém alterou este evento/)).toBeVisible();
   await expect(page.getByLabel(/^Descrição/)).toHaveValue("Minha versão do texto");
   await page.getByRole("button", { name: "Salvar mesmo assim" }).click();
-  await expect(page).toHaveURL(/aviso=editado/);
+  await expect(page).toHaveURL(/alerta=editado/);
   await expect(page.getByText("Minha versão do texto")).toBeVisible();
 });
 

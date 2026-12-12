@@ -2,7 +2,7 @@
 // O editor de estudos (criar e editar). Todo o conteúdo vive no estado do editor (`useReducer` sobre as funções puras de
 // `lib/estudos/editor.ts`); a gravação é uma Server Action que recebe o conteúdo inteiro. Por isso NADA se perde em erro:
 // título, resumo e blocos continuam na tela, com a mensagem no topo e junto do campo. "Salvar" só liga quando algo mudou, e
-// `AvisoSair` pergunta antes de abandonar o que não foi salvo.
+// `AlertaSair` pergunta antes de abandonar o que não foi salvo.
 import { BarraDeAcao } from "@/components/padroes/BarraDeAcao";
 import {
   FormularioEmSecoes,
@@ -11,7 +11,7 @@ import {
 import { useReducer, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icone } from "@/components/base/Icone";
-import { AvisoSair } from "@/components/AvisoSair";
+import { AlertaSair } from "@/components/AlertaSair";
 import { CampoCapa } from "@/components/CampoCapa";
 import { EditorBlocos } from "@/components/EditorBlocos";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
@@ -86,7 +86,7 @@ export function FormularioEstudo(props: Props) {
   );
   const [salvando, setSalvando] = useState(false);
   const [falha, setFalha] = useState<Falha | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [alerta, setAlerta] = useState<string | null>(null);
   const cabecalho = useRef<HTMLDivElement>(null);
   // Imagens escolhidas agora (só no navegador até o Salvar) e as que já subiram numa tentativa que falhou.
   const locais = useRef<Record<string, ImagemLocal>>({});
@@ -120,14 +120,14 @@ export function FormularioEstudo(props: Props) {
 
   function mostrarFalha(f: Falha) {
     setFalha(f);
-    setAviso(null);
+    setAlerta(null);
     cabecalho.current?.scrollIntoView({ block: "start" });
   }
 
   async function salvar(destino: Destino) {
     setSalvando(true);
     setFalha(null);
-    setAviso(null);
+    setAlerta(null);
     try {
       const resposta = await salvarComImagens({
         estado,
@@ -160,7 +160,7 @@ export function FormularioEstudo(props: Props) {
           );
           return;
         }
-        router.replace(`/estudos/gerenciar/${resposta.id}?aviso=publicado`);
+        router.replace(`/estudos/gerenciar/${resposta.id}?alerta=publicado`);
         return;
       }
       if (destino === "previa") {
@@ -168,10 +168,10 @@ export function FormularioEstudo(props: Props) {
         return;
       }
       if (modo === "criar") {
-        router.replace(`/estudos/gerenciar/${resposta.id}?aviso=salvo`);
+        router.replace(`/estudos/gerenciar/${resposta.id}?alerta=salvo`);
         return;
       }
-      setAviso("Estudo salvo.");
+      setAlerta("Estudo salvo.");
     } catch {
       // Falha de rede (ou do servidor fora do ar): o estado do editor continua intacto.
       mostrarFalha({ mensagem: MSG_SEM_CONEXAO });
@@ -195,10 +195,10 @@ export function FormularioEstudo(props: Props) {
       className="flex flex-col gap-6"
       aria-busy={ocupado || undefined}
     >
-      <AvisoSair alterado={estado.alterado} />
+      <AlertaSair alterado={estado.alterado} />
       <div ref={cabecalho} className="flex flex-col gap-3 scroll-mt-4">
         <MensagemErro texto={falha?.mensagem} />
-        <MensagemInfo texto={aviso ?? undefined} />
+        <MensagemInfo texto={alerta ?? undefined} />
       </div>
 
       <p

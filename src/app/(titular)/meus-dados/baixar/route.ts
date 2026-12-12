@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   if (!user) return new NextResponse("É preciso entrar para baixar seus dados.", { status: 401, headers: SEM_CACHE });
 
   const formato = (await request.formData().catch(() => null))?.get("formato");
-  if (!formatoValido(formato)) return para(request, "/meus-dados?aviso=formato");
+  if (!formatoValido(formato)) return para(request, "/meus-dados?alerta=formato");
 
   // Sem entrada recente: a pessoa confirma que é ela (o banco confere de novo no registro, para o caso de esta checagem ser trocada).
   if (!(await lerSituacaoEntrada()).recente) return paraConfirmar(request, formato);
@@ -62,15 +62,15 @@ export async function POST(request: Request) {
     corpo = formato === "leitura" ? gerarArquivoLeitura(doc, agora.toISOString()) : gerarArquivoEstruturado(doc, agora.toISOString());
   } catch {
     // O detalhe técnico já foi para o log do servidor (sem o conteúdo); a pessoa recebe a mensagem em português e nada é gravado.
-    return para(request, "/meus-dados?aviso=falha");
+    return para(request, "/meus-dados?alerta=falha");
   }
 
   const registro = await registrarDownload(formato);
   if (registro.tipo === "entrada_antiga") return paraConfirmar(request, formato);
   if (registro.tipo === "limite") {
-    return para(request, `/meus-dados?aviso=limite&limite=${registro.limite}&ate=${encodeURIComponent(registro.liberadoEm)}`);
+    return para(request, `/meus-dados?alerta=limite&limite=${registro.limite}&ate=${encodeURIComponent(registro.liberadoEm)}`);
   }
-  if (registro.tipo === "falha") return para(request, "/meus-dados?aviso=falha");
+  if (registro.tipo === "falha") return para(request, "/meus-dados?alerta=falha");
 
   const { extensao, tipo } = ARQUIVOS[formato];
   return new NextResponse(corpo, {

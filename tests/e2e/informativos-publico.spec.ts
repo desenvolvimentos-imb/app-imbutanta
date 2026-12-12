@@ -23,7 +23,7 @@ test.beforeEach(async () => {
   await limparInformativos();
 });
 
-const URL_EDICAO = /\/informativos\/gerenciar\/[0-9a-f-]{36}\?aviso=/;
+const URL_EDICAO = /\/informativos\/gerenciar\/[0-9a-f-]{36}\?alerta=/;
 const CAIXA = (page: Page) => page.getByLabel("Público (visível na internet, sem login)");
 
 async function preencher(page: Page, titulo: string) {
@@ -52,11 +52,11 @@ test("o administrador marca como público só no geral, depois de confirmar o av
 
   // Cancelar: nada marcado
   await CAIXA(page).click();
-  const aviso = page.getByRole("alertdialog");
-  await expect(aviso).toContainText("ficará visível na internet, a qualquer pessoa, assim que for publicado");
-  await expect(aviso).toContainText("dados pessoais");
-  await aviso.getByRole("button", { name: "Cancelar" }).click();
-  await expect(aviso).toHaveCount(0);
+  const alerta = page.getByRole("alertdialog");
+  await expect(alerta).toContainText("ficará visível na internet, a qualquer pessoa, assim que for publicado");
+  await expect(alerta).toContainText("dados pessoais");
+  await alerta.getByRole("button", { name: "Cancelar" }).click();
+  await expect(alerta).toHaveCount(0);
   await expect(CAIXA(page)).not.toBeChecked();
 
   // Confirmar: marcado, e vai junto no salvar

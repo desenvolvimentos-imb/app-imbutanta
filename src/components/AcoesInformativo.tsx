@@ -12,7 +12,7 @@ import { BotaoEnviar } from "@/components/Botao";
 import { classesBotao } from "@/components/estilos-botao";
 import { CLASSES_CAMPO, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
-import { AvisoLimiteFixados } from "@/components/AvisoLimiteFixados";
+import { AlertaLimiteFixados } from "@/components/AlertaLimiteFixados";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import type { EstadoInformativo } from "@/lib/informativos/estado";
 import {
@@ -82,7 +82,7 @@ function Publicar({ id, titulo, volta, vencida }: { id: string; titulo: string; 
   return (
     <form action={publicar} className="flex flex-col gap-2">
       <MensagemErro texto={estado.fixados ? undefined : estado.erro} />
-      {estado.fixados && <AvisoLimiteFixados fixados={estado.fixados} />}
+      {estado.fixados && <AlertaLimiteFixados fixados={estado.fixados} />}
       <MensagemInfo texto={estado.info} />
       <input type="hidden" name="id" value={id} />
       {vencida && (

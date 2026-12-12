@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AvisoMeusDados } from "@/components/AvisoMeusDados";
+import { AlertaMeusDados } from "@/components/AlertaMeusDados";
 import { BaixarCopia } from "@/components/BaixarCopia";
 import { classesCartao } from "@/components/base/Cartao";
 import { ExcluirConta } from "@/components/ExcluirConta";
@@ -10,11 +10,11 @@ import { exigirAcesso } from "@/lib/auth/sessao";
 import { rotaDaSituacao } from "@/lib/auth/permissoes";
 import { formatoValido, lerMeusDados } from "@/lib/meus-dados/consultas";
 import { montarDocumento } from "@/lib/meus-dados/documento";
-import { lerAviso, MSG_CONFIRMADO, textoDoAviso } from "@/lib/meus-dados/mensagens-erro";
+import { lerAlerta, MSG_CONFIRMADO, textoDoAlerta } from "@/lib/meus-dados/mensagens-erro";
 
 export const metadata: Metadata = { title: "Meus dados" };
 
-type Parametros = { aviso?: string; limite?: string; ate?: string; formato?: string; confirmado?: string };
+type Parametros = { alerta?: string; limite?: string; ate?: string; formato?: string; confirmado?: string };
 
 export default async function PaginaMeusDados({ searchParams }: { searchParams: Promise<Parametros> }) {
   const perfil = await exigirAcesso("/meus-dados");
@@ -22,7 +22,7 @@ export default async function PaginaMeusDados({ searchParams }: { searchParams: 
   // Uma chamada ao banco: a mesma resposta alimenta a tela (e, na rota de download, os arquivos).
   const doc = montarDocumento(await lerMeusDados());
 
-  const aviso = lerAviso(parametros);
+  const alerta = lerAlerta(parametros);
   const formatoMarcado = parametros.confirmado === "1" && formatoValido(parametros.formato) ? parametros.formato : null;
 
   return (
@@ -35,8 +35,8 @@ export default async function PaginaMeusDados({ searchParams }: { searchParams: 
       <h1 className="text-[28px] leading-tight">Meus dados</h1>
       <p className="text-base text-tinta-suave">É isto que o app guarda sobre você. Você pode baixar uma cópia.</p>
 
-      {aviso && <AvisoMeusDados tipo="erro" texto={textoDoAviso(aviso)} />}
-      {formatoMarcado && !aviso && <AvisoMeusDados tipo="info" texto={MSG_CONFIRMADO} />}
+      {alerta && <AlertaMeusDados tipo="erro" texto={textoDoAlerta(alerta)} />}
+      {formatoMarcado && !alerta && <AlertaMeusDados tipo="info" texto={MSG_CONFIRMADO} />}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div className="flex min-w-0 flex-col gap-4">

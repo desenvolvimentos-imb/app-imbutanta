@@ -46,13 +46,13 @@ test("(a) em informativo novo: aviso de internet, recomendação de dados pessoa
   await page.getByLabel("Para quem é").selectOption("geral");
 
   await CAIXA(page).click();
-  const aviso = page.getByRole("alertdialog");
-  await expect(aviso).toContainText("ficará visível na internet, a qualquer pessoa, assim que for publicado");
-  await expect(aviso).toContainText("Não inclua dados pessoais");
+  const alerta = page.getByRole("alertdialog");
+  await expect(alerta).toContainText("ficará visível na internet, a qualquer pessoa, assim que for publicado");
+  await expect(alerta).toContainText("Não inclua dados pessoais");
   const resultado = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(resultado.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 
-  await aviso.getByRole("button", { name: "Cancelar" }).click();
+  await alerta.getByRole("button", { name: "Cancelar" }).click();
   await expect(CAIXA(page)).not.toBeChecked();
   await page.getByRole("button", { name: "Salvar rascunho" }).click();
   await page.waitForURL(/\/informativos\/gerenciar\/[0-9a-f-]{36}/);
@@ -71,11 +71,11 @@ test("(b) em informativo já publicado: o aviso diz que já está publicado e, a
   await entrarCom(page, adm.email);
   await page.goto(`/informativos/gerenciar/${id}`);
   await CAIXA(page).click();
-  const aviso = page.getByRole("alertdialog");
-  await expect(aviso).toContainText("já está publicado");
-  await expect(aviso).toContainText("passa a aparecer na página pública");
-  await expect(aviso).toContainText("dados pessoais");
-  await aviso.getByRole("button", { name: "Marcar como público" }).click();
+  const alerta = page.getByRole("alertdialog");
+  await expect(alerta).toContainText("já está publicado");
+  await expect(alerta).toContainText("passa a aparecer na página pública");
+  await expect(alerta).toContainText("dados pessoais");
+  await alerta.getByRole("button", { name: "Marcar como público" }).click();
   await page.getByRole("button", { name: "Salvar alterações" }).click();
   await expect(page.getByText("Alterações salvas.")).toBeVisible();
 

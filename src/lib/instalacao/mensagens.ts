@@ -22,8 +22,8 @@ export const TEXTOS = {
   computadorTitulo: "O guia é para celular e tablet",
   computadorCorpo:
     "No computador você já usa o app pelo navegador, sem instalar nada. Para instalar o app, abra este endereço no navegador do seu celular ou tablet e volte a esta tela.",
-  embutidoAviso: "Você abriu o app dentro de outro aplicativo (como o WhatsApp ou o Instagram). A instalação só funciona no navegador do aparelho. Primeiro:",
-  iosAntigoAviso: "Neste iPhone ou iPad, só o Safari consegue instalar o app (a versão do sistema é antiga para este navegador). Abra este endereço no Safari e siga os passos abaixo.",
+  embutidoAlerta: "Você abriu o app dentro de outro aplicativo (como o WhatsApp ou o Instagram). A instalação só funciona no navegador do aparelho. Primeiro:",
+  iosAntigoAlerta: "Neste iPhone ou iPad, só o Safari consegue instalar o app (a versão do sistema é antiga para este navegador). Abra este endereço no Safari e siga os passos abaixo.",
   naoReconhecido: "Não conseguimos ter certeza do seu aparelho. Mostramos o guia geral; se preferir, escolha o seu aparelho abaixo.",
   voltarAoInicio: "Voltar ao Início",
 } as const;

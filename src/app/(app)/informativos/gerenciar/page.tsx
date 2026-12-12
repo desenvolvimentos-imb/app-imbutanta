@@ -32,7 +32,7 @@ function dataDeReferencia(item: ItemDaGestao): string {
 export default async function PaginaGerenciarInformativos({
   searchParams,
 }: {
-  searchParams: Promise<{ escopo?: string; situacao?: string; limite?: string; aviso?: string }>;
+  searchParams: Promise<{ escopo?: string; situacao?: string; limite?: string; alerta?: string }>;
 }) {
   const perfil = await exigirAcesso("/informativos/gerenciar");
   const busca = await searchParams;
@@ -52,7 +52,7 @@ export default async function PaginaGerenciarInformativos({
   return (
     <>
       <h1 className="text-[28px] leading-tight">Gerenciar informativos</h1>
-      <MensagemInfo texto={busca.aviso === "excluido" ? "Informativo excluído." : undefined} />
+      <MensagemInfo texto={busca.alerta === "excluido" ? "Informativo excluído." : undefined} />
       <Link href="/informativos/gerenciar/novo" className={`${classesBotao("primario")} sm:!w-auto sm:self-start sm:px-8`}>
         Novo informativo
       </Link>

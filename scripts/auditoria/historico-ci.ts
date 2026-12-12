@@ -88,9 +88,9 @@ function conteudoDe(repo: string, sha: string): string {
   return arvores.get(sha)!;
 }
 
-type Bruto = { lidoEm: string; repo: string; fluxos: Record<string, Execucao[]>; avisos: string[] };
+type Bruto = { lidoEm: string; repo: string; fluxos: Record<string, Execucao[]>; alertas: string[] };
 
-function lerExecucao(repo: string, fluxo: string, run: RunDaLista, normalizar: (n: string) => string, avisos: string[]): Execucao | null {
+function lerExecucao(repo: string, fluxo: string, run: RunDaLista, normalizar: (n: string) => string, alertas: string[]): Execucao | null {
   try {
     const detalhe = ghJson<{ jobs: JobGh[] }>(["run", "view", String(run.databaseId), "--json", "jobs", "-R", repo]);
     const tentativas: Tentativa[] = [];
@@ -119,14 +119,14 @@ function lerExecucao(repo: string, fluxo: string, run: RunDaLista, normalizar: (
       jobs: paraJobs(detalhe.jobs),
     };
   } catch (erro) {
-    avisos.push(`execução ${run.databaseId} (${fluxo}) ignorada: ${(erro as Error).message.split("\n")[0]}`);
+    alertas.push(`execução ${run.databaseId} (${fluxo}) ignorada: ${(erro as Error).message.split("\n")[0]}`);
     return null;
   }
 }
 
 function lerDoGitHub(limite: number): Bruto {
   const repo = gh(["repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"]).trim();
-  const avisos: string[] = [];
+  const alertas: string[] = [];
   const fluxos: Record<string, Execucao[]> = {};
   for (const { nome } of [FLUXO_CI, FLUXO_MIGRACOES]) {
     // Só campos que não carregam texto de pessoa: nada de título ou mensagem do commit.
@@ -135,12 +135,12 @@ function lerDoGitHub(limite: number): Bruto {
     fluxos[nome] = [];
     for (const [i, run] of lista.filter((r) => r.status === "completed").entries()) {
       process.stderr.write(`\r${nome}: ${i + 1}/${lista.length}   `);
-      const execucao = lerExecucao(repo, nome, run, normalizar, avisos);
+      const execucao = lerExecucao(repo, nome, run, normalizar, alertas);
       if (execucao) fluxos[nome].push(execucao);
     }
     process.stderr.write("\n");
   }
-  return { lidoEm: new Date().toISOString(), repo, fluxos, avisos };
+  return { lidoEm: new Date().toISOString(), repo, fluxos, alertas };
 }
 
 // --- Medições ---------------------------------------------------------------------------------------
@@ -263,7 +263,7 @@ function principal(argumentos: string[]): void {
     writeFileSync(caminhoBruto, `${JSON.stringify(bruto, null, 2)}\n`);
     console.error(`Histórico bruto salvo em ${path.relative(RAIZ, caminhoBruto)} (ignorado pelo git).`);
   }
-  for (const aviso of bruto.avisos) console.error(`AVISO: ${aviso}`);
+  for (const alerta of bruto.alertas) console.error(`AVISO: ${alerta}`);
 
   if (argumentos.includes("--serie")) {
     console.log(serieEmMarkdown(bruto.fluxos[FLUXO_CI.nome] ?? []));

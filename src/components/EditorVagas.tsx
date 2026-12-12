@@ -3,7 +3,7 @@
 // Mostra os avisos do servidor (outro ministério no mesmo dia, falta de aptidão) e deixa continuar.
 import { useActionState, useState } from "react";
 import { AcaoComConfirmacao } from "@/components/AcaoComConfirmacao";
-import { AvisosVaga } from "@/components/AvisosVaga";
+import { AlertasVaga } from "@/components/AlertasVaga";
 import { BotaoEnviar } from "@/components/Botao";
 import { classesCartao } from "@/components/base/Cartao";
 import { Icone } from "@/components/base/Icone";
@@ -44,13 +44,13 @@ function FormularioVaga({ ministerioId, escalaId, vaga, funcoes, candidatos, dis
 
   // Função desativada só aparece se for a da própria vaga (não dá para escolher para vaga nova).
   const opcoesFuncao = funcoes.filter((f) => f.ativa || f.id === vaga?.funcao_id);
-  const avisos = estado.avisos && dispensado !== estado ? estado.avisos : [];
+  const alertas = estado.alertas && dispensado !== estado ? estado.alertas : [];
 
   // O React limpa o formulário depois de cada ação. Para a vaga não "sumir" quando aparecem os
   // avisos (e o líder poder continuar com exatamente os mesmos valores), os campos são recriados
   // a cada resposta do servidor, já com os valores devolvidos.
   const chave = estado.valores
-    ? `v-${estado.valores.funcao}-${estado.valores.rotulo}-${estado.valores.pessoa}-${estado.avisos?.length ?? 0}`
+    ? `v-${estado.valores.funcao}-${estado.valores.rotulo}-${estado.valores.pessoa}-${estado.alertas?.length ?? 0}`
     : "inicial";
 
   // "Continuar mesmo assim": envia o mesmo formulário com a ciência do líder.
@@ -100,8 +100,8 @@ function FormularioVaga({ ministerioId, escalaId, vaga, funcoes, candidatos, dis
         </div>
       </div>
 
-      <AvisosVaga avisos={avisos} aoDispensar={() => setDispensado(estado)} aoContinuar={continuar} />
-      {avisos.length === 0 && (
+      <AlertasVaga alertas={alertas} aoDispensar={() => setDispensado(estado)} aoContinuar={continuar} />
+      {alertas.length === 0 && (
         <BotaoEnviar variante={vaga ? "secundario" : "primario"} aria-label={vaga ? `Salvar vaga ${nomeVaga}` : "Adicionar vaga"}>
           {vaga ? "Salvar vaga" : "Adicionar vaga"}
         </BotaoEnviar>
@@ -137,7 +137,7 @@ export function EditorVagas({ ministerioId, escalaId, vagas, funcoes, candidatos
             <AcaoComConfirmacao
               rotulo="Remover vaga"
               rotuloConfirmar="Confirmar remoção"
-              aviso="A vaga é removida da escala. Se houver pessoa nela, ela deixa de estar escalada nesta vaga."
+              alerta="A vaga é removida da escala. Se houver pessoa nela, ela deixa de estar escalada nesta vaga."
               acao={removerVaga}
               campos={{ ministerio: ministerioId, escala: escalaId, vaga: v.id }}
               nomeAcessivel={`Remover vaga ${v.funcao}${v.rotulo ? ` ${v.rotulo}` : ""}`}

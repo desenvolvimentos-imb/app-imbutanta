@@ -29,8 +29,8 @@ function principal(argumentos: string[]): number {
   try {
     const antes = lerArquivoMedicoes(readFileSync(caminhoAntes, "utf8"));
     const depois = lerArquivoMedicoes(readFileSync(caminhoDepois, "utf8"));
-    const { linhas, avisos } = comparar(antes, depois);
-    for (const aviso of avisos) console.error(`AVISO (registrar no relatório): ${aviso}`);
+    const { linhas, alertas } = comparar(antes, depois);
+    for (const alerta of alertas) console.error(`AVISO (registrar no relatório): ${alerta}`);
     console.log(tabelaMarkdown(linhas));
     return 0;
   } catch (erro) {

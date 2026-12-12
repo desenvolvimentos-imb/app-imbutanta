@@ -10,7 +10,7 @@ import { CartaoQuizGestao } from "@/components/CartaoQuizGestao";
 import { ResumoQuiz } from "@/components/ResumoQuiz";
 import { TotaisConclusao } from "@/components/TotaisConclusao";
 import { lerTotaisConclusao } from "@/lib/progresso/consultas";
-import { AVISOS_ESTUDO } from "@/lib/estudos/avisos";
+import { ALERTAS_ESTUDO } from "@/lib/estudos/alertas";
 import { lerEstudoParaGestao, listarMinisteriosParaEstudo } from "@/lib/estudos/consultas";
 import { estadoDeEstudo } from "@/lib/estudos/editor";
 import { traduzirErroEstudo } from "@/lib/estudos/erros";
@@ -32,11 +32,11 @@ export default async function PaginaEditarEstudo({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ aviso?: string; erro?: string }>;
+  searchParams: Promise<{ alerta?: string; erro?: string }>;
 }) {
   await exigirAcesso("/estudos/gerenciar");
   const { id } = await params;
-  const { aviso, erro } = await searchParams;
+  const { alerta, erro } = await searchParams;
   const valido = validarId(id);
   // Quem não gere o estudo recebe a MESMA tela de "não disponível" (o banco devolve nada nos dois casos).
   const dados = valido.ok ? await lerEstudoParaGestao(valido.valor) : null;
@@ -54,7 +54,7 @@ export default async function PaginaEditarEstudo({
       <p className="text-base text-tinta-suave" data-testid="situacao-estudo">
         Situação: <strong>{SITUACOES[estudo.situacao]}</strong>
       </p>
-      <MensagemInfo texto={AVISOS_ESTUDO[aviso ?? ""]} />
+      <MensagemInfo texto={ALERTAS_ESTUDO[alerta ?? ""]} />
       <MensagemErro texto={mensagemDoErro(erro)} />
       <FormularioEstudo
         key={estudo.id}

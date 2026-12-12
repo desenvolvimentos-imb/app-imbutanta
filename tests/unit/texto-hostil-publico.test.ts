@@ -42,9 +42,9 @@ describe("texto hostil na página pública", () => {
   });
 
   it("texto bom continua formatado: negrito, lista e link https", () => {
-    const html = desenhar("Um **negrito**.\n\n- item um\n- item dois\n\nVeja https://exemplo.org/aviso agora.");
+    const html = desenhar("Um **negrito**.\n\n- item um\n- item dois\n\nVeja https://exemplo.org/alerta agora.");
     expect(html).toContain("<strong");
     expect(html).toContain("<li");
-    expect(html).toContain('href="https://exemplo.org/aviso"');
+    expect(html).toContain('href="https://exemplo.org/alerta"');
   });
 });

@@ -48,12 +48,12 @@ test("com 3 fixados no ministério, publicar o 4º fixado avisa, lista os 3 com 
   await page.waitForURL(URL_EDICAO);
 
   await expect(page.getByTestId("situacao-informativo")).toContainText("Rascunho");
-  const aviso = page.getByRole("alert", { name: "Já há 3 informativos fixados neste escopo" });
-  await expect(aviso).toBeVisible();
-  for (const titulo of fixados) await expect(aviso.getByRole("link", { name: `Editar “${titulo}”` })).toBeVisible();
+  const alerta = page.getByRole("alert", { name: "Já há 3 informativos fixados neste escopo" });
+  await expect(alerta).toBeVisible();
+  for (const titulo of fixados) await expect(alerta.getByRole("link", { name: `Editar “${titulo}”` })).toBeVisible();
 
   // desafixa um deles pelo link do aviso; depois o rascunho publica
-  await aviso.getByRole("link", { name: `Editar “${fixados[2]}”` }).click();
+  await alerta.getByRole("link", { name: `Editar “${fixados[2]}”` }).click();
   await expect(page.getByLabel("Título", { exact: true })).toHaveValue(fixados[2]); // a outra página já abriu
   await page.getByLabel("Fixado (fica no topo da lista)").uncheck();
   await page.getByRole("button", { name: "Salvar alterações" }).click();

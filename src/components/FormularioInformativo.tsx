@@ -15,7 +15,7 @@ import { BotaoEnviar } from "@/components/Botao";
 import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { CampoImagem, type EstadoImagem } from "@/components/CampoImagem";
 import { EditorTexto } from "@/components/EditorTexto";
-import { AvisoLimiteFixados } from "@/components/AvisoLimiteFixados";
+import { AlertaLimiteFixados } from "@/components/AlertaLimiteFixados";
 import { ConfirmarPublico } from "@/components/ConfirmarPublico";
 import { MensagemErro } from "@/components/MensagemErro";
 import type { EstadoInformativo } from "@/lib/informativos/estado";
@@ -95,7 +95,7 @@ export function FormularioInformativo(props: Props) {
   return (
     <form action={enviar} noValidate className="flex flex-col gap-5">
       <MensagemErro texto={estado.fixados ? undefined : estado.erro} />
-      {estado.fixados && <AvisoLimiteFixados fixados={estado.fixados} />}
+      {estado.fixados && <AlertaLimiteFixados fixados={estado.fixados} />}
       {modo === "editar" && (
         <input type="hidden" name="id" value={informativo.id} />
       )}

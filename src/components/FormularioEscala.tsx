@@ -21,10 +21,10 @@ type Props = {
   /** Ao CRIAR: para onde "Cancelar" volta. Com ele, os botões ficam na barra fixa (021); sem ele (editar dentro da tela da escala), o botão fica no fim do formulário. */
   cancelarHref?: string;
   /** Aviso mostrado ao editar uma escala publicada: mudar data ou horário zera as respostas. */
-  avisoRespostas?: boolean;
+  alertaRespostas?: boolean;
 };
 
-export function FormularioEscala({ acao, ministerioId, escalaId, inicial, rotuloBotao, cancelarHref, avisoRespostas }: Props) {
+export function FormularioEscala({ acao, ministerioId, escalaId, inicial, rotuloBotao, cancelarHref, alertaRespostas }: Props) {
   const [estado, executar] = useActionState<EstadoForm, FormData>(acao, {});
   const v = estado.valores ?? inicial;
   return (
@@ -52,7 +52,7 @@ export function FormularioEscala({ acao, ministerioId, escalaId, inicial, rotulo
       </div>
       <Campo nome="observacao" rotulo="Observação" obrigatorio={false} erro={estado.erros?.observacao}
              defaultValue={v?.observacao} maxLength={300} />
-      {avisoRespostas && (
+      {alertaRespostas && (
         <p className="flex items-start gap-2.5 rounded-controle bg-atencao-fundo p-3 text-[15px] text-atencao-texto">
           <Icone nome="alerta" tamanho={22} className="mt-px" />
           <span>Se você mudar a data ou o horário, as respostas de todos voltam para &quot;pendente&quot; e os pedidos de troca em andamento são cancelados.</span>

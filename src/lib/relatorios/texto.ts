@@ -35,7 +35,7 @@ export const TEXTOS = {
   semPendencias: "Nenhuma escala dos próximos 14 dias está com vaga sem pessoa ou resposta pendente.",
   semEstudos: "Este ministério não tem estudos, trilhas ou quizzes publicados.",
   poucasPessoas: "poucas pessoas para exibir totais",
-  avisoComparacao: "Estes números ajudam a ver onde agir. Eles não comparam o valor dos ministérios.",
+  alertaComparacao: "Estes números ajudam a ver onde agir. Eles não comparam o valor dos ministérios.",
   notaSaidas: "As saídas são contadas desde a ativação dos relatórios; antes disso não há registro.",
   finalidadeEquilibrio: "Quantas vezes cada pessoa foi escalada no período, em ordem alfabética, para conferir se a distribuição está justa. É só contagem: não é nota nem classificação.",
   erroConsulta: "Não foi possível carregar o relatório agora. Os números abaixo são os da consulta anterior.",

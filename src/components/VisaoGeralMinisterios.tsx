@@ -17,7 +17,7 @@ export function VisaoGeralMinisterios({ linhas }: { linhas: LinhaVisaoGeral[] })
       </h2>
       <p className="max-w-prose rounded-cartao border border-borda bg-superficie p-3 text-base text-tinta">
         <span aria-hidden="true">ⓘ </span>
-        {TEXTOS.avisoComparacao}
+        {TEXTOS.alertaComparacao}
       </p>
       <div className="flex md:w-96 flex-col gap-1">
         <label htmlFor="ordem-visao-geral" className="text-sm font-bold">

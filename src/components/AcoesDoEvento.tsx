@@ -64,7 +64,7 @@ export function AcoesDoEvento({ o }: { o: Ocorrencia }) {
       <AcaoComConfirmacao
         rotulo="Excluir evento"
         rotuloConfirmar="Confirmar exclusão"
-        aviso={`Excluir apaga o evento${repete ? " e todas as suas datas" : ""}, junto com as reações e as respostas de presença. Não dá para desfazer. Para manter o registro, prefira cancelar.`}
+        alerta={`Excluir apaga o evento${repete ? " e todas as suas datas" : ""}, junto com as reações e as respostas de presença. Não dá para desfazer. Para manter o registro, prefira cancelar.`}
         acao={excluirEvento}
         campos={{ evento: o.evento_id }}
       />

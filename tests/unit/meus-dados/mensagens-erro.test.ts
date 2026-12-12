@@ -1,6 +1,6 @@
 // Feature 014, T015: os textos são em português simples e o limite vem por parâmetro.
 import { describe, expect, it } from "vitest";
-import { lerAviso, mensagemLimite, MSG_FALHA, MSG_FORMATO, MSG_SENHA_INCORRETA, textoDoAviso } from "@/lib/meus-dados/mensagens-erro";
+import { lerAlerta, mensagemLimite, MSG_FALHA, MSG_FORMATO, MSG_SENHA_INCORRETA, textoDoAlerta } from "@/lib/meus-dados/mensagens-erro";
 
 describe("mensagens de Meus dados", () => {
   it("o limite usa o número e a hora recebidos (fuso de São Paulo)", () => {
@@ -14,17 +14,17 @@ describe("mensagens de Meus dados", () => {
   });
 
   it("lerAviso só aceita valores conhecidos", () => {
-    expect(lerAviso({ aviso: "falha" })).toEqual({ tipo: "falha" });
-    expect(lerAviso({ aviso: "formato" })).toEqual({ tipo: "formato" });
-    expect(lerAviso({ aviso: "limite", limite: "5", ate: "2026-12-08T18:40:00+00:00" })).toEqual({ tipo: "limite", limite: 5, ate: "2026-12-08T18:40:00+00:00" });
-    expect(lerAviso({ aviso: "limite", limite: "x", ate: "2026-12-08T18:40:00+00:00" })).toBeNull();
-    expect(lerAviso({ aviso: "limite", limite: "5", ate: "<script>" })).toBeNull();
-    expect(lerAviso({ aviso: "<script>alert(1)</script>" })).toBeNull();
-    expect(lerAviso({})).toBeNull();
+    expect(lerAlerta({ alerta: "falha" })).toEqual({ tipo: "falha" });
+    expect(lerAlerta({ alerta: "formato" })).toEqual({ tipo: "formato" });
+    expect(lerAlerta({ alerta: "limite", limite: "5", ate: "2026-12-08T18:40:00+00:00" })).toEqual({ tipo: "limite", limite: 5, ate: "2026-12-08T18:40:00+00:00" });
+    expect(lerAlerta({ alerta: "limite", limite: "x", ate: "2026-12-08T18:40:00+00:00" })).toBeNull();
+    expect(lerAlerta({ alerta: "limite", limite: "5", ate: "<script>" })).toBeNull();
+    expect(lerAlerta({ alerta: "<script>alert(1)</script>" })).toBeNull();
+    expect(lerAlerta({})).toBeNull();
   });
 
   it("textoDoAviso devolve o texto certo", () => {
-    expect(textoDoAviso({ tipo: "falha" })).toBe(MSG_FALHA);
-    expect(textoDoAviso({ tipo: "formato" })).toBe(MSG_FORMATO);
+    expect(textoDoAlerta({ tipo: "falha" })).toBe(MSG_FALHA);
+    expect(textoDoAlerta({ tipo: "formato" })).toBe(MSG_FORMATO);
   });
 });

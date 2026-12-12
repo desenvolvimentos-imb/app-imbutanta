@@ -41,9 +41,9 @@ test("aviso de disponibilidade ao escalar e indicação ao lado da pessoa", asyn
   await nova.getByLabel("Função").selectOption({ label: "Vocal" });
   await nova.getByLabel("Pessoa").selectOption({ label: `${c.bia.nome} (indisponível)` });
   await nova.getByRole("button", { name: "Adicionar vaga" }).click();
-  const aviso = page.getByRole("alert").filter({ hasText: "Atenção" });
-  await expect(aviso).toContainText("Esta pessoa marcou que está indisponível nesta data.");
-  await aviso.getByRole("button", { name: "Continuar mesmo assim" }).click();
+  const alerta = page.getByRole("alert").filter({ hasText: "Atenção" });
+  await expect(alerta).toContainText("Esta pessoa marcou que está indisponível nesta data.");
+  await alerta.getByRole("button", { name: "Continuar mesmo assim" }).click();
   // A indicação permanece ao lado da pessoa escalada.
   await expect(page.getByText("Disponibilidade nesta data:")).toBeVisible();
   await expect(page.getByText("Disponibilidade nesta data:")).toContainText("Indisponível");

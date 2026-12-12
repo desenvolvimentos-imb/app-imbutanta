@@ -18,12 +18,12 @@ test("exportar a vigente: aviso antes dos botões, arquivo sem nomes e prompt co
   await expect(page.getByText("versão vigente (versão 1)")).toBeVisible();
 
   // O aviso vem ANTES dos botões
-  const aviso = page.getByRole("note");
-  await expect(aviso).toContainText("levá-lo para uma inteligência artificial fora do aplicativo");
-  await expect(aviso).toContainText("Não acrescente nomes de participantes");
-  const posAviso = (await aviso.boundingBox())!.y;
-  expect((await page.getByRole("button", { name: "Baixar o arquivo de regras" }).boundingBox())!.y).toBeGreaterThan(posAviso);
-  expect((await page.getByRole("button", { name: "Copiar o prompt" }).boundingBox())!.y).toBeGreaterThan(posAviso);
+  const alerta = page.getByRole("note");
+  await expect(alerta).toContainText("levá-lo para uma inteligência artificial fora do aplicativo");
+  await expect(alerta).toContainText("Não acrescente nomes de participantes");
+  const posAlerta = (await alerta.boundingBox())!.y;
+  expect((await page.getByRole("button", { name: "Baixar o arquivo de regras" }).boundingBox())!.y).toBeGreaterThan(posAlerta);
+  expect((await page.getByRole("button", { name: "Copiar o prompt" }).boundingBox())!.y).toBeGreaterThan(posAlerta);
 
   // Baixar o arquivo
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Baixar o arquivo de regras" }).click()]);

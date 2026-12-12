@@ -10,10 +10,10 @@ export async function limparProgresso(): Promise<void> {
   const { error } = await supabase.rpc("limpar_meu_progresso");
   if (error) {
     console.error("[progresso] falha ao limpar", error.message);
-    redirect("/estudos/meu-progresso?aviso=erro");
+    redirect("/estudos/meu-progresso?alerta=erro");
   }
   revalidatePath("/estudos");
   revalidatePath("/estudos/meu-progresso");
   revalidatePath("/inicio");
-  redirect("/estudos/meu-progresso?aviso=limpo");
+  redirect("/estudos/meu-progresso?alerta=limpo");
 }

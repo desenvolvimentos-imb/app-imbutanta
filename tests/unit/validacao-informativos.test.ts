@@ -82,7 +82,7 @@ describe("validarEscopo", () => {
 describe("validarDadosDoInformativo", () => {
   it("junta os campos, limpa o texto e lê as caixas de seleção", () => {
     const r = validarDadosDoInformativo({
-      titulo: " Aviso ",
+      titulo: " Alerta ",
       texto: "Oi <b>você</b>",
       validade: "",
       fixado: "on",
@@ -90,7 +90,7 @@ describe("validarDadosDoInformativo", () => {
     });
     expect(r).toEqual({
       ok: true,
-      valor: { titulo: "Aviso", texto: "Oi você", validade: null, fixado: true, publico: false },
+      valor: { titulo: "Alerta", texto: "Oi você", validade: null, fixado: true, publico: false },
     });
   });
   it("devolve a primeira mensagem de erro (título antes de texto)", () => {

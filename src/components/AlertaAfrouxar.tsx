@@ -3,7 +3,7 @@
 import { BotaoEnviar } from "./Botao";
 import { Icone } from "./base/Icone";
 
-export function AvisoAfrouxar({ consequencia }: { consequencia: string }) {
+export function AlertaAfrouxar({ consequencia }: { consequencia: string }) {
   return (
     <div role="alert" className="flex items-start gap-2.5 rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base text-atencao-texto">
       <Icone nome="alerta" tamanho={22} className="mt-px" />

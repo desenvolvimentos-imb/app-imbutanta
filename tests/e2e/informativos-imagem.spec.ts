@@ -40,7 +40,7 @@ async function gerarFotoGrande(page: Page): Promise<Buffer> {
   return Buffer.from(base64, "base64");
 }
 
-const URL_EDICAO = /\/informativos\/gerenciar\/[0-9a-f-]{36}\?aviso=/;
+const URL_EDICAO = /\/informativos\/gerenciar\/[0-9a-f-]{36}\?alerta=/;
 
 async function criarRascunho(page: Page, titulo: string): Promise<string> {
   await page.goto("/informativos/gerenciar/novo");

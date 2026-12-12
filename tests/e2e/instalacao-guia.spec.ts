@@ -1,7 +1,7 @@
 // Feature 025: o cartão no Início e o guia na combinação certa, "Instalar agora", casos especiais (embutido, iOS antigo, não reconhecido) e "Não apareceu?".
 // O navegador de teste assume o texto de cada aparelho. Dados FICTÍCIOS.
 import { expect, test } from "@playwright/test";
-import { dispararAvisoDeInstalacao, guiaPronto, UA } from "./ajuda/instalacao";
+import { dispararAlertaDeInstalacao, guiaPronto, UA } from "./ajuda/instalacao";
 import { entrarCom } from "./ajuda/login";
 import { criarPessoaSemPendencias, semRolagemHorizontal } from "./ajuda/navegacao";
 
@@ -31,7 +31,7 @@ test.describe("Android com Chrome", () => {
     await page.goto("/instalar");
     await expect(page.getByRole("heading", { name: "Instalar no Android, pelo Chrome" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Instalar agora" })).toHaveCount(0);
-    await dispararAvisoDeInstalacao(page, false);
+    await dispararAlertaDeInstalacao(page, false);
     const botao = page.getByRole("button", { name: "Instalar agora" });
     await expect(botao).toBeVisible();
     expect((await botao.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -46,7 +46,7 @@ test.describe("Android com Chrome", () => {
     await entrarCom(page, p.email);
     await page.goto("/instalar");
     await guiaPronto(page);
-    await dispararAvisoDeInstalacao(page, true);
+    await dispararAlertaDeInstalacao(page, true);
     await page.getByRole("button", { name: "Instalar agora" }).click();
     await expect(page.getByText("Instalado! Procure o ícone IM Butantã na tela inicial")).toBeVisible();
   });

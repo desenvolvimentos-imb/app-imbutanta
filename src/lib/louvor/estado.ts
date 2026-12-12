@@ -26,7 +26,7 @@ export type EstadoGeracao = {
   etapa?: "conferir" | "resultado";
   erro?: string;
   erros?: ProblemaDoPedido[];
-  avisos?: ProblemaDoPedido[];
+  alertas?: ProblemaDoPedido[];
   datasComRascunho?: string[];
   datasPublicadas?: string[];
   /** Valores digitados, para o formulário não se apagar (React 19 limpa os campos depois da ação). */

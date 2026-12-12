@@ -7,10 +7,10 @@ import type { TrilhaDoEstudo } from "@/lib/trilhas/consultas";
 const LINK =
   "break-words rounded-sm font-bold underline underline-offset-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca";
 
-export function AvisoTrilhas({ trilhas }: { trilhas: TrilhaDoEstudo[] }) {
+export function AlertaTrilhas({ trilhas }: { trilhas: TrilhaDoEstudo[] }) {
   if (trilhas.length === 0) return null;
   return (
-    <aside aria-label="Trilhas deste estudo" className="flex flex-col gap-2 rounded-cartao bg-marca-clara px-4 py-3.5 text-base text-marca" data-testid="aviso-trilhas">
+    <aside aria-label="Trilhas deste estudo" className="flex flex-col gap-2 rounded-cartao bg-marca-clara px-4 py-3.5 text-base text-marca" data-testid="alerta-trilhas">
       <ul className="flex flex-col gap-3">
         {trilhas.map((t) => (
           <li key={t.trilha_id} className="flex flex-col gap-1">

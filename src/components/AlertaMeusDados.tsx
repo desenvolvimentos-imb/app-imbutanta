@@ -3,7 +3,7 @@
 // para quem usa só teclado continuar dali (contracts/rotas.md §5).
 import { useEffect, useRef } from "react";
 
-export function AvisoMeusDados({ texto, tipo }: { texto: string; tipo: "erro" | "info" }) {
+export function AlertaMeusDados({ texto, tipo }: { texto: string; tipo: "erro" | "info" }) {
   const ref = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     ref.current?.focus();
@@ -14,7 +14,7 @@ export function AvisoMeusDados({ texto, tipo }: { texto: string; tipo: "erro" | 
       : "border-marca bg-marca-clara text-marca";
   return (
     <p
-      id="aviso-meus-dados"
+      id="alerta-meus-dados"
       ref={ref}
       tabIndex={-1}
       role={tipo === "erro" ? "alert" : "status"}

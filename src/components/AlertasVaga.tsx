@@ -4,17 +4,17 @@
 import { BotaoEnviar } from "@/components/Botao";
 import { classesBotao } from "@/components/estilos-botao";
 import { Icone } from "@/components/base/Icone";
-import { textoDoAviso, type Aviso } from "@/lib/escalas/avisos";
+import { textoDoAlerta, type Alerta } from "@/lib/escalas/alertas";
 
 type Props = {
-  avisos: Aviso[];
+  alertas: Alerta[];
   aoDispensar: () => void;
   /** Reenvia o MESMO formulário com a ciência do líder (o formulário acrescenta `ciente`). */
   aoContinuar: (formData: FormData) => void;
 };
 
-export function AvisosVaga({ avisos, aoDispensar, aoContinuar }: Props) {
-  if (avisos.length === 0) return null;
+export function AlertasVaga({ alertas, aoDispensar, aoContinuar }: Props) {
+  if (alertas.length === 0) return null;
   return (
     <div role="alert" className="flex flex-col gap-3 rounded-cartao border-2 border-atencao-texto bg-atencao-fundo p-4 text-atencao-texto">
       <p className="flex items-center gap-2 text-base font-extrabold">
@@ -22,8 +22,8 @@ export function AvisosVaga({ avisos, aoDispensar, aoContinuar }: Props) {
         Atenção
       </p>
       <ul className="flex list-disc flex-col gap-1 pl-5 text-base">
-        {avisos.map((a, i) => (
-          <li key={i}>{textoDoAviso(a)}</li>
+        {alertas.map((a, i) => (
+          <li key={i}>{textoDoAlerta(a)}</li>
         ))}
       </ul>
       <p className="text-base">Você pode continuar mesmo assim.</p>

@@ -10,7 +10,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
   return (
     <>
       <CascoApp perfil={perfil}>{children}</CascoApp>
-      {/* Guia de instalação (025): liga a captura do aviso do navegador e confirma a instalação na primeira abertura em tela cheia. */}
+      {/* Guia de instalação (025): liga a captura do alerta do navegador e confirma a instalação na primeira abertura em tela cheia. */}
       <MonitorDeInstalacao />
     </>
   );

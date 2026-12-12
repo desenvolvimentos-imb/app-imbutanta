@@ -24,7 +24,7 @@ export function ImpressaoRelatorio({ dados, ministerioId }: { dados: RelatorioSe
           <h2 id="titulo-visao-geral-impressa" className="text-xl font-semibold">
             Visão geral dos ministérios
           </h2>
-          <p className="text-base">{TEXTOS.avisoComparacao}</p>
+          <p className="text-base">{TEXTOS.alertaComparacao}</p>
           <TabelaEmpilhavel
             legenda="Ministérios e seus principais números"
             colunas={COLUNAS_VISAO_GERAL}

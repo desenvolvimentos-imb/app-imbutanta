@@ -24,7 +24,7 @@ export async function simularTelaCheia(page: Page) {
 }
 
 /** O Chrome avisa que dá para instalar com um toque. */
-export async function dispararAvisoDeInstalacao(page: Page, aceito: boolean) {
+export async function dispararAlertaDeInstalacao(page: Page, aceito: boolean) {
   await page.evaluate((ok) => {
     const e = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
       prompt: async () => {},

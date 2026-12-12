@@ -64,7 +64,7 @@ export function ListaParticipantes({ ministerioId, participantes, podeGerir, con
                     <AcaoComConfirmacao
                       rotulo="Remover"
                       rotuloConfirmar="Confirmar remoção"
-                      aviso={`${p.nome} deixa de participar deste ministério. A conta dela continua ativa.`}
+                      alerta={`${p.nome} deixa de participar deste ministério. A conta dela continua ativa.`}
                       acao={removerParticipante}
                       campos={{ id: ministerioId, pessoa: p.perfil_id }}
                       nomeAcessivel={`Remover ${p.nome}`}

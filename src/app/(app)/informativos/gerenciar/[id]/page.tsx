@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { classesBotao } from "@/components/estilos-botao";
 import { AcoesInformativo } from "@/components/AcoesInformativo";
-import { AvisoLimiteFixados } from "@/components/AvisoLimiteFixados";
+import { AlertaLimiteFixados } from "@/components/AlertaLimiteFixados";
 import { FormularioInformativo } from "@/components/FormularioInformativo";
 import { InformativoNaoEncontrado } from "@/components/InformativoNaoEncontrado";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
@@ -14,7 +14,7 @@ import { validarId } from "@/lib/informativos/validacao";
 
 export const metadata: Metadata = { title: "Editar informativo" };
 
-const AVISOS: Record<string, string> = {
+const ALERTAS: Record<string, string> = {
   salvo: "Alterações salvas.",
   publicado: "Informativo publicado.",
 };
@@ -35,11 +35,11 @@ export default async function PaginaEditarInformativo({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ aviso?: string; erro?: string }>;
+  searchParams: Promise<{ alerta?: string; erro?: string }>;
 }) {
   const perfil = await exigirAcesso("/informativos/gerenciar");
   const { id } = await params;
-  const { aviso, erro } = await searchParams;
+  const { alerta, erro } = await searchParams;
   const valido = validarId(id);
   // Quem não gere o informativo recebe a MESMA tela de "não encontrado" (o banco devolve nulo nos dois casos).
   const informativo = valido.ok ? await lerParaGestao(valido.valor) : null;
@@ -59,9 +59,9 @@ export default async function PaginaEditarInformativo({
       <p className="text-base text-tinta-suave" data-testid="situacao-informativo">
         Situação: <strong>{SITUACOES[informativo.situacao_efetiva]}</strong>
       </p>
-      <MensagemInfo texto={AVISOS[aviso ?? ""]} />
+      <MensagemInfo texto={ALERTAS[alerta ?? ""]} />
       <MensagemErro texto={mensagemDoErro(erro)} />
-      {fixadosDoEscopo && <AvisoLimiteFixados fixados={fixadosDoEscopo} />}
+      {fixadosDoEscopo && <AlertaLimiteFixados fixados={fixadosDoEscopo} />}
       {/* A chave muda a cada gravação: o formulário recomeça com os dados novos (e sem imagem pendente). */}
       <FormularioInformativo
         key={`${informativo.id}-${informativo.atualizado_em}-${informativo.imagem_versao ?? "sem"}`}

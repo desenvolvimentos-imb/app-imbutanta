@@ -46,7 +46,7 @@ describe("criarPerfil", () => {
 describe("perfisIguais / diferencasDePerfil", () => {
   it("perfis idênticos são iguais e não têm diferença nenhuma", () => {
     expect(perfisIguais(base, structuredClone(base))).toBe(true);
-    expect(diferencasDePerfil(base, structuredClone(base))).toEqual({ bloqueantes: [], avisos: [] });
+    expect(diferencasDePerfil(base, structuredClone(base))).toEqual({ bloqueantes: [], alertas: [] });
   });
 
   it.each([
@@ -64,10 +64,10 @@ describe("perfisIguais / diferencasDePerfil", () => {
 
   it("versões e data diferentes viram AVISO (o relatório registra e decide), não bloqueiam", () => {
     const outro: Perfil = { ...base, next: "16.5.0", playwright: "1.70.0", data: "2027-01-10" };
-    const { bloqueantes, avisos } = diferencasDePerfil(base, outro);
+    const { bloqueantes, alertas } = diferencasDePerfil(base, outro);
     expect(bloqueantes).toEqual([]);
-    expect(avisos.join(" ")).toContain("next");
-    expect(avisos.join(" ")).toContain("playwright");
+    expect(alertas.join(" ")).toContain("next");
+    expect(alertas.join(" ")).toContain("playwright");
     expect(perfisIguais(base, outro)).toBe(true);
   });
 });
@@ -87,8 +87,8 @@ describe("comparar", () => {
   it("aceita versões diferentes e devolve os avisos junto com a tabela", () => {
     const antes = { perfil: base, medicoes: [medicao("a", 100)] };
     const depois = { perfil: { ...base, next: "16.5.0" }, medicoes: [medicao("a", 100)] };
-    const { avisos } = comparar(antes, depois);
-    expect(avisos.join(" ")).toContain("next");
+    const { alertas } = comparar(antes, depois);
+    expect(alertas.join(" ")).toContain("next");
   });
 
   it("dá o veredito de cada medição pelas faixas", () => {

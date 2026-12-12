@@ -132,7 +132,7 @@ export type Pedido = {
 
 export type ProblemaDoPedido = { codigo: string; mensagem: string; detalhes?: Record<string, unknown> };
 
-export type ResultadoValidacao = { erros: ProblemaDoPedido[]; avisos: ProblemaDoPedido[] };
+export type ResultadoValidacao = { erros: ProblemaDoPedido[]; alertas: ProblemaDoPedido[] };
 
 // ===== Saída =====
 

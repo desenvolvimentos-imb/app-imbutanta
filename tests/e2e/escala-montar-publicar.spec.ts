@@ -83,12 +83,12 @@ test("líder monta com avisos, publica; participante vê; cancelada continua vis
   await nova.getByLabel("Rótulo (opcional)").fill("");
   await nova.getByLabel("Pessoa").selectOption({ label: c.p2.nome });
   await nova.getByRole("button", { name: "Adicionar vaga" }).click();
-  const aviso = page.getByRole("alert").filter({ hasText: "Atenção" });
-  await expect(aviso).toContainText("participante já escalado em outro ministério neste mesmo dia");
-  await expect(aviso).toContainText("Culto de domingo");
-  await expect(aviso).toContainText("08:00");
-  await expect(aviso).toContainText("não está apta para a função Violão");
-  await aviso.getByRole("button", { name: "Continuar mesmo assim" }).click();
+  const alerta = page.getByRole("alert").filter({ hasText: "Atenção" });
+  await expect(alerta).toContainText("participante já escalado em outro ministério neste mesmo dia");
+  await expect(alerta).toContainText("Culto de domingo");
+  await expect(alerta).toContainText("08:00");
+  await expect(alerta).toContainText("não está apta para a função Violão");
+  await alerta.getByRole("button", { name: "Continuar mesmo assim" }).click();
   await expect(page.getByRole("heading", { name: "Violão" })).toBeVisible();
 
   // ===== Vaga 3: Vocal em aberto =====

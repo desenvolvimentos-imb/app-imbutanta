@@ -82,7 +82,7 @@ test("o 6º download na hora não entrega arquivo e diz quando tentar de novo; d
   for (let i = 0; i < 5; i++) await baixar(page, /arquivo \.json/);
 
   await page.getByRole("button", { name: /arquivo \.json/ }).click();
-  const alerta = page.locator("#aviso-meus-dados");
+  const alerta = page.locator("#alerta-meus-dados");
   await expect(alerta).toContainText(/Você já baixou 5 cópias na última hora\. Tente de novo às \d{2}:\d{2}\./);
   await expect(alerta).toBeFocused();
 
@@ -93,12 +93,12 @@ test("o 6º download na hora não entrega arquivo e diz quando tentar de novo; d
 });
 
 test("avisos desconhecidos no endereço são ignorados e a falha mostra a mensagem em português", async ({ page }) => {
-  const pessoa = await criarPessoaSemPendencias("Aviso");
+  const pessoa = await criarPessoaSemPendencias("Alerta");
   await entrarCom(page, pessoa.email);
-  await page.goto("/meus-dados?aviso=qualquer-coisa");
-  await expect(page.locator("#aviso-meus-dados")).toHaveCount(0);
-  await page.goto("/meus-dados?aviso=falha");
-  await expect(page.locator("#aviso-meus-dados")).toHaveText("Não conseguimos gerar sua cópia agora. Tente de novo em instantes.");
+  await page.goto("/meus-dados?alerta=qualquer-coisa");
+  await expect(page.locator("#alerta-meus-dados")).toHaveCount(0);
+  await page.goto("/meus-dados?alerta=falha");
+  await expect(page.locator("#alerta-meus-dados")).toHaveText("Não conseguimos gerar sua cópia agora. Tente de novo em instantes.");
 });
 
 test("sem login nada é entregue; com login, GET na rota de download não existe", async ({ page, playwright, baseURL }) => {
@@ -127,7 +127,7 @@ test("a página de privacidade, sem login, explica ver e baixar os dados e as cl
 test("axe em Meus dados, na confirmação e nos avisos (celular)", async ({ page }) => {
   const pessoa = await criarPessoaSemPendencias("AxeCel");
   await entrarCom(page, pessoa.email);
-  for (const rota of ["/meus-dados", "/meus-dados/confirmar?formato=leitura", "/meus-dados?aviso=falha", "/meus-dados?aviso=limite&limite=5&ate=2026-12-08T15%3A00%3A00.000Z"]) {
+  for (const rota of ["/meus-dados", "/meus-dados/confirmar?formato=leitura", "/meus-dados?alerta=falha", "/meus-dados?alerta=limite&limite=5&ate=2026-12-08T15%3A00%3A00.000Z"]) {
     await page.goto(rota);
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(r.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`), `axe em ${rota} (celular)`).toEqual([]);

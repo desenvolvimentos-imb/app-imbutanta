@@ -32,27 +32,27 @@ export function EditorRestricoesMes({ pessoas, funcoes, mes, datasDoMes, inicial
   const [datas, setDatas] = useState<string[]>([]);
   const [preferido, setPreferido] = useState("2");
   const [maximo, setMaximo] = useState("");
-  const [aviso, setAviso] = useState("");
+  const [alerta, setAlerta] = useState("");
 
   const nomePessoa = (id: string) => pessoas.find((p) => p.id === id)?.nome ?? "";
   const nomeFuncao = (id: string) => funcoes.find((f) => f.id === id)?.nome ?? "";
 
   function adicionar() {
-    if (!pessoa) return setAviso("Escolha a pessoa.");
-    if (tipo !== "limite_participacoes" && !funcao) return setAviso("Escolha a função.");
-    if (tipo === "funcao_em_datas" && datas.length === 0) return setAviso("Escolha pelo menos uma data.");
+    if (!pessoa) return setAlerta("Escolha a pessoa.");
+    if (tipo !== "limite_participacoes" && !funcao) return setAlerta("Escolha a função.");
+    if (tipo === "funcao_em_datas" && datas.length === 0) return setAlerta("Escolha pelo menos uma data.");
     if (tipo === "limite_participacoes") {
       const p = Number(preferido);
       const m = maximo === "" ? null : Number(maximo);
-      if (!Number.isInteger(p) || p < 0 || p > 10) return setAviso("Informe o limite preferido (de 0 a 10).");
-      if (m !== null && (!Number.isInteger(m) || m < p || m > 10)) return setAviso("O limite máximo não pode ser menor que o preferido.");
+      if (!Number.isInteger(p) || p < 0 || p > 10) return setAlerta("Informe o limite preferido (de 0 a 10).");
+      if (m !== null && (!Number.isInteger(m) || m < p || m > 10)) return setAlerta("O limite máximo não pode ser menor que o preferido.");
       setLista((l) => [...l, { tipo, pessoa, limitePreferido: p, limiteMaximo: m }]);
     } else if (tipo === "funcao_proibida") {
       setLista((l) => [...l, { tipo, pessoa, funcao }]);
     } else {
       setLista((l) => [...l, { tipo, pessoa, funcao, datas: [...datas].sort() }]);
     }
-    setAviso("");
+    setAlerta("");
     setPessoa("");
     setFuncao("");
     setDatas([]);
@@ -136,7 +136,7 @@ export function EditorRestricoesMes({ pessoas, funcoes, mes, datasDoMes, inicial
             </div>
           </>
         )}
-        <MensagemErro texto={aviso} />
+        <MensagemErro texto={alerta} />
         <button type="button" onClick={adicionar} className={`${classesBotao("secundario")} sm:w-fit sm:self-start sm:px-8`}>
           Adicionar restrição
         </button>

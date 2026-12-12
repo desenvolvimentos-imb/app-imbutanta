@@ -16,9 +16,9 @@ export const metadata: Metadata = { title: "Meu progresso" };
 // Meu progresso (feature 017, RF-010): os estudos que a pessoa pode ler, primeiro os não concluídos (do mais recente ao mais antigo) e depois os
 // concluídos (do concluído mais recentemente ao mais antigo), com "Carregar mais". Pessoal: só ela vê. Não é nota, ranking nem cobrança.
 // QUEM pode ler cada estudo é decidido pelo banco; esta tela só lista o que ele devolve.
-export default async function PaginaMeuProgresso({ searchParams }: { searchParams: Promise<{ limite?: string; aviso?: string }> }) {
+export default async function PaginaMeuProgresso({ searchParams }: { searchParams: Promise<{ limite?: string; alerta?: string }> }) {
   await exigirAcesso("/estudos");
-  const { limite: limiteTexto, aviso } = await searchParams;
+  const { limite: limiteTexto, alerta } = await searchParams;
   const pedido = Number.parseInt(limiteTexto ?? "", 10);
   const limite = Number.isFinite(pedido) && pedido >= LIMITE_PADRAO ? Math.min(pedido, 500) : LIMITE_PADRAO;
   const [resumo, pagina, continuar] = await Promise.all([lerResumoProgresso(), listarMeuProgresso(limite), lerContinuar()]);
@@ -35,8 +35,8 @@ export default async function PaginaMeuProgresso({ searchParams }: { searchParam
           ranking, e o app nunca marca um estudo por você.
         </p>
       </Pagina>
-      {aviso === "limpo" && <MensagemInfo texto="Pronto: o seu progresso foi limpo." />}
-      {aviso === "erro" && <MensagemErro texto="Não foi possível limpar o seu progresso agora. Tente de novo." />}
+      {alerta === "limpo" && <MensagemInfo texto="Pronto: o seu progresso foi limpo." />}
+      {alerta === "erro" && <MensagemErro texto="Não foi possível limpar o seu progresso agora. Tente de novo." />}
       {resumo ? (
         <ResumoProgresso variante="destaque" total={resumo.total} concluidos={resumo.concluidos} continuar={continuar} titulo="Resumo" />
       ) : (

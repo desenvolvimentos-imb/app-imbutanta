@@ -1,4 +1,4 @@
--- T102: registrar_excecao_lider e avisos_da_vaga (feature 005, História 6). Relógio: 10/11/2026.
+-- T102: registrar_excecao_lider e alertas_da_vaga (feature 005, História 6). Relógio: 10/11/2026.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(16);
@@ -60,12 +60,12 @@ select throws_ok($$select public.registrar_excecao_lider('00000000-0000-0000-000
 reset role;
 update public.escalas set data = '2026-11-22' where id = '00000000-0000-0000-0000-00000064e001';
 
--- avisos_da_vaga (os avisos do servidor, sem gravar) para o líder
+-- alertas_da_vaga (os avisos do servidor, sem gravar) para o líder
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000006401", "role": "authenticated"}', true);
 set local role authenticated;
-select is(jsonb_array_length(public.avisos_da_vaga('00000000-0000-0000-0000-00000064e001', '00000000-0000-0000-0000-000000006403', '00000000-0000-0000-0000-00000064f001')), 1,
-          'avisos_da_vaga devolve o aviso de falta de aptidão (a pessoa não é apta em Vocal 3)');
-select is(public.avisos_da_vaga('00000000-0000-0000-0000-00000064e001', '00000000-0000-0000-0000-000000006403', '00000000-0000-0000-0000-00000064f001') -> 0 ->> 'tipo',
+select is(jsonb_array_length(public.alertas_da_vaga('00000000-0000-0000-0000-00000064e001', '00000000-0000-0000-0000-000000006403', '00000000-0000-0000-0000-00000064f001')), 1,
+          'alertas_da_vaga devolve o aviso de falta de aptidão (a pessoa não é apta em Vocal 3)');
+select is(public.alertas_da_vaga('00000000-0000-0000-0000-00000064e001', '00000000-0000-0000-0000-000000006403', '00000000-0000-0000-0000-00000064f001') -> 0 ->> 'tipo',
           'sem_aptidao', 'do tipo sem_aptidao');
 reset role;
 
@@ -74,7 +74,7 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000
 set local role authenticated;
 select throws_ok($$select public.registrar_excecao_lider('00000000-0000-0000-0000-00000064e001', '00000000-0000-0000-0000-000000006402', 'vocal3_complementar')$$,
                  'P0001', 'sem_permissao', 'participante comum → sem_permissao');
-select is(public.avisos_da_vaga('00000000-0000-0000-0000-00000064e001', '00000000-0000-0000-0000-000000006403', '00000000-0000-0000-0000-00000064f001'), null,
+select is(public.alertas_da_vaga('00000000-0000-0000-0000-00000064e001', '00000000-0000-0000-0000-000000006403', '00000000-0000-0000-0000-00000064f001'), null,
           'participante comum não lê os avisos da vaga');
 reset role;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000006405", "role": "authenticated"}', true);

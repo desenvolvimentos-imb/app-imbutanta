@@ -2,7 +2,7 @@
 // Server Actions da gestão de informativos (criar, salvar, publicar). A regra de verdade está nas funções
 // SQL (quem pode, limites, validade, "público"); aqui se valida a FORMA, se LIMPA o texto antes de gravar,
 // se confere a imagem e se repassa. Depois da PRIMEIRA gravação, o resultado volta por redirecionamento
-// (`?aviso=` ou `?erro=<codigo>`): a tela é recarregada com os dados novos e nada fica pela metade na tela.
+// (`?alerta=` ou `?erro=<codigo>`): a tela é recarregada com os dados novos e nada fica pela metade na tela.
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { EstadoForm } from "@/lib/auth/estado-form";
@@ -135,15 +135,15 @@ async function publicarNoBanco(id: string, validade?: { nova: string | null }): 
 /** Depois da gravação: leva a pessoa para onde ela pediu, com o aviso (ou o erro parcial) na tela. */
 async function concluir(id: string, acao: AcaoDoBotao, erroDeImagem: string | null, jaPublicado = false): Promise<never> {
   let erro = erroDeImagem ? `imagem:${erroDeImagem}` : null;
-  let aviso = "salvo";
+  let alerta = "salvo";
   if (acao === "publicar" && !jaPublicado) {
     const falha = await publicarNoBanco(id);
     if (falha) erro = erro ?? falha;
-    else aviso = "publicado";
+    else alerta = "publicado";
   }
   atualizarTelas(id);
   if (acao === "visualizar" && !erro) redirect(`/informativos/gerenciar/${id}/visualizar`);
-  const consulta = erro ? `erro=${encodeURIComponent(erro)}` : `aviso=${aviso}`;
+  const consulta = erro ? `erro=${encodeURIComponent(erro)}` : `alerta=${alerta}`;
   redirect(`/informativos/gerenciar/${id}?${consulta}`);
 }
 
@@ -261,5 +261,5 @@ export async function excluirInformativo(_anterior: EstadoForm, formData: FormDa
   const { error } = await supabase.rpc("excluir_informativo", { p_id: id.valor });
   if (error) return { erro: traduzirErroInformativo(error) };
   atualizarTelas(id.valor);
-  redirect("/informativos/gerenciar?aviso=excluido");
+  redirect("/informativos/gerenciar?alerta=excluido");
 }

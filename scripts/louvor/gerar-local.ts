@@ -33,11 +33,11 @@ function principal() {
   writeFileSync(caminhoDeSaida(raiz, "limitacoes.md"), limitacoesEmMarkdown(dados, resultado));
   writeFileSync(caminhoDeSaida(raiz, "relatorio.md"), relatorioEmMarkdown(dados, pedido.datas, resultado));
   writeFileSync(caminhoDeSaida(raiz, "conferencia.md"), conferenciaEmMarkdown(dados, pedido.datas, resultado));
-  writeFileSync(caminhoDeSaida(raiz, "resultado.json"), JSON.stringify({ pedido, avisos: validacao.avisos, resultado }, null, 2));
+  writeFileSync(caminhoDeSaida(raiz, "resultado.json"), JSON.stringify({ pedido, alertas: validacao.alertas, resultado }, null, 2));
 
   console.log(`Geração concluída (${dados.pessoas.length} pessoas, ${resultado.escalas.length} escalas).`);
   console.log(`Vagas em aberto: ${resultado.resumo.vagasEmAberto}. Limitações: ${resultado.resumo.limitacoes}.`);
-  console.log(`Avisos do pedido: ${validacao.avisos.length === 0 ? "nenhum" : validacao.avisos.map((a) => a.codigo).join(", ")}.`);
+  console.log(`Avisos do pedido: ${validacao.alertas.length === 0 ? "nenhum" : validacao.alertas.map((a) => a.codigo).join(", ")}.`);
   console.log("Saídas em dados-locais/saida/ (escalas.md, limitacoes.md, relatorio.md, conferencia.md, resultado.json).");
 }
 
