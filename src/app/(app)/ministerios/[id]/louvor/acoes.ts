@@ -177,10 +177,10 @@ export async function gerarEscalas(_anterior: EstadoGeracao, formData: FormData)
     const dados = restricoesDoMes ? { ...retrato.dados, restricoesMes: restricoesDoMes } : retrato.dados;
 
     const validacao = validarPedido(dados, pedido);
-    if (validacao.erros.length > 0) return { erros: validacao.erros, alertas: validacao.alertas, valores };
-    const datasComRascunho = datasDoAlerta(validacao.alertas, "datas_com_rascunho");
-    const datasPublicadas = datasDoAlerta(validacao.alertas, "datas_publicadas");
-    const base = { alertas: validacao.alertas, datasComRascunho, datasPublicadas, valores };
+    if (validacao.erros.length > 0) return { erros: validacao.erros, alertas: validacao.avisos, valores };
+    const datasComRascunho = datasDoAlerta(validacao.avisos, "datas_com_rascunho");
+    const datasPublicadas = datasDoAlerta(validacao.avisos, "datas_publicadas");
+    const base = { alertas: validacao.avisos, datasComRascunho, datasPublicadas, valores };
 
     if (etapa === "conferir") return { etapa: "conferir", ...base };
     if (datasComRascunho.length > 0 && !confirmou) {

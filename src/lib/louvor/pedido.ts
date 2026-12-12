@@ -11,7 +11,7 @@ const plural = (n: number, s: string, p: string) => (n === 1 ? s : p);
 
 export function validarPedido(dados: DadosLouvor, pedido: Pedido): ResultadoValidacao {
   const erros: ProblemaDoPedido[] = [];
-  const alertas: ProblemaDoPedido[] = [];
+  const avisos: ProblemaDoPedido[] = [];
   const datas = [...new Set(pedido.datas)].sort();
 
   if (datas.length === 0) {
@@ -51,7 +51,7 @@ export function validarPedido(dados: DadosLouvor, pedido: Pedido): ResultadoVali
   }
 
   if (consulta?.aberta) {
-    alertas.push({ codigo: "consulta_aberta", mensagem: "A consulta ainda está aberta: as pessoas podem mudar as respostas depois de gerar." });
+    avisos.push({ codigo: "consulta_aberta", mensagem: "A consulta ainda está aberta: as pessoas podem mudar as respostas depois de gerar." });
   }
 
   // Pessoas sem resposta em nenhuma das datas pedidas (só quando a consulta existe).
@@ -59,7 +59,7 @@ export function validarPedido(dados: DadosLouvor, pedido: Pedido): ResultadoVali
     const doPedido = consulta.datas.filter((d) => datas.includes(d.data));
     const semResposta = dados.pessoas.filter((p) => doPedido.every((d) => d.respostas[p.id] === undefined));
     if (semResposta.length > 0) {
-      alertas.push({
+      avisos.push({
         codigo: "pessoas_sem_resposta",
         mensagem: `${semResposta.length} ${plural(semResposta.length, "pessoa ainda não respondeu", "pessoas ainda não responderam")} para as datas escolhidas.`,
         detalhes: { quantidade: semResposta.length, nomes: semResposta.map((p) => p.nome).sort() },
@@ -75,7 +75,7 @@ export function validarPedido(dados: DadosLouvor, pedido: Pedido): ResultadoVali
     const semSexo = dados.pessoas.filter((p) => p.sexo === null && p.aptidoes.some(
       (a) => funcoesDaComposicao.has(normalizarNome(ctx.funcaoNomePorId.get(a.funcaoId) ?? ""))));
     if (semSexo.length > 0) {
-      alertas.push({
+      avisos.push({
         codigo: "pessoas_sem_sexo",
         mensagem: `${semSexo.length} ${plural(semSexo.length, "pessoa com aptidão vocal ou de ministro está sem sexo informado", "pessoas com aptidão vocal ou de ministro estão sem sexo informado")} (${listarNomes(semSexo.map((p) => p.nome).sort())}) e não ${plural(semSexo.length, "entrará", "entrarão")} nas vagas da composição vocal.`,
         detalhes: { quantidade: semSexo.length, nomes: semSexo.map((p) => p.nome).sort() },
@@ -88,7 +88,7 @@ export function validarPedido(dados: DadosLouvor, pedido: Pedido): ResultadoVali
   // Datas que já têm escala: publicada nunca é substituída; rascunho só com confirmação.
   const publicadas = datas.filter((d) => dados.escalas.some((e) => e.data === d && e.situacao === "publicada"));
   if (publicadas.length > 0) {
-    alertas.push({
+    avisos.push({
       codigo: "datas_publicadas",
       mensagem: `${plural(publicadas.length, "A data", "As datas")} ${listaDeDatas(publicadas)} ${plural(publicadas.length, "já tem escala publicada", "já têm escala publicada")} e ${plural(publicadas.length, "será pulada", "serão puladas")}: escala publicada nunca é substituída.`,
       detalhes: { datas: publicadas },
@@ -97,22 +97,22 @@ export function validarPedido(dados: DadosLouvor, pedido: Pedido): ResultadoVali
   const comRascunho = datas.filter((d) =>
     !publicadas.includes(d) && dados.escalas.some((e) => e.data === d && e.situacao === "rascunho"));
   if (comRascunho.length > 0) {
-    alertas.push({
+    avisos.push({
       codigo: "datas_com_rascunho",
       mensagem: `${plural(comRascunho.length, "A data", "As datas")} ${listaDeDatas(comRascunho)} ${plural(comRascunho.length, "já tem escala em rascunho", "já têm escala em rascunho")}, que será substituída se você confirmar.`,
       detalhes: { datas: comRascunho },
     });
   }
 
-  validarMinistros(dados, pedido, datas, erros, alertas);
+  validarMinistros(dados, pedido, datas, erros, avisos);
   void primeiroDiaDoMes; // reservado para validações de mês
-  return { erros, alertas };
+  return { erros, avisos };
 }
 
 // ===== Ministros do mês (RF-031, RF-032) =====
 
 function validarMinistros(
-  dados: DadosLouvor, pedido: Pedido, datas: string[], erros: ProblemaDoPedido[], alertas: ProblemaDoPedido[],
+  dados: DadosLouvor, pedido: Pedido, datas: string[], erros: ProblemaDoPedido[], avisos: ProblemaDoPedido[],
 ) {
   const ministros = pedido.ministros;
   if (ministros.length === 0) return; // lista vazia é válida: o gerador sugere ministros de forma equilibrada
@@ -166,7 +166,7 @@ function validarMinistros(
         : ctx.funcaoProibida(m.pessoaId, funcaoId!) || (permitidas && !permitidas.has(m.data)) ? "tem restrição do mês para ministrar"
         : null;
       if (motivo) {
-        alertas.push({
+        avisos.push({
           codigo: "ministro_sem_condicao",
           mensagem: `${nomeDe(m.pessoaId)} ${motivo} (${dataCurta(m.data)}): a vaga de ministro dessa data ficará em aberto.`,
           detalhes: { pessoa: nomeDe(m.pessoaId), data: m.data },

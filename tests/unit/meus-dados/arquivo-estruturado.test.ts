@@ -12,7 +12,7 @@ describe("arquivo estruturado (JSON)", () => {
     const j = gerar();
     expect(j.formato_versao).toBe(FORMATO_VERSAO);
     expect(j.gerado_em).toBe(GERADO);
-    expect(j.aviso).toMatch(/dados pessoais/);
+    expect(j.alerta).toMatch(/dados pessoais/);
     expect(Object.keys(j.secoes)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "progresso", "agenda", "conteudos", "avisos", "preferencias_avisos", "aparelhos_avisos"]);
   });
 

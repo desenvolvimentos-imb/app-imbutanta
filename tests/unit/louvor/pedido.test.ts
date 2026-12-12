@@ -8,14 +8,14 @@ const pessoas: OpcoesCenario["pessoas"] = [
   { nome: "Pessoa 02", sexo: "masculino", aptidoes: ["Bateria"] },
 ];
 
-const codigos = (r: { erros: { codigo: string }[]; alertas: { codigo: string }[] }) => ({
-  erros: r.erros.map((e) => e.codigo), alertas: r.alertas.map((a) => a.codigo),
+const codigos = (r: { erros: { codigo: string }[]; avisos: { codigo: string }[] }) => ({
+  erros: r.erros.map((e) => e.codigo), avisos: r.avisos.map((a) => a.codigo),
 });
 
 describe("validarPedido", () => {
   it("pedido correto não tem erro nem aviso", () => {
     const c = criarCenario({ pessoas });
-    expect(codigos(validarPedido(c.dados, c.pedido))).toEqual({ erros: [], alertas: [] });
+    expect(codigos(validarPedido(c.dados, c.pedido))).toEqual({ erros: [], avisos: [] });
   });
 
   it("datas de meses diferentes são erro", () => {
@@ -54,7 +54,7 @@ describe("validarPedido", () => {
     const c = criarCenario({ pessoas, consultaAberta: true });
     const r = validarPedido(c.dados, c.pedido);
     expect(r.erros).toEqual([]);
-    expect(codigos(r).alertas).toContain("consulta_aberta");
+    expect(codigos(r).avisos).toContain("consulta_aberta");
   });
 
   it("pessoas sem resposta: aviso com a quantidade", () => {
@@ -63,9 +63,9 @@ describe("validarPedido", () => {
     });
     const r = validarPedido(c.dados, c.pedido);
     expect(r.erros).toEqual([]);
-    const alerta = r.alertas.find((a) => a.codigo === "pessoas_sem_resposta");
-    expect(alerta?.mensagem).toMatch(/2 pessoas/);
-    expect(alerta?.detalhes).toMatchObject({ quantidade: 2 });
+    const aviso = r.avisos.find((a) => a.codigo === "pessoas_sem_resposta");
+    expect(aviso?.mensagem).toMatch(/2 pessoas/);
+    expect(aviso?.detalhes).toMatchObject({ quantidade: 2 });
   });
 
   it("pessoas com aptidão vocal ou de ministro sem sexo informado: aviso", () => {
@@ -73,9 +73,9 @@ describe("validarPedido", () => {
       pessoas: [...pessoas, { nome: "Pessoa 03", sexo: null, aptidoes: ["Vocal"] }, { nome: "Pessoa 04", sexo: null, aptidoes: ["Teclado"] }],
     });
     const r = validarPedido(c.dados, c.pedido);
-    const alerta = r.alertas.find((a) => a.codigo === "pessoas_sem_sexo");
-    expect(alerta).toBeDefined();
-    expect(alerta?.detalhes).toMatchObject({ quantidade: 1 }); // só a de aptidão vocal conta
+    const aviso = r.avisos.find((a) => a.codigo === "pessoas_sem_sexo");
+    expect(aviso).toBeDefined();
+    expect(aviso?.detalhes).toMatchObject({ quantidade: 1 }); // só a de aptidão vocal conta
   });
 
   it("data com escala publicada: aviso de que será pulada; com rascunho: aviso de substituição", () => {
@@ -88,7 +88,7 @@ describe("validarPedido", () => {
     });
     const r = validarPedido(c.dados, c.pedido);
     expect(r.erros).toEqual([]);
-    expect(r.alertas.find((a) => a.codigo === "datas_publicadas")?.detalhes).toMatchObject({ datas: ["2026-11-08"] });
-    expect(r.alertas.find((a) => a.codigo === "datas_com_rascunho")?.detalhes).toMatchObject({ datas: ["2026-11-15"] });
+    expect(r.avisos.find((a) => a.codigo === "datas_publicadas")?.detalhes).toMatchObject({ datas: ["2026-11-08"] });
+    expect(r.avisos.find((a) => a.codigo === "datas_com_rascunho")?.detalhes).toMatchObject({ datas: ["2026-11-15"] });
   });
 });

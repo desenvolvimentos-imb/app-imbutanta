@@ -48,12 +48,12 @@ describe("validarPedido: ministros", () => {
     const comIndisponivel = pessoas.map((p) => (p.nome === "Pessoa 01" ? { ...p, indisponivel: [D1] } : p));
     const r = erros({ pessoas: comIndisponivel, datas: [D1, D2], ministros: [{ pessoa: "Pessoa 01", data: D1 }, { pessoa: "Pessoa 02", data: D2 }] });
     expect(r.erros).toEqual([]);
-    const alerta = r.alertas.find((a) => a.codigo === "ministro_sem_condicao");
-    expect(alerta?.mensagem).toMatch(/Pessoa 01/);
-    expect(alerta?.mensagem).toMatch(/marcou indisponível/);
+    const aviso = r.avisos.find((a) => a.codigo === "ministro_sem_condicao");
+    expect(aviso?.mensagem).toMatch(/Pessoa 01/);
+    expect(aviso?.mensagem).toMatch(/marcou indisponível/);
     const semResposta = erros({ pessoas: pessoas.map((p) => (p.nome === "Pessoa 01" ? { ...p, semResposta: true } : p)), datas: [D1, D2], ministros: [{ pessoa: "Pessoa 01", data: D1 }, { pessoa: "Pessoa 02", data: D2 }] });
-    expect(semResposta.alertas.find((a) => a.codigo === "ministro_sem_condicao")?.mensagem).toMatch(/não marcou disponibilidade/);
-    expect(semResposta.alertas.find((a) => a.codigo === "ministro_sem_condicao")?.mensagem).not.toMatch(/marcou indispon/);
+    expect(semResposta.avisos.find((a) => a.codigo === "ministro_sem_condicao")?.mensagem).toMatch(/não marcou disponibilidade/);
+    expect(semResposta.avisos.find((a) => a.codigo === "ministro_sem_condicao")?.mensagem).not.toMatch(/marcou indispon/);
   });
 
   it("ministro com restrição do mês na data é aviso", () => {
@@ -61,7 +61,7 @@ describe("validarPedido: ministros", () => {
       pessoas, datas: [D1, D2], ministros: [{ pessoa: "Pessoa 01", data: D1 }, { pessoa: "Pessoa 02", data: D2 }],
       restricoes: [{ tipo: "funcao_proibida", pessoa: "Pessoa 01", funcao: "Ministro de Louvor" }],
     });
-    expect(r.alertas.find((a) => a.codigo === "ministro_sem_condicao")?.mensagem).toMatch(/restrição do mês/);
+    expect(r.avisos.find((a) => a.codigo === "ministro_sem_condicao")?.mensagem).toMatch(/restrição do mês/);
   });
 });
 
