@@ -13,6 +13,7 @@ test("exportar a vigente: aviso antes dos botões, arquivo sem nomes e prompt co
   page.on("request", (r) => { const u = new URL(r.url()); if (u.hostname !== "localhost" && u.hostname !== "127.0.0.1") externas.push(r.url()); });
 
   await page.goto(`/ministerios/${c.ministerioId}/louvor/regras`);
+  await page.locator("summary", { hasText: "Mais" }).click(); // 027: histórico, importar e exportar ficam em "Mais"
   await page.getByRole("link", { name: "Exportar as regras para uma IA" }).click();
   await expect(page.getByRole("heading", { name: "Exportar as regras", level: 1 })).toBeVisible();
   await expect(page.getByText("versão vigente (versão 1)")).toBeVisible();

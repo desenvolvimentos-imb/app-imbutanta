@@ -21,28 +21,27 @@ for (const largura of [1280, 1920]) {
   test(`participantes em tabela a ${largura} px: cabeçalho fixo, ações em linha, sem faixas vazias`, async ({ page }) => {
     await page.setViewportSize({ width: largura, height: 900 });
     await entrarCom(page, "lider@teste.local");
-    await page.goto(`/ministerios/${grande.id}`);
-    const tabela = page.getByRole("table", { name: "Participantes" });
+    await page.goto(`/ministerios/${grande.id}/equipe`);
+    const tabela = page.getByRole("table", { name: "Equipe" });
     await expect(tabela).toBeVisible();
     await expect(tabela.getByRole("columnheader", { name: "Nome" })).toBeVisible();
     await expect(tabela.getByRole("columnheader", { name: "Papel" })).toBeVisible();
     await expect(tabela.getByRole("columnheader", { name: "Ações" })).toBeVisible();
     await expect(tabela.getByRole("row")).toHaveCount(21); // cabeçalho + 20 pessoas
-    // Sem a linha compacta do celular na árvore de acessibilidade.
-    await expect(page.getByRole("button", { name: /^Ações de/ })).toHaveCount(0);
-
+    // 027: na Equipe a tabela tem um "Gerenciar" por pessoa (nome acessível "Ações de …") que abre o painel; promover e remover ficam lá.
     const pessoa = grande.pessoas[3].nome;
-    await expect(tabela.getByRole("button", { name: `Promover ${pessoa} a líder` })).toBeVisible();
-    await expect(tabela.getByRole("button", { name: `Remover ${pessoa}` })).toBeVisible();
+    await expect(tabela.getByRole("button", { name: /^Ações de/ })).toHaveCount(20);
+    await expect(tabela.getByRole("button", { name: `Ações de ${pessoa}` })).toBeVisible();
+    await expect(tabela.getByRole("button", { name: `Promover ${pessoa} a líder` })).toHaveCount(0);
 
     // A tabela usa a largura: ocupa o contêiner da página, sem estourar.
-    const caixa = (await page.getByRole("region", { name: "Participantes", exact: true }).boundingBox())!;
+    const caixa = (await page.getByRole("region", { name: "Equipe", exact: true }).boundingBox())!;
     expect(caixa.width).toBeGreaterThan(largura * 0.55);
     await semRolagemLateral(page);
 
     // Cabeçalho fixo: ao rolar dentro da tabela, o cabeçalho continua no topo da região.
-    await page.getByRole("region", { name: "Participantes", exact: true }).evaluate((el) => el.scrollTo(0, 400));
-    const topoRegiao = (await page.getByRole("region", { name: "Participantes", exact: true }).boundingBox())!.y;
+    await page.getByRole("region", { name: "Equipe", exact: true }).evaluate((el) => el.scrollTo(0, 400));
+    const topoRegiao = (await page.getByRole("region", { name: "Equipe", exact: true }).boundingBox())!.y;
     const topoCabecalho = (await tabela.getByRole("columnheader", { name: "Nome" }).boundingBox())!.y;
     expect(Math.abs(topoCabecalho - topoRegiao)).toBeLessThan(8);
   });
@@ -50,11 +49,11 @@ for (const largura of [1280, 1920]) {
 
 test("busca, filtro e 'Mostrar mais' na tabela; passa no axe", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${grande.id}`);
-  const tabela = page.getByRole("table", { name: "Participantes" });
-  await page.getByLabel("Buscar nos participantes").fill(grande.pessoas[58].nome);
+  await page.goto(`/ministerios/${grande.id}/equipe`);
+  const tabela = page.getByRole("table", { name: "Equipe" });
+  await page.getByLabel("Buscar na equipe").fill(grande.pessoas[58].nome);
   await expect(tabela.getByRole("row")).toHaveCount(2);
-  await page.getByLabel("Buscar nos participantes").fill("");
+  await page.getByLabel("Buscar na equipe").fill("");
   await page.getByRole("button", { name: "Líderes", exact: true }).click();
   await expect(tabela.getByRole("row")).toHaveCount(4);
   await page.getByRole("button", { name: "Todos", exact: true }).click();
@@ -66,8 +65,8 @@ test("busca, filtro e 'Mostrar mais' na tabela; passa no axe", async ({ page }) 
 
 test("percurso por teclado: busca, filtro e ações recebem foco visível", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${grande.id}`);
-  await page.getByLabel("Buscar nos participantes").focus();
+  await page.goto(`/ministerios/${grande.id}/equipe`);
+  await page.getByLabel("Buscar na equipe").focus();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Todos", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
@@ -84,8 +83,8 @@ test("percurso por teclado: busca, filtro e ações recebem foco visível", asyn
 test("participante comum: tabela sem coluna de ações nem contato", async ({ page }) => {
   const { data } = await clienteAdmin().from("perfis").select("email").eq("id", grande.pessoas[30].id).single();
   await entrarCom(page, data!.email);
-  await page.goto(`/ministerios/${grande.id}`);
-  const tabela = page.getByRole("table", { name: "Participantes" });
+  await page.goto(`/ministerios/${grande.id}/equipe`);
+  const tabela = page.getByRole("table", { name: "Equipe" });
   await expect(tabela).toBeVisible();
   await expect(tabela.getByRole("columnheader", { name: "Ações" })).toHaveCount(0);
   await expect(tabela.getByRole("columnheader", { name: "Contato" })).toHaveCount(0);

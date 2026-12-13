@@ -85,7 +85,7 @@ test("alterar o limite mensal para três: a edição diz 'três', a vigente cont
   expect(await limiteMensalDaVigente(c.ministerioId)).toEqual({ preferido: 2, classificacao: "preferencia" });
   // A conferência e a geração seguem funcionando com a edição aberta
   await page.goto(`/ministerios/${c.ministerioId}/louvor/conferencia`);
-  await expect(page.getByRole("heading", { name: /Conferência/ }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Resultado do mês", level: 1 })).toBeVisible();
 });
 
 test("regra essencial não pode ser desativada; composição vocal tem classificação fixa", async ({ page }) => {

@@ -98,8 +98,8 @@ describe("voltar, trilha, nome da seção e abas", () => {
     expect(trilhaDe("/estudos/arquivados").map((p) => p.href)).toEqual(["/inicio", "/estudos", "/estudos/arquivados"]);
   });
   it("trilha vai do início à tela atual", () => {
-    expect(trilhaDe("/ministerios/abc/louvor").map((p) => p.rotulo)).toEqual(["Início", "Todos os ministérios", "Ministério", "Louvor"]);
-    expect(trilhaDe("/ministerios/abc/louvor").at(-1)?.href).toBe("/ministerios/abc/louvor");
+    expect(trilhaDe("/ministerios/abc/resultado").map((p) => p.rotulo)).toEqual(["Início", "Todos os ministérios", "Ministério", "Resultado do mês"]);
+    expect(trilhaDe("/ministerios/abc/resultado").at(-1)?.href).toBe("/ministerios/abc/resultado");
   });
   it("nome da seção: o do destino, ou o da própria tela quando não há destino", () => {
     expect(nomeDaSecao("/ministerios/abc/louvor/gerar")).toBe("Ministérios");

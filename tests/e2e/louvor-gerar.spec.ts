@@ -29,9 +29,11 @@ async function prepararLouvor() {
 test("gera as escalas em rascunho, mostra vagas em aberto e limitações; pede confirmação para substituir; pula a publicada", async ({ page }) => {
   const c = await prepararLouvor();
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${c.ministerioId}/louvor`);
-  await page.getByRole("link", { name: /Gerar escalas/ }).click();
-  await page.getByRole("link", { name: new RegExp(`Consulta ${c.sufixo}`) }).click();
+  await page.goto(`/ministerios/${c.ministerioId}`);
+  await page.getByRole("button", { name: "Nova escala" }).click();
+  await page.getByRole("link", { name: /Gerar a partir da disponibilidade/ }).click();
+  // 027: a consulta aberta mais recente já vem escolhida
+  await expect(page).toHaveURL(new RegExp(`consulta=${c.consulta.consultaId}`));
 
   // Passo 1 e 2: as 3 datas vêm marcadas; evento e horário com os padrões
   for (const d of c.domingos) await expect(page.locator(`#data-${d}`)).toBeChecked();

@@ -83,7 +83,7 @@ test("telas de ministérios (líder e membro)", async ({ page }) => {
 
 test("desativar pede confirmação acessível", async ({ page }) => {
   await entrarCom(page, "admin@teste.local");
-  await page.goto("/ministerios/22222222-2222-2222-2222-222222222202"); // Recepção (não desativa de fato)
+  await page.goto("/ministerios/22222222-2222-2222-2222-222222222202/ajustes"); // Recepção (não desativa de fato)
   await page.getByRole("button", { name: "Desativar ministério" }).click();
   await expect(page.getByRole("button", { name: "Confirmar desativação" })).toBeVisible();
   await verificar(page, "confirmação de desativação");
@@ -97,9 +97,9 @@ test("telas de escalas (líder)", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
   for (const rota of [
     "/minhas-escalas", "/pedidos-de-troca",
-    `/ministerios/${LOUVOR}/escalas`, `/ministerios/${LOUVOR}/escalas/nova`,
+    `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/escalas/nova`,
     `/ministerios/${LOUVOR}/escalas/${ESCALA_PUBLICADA}`, `/ministerios/${LOUVOR}/escalas/${ESCALA_RASCUNHO}`,
-    `/ministerios/${LOUVOR}/funcoes`,
+    `/ministerios/${LOUVOR}/equipe`, `/ministerios/${LOUVOR}/ajustes`, `/ministerios/${LOUVOR}/resultado`,
   ]) {
     await page.goto(rota);
     await verificar(page, rota);
@@ -108,7 +108,7 @@ test("telas de escalas (líder)", async ({ page }) => {
 
 test("telas de escalas (membro escalado)", async ({ page }) => {
   await entrarCom(page, "membro@teste.local");
-  for (const rota of ["/inicio", "/minhas-escalas", "/pedidos-de-troca", `/ministerios/${LOUVOR}/escalas`, `/ministerios/${LOUVOR}/escalas/${ESCALA_PUBLICADA}`]) {
+  for (const rota of ["/inicio", "/minhas-escalas", "/pedidos-de-troca", `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/escalas/${ESCALA_PUBLICADA}`]) {
     await page.goto(rota);
     await verificar(page, rota);
   }
@@ -166,8 +166,9 @@ test("telas do Louvor (líder), em 360 px", async ({ page }) => {
 
   await page.setViewportSize({ width: 360, height: 740 });
   await entrarCom(page, "lider@teste.local");
-  const base = `/ministerios/${c.ministerioId}/louvor`;
-  for (const rota of [base, `${base}/cadastros`, `${base}/regras`, `${base}/relatorio`, `${base}/conferencia`, `${base}/limitacoes`]) {
+  const raiz = `/ministerios/${c.ministerioId}`;
+  const base = `${raiz}/louvor`;
+  for (const rota of [raiz, `${raiz}/equipe`, `${raiz}/ajustes`, `${base}/regras`, `${raiz}/resultado?visao=relatorio`, `${raiz}/resultado?visao=conferencia`, `${raiz}/resultado?visao=limitacoes`]) {
     await page.goto(rota);
     await verificar(page, rota);
   }
@@ -185,7 +186,7 @@ test("telas do Louvor (líder), em 360 px", async ({ page }) => {
   await verificar(page, "gerar (resultado)");
 
   // Telas que dependem de geração feita
-  for (const rota of [`${base}/limitacoes`, `${base}/relatorio`, `${base}/conferencia`]) {
+  for (const rota of [`${raiz}/resultado?visao=limitacoes`, `${raiz}/resultado?visao=relatorio`, `${raiz}/resultado?visao=conferencia`]) {
     await page.goto(rota);
     await verificar(page, `${rota} (com geração)`);
   }

@@ -45,7 +45,8 @@ test("administrador desativa um ministério, que sai da lista de ativos, e pode 
   await criarMinisterio(page, nome);
   await expect(page.getByRole("heading", { name: nome })).toBeVisible();
 
-  // Desativar pede uma segunda confirmação (ação que afeta várias pessoas).
+  // Desativar (nos Ajustes) pede uma segunda confirmação (ação que afeta várias pessoas).
+  await page.goto(`${new URL(page.url()).pathname}/ajustes`);
   await page.getByRole("button", { name: "Desativar ministério" }).click();
   await page.getByRole("button", { name: "Confirmar desativação" }).click();
   await expect(page.getByText("Ministério desativado")).toBeVisible();

@@ -22,6 +22,14 @@ export async function acoesDe(page: Page, nome: string): Promise<Locator> {
   return linhaDe(page, nome);
 }
 
+/** Abre uma seção recolhível do painel da pessoa (Equipe, 027) se ainda estiver fechada, e devolve o painel. */
+export async function abrirSecao(painel: Locator, titulo: string): Promise<Locator> {
+  const resumo = painel.locator("summary", { hasText: titulo }).first();
+  const aberta = await resumo.evaluate((el) => (el.parentElement as HTMLDetailsElement).open);
+  if (!aberta) await resumo.click();
+  return painel;
+}
+
 /** Fecha a folha de ações, se estiver aberta (Esc). */
 export async function fecharFolha(page: Page) {
   if (await page.getByRole("dialog").isVisible()) await page.keyboard.press("Escape");

@@ -68,7 +68,9 @@ test("participante vê nomes, mas não respostas nem rascunho; estranho não vê
   // ===== Estranha: nada, nem a lista nem a escala =====
   await sairDoApp(page);
   await entrarCom(page, c.estranha.email);
-  expect((await page.goto(`/ministerios/${c.ministerioId}/escalas`))?.status()).toBe(404);
+  // O endereço antigo da lista leva à raiz, que para quem não participa só mostra o convite (nenhuma escala)
+  await page.goto(`/ministerios/${c.ministerioId}/escalas`);
+  await expect(page.getByText(`Publicada ${c.sufixo}`)).toHaveCount(0);
   expect((await page.goto(`/ministerios/${c.ministerioId}/escalas/${c.escalaPublicada}`))?.status()).toBe(404);
   expect((await page.goto(`/ministerios/${c.ministerioId}/funcoes`))?.status()).toBe(404);
 });
@@ -76,7 +78,7 @@ test("participante vê nomes, mas não respostas nem rascunho; estranho não vê
 test("administrador desativa o ministério: o app diz quantas escalas serão canceladas e só então cancela", async ({ page }) => {
   const c = await preparar();
   await entrarCom(page, "admin@teste.local");
-  await page.goto(`/ministerios/${c.ministerioId}`);
+  await page.goto(`/ministerios/${c.ministerioId}/ajustes`);
 
   // 2 escalas publicadas + 1 rascunho, todas futuras
   await page.getByRole("button", { name: "Desativar ministério" }).click();

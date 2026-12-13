@@ -10,8 +10,8 @@ const ID_MARTA = "11111111-1111-1111-1111-111111111103"; // membro@teste.local (
 test("o líder lê as regras em português; sem edição aberta, nenhuma regra tem link de editar", async ({ page }) => {
   const c = await criarLouvorDeTeste(2);
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${c.ministerioId}/louvor`);
-  await page.getByRole("link", { name: /Regras do Louvor/ }).click();
+  await page.goto(`/ministerios/${c.ministerioId}/ajustes`);
+  await page.getByRole("link", { name: "Ver e editar as regras" }).click();
 
   await expect(page.getByRole("heading", { name: "Regras do Louvor", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Obrigatórias" })).toBeVisible();

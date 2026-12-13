@@ -135,7 +135,7 @@ test("desativar o ministério arquiva os publicados e mantém rascunhos; publica
   const rascunho = (await criarEstudoDireto({ escopo: X.id, estado: "rascunho", titulo: t("X rascunho") })).id;
 
   await entrarCom(page, adm.email);
-  await page.goto(`/ministerios/${X.id}`);
+  await page.goto(`/ministerios/${X.id}/ajustes`);
   await page.getByRole("button", { name: "Desativar ministério" }).click();
   await page.getByRole("button", { name: "Confirmar desativação" }).click();
   await expect(page.getByText("Ministério desativado")).toBeVisible();
@@ -165,7 +165,7 @@ test("desativar o ministério arquiva os publicados e mantém rascunhos; publica
 
   // reativar o ministério não republica nada; só desarquivar traz o estudo de volta
   await entrarCom(page, adm.email);
-  await page.goto(`/ministerios/${X.id}`);
+  await page.goto(`/ministerios/${X.id}/ajustes`);
   await page.getByRole("button", { name: "Reativar ministério" }).click();
   await expect(page.getByRole("button", { name: "Desativar ministério" })).toBeVisible();
   expect(await situacaoDe(publicado)).toBe("arquivado");

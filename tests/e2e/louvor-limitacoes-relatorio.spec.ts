@@ -38,7 +38,8 @@ test("limitações da última geração e relatório do mês, que reflete as edi
   // ===== Relatório =====
   const mes = domingos[0].slice(0, 7);
   await page.goto(`/ministerios/${c.ministerioId}/louvor/relatorio?mes=${mes}`);
-  await expect(page.getByRole("heading", { name: "Relatório de participações" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Resultado do mês", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Relatório", exact: true })).toHaveAttribute("aria-current", "page");
   // Em celular mostra os cartões (a tabela é do tamanho "md" para cima)
   const cartoes = page.locator("ul.md\\:hidden > li");
   await expect(cartoes.filter({ hasText: semResposta.nome })).toContainText("Disponibilidade não informada para as datas solicitadas");

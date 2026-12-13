@@ -27,10 +27,10 @@ test("participante comum: 404 em todas as telas das regras, sem atalho e sem nen
   await entrarCom(page, "membro@teste.local");
 
   await page.goto(`/ministerios/${c.ministerioId}`);
-  await expect(page.getByRole("link", { name: /Louvor: escalas automáticas/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Nova escala" })).toHaveCount(0);
   await expect(page.getByText(/Regras do Louvor|Exportar|Importar|Histórico das regras/)).toHaveCount(0);
   await irParaTodas(page, c.ministerioId, 404);
-  expect((await page.goto(`/ministerios/${c.ministerioId}/louvor`))?.status()).toBe(404);
+  expect((await page.goto(`/ministerios/${c.ministerioId}/ajustes`))?.status()).toBe(404);
 });
 
 test("líder de outro ministério: 404 em todas as telas das regras", async ({ page }) => {
