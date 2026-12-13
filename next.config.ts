@@ -11,6 +11,21 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },
   },
+  // Feature 027: o ministério passou a ter três abas (Escalas, Equipe e Ajustes). Os endereços das telas que deixaram de existir
+  // seguem funcionando por redirecionamento temporário; a tela de destino decide, como sempre, quem a vê ("não encontrado" para
+  // quem não gere). A query (`?passadas=1`, `?mes=`) passa junto. Ver specs/027-reorganizar-ministerio/contracts/rotas.md.
+  async redirects() {
+    const m = "/ministerios/:id";
+    return [
+      { source: `${m}/escalas`, destination: m, permanent: false },
+      { source: `${m}/funcoes`, destination: `${m}/equipe`, permanent: false },
+      { source: `${m}/louvor`, destination: m, permanent: false },
+      { source: `${m}/louvor/cadastros`, destination: `${m}/equipe`, permanent: false },
+      { source: `${m}/louvor/conferencia`, destination: `${m}/resultado?visao=conferencia`, permanent: false },
+      { source: `${m}/louvor/relatorio`, destination: `${m}/resultado?visao=relatorio`, permanent: false },
+      { source: `${m}/louvor/limitacoes`, destination: `${m}/resultado?visao=limitacoes`, permanent: false },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

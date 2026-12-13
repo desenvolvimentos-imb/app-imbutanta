@@ -19,7 +19,7 @@ function atualizar(formData: FormData) {
   const ministerio = validarId(formData.get("ministerio"));
   const escala = validarId(formData.get("escala"));
   if (ministerio.ok) {
-    revalidatePath(`/ministerios/${ministerio.valor}/escalas`);
+    revalidatePath(`/ministerios/${ministerio.valor}`);
     if (escala.ok) revalidatePath(`/ministerios/${ministerio.valor}/escalas/${escala.valor}`);
   }
 }

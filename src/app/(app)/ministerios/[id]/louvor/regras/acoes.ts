@@ -27,7 +27,7 @@ const texto = (formData: FormData, campo: string) => String(formData.get(campo) 
 
 function atualizar(ministerioId: string) {
   revalidatePath(base(ministerioId), "layout");
-  revalidatePath(`/ministerios/${ministerioId}/louvor`);
+  revalidatePath(`/ministerios/${ministerioId}/ajustes`);
 }
 
 /** Cria a versão em edição (cópia da vigente) e volta à tela das regras. */

@@ -9,7 +9,7 @@ import type { EstadoForm } from "@/lib/auth/estado-form";
 import { validarId, validarNomeFuncao } from "@/lib/escalas/validacao";
 
 function atualizar(ministerioId: string) {
-  revalidatePath(`/ministerios/${ministerioId}/funcoes`);
+  revalidatePath(`/ministerios/${ministerioId}/equipe`);
   revalidatePath(`/ministerios/${ministerioId}`);
 }
 

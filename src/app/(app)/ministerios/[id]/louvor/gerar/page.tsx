@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Cartao } from "@/components/base/Cartao";
 import { EstadoVazio } from "@/components/base/EstadoVazio";
 import { Icone } from "@/components/base/Icone";
@@ -13,9 +13,10 @@ import { lerConsultaGestor, listarConsultasMinisterio } from "@/lib/disponibilid
 import { formatarDataCompleta } from "@/lib/disponibilidade/datas";
 import { lerDadosLouvor, listarDadosApoio, ministerioTemGeracao } from "@/lib/louvor/dados";
 import { primeiroDiaDoMes } from "@/lib/louvor/mes";
+import { consultaPreEscolhida } from "@/lib/ministerios/organizacao";
 import { obterMinisterio } from "@/lib/ministerios/consultas";
 
-export const metadata: Metadata = { title: "Gerar escalas do Louvor" };
+export const metadata: Metadata = { title: "Gerar a partir da disponibilidade" };
 
 // Gerar escalas: primeiro a consulta de disponibilidade (passo 1, por link), depois as datas dela.
 // Só gestor de ministério com regras; os demais recebem "não encontrado".
@@ -23,10 +24,10 @@ export default async function PaginaGerarEscalas({
   params, searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ consulta?: string }>;
+  searchParams: Promise<{ consulta?: string; escolher?: string }>;
 }) {
   const { id } = await params;
-  const { consulta: consultaId } = await searchParams;
+  const { consulta: consultaId, escolher } = await searchParams;
   await exigirAcesso(`/ministerios/${id}/louvor/gerar`);
   const ministerio = await obterMinisterio(id);
   if (!ministerio || !(await ministerioTemGeracao(ministerio.id))) notFound();
@@ -34,7 +35,7 @@ export default async function PaginaGerarEscalas({
   if (!ministerio.ativo) {
     return (
       <>
-        <h1 className="text-[28px] leading-tight">Gerar escalas</h1>
+        <h1 className="text-[28px] leading-tight">Gerar a partir da disponibilidade</h1>
         <MensagemInfo texto="Ministério desativado: não é possível gerar escalas." />
       </>
     );
@@ -66,11 +67,11 @@ export default async function PaginaGerarEscalas({
     };
     return (
       <>
-        <Link href={`/ministerios/${ministerio.id}/louvor/gerar`} className={`${classesBotao("link")} gap-1 self-start`}>
+        <Link href={`/ministerios/${ministerio.id}/louvor/gerar?escolher=1`} className={`${classesBotao("link")} gap-1 self-start`}>
           <Icone nome="voltar" tamanho={20} />
           Escolher outra consulta
         </Link>
-        <h1 className="text-[28px] leading-tight">Gerar escalas</h1>
+        <h1 className="text-[28px] leading-tight">Gerar a partir da disponibilidade</h1>
         <FormularioGeracao
           ministerioId={ministerio.id}
           consulta={{ id: grade.consulta.id, titulo: grade.consulta.titulo }}
@@ -84,9 +85,16 @@ export default async function PaginaGerarEscalas({
   }
 
   const consultas = await listarConsultasMinisterio(ministerio.id);
+  // 027: a consulta aberta mais recente já vem escolhida; quem quer outra volta por "Escolher outra consulta" (?escolher=1).
+  const preEscolhida = escolher === "1" ? null : consultaPreEscolhida(consultas);
+  if (preEscolhida) redirect(`/ministerios/${ministerio.id}/louvor/gerar?consulta=${preEscolhida}`);
   return (
     <>
-      <h1 className="text-[28px] leading-tight">Gerar escalas</h1>
+      <Link href={`/ministerios/${ministerio.id}`} className={`${classesBotao("link")} gap-1 self-start`}>
+        <Icone nome="voltar" tamanho={20} />
+        Voltar às escalas
+      </Link>
+      <h1 className="text-[28px] leading-tight">Gerar a partir da disponibilidade</h1>
       <p className="text-base text-tinta-suave">Escolha a consulta de disponibilidade que serve de base.</p>
       {consultas.length === 0 ? (
         <EstadoVazio

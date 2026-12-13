@@ -21,8 +21,8 @@ import {
 } from "@/lib/louvor/validacao";
 
 function atualizar(ministerioId: string) {
-  revalidatePath(`/ministerios/${ministerioId}/louvor`);
-  revalidatePath(`/ministerios/${ministerioId}/louvor/cadastros`);
+  revalidatePath(`/ministerios/${ministerioId}/equipe`);
+  revalidatePath(`/ministerios/${ministerioId}/ajustes`);
 }
 
 const texto = (formData: FormData, campo: string) => String(formData.get(campo) ?? "");
@@ -228,8 +228,8 @@ export async function gerarEscalas(_anterior: EstadoGeracao, formData: FormData)
       semParticipacao: dados.pessoas.filter((p) => !comParticipacao.has(p.id)).map((p) => p.nome),
       versaoRegras: { numero: retrato.versaoRegras.numero, publicadaEm: retrato.versaoRegras.publicadaEm },
     };
-    revalidatePath(`/ministerios/${ministerio.valor}/louvor`);
-    revalidatePath(`/ministerios/${ministerio.valor}/escalas`);
+    revalidatePath(`/ministerios/${ministerio.valor}/resultado`);
+    revalidatePath(`/ministerios/${ministerio.valor}`);
     return { etapa: "resultado", valores, resultado: tela };
   } catch (e) {
     if (e instanceof ErroRegra || e instanceof ErroGeracao) return { erro: e.message, valores };

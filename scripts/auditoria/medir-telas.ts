@@ -444,7 +444,7 @@ async function medirProducao(opcoes: Opcoes): Promise<void> {
 const PAGINAS: { ator: Ator; rota: string }[] = [
   ...["/entrar", "/cadastrar", "/recuperar-senha", "/avisos-publicos", `/avisos-publicos/${AVISO_PUBLICO}`, "/privacidade", "/termos"].map((rota) => ({ ator: "visitante" as const, rota })),
   ...["/inicio", "/minhas-escalas", "/disponibilidade", "/avisos", "/meus-ministerios", "/conta", "/pedidos-de-troca", "/ministerios"].map((rota) => ({ ator: "membro" as const, rota })),
-  ...["/inicio", `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/escalas`, `/ministerios/${LOUVOR}/disponibilidade`, `/ministerios/${LOUVOR}/funcoes`, `/ministerios/${LOUVOR}/louvor`, `/ministerios/${LOUVOR}/louvor/regras`, `/ministerios/${LOUVOR}/louvor/cadastros`, `/ministerios/${LOUVOR}/louvor/limitacoes`, `/ministerios/${LOUVOR}/louvor/gerar`, "/avisos", "/avisos/gerenciar"].map((rota) => ({ ator: "lider" as const, rota })),
+  ...["/inicio", `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/equipe`, `/ministerios/${LOUVOR}/ajustes`, `/ministerios/${LOUVOR}/disponibilidade`, `/ministerios/${LOUVOR}/resultado`, `/ministerios/${LOUVOR}/louvor/regras`, `/ministerios/${LOUVOR}/louvor/gerar`, "/avisos", "/avisos/gerenciar"].map((rota) => ({ ator: "lider" as const, rota })),
   ...["/inicio", "/ministerios", "/aprovacoes", "/usuarios", "/avisos", "/avisos/gerenciar", "/avisos/arquivados", "/minhas-escalas", "/disponibilidade", "/conta"].map((rota) => ({ ator: "admin" as const, rota })),
 ];
 

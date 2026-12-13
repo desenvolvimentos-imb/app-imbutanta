@@ -10,8 +10,9 @@ const REGRAS: Array<[RegExp, FormaDoEsqueleto]> = [
   [/^\/relatorios$/, "numeros"],
   [/^\/usuarios$/, "tabela"],
   [/^\/(conta|meus-dados)(\/|$)/, "formulario"],
-  [new RegExp(`^/ministerios/(novo|${ID}/(escalas|disponibilidade)/nova|${ID}/funcoes|${ID}/louvor/(regras/(editar|nova|importar|exportar|publicar|testar)|gerar|cadastros|limitacoes))`), "formulario"],
-  [new RegExp(`^/ministerios/${ID}$`), "tabela"], // a página do ministério: participantes
+  [new RegExp(`^/ministerios/(novo|${ID}/(escalas|disponibilidade)/nova|${ID}/louvor/(regras/(editar|nova|importar|exportar|publicar|testar)|gerar))`), "formulario"],
+  [new RegExp(`^/ministerios/${ID}/(equipe|resultado)`), "tabela"], // 027: a Equipe é uma lista de pessoas
+  [new RegExp(`^/ministerios/${ID}/ajustes`), "formulario"],
   [new RegExp(`^/estudos/${ID}/quiz`), "formulario"],
   [new RegExp(`^/estudos/gerenciar/(novo|${ID})(/|$)`), "formulario"],
   [new RegExp(`^/estudos/trilhas/gerenciar/(novo|${ID})(/|$)`), "formulario"],

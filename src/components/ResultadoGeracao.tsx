@@ -65,8 +65,8 @@ export function ResultadoGeracao({ ministerioId, resultado }: { ministerioId: st
       </ul>
 
       <nav aria-label="Próximos passos" className="flex flex-col gap-3 sm:flex-row">
-        <Link href={`/ministerios/${ministerioId}/louvor/limitacoes`} className={`${classesBotao("secundario")} sm:w-auto sm:px-6`}>Ver as limitações da geração</Link>
-        <Link href={`/ministerios/${ministerioId}/louvor/relatorio${escalas[0] ? `?mes=${escalas[0].data.slice(0, 7)}` : ""}`} className={`${classesBotao("secundario")} sm:w-auto sm:px-6`}>
+        <Link href={`/ministerios/${ministerioId}/resultado?visao=limitacoes`} className={`${classesBotao("secundario")} sm:w-auto sm:px-6`}>Ver as limitações da geração</Link>
+        <Link href={`/ministerios/${ministerioId}/resultado?visao=relatorio${escalas[0] ? `&mes=${escalas[0].data.slice(0, 7)}` : ""}`} className={`${classesBotao("secundario")} sm:w-auto sm:px-6`}>
           Ver o relatório do mês
         </Link>
       </nav>
