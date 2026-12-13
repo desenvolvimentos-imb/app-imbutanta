@@ -25,7 +25,7 @@ describe("telefone e sexo não vazam", () => {
 
   it("quem importa listarContatos* é só a lista de participantes do ministério e a tela de Usuários", () => {
     const permitidos = [
-      join("src", "app", "(app)", "ministerios", "[id]", "page.tsx"),
+      join("src", "app", "(app)", "ministerios", "[id]", "equipe", "page.tsx"),
       join("src", "app", "(app)", "usuarios", "page.tsx"),
       join("src", "lib", "perfil", "consultas.ts"),
     ];

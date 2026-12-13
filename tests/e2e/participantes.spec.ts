@@ -5,7 +5,7 @@ import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
 import { DADOS_META } from "./ajuda/dados-pessoais";
-import { acoesDe, fecharFolha, linhaDe } from "./ajuda/listas";
+import { abrirSecao, acoesDe, fecharFolha, linhaDe } from "./ajuda/listas";
 
 const ID_LUCAS = "11111111-1111-1111-1111-111111111102"; // lider@teste.local (seed)
 const ID_RECEPCAO = "22222222-2222-2222-2222-222222222202"; // ministério que Lucas NÃO lidera (seed)
@@ -40,7 +40,7 @@ test("líder busca, adiciona, promove e rebaixa; o último líder não sai", asy
   const ministerio = await criarMinisterioDoLucas();
 
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${ministerio.id}`);
+  await page.goto(`/ministerios/${ministerio.id}/equipe`);
 
   // Buscar e adicionar como participante
   await page.getByLabel("Buscar pessoa por nome").fill(pessoa.nome.split(" ")[0]);
@@ -50,14 +50,14 @@ test("líder busca, adiciona, promove e rebaixa; o último líder não sai", asy
   await expect(linhaPessoa).toContainText("Participante");
 
   // Lucas é o único líder: rebaixar a si mesmo é impedido, com a mensagem clara.
-  await (await acoesDe(page, "Lucas Líder")).getByRole("button", { name: "Rebaixar Lucas Líder a participante" }).click();
+  await (await abrirSecao(await acoesDe(page, "Lucas Líder"), "Papel e contato")).getByRole("button", { name: "Rebaixar Lucas Líder a participante" }).click();
   await expect(page.locator("p[role=alert]")).toContainText(/O ministério .+ precisa de pelo menos um líder/);
 
   // Promove a pessoa a líder; agora Lucas pode ser rebaixado.
   await fecharFolha(page);
-  await (await acoesDe(page, pessoa.nome)).getByRole("button", { name: `Promover ${pessoa.nome} a líder` }).click();
+  await (await abrirSecao(await acoesDe(page, pessoa.nome), "Papel e contato")).getByRole("button", { name: `Promover ${pessoa.nome} a líder` }).click();
   await expect(linhaPessoa).toContainText("Líder");
-  await (await acoesDe(page, "Lucas Líder")).getByRole("button", { name: "Rebaixar Lucas Líder a participante" }).click();
+  await (await abrirSecao(await acoesDe(page, "Lucas Líder"), "Papel e contato")).getByRole("button", { name: "Rebaixar Lucas Líder a participante" }).click();
   // Ao se rebaixar, Lucas perde os controles de gestão: espera isso aparecer na tela (sinal de que a
   // ação terminou) antes de conferir o resultado, em vez de confiar só no tempo.
   await expect(page.getByLabel("Buscar pessoa por nome")).toHaveCount(0);
@@ -76,8 +76,8 @@ test("líder remove um participante comum, em duas etapas", async ({ page }) => 
     .insert({ ministerio_id: ministerio.id, perfil_id: pessoa.id, papel: "participante" });
 
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${ministerio.id}`);
-  const acoes = await acoesDe(page, pessoa.nome);
+  await page.goto(`/ministerios/${ministerio.id}/equipe`);
+  const acoes = await abrirSecao(await acoesDe(page, pessoa.nome), "Remover do ministério");
   await acoes.getByRole("button", { name: `Remover ${pessoa.nome}` }).click();
   await acoes.getByRole("button", { name: `Confirmar remoção: ${pessoa.nome}` }).click();
   await expect(page.getByText(pessoa.nome)).toHaveCount(0);

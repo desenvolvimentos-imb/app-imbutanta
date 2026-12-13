@@ -19,7 +19,7 @@ import {
 
 function atualizar(ministerioId: string, escalaId?: string) {
   revalidatePath(`/ministerios/${ministerioId}`);
-  revalidatePath(`/ministerios/${ministerioId}/escalas`);
+  revalidatePath(`/ministerios/${ministerioId}/resultado`);
   if (escalaId) revalidatePath(`/ministerios/${ministerioId}/escalas/${escalaId}`);
   revalidatePath("/minhas-escalas");
 }
@@ -171,7 +171,7 @@ export async function salvarVaga(_anterior: EstadoVaga, formData: FormData): Pro
       }
     }
     atualizar(ministerio.valor, escala.valor);
-    revalidatePath(`/ministerios/${ministerio.valor}/louvor`);
+    revalidatePath(`/ministerios/${ministerio.valor}/resultado`);
   }
   return { info: "Vaga salva." };
 }

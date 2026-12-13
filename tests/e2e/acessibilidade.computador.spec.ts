@@ -36,7 +36,7 @@ test("complete seu cadastro e cadastro público (computador)", async ({ page }) 
 
 test("administrador e líder: centrais, aprovações, usuários e telas de gestão", async ({ page }) => {
   await entrarCom(page, "admin@teste.local");
-  for (const rota of ["/inicio", "/usuarios", "/aprovacoes", `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/louvor`, `/ministerios/${LOUVOR}/louvor/regras`, `/avisos/gerenciar/novo`, "/estudos/gerenciar/novo"]) {
+  for (const rota of ["/inicio", "/usuarios", "/aprovacoes", `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/equipe`, `/ministerios/${LOUVOR}/ajustes`, `/ministerios/${LOUVOR}/louvor/regras`, `/avisos/gerenciar/novo`, "/estudos/gerenciar/novo"]) {
     await page.goto(rota);
     await verificar(page, `${rota} (computador)`);
   }

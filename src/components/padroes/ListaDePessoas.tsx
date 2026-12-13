@@ -46,6 +46,10 @@ type Props<T extends PessoaDaLista> = {
   /** O erro já é mostrado pela tela (vários grupos na mesma página): aqui ele só aparece dentro da folha. */
   erroSoNaFolha?: boolean;
   passo?: number;
+  /** 027 (Equipe): mesmo na tabela, as ações abrem a folha (um botão "Gerenciar") em vez de aparecerem na célula; serve a painéis longos. */
+  acoesSempreEmFolha?: boolean;
+  /** Filtro já ligado ao abrir (ex.: vindo de um link "Ver essas pessoas"). */
+  filtroInicial?: string;
 };
 
 const CAMPO =
@@ -67,10 +71,12 @@ export function ListaDePessoas<T extends PessoaDaLista>({
   erro,
   erroSoNaFolha = false,
   passo = PASSO_TABELA,
+  acoesSempreEmFolha = false,
+  filtroInicial,
 }: Props<T>) {
   const idBusca = useId();
   const [termo, setTermo] = useState("");
-  const [filtroAtivo, setFiltroAtivo] = useState<string | null>(null);
+  const [filtroAtivo, setFiltroAtivo] = useState<string | null>(filtros.some((f) => f.id === filtroInicial) ? (filtroInicial ?? null) : null);
   const [quantidade, setQuantidade] = useState(passo);
   // A folha guarda a pessoa E a lista em que foi aberta: quando o servidor manda lista nova (uma ação deu certo), ela some sozinha.
   const [folha, setFolha] = useState<{ id: string; lista: T[] } | null>(null);
@@ -182,7 +188,18 @@ export function ListaDePessoas<T extends PessoaDaLista>({
                       ))}
                       {comAcoes && (
                         <td className="px-4 py-3">
-                          <div className="flex min-w-48 max-w-72 flex-col gap-2">{acoes!(p, { emFolha: false, prefixo: "t-" })}</div>
+                          {acoesSempreEmFolha ? (
+                            <button
+                              type="button"
+                              onClick={() => setDaFolha(p.id)}
+                              aria-label={`Ações de ${p.nome}`}
+                              className={`${classesBotao("secundario")} w-auto! min-h-11! px-4!`}
+                            >
+                              Ações
+                            </button>
+                          ) : (
+                            <div className="flex min-w-48 max-w-72 flex-col gap-2">{acoes!(p, { emFolha: false, prefixo: "t-" })}</div>
+                          )}
                         </td>
                       )}
                     </tr>

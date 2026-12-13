@@ -49,7 +49,7 @@ test("participante comum e membro sem ministério não veem sexo nem telefone de
     const ctx = await browser.newContext();
     const p = await ctx.newPage();
     await entrarCom(p, quem.email);
-    for (const rota of [`/ministerios/${c.x}`, `/ministerios/${c.y}`, "/ministerios", "/meus-ministerios", "/inicio", "/conta"]) {
+    for (const rota of [`/ministerios/${c.x}`, `/ministerios/${c.x}/equipe`, `/ministerios/${c.y}`, `/ministerios/${c.y}/equipe`, "/ministerios", "/meus-ministerios", "/inicio", "/conta"]) {
       await p.goto(rota);
       if (rota === "/conta") continue; // a própria pessoa vê os próprios dados aqui; é o único lugar
       await expect(p.getByText(NUMERO), `${quem.nome} em ${rota}`).toHaveCount(0);
@@ -64,23 +64,27 @@ test("o líder de X vê quem está em X, não vê quem só está em Y; a pessoa 
   const c = await cenario();
   await entrarCom(page, c.lider.email);
 
-  await page.goto(`/ministerios/${c.x}`);
-  await expect((await acoesDe(page, c.emX.nome)).getByText(NUMERO)).toBeVisible(); // 022: no celular o telefone está na folha "Ações"
+  await page.goto(`/ministerios/${c.x}/equipe`);
+  const painelEmX = await acoesDe(page, c.emX.nome);
+  await painelEmX.getByText("Papel e contato", { exact: true }).click(); // 027: o telefone está no painel da pessoa, na seção "Papel e contato"
+  await expect(painelEmX.getByText(NUMERO)).toBeVisible();
   await expect(page.getByText(c.emY.nome)).toHaveCount(0);
 
-  await page.goto(`/ministerios/${c.y}`);
+  await page.goto(`/ministerios/${c.y}/equipe`);
   await expect(page.getByText(NUMERO)).toHaveCount(0); // ele não lidera Y
 
   await c.admin.from("participacoes_ministerio").delete().eq("ministerio_id", c.x).eq("perfil_id", c.emX.id);
-  await page.goto(`/ministerios/${c.x}`);
+  await page.goto(`/ministerios/${c.x}/equipe`);
   await expect(page.getByText(c.emX.nome)).toHaveCount(0);
 });
 
 test("o líder rebaixado deixa de ver telefones na hora", async ({ page }) => {
   const c = await cenario();
   await entrarCom(page, c.lider.email);
-  await page.goto(`/ministerios/${c.x}`);
-  await expect((await acoesDe(page, c.comum.nome)).getByRole("link", { name: /WhatsApp/ })).toBeVisible();
+  await page.goto(`/ministerios/${c.x}/equipe`);
+  const painelComum = await acoesDe(page, c.comum.nome);
+  await painelComum.getByText("Papel e contato", { exact: true }).click();
+  await expect(painelComum.getByRole("link", { name: /WhatsApp/ })).toBeVisible();
 
   // O banco não deixa rebaixar o ÚLTIMO líder: um segundo líder entra antes.
   await c.admin.from("participacoes_ministerio").update({ papel: "lider" }).eq("ministerio_id", c.x).eq("perfil_id", c.comum.id);
@@ -100,7 +104,7 @@ test("conta pendente ou recusada que participa do ministério não aparece com t
     { ministerio_id: c.x, perfil_id: rec.id, papel: "participante" },
   ]);
   await entrarCom(page, c.lider.email);
-  await page.goto(`/ministerios/${c.x}`);
+  await page.goto(`/ministerios/${c.x}/equipe`);
   for (const nome of [pend.nome, rec.nome]) {
     const cartao = page.getByRole("listitem").filter({ hasText: nome });
     await expect(cartao.getByText(NUMERO)).toHaveCount(0);

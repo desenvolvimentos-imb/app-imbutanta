@@ -9,6 +9,8 @@ export default defineConfig({
     environment: "node",
     testTimeout: 120_000,
     hookTimeout: 120_000,
+    // Os arquivos partilham o mesmo banco e alguns apagam todos os estudos (limparEstudos): em paralelo um derruba a massa do outro.
+    fileParallelism: false,
   },
   resolve: {
     alias: { "@": path.resolve(__dirname, "src") },

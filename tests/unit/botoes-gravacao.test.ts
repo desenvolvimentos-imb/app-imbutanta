@@ -11,8 +11,7 @@ const SEM_GRAVACAO = [
   "components/BuscaPessoa.tsx", // busca (GET)
   "app/(app)/agenda/gerenciar/page.tsx", // busca da gestão da agenda (GET)
   "components/BotaoBaixar.tsx", // baixar uma cópia (tem o próprio aria-busy)
-  "app/(app)/ministerios/[id]/louvor/conferencia/page.tsx", // "Ver o mês" (GET)
-  "app/(app)/ministerios/[id]/louvor/relatorio/page.tsx", // "Ver o mês" (GET)
+  "components/resultado/VisoesDoResultado.tsx", // "Ver o mês" (GET)
   "app/(app)/estudos/trilhas/gerenciar/novo/page.tsx", // "Continuar": escolhe o escopo e segue para o formulário (GET)
 ];
 const COMPONENTES_DO_PADRAO = ["components/Botao.tsx", "components/BotaoDeAcao.tsx"];

@@ -5,10 +5,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { criarMinisterioGrande, type MinisterioGrande } from "./ajuda/ministerio-grande";
 import { entrarCom } from "./ajuda/login";
+import { abrirSecao } from "./ajuda/listas";
 import { DADOS_META } from "./ajuda/dados-pessoais";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { criarPessoa as criarPessoaDisp, prepararMinisterio } from "./ajuda/disponibilidade";
-import { criarLouvorDeTeste } from "./ajuda/louvor";
 
 let grande: MinisterioGrande;
 
@@ -23,19 +23,19 @@ async function semRolagemLateral(page: Page) {
 
 test("líder vê 20 linhas compactas, busca quem está depois delas e usa 'Mostrar mais'", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${grande.id}`);
-  await expect(page.getByRole("heading", { name: /Participantes \(61\)/ })).toBeVisible();
+  await page.goto(`/ministerios/${grande.id}/equipe`);
+  await expect(page.getByRole("heading", { name: "Equipe", level: 1 })).toBeVisible();
 
-  const lista = page.getByRole("list", { name: "Participantes" });
+  const lista = page.getByRole("list", { name: "Equipe" });
   await expect(lista.getByRole("listitem")).toHaveCount(20);
   await expect(page.getByRole("status").filter({ hasText: "Mostrando 20 de 61" })).toBeVisible();
   await semRolagemLateral(page);
 
   // A busca vale para TODAS as pessoas, não só para as 20 exibidas.
   const alvo = grande.pessoas[59].nome;
-  await page.getByLabel("Buscar nos participantes").fill(alvo.toUpperCase());
+  await page.getByLabel("Buscar na equipe").fill(alvo.toUpperCase());
   await expect(lista.getByRole("listitem")).toHaveCount(1);
-  await page.getByLabel("Buscar nos participantes").fill("");
+  await page.getByLabel("Buscar na equipe").fill("");
 
   await page.getByRole("button", { name: "Mostrar mais pessoas" }).click();
   await expect(lista.getByRole("listitem")).toHaveCount(40);
@@ -43,14 +43,14 @@ test("líder vê 20 linhas compactas, busca quem está depois delas e usa 'Mostr
 
 test("filtro 'Líderes' mostra só líderes; busca sem resultado oferece limpar", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${grande.id}`);
-  const lista = page.getByRole("list", { name: "Participantes" });
+  await page.goto(`/ministerios/${grande.id}/equipe`);
+  const lista = page.getByRole("list", { name: "Equipe" });
 
   await page.getByRole("button", { name: "Líderes", exact: true }).click();
   await expect(page.getByRole("button", { name: "Líderes", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(lista.getByRole("listitem")).toHaveCount(3); // Lucas + 2 líderes de teste
 
-  await page.getByLabel("Buscar nos participantes").fill("zzzzzz");
+  await page.getByLabel("Buscar na equipe").fill("zzzzzz");
   await expect(page.getByText("Ninguém corresponde à busca ou ao filtro.")).toBeVisible();
   await page.getByRole("button", { name: "Limpar busca e filtro" }).click();
   await expect(lista.getByRole("listitem")).toHaveCount(20);
@@ -58,13 +58,15 @@ test("filtro 'Líderes' mostra só líderes; busca sem resultado oferece limpar"
 
 test("'Ações' abre a folha com as ações de hoje; Esc fecha e devolve o foco ao botão", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${grande.id}`);
+  await page.goto(`/ministerios/${grande.id}/equipe`);
   const pessoa = grande.pessoas[5].nome;
-  await page.getByLabel("Buscar nos participantes").fill(pessoa);
+  await page.getByLabel("Buscar na equipe").fill(pessoa);
   const abrir = page.getByRole("button", { name: `Ações de ${pessoa}` });
   await abrir.click();
 
   const folha = page.getByRole("dialog", { name: pessoa });
+  await abrirSecao(folha, "Papel e contato");
+  await abrirSecao(folha, "Remover do ministério");
   await expect(folha.getByRole("button", { name: `Promover ${pessoa} a líder` })).toBeVisible();
   await expect(folha.getByRole("button", { name: `Remover ${pessoa}` })).toBeVisible();
   await semRolagemLateral(page);
@@ -76,15 +78,17 @@ test("'Ações' abre a folha com as ações de hoje; Esc fecha e devolve o foco 
 
 test("promover pela folha atualiza o papel; remover pede confirmação", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${grande.id}`);
+  await page.goto(`/ministerios/${grande.id}/equipe`);
   const pessoa = grande.pessoas[7].nome;
-  await page.getByLabel("Buscar nos participantes").fill(pessoa);
+  await page.getByLabel("Buscar na equipe").fill(pessoa);
   await page.getByRole("button", { name: `Ações de ${pessoa}` }).click();
+  await abrirSecao(page.getByRole("dialog", { name: pessoa }), "Papel e contato");
   await page.getByRole("button", { name: `Promover ${pessoa} a líder` }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.getByRole("list", { name: "Participantes" }).getByRole("listitem").filter({ hasText: pessoa })).toContainText("Líder");
+  await expect(page.getByRole("list", { name: "Equipe" }).getByRole("listitem").filter({ hasText: pessoa })).toContainText("Líder");
 
   await page.getByRole("button", { name: `Ações de ${pessoa}` }).click();
+  await abrirSecao(page.getByRole("dialog", { name: pessoa }), "Remover do ministério");
   await page.getByRole("button", { name: `Remover ${pessoa}` }).click();
   await expect(page.getByRole("button", { name: `Confirmar remoção: ${pessoa}` })).toBeVisible();
   await page.getByRole("button", { name: "Cancelar" }).click();
@@ -95,11 +99,11 @@ test("participante comum vê a lista, mas sem 'Ações' nem contato", async ({ p
   const admin = clienteAdmin();
   const { data } = await admin.from("perfis").select("email").eq("id", grande.pessoas[30].id).single();
   await entrarCom(page, data!.email);
-  await page.goto(`/ministerios/${grande.id}`);
-  await expect(page.getByRole("heading", { name: /Participantes \(61\)/ })).toBeVisible();
+  await page.goto(`/ministerios/${grande.id}/equipe`);
+  await expect(page.getByRole("heading", { name: "Equipe", level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Ações de/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Promover|Rebaixar|Remover/ })).toHaveCount(0);
-  await expect(page.getByLabel("Buscar nos participantes")).toBeVisible();
+  await expect(page.getByLabel("Buscar na equipe")).toBeVisible();
   await semRolagemLateral(page);
 });
 
@@ -138,16 +142,6 @@ test("Usuários (administrador): linhas compactas, busca e folha com as ações"
   await semRolagemLateral(page);
 });
 
-test("Funções e aptidões e Sexo do Louvor: lista com busca e 'Mostrar mais'", async ({ page }) => {
-  await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${grande.id}/funcoes`);
-  const aptidoes = page.getByRole("list", { name: "Participantes e aptidões" });
-  await expect(aptidoes.getByRole("listitem")).toHaveCount(10);
-  await page.getByRole("button", { name: "Mostrar mais participantes" }).click();
-  await expect(aptidoes.getByRole("listitem")).toHaveCount(20);
-  await semRolagemLateral(page);
-});
-
 test("as telas de lista passam no axe", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
   for (const rota of [`/ministerios/${grande.id}`, "/meus-ministerios"]) {
@@ -158,9 +152,9 @@ test("as telas de lista passam no axe", async ({ page }) => {
   }
 });
 
-test("Usuários, aprovações e Funções e aptidões passam no axe e não rolam de lado (administrador)", async ({ page }) => {
+test("Usuários, aprovações, Equipe e Ajustes passam no axe e não rolam de lado (administrador)", async ({ page }) => {
   await entrarCom(page, "admin@teste.local");
-  for (const rota of ["/usuarios", "/aprovacoes", `/ministerios/${grande.id}/funcoes`, `/ministerios/${grande.id}/louvor/cadastros`]) {
+  for (const rota of ["/usuarios", "/aprovacoes", `/ministerios/${grande.id}/equipe`, `/ministerios/${grande.id}/ajustes`]) {
     await page.goto(rota);
     await page.getByRole("heading", { level: 1 }).waitFor();
     const resultado = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
@@ -171,7 +165,7 @@ test("Usuários, aprovações e Funções e aptidões passam no axe e não rolam
 
 test("a folha de ações aberta passa no axe", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${grande.id}`);
+  await page.goto(`/ministerios/${grande.id}/equipe`);
   await page.getByRole("button", { name: `Ações de ${grande.pessoas[2].nome}` }).click();
   await page.getByRole("dialog").waitFor();
   const resultado = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
@@ -222,24 +216,11 @@ test("respostas de disponibilidade: a lista de preencher tem busca e 'Mostrar ma
   await semRolagemLateral(page);
 });
 
-test("sexo dos participantes do Louvor: busca e 'Mostrar mais pessoas'", async ({ page }) => {
-  const c = await criarLouvorDeTeste(22);
-  await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${c.ministerioId}/louvor/cadastros`);
-  const lista = page.getByRole("list", { name: "Sexo dos participantes" });
-  await expect(lista.getByRole("listitem")).toHaveCount(20);
-  await page.getByRole("button", { name: "Mostrar mais pessoas" }).click();
-  await expect(lista.getByRole("listitem")).toHaveCount(23); // 22 pessoas + Lucas
-  await page.getByRole("searchbox", { name: "Buscar pessoa por nome" }).fill(c.pessoas[21].nome);
-  await expect(lista.getByRole("listitem")).toHaveCount(1);
-  await semRolagemLateral(page);
-});
-
 test("tocar fora da folha de ações a fecha e devolve o foco; a seção é bem mais baixa que uma pilha de cartões", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${grande.id}`);
+  await page.goto(`/ministerios/${grande.id}/equipe`);
   const pessoa = grande.pessoas[1].nome;
-  await page.getByLabel("Buscar nos participantes").fill(pessoa);
+  await page.getByLabel("Buscar na equipe").fill(pessoa);
   const abrir = page.getByRole("button", { name: `Ações de ${pessoa}` });
   await abrir.click();
   const folha = page.getByRole("dialog", { name: pessoa });
@@ -249,8 +230,8 @@ test("tocar fora da folha de ações a fecha e devolve o foco; a seção é bem 
   await expect(abrir).toBeFocused();
 
   // SC-002: 20 linhas compactas ocupam no máximo ~30% da altura de 61 cartões de pessoa (≥ 120 px cada).
-  await page.getByLabel("Buscar nos participantes").fill("");
-  const lista = page.getByRole("list", { name: "Participantes" });
+  await page.getByLabel("Buscar na equipe").fill("");
+  const lista = page.getByRole("list", { name: "Equipe" });
   const altura = (await lista.boundingBox())!.height;
   expect(altura).toBeLessThan(61 * 120 * 0.3 + 200);
 });

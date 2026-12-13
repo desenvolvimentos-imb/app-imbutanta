@@ -31,8 +31,8 @@ export function GradeDisponibilidade({ grade, hrefFuncoes, podeCorrigir = false 
 
       {!grade.tem_funcoes && (
         <p className="rounded-cartao border border-borda bg-superficie p-4 text-base">
-          Cadastre as funções e aptidões para ver a contagem por função.{" "}
-          <a href={hrefFuncoes} className="font-bold text-marca underline">Funções e aptidões</a>
+          Cadastre as funções e marque as aptidões da equipe para ver a contagem por função.{" "}
+          <a href={hrefFuncoes} className="font-bold text-marca underline">Abrir a Equipe</a>
         </p>
       )}
 

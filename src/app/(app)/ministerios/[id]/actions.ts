@@ -12,6 +12,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function atualizarTelas(id: string) {
   revalidatePath("/ministerios");
   revalidatePath(`/ministerios/${id}`);
+  revalidatePath(`/ministerios/${id}/equipe`);
+  revalidatePath(`/ministerios/${id}/ajustes`);
 }
 
 export async function editarMinisterio(_anterior: EstadoForm, formData: FormData): Promise<EstadoForm> {

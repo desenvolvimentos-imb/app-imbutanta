@@ -13,8 +13,9 @@ import { CLASSES_ROTULO } from "@/components/estilos-campo";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import type { GrupoDeApoio, ParticipanteDeApoio } from "@/lib/louvor/dados";
 
-function FormularioGrupo({ ministerioId, grupo, participantes, rotuloBotao }: {
-  ministerioId: string; grupo: GrupoDeApoio | null; participantes: ParticipanteDeApoio[]; rotuloBotao: string;
+/** O formulário de um grupo (novo ou existente). `marcados` pré-marca integrantes num grupo novo (027: a pessoa do painel). */
+export function FormularioGrupo({ ministerioId, grupo, participantes, rotuloBotao, marcados = [] }: {
+  ministerioId: string; grupo: GrupoDeApoio | null; participantes: ParticipanteDeApoio[]; rotuloBotao: string; marcados?: string[];
 }) {
   const [estado, acao] = useActionState<EstadoForm, FormData>(salvarGrupo, {});
   const sufixo = grupo?.id ?? "novo";
@@ -31,7 +32,7 @@ function FormularioGrupo({ ministerioId, grupo, participantes, rotuloBotao }: {
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {participantes.map((p) => (
             <Opcao key={p.id} id={`grupo-${sufixo}-${p.id}`} tipo="caixa" name="integrantes" value={p.id}
-                   defaultChecked={grupo?.integrantes.includes(p.id) ?? false} rotulo={p.nome} />
+                   defaultChecked={grupo ? grupo.integrantes.includes(p.id) : marcados.includes(p.id)} rotulo={p.nome} />
           ))}
         </div>
       </fieldset>

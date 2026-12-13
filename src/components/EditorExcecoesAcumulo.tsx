@@ -32,7 +32,7 @@ export function EditorExcecoesAcumulo({ ministerioId, excecoes, participantes, f
               <AcaoComConfirmacao rotulo="Remover exceção" rotuloConfirmar="Confirmar remoção"
                 alerta="Remover esta exceção? A pessoa voltará a ocupar uma só vaga por culto."
                 acao={removerExcecao} campos={{ ministerio: ministerioId, excecao: e.id }}
-                nomeAcessivel={`Remover a exceção de ${nomeDaPessoa(e.perfil_id)}`}
+                nomeAcessivel={`Remover exceção de ${nomeDaPessoa(e.perfil_id)}`}
                 nomeAcessivelConfirmar={`Confirmar remoção da exceção de ${nomeDaPessoa(e.perfil_id)}`} />
             </li>
           ))}
@@ -51,7 +51,7 @@ export function EditorExcecoesAcumulo({ ministerioId, excecoes, participantes, f
           </select>
         </div>
         {pessoaId !== "" && aptas.length < 2 && (
-          <p className="text-sm text-tinta-suave">Esta pessoa precisa ser apta em pelo menos duas funções. Cadastre as aptidões na tela de funções.</p>
+          <p className="text-sm text-tinta-suave">Esta pessoa precisa ser apta em pelo menos duas funções. Cadastre as aptidões no painel da pessoa, na Equipe.</p>
         )}
         {["funcao_a", "funcao_b"].map((nome, i) => (
           <div key={nome} className="flex flex-col gap-1.5">

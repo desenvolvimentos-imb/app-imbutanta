@@ -16,8 +16,8 @@ test("administrador vê ministérios ativos e desativados, com participantes", a
   await expect(page.getByRole("region", { name: "Ministérios ativos" }).getByRole("link", { name: /Louvor/ })).toBeVisible();
   await expect(page.getByRole("region", { name: "Ministérios desativados" }).getByRole("link", { name: /Teatro/ })).toBeVisible();
 
-  await page.goto(`/ministerios/${LOUVOR}`);
-  const participantes = page.getByRole("region", { name: /Participantes/ });
+  await page.goto(`/ministerios/${LOUVOR}/equipe`);
+  const participantes = page.getByRole("main");
   await expect(visivel(participantes.getByText("Lucas Líder"))).toBeVisible();
   await expect(visivel(participantes.getByText("Marta Membro"))).toBeVisible();
 
@@ -28,27 +28,26 @@ test("administrador vê ministérios ativos e desativados, com participantes", a
 test("líder gere o próprio ministério; no outro vê só nome e descrição", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
 
-  await page.goto(`/ministerios/${LOUVOR}`);
+  await page.goto(`/ministerios/${LOUVOR}/equipe`);
   await expect(page.getByLabel("Buscar pessoa por nome")).toBeVisible();
-  await expect(visivel(page.getByRole("region", { name: /Participantes/ }).getByText("Marta Membro"))).toBeVisible();
+  await expect(visivel(page.getByRole("main").getByText("Marta Membro"))).toBeVisible();
   await expect(page.getByRole("button", { name: "Desativar ministério" })).toHaveCount(0); // só o administrador desativa
 
   await page.goto(`/ministerios/${RECEPCAO}`);
   await expect(page.getByRole("heading", { name: "Recepção" })).toBeVisible();
-  await expect(page.getByRole("region", { name: /Participantes/ })).toHaveCount(0);
+  await expect(page.getByLabel("Buscar na equipe")).toHaveCount(0);
   await expect(page.getByLabel("Buscar pessoa por nome")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Pedir para entrar em Recepção" })).toBeVisible();
 });
 
 test("participante vê quem faz parte do próprio ministério, sem ações de gestão, e nada do outro", async ({ page }) => {
   await entrarCom(page, "membro@teste.local"); // Marta
-  await page.goto(`/ministerios/${LOUVOR}`);
-  await expect(visivel(page.getByRole("region", { name: /Participantes/ }).getByText("Lucas Líder"))).toBeVisible();
+  await page.goto(`/ministerios/${LOUVOR}/equipe`);
+  await expect(visivel(page.getByRole("main").getByText("Lucas Líder"))).toBeVisible();
   await expect(page.getByLabel("Buscar pessoa por nome")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Promover|Rebaixar|Remover/ })).toHaveCount(0);
 
-  await page.goto(`/ministerios/${RECEPCAO}`);
-  await expect(page.getByRole("region", { name: /Participantes/ })).toHaveCount(0);
+  expect((await page.goto(`/ministerios/${RECEPCAO}/equipe`))?.status()).toBe(404);
 });
 
 test("membro sem vínculo vê só nome e descrição e pode pedir; ministério desativado não existe para ele", async ({ page }) => {
@@ -66,7 +65,6 @@ test("membro sem vínculo vê só nome e descrição e pode pedir; ministério d
 
   await page.goto(`/ministerios/${LOUVOR}`);
   await expect(page.getByRole("heading", { name: "Louvor" })).toBeVisible();
-  await expect(page.getByRole("region", { name: /Participantes/ })).toHaveCount(0);
   await expect(page.getByText("Marta Membro")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Pedir para entrar em Louvor" })).toBeVisible();
 

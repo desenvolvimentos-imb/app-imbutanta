@@ -28,7 +28,7 @@ export async function responderEscala(_anterior: EstadoForm, formData: FormData)
   atualizarPendencias();
   const ministerio = validarId(formData.get("ministerio"));
   if (ministerio.ok) {
-    revalidatePath(`/ministerios/${ministerio.valor}/escalas`);
+    revalidatePath(`/ministerios/${ministerio.valor}`);
     revalidatePath(`/ministerios/${ministerio.valor}/escalas/${escala.valor}`);
   }
   return error ? { erro: traduzirErro(error) } : {};

@@ -74,24 +74,26 @@ test("responder consulta de disponibilidade: linha do painel → consulta → sa
   await expect(page.getByText("Tudo respondido.")).toBeVisible();
 });
 
-test("quem gerencia: Nova escala em 3 cliques e Gerar escalas em 3 (≤ 4)", async ({ page }) => {
+test("quem gerencia: Nova escala e Gerar a partir da disponibilidade em até 4 cliques (≤ 5 com o que salva)", async ({ page }) => {
   const c = await criarLouvorDeTeste(2);
   await entrarCom(page, "lider@teste.local");
   const nova = await cliques(page, [
     async () => { await nav(page, "Ministérios").click(); },
     async () => { await page.getByRole("main").getByRole("link", { name: new RegExp(`Teste Geração ${c.sufixo}`) }).first().click(); },
-    async () => { await page.getByRole("link", { name: /Nova escala/ }).click(); },
+    async () => { await page.getByRole("button", { name: "Nova escala" }).click(); },
+    async () => { await page.getByRole("link", { name: /Montar à mão/ }).click(); },
   ]);
-  expect(nova).toBeLessThanOrEqual(3); // + o clique que salva = 4
+  expect(nova).toBeLessThanOrEqual(4); // 027: a escolha das duas formas é um toque a mais; + o clique que salva = 5
   await expect(page).toHaveURL(/\/escalas\/nova$/);
   await page.goto("/inicio");
   const gerar = await cliques(page, [
     async () => { await nav(page, "Ministérios").click(); },
     async () => { await page.getByRole("main").getByRole("link", { name: new RegExp(`Teste Geração ${c.sufixo}`) }).first().click(); },
-    async () => { await page.getByRole("link", { name: /Gerar escalas/ }).click(); },
+    async () => { await page.getByRole("button", { name: "Nova escala" }).click(); },
+    async () => { await page.getByRole("link", { name: /Gerar a partir da disponibilidade/ }).click(); },
   ]);
-  expect(gerar).toBeLessThanOrEqual(3); // + o clique que gera = 4
-  await expect(page).toHaveURL(/\/louvor\/gerar$/);
+  expect(gerar).toBeLessThanOrEqual(4); // + o clique que gera = 5
+  await expect(page).toHaveURL(/\/louvor\/gerar(\?consulta=.*)?$/);
 });
 
 test("publicar aviso e estudo: Área → Novo (2, ou 3 na Igreja) + publicar (≤ 4)", async ({ page }) => {

@@ -25,7 +25,7 @@ export default async function PaginaNovaEscala({ params }: { params: Promise<{ i
       <p className="text-base text-tinta-suave">
         A escala nasce como rascunho: só você e os administradores a veem até você publicá-la.
       </p>
-      <FormularioEscala acao={criarEscala} ministerioId={ministerio.id} rotuloBotao="Criar escala" cancelarHref={`/ministerios/${ministerio.id}/escalas`} />
+      <FormularioEscala acao={criarEscala} ministerioId={ministerio.id} rotuloBotao="Criar escala" cancelarHref={`/ministerios/${ministerio.id}`} />
     </>
   );
 }

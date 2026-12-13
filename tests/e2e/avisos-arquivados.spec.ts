@@ -103,7 +103,7 @@ test("desativar o ministério leva os publicados a Arquivados; rascunhos ficam; 
   const admin = clienteAdmin();
 
   await entrarCom(page, adm.email);
-  await page.goto(`/ministerios/${X.id}`);
+  await page.goto(`/ministerios/${X.id}/ajustes`);
   await page.getByRole("button", { name: "Desativar ministério" }).click();
   await page.getByRole("button", { name: "Confirmar desativação" }).click();
   await expect(page.getByText("Ministério desativado")).toBeVisible();
@@ -128,7 +128,7 @@ test("desativar o ministério leva os publicados a Arquivados; rascunhos ficam; 
 
   // reativar o ministério não republica nada
   await entrarCom(page, adm.email);
-  await page.goto(`/ministerios/${X.id}`);
+  await page.goto(`/ministerios/${X.id}/ajustes`);
   await page.getByRole("button", { name: "Reativar ministério" }).click();
   await expect(page.getByRole("button", { name: "Desativar ministério" })).toBeVisible();
   expect(await situacao(idPublicado)).toBe("arquivado");

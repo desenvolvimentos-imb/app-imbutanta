@@ -42,7 +42,7 @@ export default async function PaginaConsulta({ params }: { params: Promise<{ id:
       </div>
       {consulta.mensagem && <p className="rounded-cartao border border-borda bg-superficie p-4 text-base">{consulta.mensagem}</p>}
 
-      <GradeDisponibilidade grade={grade} hrefFuncoes={`/ministerios/${id}/funcoes`} podeCorrigir={ministerioAtivo} />
+      <GradeDisponibilidade grade={grade} hrefFuncoes={`/ministerios/${id}/equipe`} podeCorrigir={ministerioAtivo} />
 
       <section aria-labelledby="titulo-preencher" className="flex flex-col gap-3">
         <h2 id="titulo-preencher" className="font-titulo text-xl font-extrabold text-tinta">Preencher ou corrigir respostas</h2>

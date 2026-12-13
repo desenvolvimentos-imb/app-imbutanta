@@ -13,7 +13,7 @@ São **cinco**, iguais para qualquer papel, sempre nesta ordem. Ferramentas de a
 | Escalas | `/minhas-escalas` | Minhas escalas, Pedidos de troca, Disponibilidade (abas) e as telas de escalas e consultas de um ministério |
 | Igreja | `/agenda` | duas abas: Agenda (lista, mês, detalhe, "Novo evento" e "Gerenciar agenda") e Avisos (`/avisos`: lista, leitura e a gestão; os arquivados abrem pelo link "Ver avisos arquivados" no fim da lista). As ações de cada aba aparecem só nela (`AcaoDaArea.abas`) |
 | Estudos | `/estudos` | Estudos, Trilhas e Meu progresso (abas), leitura, quiz e a gestão; os arquivados abrem pelo link "Ver estudos arquivados" |
-| Ministérios | `/meus-ministerios` | Meus ministérios, Todos os ministérios (abas), a central de cada ministério e o Louvor |
+| Ministérios | `/meus-ministerios` | Meus ministérios, Todos os ministérios (abas), cada ministério em 3 abas (Escalas, Equipe, Ajustes; ADR 0037) |
 
 Conta, Pedidos e aprovações, Usuários, Instalar o app (025), Termos e privacidade e Sair ficam no **menu da pessoa** (botão com as iniciais, no cabeçalho).
 

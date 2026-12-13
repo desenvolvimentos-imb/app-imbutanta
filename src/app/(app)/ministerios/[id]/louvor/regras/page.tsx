@@ -4,6 +4,7 @@ import { Etiqueta } from "@/components/base/Etiqueta";
 import { MensagemInfo } from "@/components/MensagemErro";
 import { AcoesDaEdicaoLinks } from "@/components/AcoesDaEdicaoLinks";
 import { ComecarEdicao, DescartarEdicao } from "@/components/AcoesDaEdicao";
+import { MaisDasRegras } from "@/components/MaisDasRegras";
 import { ConjuntoDeRegras } from "@/components/ConjuntoDeRegras";
 import { classesBotao } from "@/components/estilos-botao";
 import { SeloVersaoRegras } from "@/components/SeloVersaoRegras";
@@ -51,11 +52,7 @@ export default async function PaginaRegras({
           {vigente.nota ? `Nota: ${vigente.nota}` : ""}
         </p>
         <p className="text-sm text-tinta-suave">A geração, o relatório e a conferência usam esta versão.</p>
-        <div className="flex flex-col items-start">
-          <Link href={`${base}/historico`} className={classesBotao("link")}>Ver o histórico das versões</Link>
-          {!edicao && <Link href={`${base}/exportar`} className={classesBotao("link")}>Exportar as regras para uma IA</Link>}
-          {!edicao && ministerio.ativo && <Link href={`${base}/importar`} className={classesBotao("link")}>Importar regras de uma IA</Link>}
-        </div>
+        <MaisDasRegras base={base} podeExportar={!edicao} podeImportar={!edicao && ministerio.ativo} />
       </section>
   );
 

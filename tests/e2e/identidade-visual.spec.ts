@@ -56,8 +56,8 @@ test("o menu da pessoa aberto (folha de baixo) passa no axe e não rola de lado"
 test("líder: central do ministério, gestão de escalas, avisos e estudos, aprovações", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
   for (const rota of [
-    "/inicio", "/aprovacoes", `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/escalas`, `/ministerios/${LOUVOR}/escalas/nova`,
-    `/ministerios/${LOUVOR}/disponibilidade`, `/ministerios/${LOUVOR}/disponibilidade/nova`, `/ministerios/${LOUVOR}/funcoes`, `/ministerios/${LOUVOR}/louvor`,
+    "/inicio", "/aprovacoes", `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/equipe`, `/ministerios/${LOUVOR}/ajustes`, `/ministerios/${LOUVOR}/escalas/nova`,
+    `/ministerios/${LOUVOR}/disponibilidade`, `/ministerios/${LOUVOR}/disponibilidade/nova`, `/ministerios/${LOUVOR}/resultado`,
     "/avisos", "/avisos/gerenciar", "/avisos/gerenciar/novo",
     "/estudos", "/estudos/gerenciar", "/estudos/gerenciar/novo", "/estudos/trilhas/gerenciar",
   ]) await conferir(page, rota);

@@ -98,10 +98,21 @@
     "src/app/(app)/ministerios/[id]/page.tsx",
     "src/app/(app)/ministerios/[id]/actions.ts",
     "src/app/(app)/ministerios/[id]/formularios.tsx",
+    "src/app/(app)/ministerios/[id]/equipe/",
+    "src/app/(app)/ministerios/[id]/ajustes/",
+    "src/app/(app)/ministerios/[id]/funcoes/",
     "src/app/(app)/meus-ministerios/",
     "src/lib/ministerios/",
     "src/components/CartaoMinisterio",
-    "src/components/ListaParticipantes",
+    "src/components/AbasDoMinisterio",
+    "src/components/FaixaDeAtencao",
+    "src/components/BotaoNovaEscala",
+    "src/components/ListaDaEquipe",
+    "src/components/PainelDaPessoa",
+    "src/components/CadastrosDaPessoa",
+    "src/components/PedidosDoMinisterio",
+    "src/components/GerenciarFuncoes",
+    "src/components/SeloSexoInformado",
     "src/components/SeletorMinisterios",
     "src/components/BuscaPessoa",
     "src/components/EditorFuncoes",
@@ -119,7 +130,11 @@
     "tests/e2e/visibilidade-ministerios.spec.ts",
     "tests/e2e/lider-acompanha.spec.ts",
     "tests/e2e/listas-de-pessoas.spec.ts",
-    "tests/e2e/listas-de-pessoas.computador.spec.ts"
+    "tests/e2e/listas-de-pessoas.computador.spec.ts",
+    "tests/e2e/ministerio-*.spec.ts",
+    "tests/e2e/equipe-*.spec.ts",
+    "tests/e2e/equipe.computador.spec.ts",
+    "tests/e2e/ajustes-ministerio.spec.ts"
    ]
   },
   {
@@ -197,7 +212,10 @@
     "src/lib/louvor/validacao.ts",
     "src/lib/louvor/verificar.ts",
     "src/lib/louvor/alertas-edicao.ts",
-    "src/components/PainelLouvor",
+    "src/app/(app)/ministerios/[id]/resultado/",
+    "src/components/resultado/",
+    "src/lib/louvor/sem-sexo.ts",
+    "src/lib/louvor/situacao-mes.ts",
     "src/components/FormularioGeracao",
     "src/components/ResultadoGeracao",
     "src/components/ListaConferencia",
@@ -206,11 +224,9 @@
     "src/components/TabelaLimitacoes",
     "src/components/TabelaRelatorio",
     "src/components/SeloExcecaoDoLider",
-    "src/components/EditorDependencias",
     "src/components/EditorExcecoesAcumulo",
     "src/components/EditorRestricoesMes",
-    "src/components/ContagemPorFuncao",
-    "src/components/ListaSexoLeitura"
+    "src/components/ContagemPorFuncao"
    ],
    "e2e": [
     "tests/e2e/louvor-*.spec.ts"
@@ -241,6 +257,7 @@
     "src/components/RestaurarVersao",
     "src/components/ResultadoTesteRegras",
     "src/components/SeloVersaoRegras",
+    "src/components/MaisDasRegras",
     "src/components/TextoRegra",
     "src/components/CampoOrdemDeTermos"
    ],

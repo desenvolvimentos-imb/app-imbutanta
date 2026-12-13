@@ -77,6 +77,18 @@ export const ABAS: Record<AreaComAbas, readonly Aba[]> = {
   ],
 };
 
+/**
+ * Abas DENTRO de um ministério (027): Escalas (a raiz), Equipe e Ajustes. Também no máximo 3. "Ajustes" só aparece para quem gere
+ * (a tela decide com `abasVisiveis`). Os endereços dependem do id do ministério.
+ */
+export const ABAS_DO_MINISTERIO = [
+  { id: "escalas", rotulo: "Escalas", sufixo: "" },
+  { id: "equipe", rotulo: "Equipe", sufixo: "/equipe" },
+  { id: "ajustes", rotulo: "Ajustes", sufixo: "/ajustes" },
+] as const;
+
+export const enderecoDaAba = (ministerioId: string, sufixo: string) => `/ministerios/${ministerioId}${sufixo}`;
+
 /** `flutuante`: no celular a ação vira o botão flutuante no canto (criar algo); no computador é um botão na linha do título. */
 export type AcaoDaArea = {
   rotulo: string;
@@ -147,21 +159,17 @@ export const ROTAS: readonly RotaDoMapa[] = [
   { padrao: "/ministerios", rotulo: "Todos os ministérios", area: "ministerios", pai: "/inicio" },
   { padrao: "/ministerios/novo", rotulo: "Novo ministério", area: "ministerios", pai: "/ministerios" },
   { padrao: MIN, rotulo: "Ministério", area: "ministerios", pai: "/ministerios" },
-  { padrao: `${MIN}/escalas`, rotulo: "Escalas do ministério", area: "escalas", pai: MIN },
-  { padrao: `${MIN}/escalas/nova`, rotulo: "Nova escala", area: "escalas", pai: `${MIN}/escalas` },
-  { padrao: `${MIN}/escalas/[escalaId]`, rotulo: "Escala", area: "escalas", pai: `${MIN}/escalas` },
-  { padrao: `${MIN}/funcoes`, rotulo: "Funções e aptidões", area: "ministerios", pai: MIN },
+  { padrao: `${MIN}/escalas/nova`, rotulo: "Nova escala", area: "escalas", pai: MIN },
+  { padrao: `${MIN}/escalas/[escalaId]`, rotulo: "Escala", area: "escalas", pai: MIN },
+  { padrao: `${MIN}/equipe`, rotulo: "Equipe", area: "ministerios", pai: "/ministerios" },
+  { padrao: `${MIN}/ajustes`, rotulo: "Ajustes", area: "ministerios", pai: "/ministerios" },
   { padrao: `${MIN}/disponibilidade`, rotulo: "Consultas de disponibilidade", area: "escalas", pai: MIN },
   { padrao: `${MIN}/disponibilidade/nova`, rotulo: "Nova consulta", area: "escalas", pai: `${MIN}/disponibilidade` },
   { padrao: `${MIN}/disponibilidade/[consultaId]`, rotulo: "Consulta", area: "escalas", pai: `${MIN}/disponibilidade` },
 
-  { padrao: LOUVOR, rotulo: "Louvor", area: "ministerios", pai: MIN },
-  { padrao: `${LOUVOR}/gerar`, rotulo: "Gerar escalas", area: "ministerios", pai: LOUVOR },
-  { padrao: `${LOUVOR}/conferencia`, rotulo: "Conferência do mês", area: "ministerios", pai: LOUVOR },
-  { padrao: `${LOUVOR}/relatorio`, rotulo: "Relatório de participações", area: "ministerios", pai: LOUVOR },
-  { padrao: `${LOUVOR}/limitacoes`, rotulo: "Limitações da última geração", area: "ministerios", pai: LOUVOR },
-  { padrao: `${LOUVOR}/cadastros`, rotulo: "Cadastros de apoio", area: "ministerios", pai: LOUVOR },
-  { padrao: REGRAS, rotulo: "Regras do Louvor", area: "ministerios", pai: LOUVOR },
+  { padrao: `${LOUVOR}/gerar`, rotulo: "Gerar a partir da disponibilidade", area: "ministerios", pai: MIN },
+  { padrao: `${MIN}/resultado`, rotulo: "Resultado do mês", area: "ministerios", pai: MIN },
+  { padrao: REGRAS, rotulo: "Regras de geração", area: "ministerios", pai: `${MIN}/ajustes` },
   { padrao: `${REGRAS}/nova`, rotulo: "Nova regra", area: "ministerios", pai: REGRAS },
   { padrao: `${REGRAS}/editar/[codigo]`, rotulo: "Editar regra", area: "ministerios", pai: REGRAS },
   { padrao: `${REGRAS}/historico`, rotulo: "Histórico", area: "ministerios", pai: REGRAS },

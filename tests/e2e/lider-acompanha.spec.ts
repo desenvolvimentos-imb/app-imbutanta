@@ -5,7 +5,7 @@ import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
 import { DADOS_META } from "./ajuda/dados-pessoais";
-import { acoesDe } from "./ajuda/listas";
+import { abrirSecao, acoesDe } from "./ajuda/listas";
 
 const ID_LUCAS = "11111111-1111-1111-1111-111111111102"; // lider@teste.local (seed)
 
@@ -58,7 +58,7 @@ test("líder vê destaques, troca a pessoa, muda o horário e remove um particip
   await entrarCom(page, "lider@teste.local");
   await page.goto(`/ministerios/${c.ministerioId}`);
   // Nenhuma vaga em aberto ainda: sem aviso na página do ministério
-  await expect(page.getByText(/escalas? (tem|têm) vagas em aberto/)).toHaveCount(0);
+  await expect(page.getByText(/escalas? com vaga aberta/)).toHaveCount(0);
 
   const vaga = (rotulo: string) =>
     page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: new RegExp(`· ${rotulo}$`) }) });
@@ -89,11 +89,13 @@ test("líder vê destaques, troca a pessoa, muda o horário e remove um particip
   await expect(vaga("V3")).toContainText("Resposta: Pendente");
 
   // ===== Remover um participante do ministério: as vagas futuras dele ficam em aberto =====
-  await page.goto(`/ministerios/${c.ministerioId}`);
-  const acoes = await acoesDe(page, c.p1.nome);
+  await page.goto(`/ministerios/${c.ministerioId}/equipe`);
+  const acoes = await abrirSecao(await acoesDe(page, c.p1.nome), "Remover do ministério");
   await acoes.getByRole("button", { name: `Remover ${c.p1.nome}` }).click();
   await acoes.getByRole("button", { name: `Confirmar remoção: ${c.p1.nome}` }).click();
-  await expect(page.getByText("1 escala tem vagas em aberto.")).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.goto(`/ministerios/${c.ministerioId}`);
+  await expect(page.getByText("1 escala com vaga aberta")).toBeVisible();
 
   await page.goto(`/ministerios/${c.ministerioId}/escalas/${c.escalaId}`);
   await expect(vaga("V1")).toContainText("Em aberto");

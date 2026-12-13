@@ -14,6 +14,7 @@ import {
 
 function atualizar(ministerioId: string, consultaId?: string) {
   revalidatePath(`/ministerios/${ministerioId}`);
+  revalidatePath(`/ministerios/${ministerioId}/equipe`);
   revalidatePath(`/ministerios/${ministerioId}/disponibilidade`);
   if (consultaId) revalidatePath(`/ministerios/${ministerioId}/disponibilidade/${consultaId}`);
   revalidatePath("/disponibilidade");

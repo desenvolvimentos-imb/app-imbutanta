@@ -107,7 +107,7 @@ test("a geração registra a versão das regras e o resultado, as limitações e
   await expect(page.getByText(/Versão 2 publicada/)).toBeVisible();
 
   await page.goto(`/ministerios/${c.ministerioId}/louvor/gerar`);
-  await page.getByRole("link", { name: new RegExp(`Consulta ${c.sufixo}`) }).click();
+  await expect(page).toHaveURL(/consulta=/); // 027: a consulta aberta mais recente já vem escolhida
   await page.getByRole("button", { name: "Conferir antes de gerar" }).click();
   await page.getByRole("button", { name: "Gerar escalas" }).click();
   await expect(page.getByText("2 escalas criadas em rascunho.")).toBeVisible();
