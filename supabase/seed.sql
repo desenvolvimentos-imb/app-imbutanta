@@ -255,7 +255,9 @@ select ('77777777-7777-7777-7777-7777777777A' || (n + 1))::uuid, '66666666-6666-
        '22222222-2222-2222-2222-222222222201',
        primeiro + ((7 - extract(dow from primeiro)::int) % 7) + n * 7, ''
   from (select (date_trunc('month', current_date) + interval '1 month')::date as primeiro) m,
-       generate_series(0, 3) as n;
+       generate_series(0, 3) as n
+-- Dependendo do dia, uma destas datas cai numa data da consulta de dezembro (única por ministério e data): então fica de fora.
+on conflict (ministerio_id, data) do nothing;
 insert into public.respostas_disponibilidade (data_id, perfil_id, resposta)
 select d.id, p.perfil, case substr(p.padrao, d.n::int, 1) when 'D' then 'disponivel'::public.resposta_disponibilidade
                                                           else 'indisponivel'::public.resposta_disponibilidade end

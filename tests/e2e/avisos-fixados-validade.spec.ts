@@ -22,7 +22,7 @@ test.beforeEach(async () => {
   await limparAvisos();
 });
 
-const URL_EDICAO = /\/avisos\/gerenciar\/[0-9a-f-]{36}\?(aviso|erro)=/;
+const URL_EDICAO = /\/avisos\/gerenciar\/[0-9a-f-]{36}\?(alerta|erro)=/;
 
 async function preencher(page: Page, titulo: string) {
   await page.getByLabel("Título", { exact: true }).fill(titulo);
