@@ -58,7 +58,9 @@ test("sem notificações o sino não mostra número e a tela diz que não há na
 
 test("a lista vai do mais recente ao mais antigo, agrupada por dia, com a situação em texto", async ({ page }) => {
   const pessoa = await criarPessoaSemPendencias("Lista");
-  const ontem = new Date(Date.now() - 26 * 3_600_000).toISOString();
+  // Meio-dia de ontem em São Paulo (e não "26 h atrás", que cai em anteontem entre 0h e 2h): o agrupamento por dia depende do fuso.
+  const horaAgora = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "America/Sao_Paulo", hour: "2-digit", hour12: false }).format(new Date()));
+  const ontem = new Date(Date.now() - (horaAgora + 12) * 3_600_000).toISOString();
   await inserir([
     ...notificacoesDeAviso(pessoa.id, 2),
     { perfil_id: pessoa.id, categoria: "avisos", tipo: "aviso_novo", dados: { titulo: "Antigo" }, link: "/avisos", chave: "e2e:antigo", criado_em: ontem, lido_em: ontem },
