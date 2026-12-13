@@ -113,9 +113,9 @@ describe("rotas do Louvor (005): sem regra de rota nova; a barreira é do banco"
   });
 });
 
-describe("rotas de informativos (007): só a gestão tem regra de rota; a barreira de verdade é do banco", () => {
-  const GESTAO = ["/informativos/gerenciar", "/informativos/gerenciar/novo", "/informativos/gerenciar/abc/visualizar"];
-  const LEITURA = ["/informativos", "/informativos/arquivados", "/informativos/abc", "/informativos/abc/imagem"];
+describe("rotas de avisos (007): só a gestão tem regra de rota; a barreira de verdade é do banco", () => {
+  const GESTAO = ["/avisos/gerenciar", "/avisos/gerenciar/novo", "/avisos/gerenciar/abc/visualizar"];
+  const LEITURA = ["/avisos", "/avisos/arquivados", "/avisos/abc", "/avisos/abc/imagem"];
 
   it("membro comum é levado ao início ao pedir a gestão", () => {
     for (const rota of GESTAO) expect(destinoPara("aprovado", "membro", rota, false), rota).toBe("/inicio");
@@ -133,18 +133,18 @@ describe("rotas de informativos (007): só a gestão tem regra de rota; a barrei
       expect(destinoPara("aprovado", "administrador", rota, false), rota).toBeNull();
     }
   });
-  it("conta que não está aprovada continua indo para a própria tela, nunca aos informativos", () => {
-    expect(destinoPara("pendente", "membro", "/informativos", false)).toBe("/aguardando-aprovacao");
-    expect(destinoPara("acesso_removido", "membro", "/informativos/abc", false)).toBe("/acesso-removido");
-    expect(destinoPara("recusado", "membro", "/informativos/gerenciar", false)).toBe("/cadastro-recusado");
+  it("conta que não está aprovada continua indo para a própria tela, nunca aos avisos", () => {
+    expect(destinoPara("pendente", "membro", "/avisos", false)).toBe("/aguardando-aprovacao");
+    expect(destinoPara("acesso_removido", "membro", "/avisos/abc", false)).toBe("/acesso-removido");
+    expect(destinoPara("recusado", "membro", "/avisos/gerenciar", false)).toBe("/cadastro-recusado");
   });
   it("um endereço parecido com a gestão não é tratado como ela", () => {
-    expect(destinoPara("aprovado", "membro", "/informativos/gerenciarx", false)).toBeNull();
+    expect(destinoPara("aprovado", "membro", "/avisos/gerenciarx", false)).toBeNull();
   });
   it("o atalho da gestão aparece só para administrador e para quem lidera", () => {
-    expect(acoesDaArea("igreja", { papel: "administrador", lidera: false }).map((a) => a.href)).toContain("/informativos/gerenciar");
-    expect(acoesDaArea("igreja", { papel: "membro", lidera: true }).map((a) => a.href)).toContain("/informativos/gerenciar");
-    expect(acoesDaArea("igreja", { papel: "membro", lidera: false }).map((a) => a.href)).not.toContain("/informativos/gerenciar");
+    expect(acoesDaArea("igreja", { papel: "administrador", lidera: false }).map((a) => a.href)).toContain("/avisos/gerenciar");
+    expect(acoesDaArea("igreja", { papel: "membro", lidera: true }).map((a) => a.href)).toContain("/avisos/gerenciar");
+    expect(acoesDaArea("igreja", { papel: "membro", lidera: false }).map((a) => a.href)).not.toContain("/avisos/gerenciar");
   });
 });
 

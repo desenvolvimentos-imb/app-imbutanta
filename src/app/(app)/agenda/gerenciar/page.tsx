@@ -15,11 +15,11 @@ export const metadata: Metadata = { title: "Gerenciar agenda" };
 
 const PASSO = 20;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const AVISOS: Record<string, string> = { excluido: "Evento excluído." };
+const ALERTAS: Record<string, string> = { excluido: "Evento excluído." };
 
 // Gestão da agenda (024, RF-027): os eventos do escopo da pessoa (o banco já restringe: líder só vê os dos ministérios que lidera mais os que lê),
 // com busca por título e filtro por ministério. Uma linha por evento (a próxima data).
-export default async function PaginaGerenciarAgenda({ searchParams }: { searchParams: Promise<{ busca?: string; ministerio?: string; limite?: string; aviso?: string }> }) {
+export default async function PaginaGerenciarAgenda({ searchParams }: { searchParams: Promise<{ busca?: string; ministerio?: string; limite?: string; alerta?: string }> }) {
   const perfil = await exigirAcesso("/agenda/gerenciar");
   const sp = await searchParams;
   const busca = (sp.busca ?? "").slice(0, 80);
@@ -36,7 +36,7 @@ export default async function PaginaGerenciarAgenda({ searchParams }: { searchPa
   return (
     <>
       <h1 className="text-[28px] leading-tight">Gerenciar agenda</h1>
-      <MensagemInfo texto={sp.aviso ? AVISOS[sp.aviso] : undefined} />
+      <MensagemInfo texto={sp.alerta ? ALERTAS[sp.alerta] : undefined} />
       <form method="get" role="search" aria-label="Buscar eventos" className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_16rem_auto] sm:items-end">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="busca" className={CLASSES_ROTULO}>

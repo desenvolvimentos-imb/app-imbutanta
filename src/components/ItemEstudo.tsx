@@ -1,5 +1,5 @@
 // Um item da lista de estudos: UM ÚNICO LINK (alvo grande) para o estudo completo, com capa, selos, título, resumo e
-// data de publicação (RF-015, RF-016). Cartão do guia (3.5), igual ao dos informativos: etiqueta e data em cima, título em destaque.
+// data de publicação (RF-015, RF-016). Cartão do guia (3.5), igual ao dos avisos: etiqueta e data em cima, título em destaque.
 import Link from "next/link";
 import { classesCartao } from "@/components/base/Cartao";
 import { MarcaConcluido } from "@/components/MarcaConcluido";

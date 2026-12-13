@@ -1,7 +1,7 @@
 // T010 (010): o formato de texto dos estudos (contracts/formato-texto.md): o formato da 007 mais título e itálico.
-// Casos obrigatórios 1 a 5 e 7 do contrato (o 6, caracterização, está em texto-caracterizacao-informativos.test.ts).
+// Casos obrigatórios 1 a 5 e 7 do contrato (o 6, caracterização, está em texto-caracterizacao-avisos.test.ts).
 import { describe, expect, it } from "vitest";
-import { limparTexto, temTextoVisivel, type Bloco, type Inline } from "@/lib/informativos/texto";
+import { limparTexto, temTextoVisivel, type Bloco, type Inline } from "@/lib/avisos/texto";
 import { interpretarTextoEstudo, temTextoVisivelEstudo } from "@/lib/estudos/texto";
 
 const t = (texto: string): Inline => ({ tipo: "texto", texto });
@@ -84,7 +84,7 @@ describe("2. título só com `## `", () => {
     expect(temTextoVisivelEstudo("## ")).toBe(false);
     expect(temTextoVisivelEstudo("## \n**  **\n-")).toBe(false);
     expect(temTextoVisivelEstudo("## Algo")).toBe(true);
-    // Nos informativos a regra antiga continua: "## " tem o que "ler" (caractere `#`).
+    // Nos avisos a regra antiga continua: "## " tem o que "ler" (caractere `#`).
     expect(temTextoVisivel("## ")).toBe(true);
   });
 });

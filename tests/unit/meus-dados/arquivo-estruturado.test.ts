@@ -8,12 +8,12 @@ const GERADO = "2026-12-08T14:32:10-03:00";
 const gerar = (r = respostaFicticia()) => JSON.parse(gerarArquivoEstruturado(montarDocumento(r), GERADO));
 
 describe("arquivo estruturado (JSON)", () => {
-  it("tem versão, data de geração, aviso e uma chave por seção", () => {
+  it("tem versão, data de geração, notificação e uma chave por seção", () => {
     const j = gerar();
     expect(j.formato_versao).toBe(FORMATO_VERSAO);
     expect(j.gerado_em).toBe(GERADO);
-    expect(j.aviso).toMatch(/dados pessoais/);
-    expect(Object.keys(j.secoes)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "progresso", "agenda", "conteudos", "avisos", "preferencias_avisos", "aparelhos_avisos"]);
+    expect(j.alerta).toMatch(/dados pessoais/);
+    expect(Object.keys(j.secoes)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "progresso", "agenda", "conteudos", "notificacoes", "preferencias_notificacoes", "aparelhos_notificacoes"]);
   });
 
   it("a conta é um objeto; o telefone vai em E.164 e a data em ISO", () => {
@@ -30,7 +30,7 @@ describe("arquivo estruturado (JSON)", () => {
     expect(j.secoes.escalas.dados).toEqual({ vagas: [], respostas: [], trocas: [] });
     expect(j.secoes.quiz.dados).toEqual({ tentativas: [] });
     expect(j.secoes.progresso.dados).toEqual({ conclusoes: [] });
-    expect(j.secoes.conteudos.dados).toEqual({ informativos: [], estudos: [], quizzes: [] });
+    expect(j.secoes.conteudos.dados).toEqual({ avisos: [], estudos: [], quizzes: [] });
   });
 
   it("não traz id interno nem identificação de outra pessoa", () => {

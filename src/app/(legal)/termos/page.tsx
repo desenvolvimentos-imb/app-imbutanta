@@ -20,7 +20,7 @@ export default function PaginaTermos() {
       <h2>O que é o app</h2>
       <p>
         É um aplicativo da Igreja Metodista no Butantã para consultar escalas dos ministérios,
-        informativos da igreja e conteúdos de estudo. Algumas dessas áreas ainda estão sendo
+        avisos da igreja e conteúdos de estudo. Algumas dessas áreas ainda estão sendo
         construídas.
       </p>
 

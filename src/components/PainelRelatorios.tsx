@@ -31,9 +31,9 @@ type Guardado<T> = { chave: string; escopo: string; valor: T };
 type Falha = { chave: string; status: number };
 
 const naoAssinar = () => () => {};
-const inscreverArmazenamento = (aviso: () => void) => {
-  window.addEventListener("storage", aviso);
-  return () => window.removeEventListener("storage", aviso);
+const inscreverArmazenamento = (alerta: () => void) => {
+  window.addEventListener("storage", alerta);
+  return () => window.removeEventListener("storage", alerta);
 };
 const lerBruto = () => {
   try {

@@ -1,6 +1,6 @@
 // Arquivo estruturado (JSON, UTF-8): os MESMOS dados da tela, com chaves em português, para levar a outro serviço (contracts/arquivos-da-copia.md §2).
 // Datas em ISO 8601 como vêm do banco; telefone no padrão internacional (E.164); listas vazias em vez de chave ausente; nenhum id interno.
-import { AVISO_CUIDADO } from "./arquivo-leitura";
+import { ALERTA_CUIDADO } from "./arquivo-leitura";
 import type { Campo, Documento } from "./tipos";
 
 export const FORMATO_VERSAO = 1;
@@ -18,5 +18,5 @@ export function gerarArquivoEstruturado(doc: Documento, geradoEmIso: string): st
       return [s.id, { titulo: s.titulo, para_que_serve: s.paraQueServe, como_corrigir_ou_apagar: s.comoCorrigirOuApagar, dados }];
     }),
   );
-  return JSON.stringify({ formato_versao: FORMATO_VERSAO, gerado_em: geradoEmIso, aviso: AVISO_CUIDADO, secoes }, null, 2) + "\n";
+  return JSON.stringify({ formato_versao: FORMATO_VERSAO, gerado_em: geradoEmIso, alerta: ALERTA_CUIDADO, secoes }, null, 2) + "\n";
 }

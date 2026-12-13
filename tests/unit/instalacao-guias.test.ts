@@ -30,20 +30,20 @@ describe("guias", () => {
   });
   it("não reconhecido: guia geral com seletor", () => {
     const g = guiaPara({ ...base, sistema: "android", navegador: "outro", seguro: false });
-    expect(g).toMatchObject({ geral: true, comSeletor: true, aviso: "nao_reconhecido" });
+    expect(g).toMatchObject({ geral: true, comSeletor: true, alerta: "nao_reconhecido" });
   });
   it("navegador embutido: primeiro abrir no navegador, depois os passos do Safari (iOS) ou do Chrome (Android)", () => {
     const ios = guiaPara({ ...base, sistema: "ios", navegador: "embutido" });
-    expect(ios).toMatchObject({ aviso: "embutido", id: "ios-safari" });
+    expect(ios).toMatchObject({ alerta: "embutido", id: "ios-safari" });
     expect(ios.passosAntes.some((p) => p.botao === "Abrir no navegador")).toBe(true);
     expect(guiaPara({ ...base, sistema: "android", navegador: "embutido" }).id).toBe("android-chrome");
   });
   it("iOS antigo demais para Chrome, Firefox e Edge: usar o Safari", () => {
     for (const navegador of ["chrome", "firefox", "edge"] as const) {
-      expect(guiaPara({ ...base, sistema: "ios", navegador, versaoIos: 15.7 })).toMatchObject({ aviso: "ios_antigo", id: "ios-safari" });
-      expect(guiaPara({ ...base, sistema: "ios", navegador, versaoIos: 16.4 }).aviso).toBeNull();
+      expect(guiaPara({ ...base, sistema: "ios", navegador, versaoIos: 15.7 })).toMatchObject({ alerta: "ios_antigo", id: "ios-safari" });
+      expect(guiaPara({ ...base, sistema: "ios", navegador, versaoIos: 16.4 }).alerta).toBeNull();
     }
-    expect(guiaPara({ ...base, sistema: "ios", navegador: "safari", versaoIos: 15.0 }).aviso).toBeNull();
+    expect(guiaPara({ ...base, sistema: "ios", navegador: "safari", versaoIos: 15.0 }).alerta).toBeNull();
   });
   it("'Instalar agora' só onde o navegador pode oferecer", () => {
     expect(guiaPara({ ...base, sistema: "android", navegador: "chrome" }).podeInstalarComUmToque).toBe(true);

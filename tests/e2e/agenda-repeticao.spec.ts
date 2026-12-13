@@ -37,14 +37,14 @@ test("'Só esta ocorrência' não mexe nos outros dias; cancelar também pergunt
   await entrarCom(page, m.atores.ADM.email);
   await criarSemanal(page, "Evento de teste UI série", 4);
   await page.getByRole("button", { name: "Salvar evento" }).click();
-  await expect(page).toHaveURL(/aviso=criado/);
+  await expect(page).toHaveURL(/alerta=criado/);
   await expect(page.getByText("Toda semana")).toBeVisible();
 
   await page.getByRole("link", { name: "Editar" }).click();
   await page.getByLabel("Só esta ocorrência").check();
   await page.getByLabel("Início").fill("20:30");
   await page.getByRole("button", { name: "Salvar alterações" }).click();
-  await expect(page).toHaveURL(/aviso=editado/);
+  await expect(page).toHaveURL(/alerta=editado/);
   const admin = clienteAdmin();
   const { data: ev } = await admin.from("eventos").select("id").eq("titulo", "Evento de teste UI série").single();
   const { data: ocs } = await admin.from("ocorrencias_evento").select("data, hora_inicio").eq("evento_id", ev!.id).order("data");

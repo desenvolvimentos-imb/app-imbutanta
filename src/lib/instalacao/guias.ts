@@ -107,13 +107,13 @@ const PASSOS_ABRIR_NO_NAVEGADOR: Passo[] = [
 const INSTALA_COM_UM_TOQUE: ReadonlySet<NavegadorDeGuia> = new Set(["chrome", "edge", "samsung", "opera"]);
 
 export type Causa = { id: "navegador_errado" | "versao_antiga" | "espaco" | "janela_recusada"; texto: string };
-export type AvisoDoGuia = "embutido" | "ios_antigo" | "nao_reconhecido";
+export type AlertaDoGuia = "embutido" | "ios_antigo" | "nao_reconhecido";
 
 export type Guia = {
   /** "ios-safari", "android-chrome" ou "geral". */
   id: string;
   titulo: string;
-  aviso: AvisoDoGuia | null;
+  alerta: AlertaDoGuia | null;
   /** Passos de "abrir no navegador", só no navegador embutido. */
   passosAntes: Passo[];
   passos: Passo[];
@@ -144,25 +144,25 @@ function paraNavegadorDeGuia(n: Navegador): NavegadorDeGuia | null {
   return n === "chrome" || n === "safari" || n === "samsung" || n === "firefox" || n === "edge" || n === "opera" ? n : null;
 }
 
-function guiaEscolhido(sistema: SistemaDeGuia, navegador: NavegadorDeGuia, tablet: boolean, aviso: AvisoDoGuia | null, antes: Passo[]): Guia {
+function guiaEscolhido(sistema: SistemaDeGuia, navegador: NavegadorDeGuia, tablet: boolean, alerta: AlertaDoGuia | null, antes: Passo[]): Guia {
   return {
     id: `${sistema}-${navegador}`,
     titulo: `Instalar no ${nomeDoAparelho(sistema, tablet)}, pelo ${NOME_DO_NAVEGADOR[navegador]}`,
-    aviso,
+    alerta,
     passosAntes: antes,
     passos: PASSOS[`${sistema}-${navegador}`],
-    podeInstalarComUmToque: sistema === "android" && INSTALA_COM_UM_TOQUE.has(navegador) && aviso === null,
+    podeInstalarComUmToque: sistema === "android" && INSTALA_COM_UM_TOQUE.has(navegador) && alerta === null,
     comSeletor: false,
     geral: false,
     causas: causasDe(sistema, navegador),
   };
 }
 
-function guiaGeral(aviso: AvisoDoGuia | null, sistema: Sistema): Guia {
+function guiaGeral(alerta: AlertaDoGuia | null, sistema: Sistema): Guia {
   return {
     id: "geral",
     titulo: "Instalar o app",
-    aviso,
+    alerta,
     passosAntes: [],
     passos: PASSOS_GERAIS,
     podeInstalarComUmToque: false,

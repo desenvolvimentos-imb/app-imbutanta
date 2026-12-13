@@ -10,7 +10,7 @@ import { MensagemInfo } from "@/components/MensagemErro";
 import { classesBotao } from "@/components/estilos-botao";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarEstudosGestao, listarMinisteriosParaEstudo } from "@/lib/estudos/consultas";
-import { AVISOS_ESTUDO } from "@/lib/estudos/avisos";
+import { ALERTAS_ESTUDO } from "@/lib/estudos/alertas";
 import { formatarDataEstudo } from "@/lib/estudos/datas";
 import { LIMITE_PADRAO, lerFiltrosDaGestao } from "@/lib/estudos/validacao";
 
@@ -27,7 +27,7 @@ const SITUACAO: Record<string, { texto: string; tom: TomEtiqueta; icone: NomeDoI
 export default async function PaginaGerenciarEstudos({
   searchParams,
 }: {
-  searchParams: Promise<{ escopo?: string; situacao?: string; limite?: string; aviso?: string }>;
+  searchParams: Promise<{ escopo?: string; situacao?: string; limite?: string; alerta?: string }>;
 }) {
   const perfil = await exigirAcesso("/estudos/gerenciar");
   const busca = await searchParams;
@@ -43,7 +43,7 @@ export default async function PaginaGerenciarEstudos({
   return (
     <>
       <h1 className="text-[28px] leading-tight">Gerenciar estudos</h1>
-      <MensagemInfo texto={AVISOS_ESTUDO[busca.aviso ?? ""]} />
+      <MensagemInfo texto={ALERTAS_ESTUDO[busca.alerta ?? ""]} />
       <Link href="/estudos/gerenciar/novo" className={`${classesBotao("primario")} sm:!w-auto sm:self-start sm:px-8`}>
         Novo estudo
       </Link>

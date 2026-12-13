@@ -62,7 +62,7 @@ test("Conta mostra o botão Voltar para o início; o cabeçalho traz o nome da s
   await page.goto("/conta");
   await page.getByRole("link", { name: /Voltar/ }).click();
   await expect(page).toHaveURL(/\/inicio$/);
-  await page.goto("/informativos");
+  await page.goto("/avisos");
   await expect(page.getByRole("link", { name: /Voltar/ })).toHaveCount(0);
 });
 

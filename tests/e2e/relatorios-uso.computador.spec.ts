@@ -1,10 +1,10 @@
-// Feature 020, computador: cartões lado a lado, visão geral do administrador (alfabética, ordenável por escolha, com o aviso) e operação só por teclado. Só dados fictícios.
+// Feature 020, computador: cartões lado a lado, visão geral do administrador (alfabética, ordenável por escolha, com a notificação) e operação só por teclado. Só dados fictícios.
 import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { limparEstudos, montarMatrizEstudos, type MatrizEstudos } from "./ajuda/estudos";
 import { semRolagemHorizontal } from "./ajuda/navegacao";
 import { criarEscalasDeRelatorio } from "./ajuda/relatorios";
-import { focoVisivel, semViolacoes, tabAte } from "./ajuda/avisos-acessibilidade";
+import { focoVisivel, semViolacoes, tabAte } from "./ajuda/notificacoes-acessibilidade";
 
 let m: MatrizEstudos;
 
@@ -25,7 +25,7 @@ test("cartões lado a lado e sem rolagem horizontal; axe sem violações", async
   await semViolacoes(page, "/relatorios (computador)");
 });
 
-test("visão geral: alfabética por padrão, ordenável por escolha, com o aviso de que não compara", async ({ page }) => {
+test("visão geral: alfabética por padrão, ordenável por escolha, com a notificação de que não compara", async ({ page }) => {
   await entrarCom(page, m.atores.ADM.email);
   await page.goto("/relatorios");
   await expect(page.getByLabel("Ministério")).toHaveValue("todos");

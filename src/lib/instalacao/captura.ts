@@ -2,11 +2,11 @@
 // avisam quando a instalação termina (`appinstalled`). Este módulo guarda os dois desde o primeiro desenho do app, para o guia usar quando abrir.
 // SÓ CLIENTE. Sem o aviso, o guia mostra apenas os passos manuais.
 
-type AvisoDeInstalacao = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
+type AlertaDeInstalacao = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 export type SituacaoDaCaptura = { podeInstalar: boolean; instaladoAgora: boolean };
 
 const SEM_CAPTURA: SituacaoDaCaptura = { podeInstalar: false, instaladoAgora: false };
-let aviso: AvisoDeInstalacao | null = null;
+let alerta: AlertaDeInstalacao | null = null;
 let situacao: SituacaoDaCaptura = SEM_CAPTURA;
 let ativa = false;
 const ouvintes = new Set<() => void>();
@@ -20,12 +20,12 @@ export function iniciarCaptura(): void {
   if (ativa || typeof window === "undefined") return;
   ativa = true;
   window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault(); // o convite é do guia, não do mini-aviso do navegador
-    aviso = e as AvisoDeInstalacao;
+    e.preventDefault(); // o convite é do guia, não do mini-alerta do navegador
+    alerta = e as AlertaDeInstalacao;
     mudar({ ...situacao, podeInstalar: true });
   });
   window.addEventListener("appinstalled", () => {
-    aviso = null;
+    alerta = null;
     mudar({ podeInstalar: false, instaladoAgora: true });
   });
 }
@@ -39,9 +39,9 @@ export function assinarCaptura(f: () => void): () => void {
 
 /** Abre a janela própria do sistema. O aviso só serve uma vez. */
 export async function pedirInstalacao(): Promise<"aceito" | "recusado" | "indisponivel"> {
-  const atual = aviso;
+  const atual = alerta;
   if (!atual) return "indisponivel";
-  aviso = null;
+  alerta = null;
   mudar({ ...situacao, podeInstalar: false });
   try {
     await atual.prompt();

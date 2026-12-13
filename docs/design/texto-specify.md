@@ -28,19 +28,19 @@ NAVEGAÇÃO E CABEÇALHO
 ABAS, BOTÃO DE CRIAR E LISTAS
 
 - As abas de Escalas, Estudos, Ministérios e Avisos viram controle segmentado de até três opções, sem rolagem lateral, com contador de pendência em cada opção e rótulo curto no celular que mantém o nome completo para leitor de tela.
-- "Arquivados" de Informativos e de Estudos deixa de ser aba e vira o link "Ver … arquivados" no fim da lista, levando à mesma tela de hoje.
-- Quem pode criar informativo ou estudo vê o botão "Novo informativo" ou "Novo estudo": flutuante e com texto no canto inferior direito no celular, e botão comum ao lado do título no computador. Quem não pode criar não o vê.
-- Listas de informativos, estudos e ministérios usam cartões com etiqueta, título, prévia e data; uma coluna no celular e mais colunas nas telas maiores.
+- "Arquivados" de Avisos e de Estudos deixa de ser aba e vira o link "Ver … arquivados" no fim da lista, levando à mesma tela de hoje.
+- Quem pode criar aviso ou estudo vê o botão "Novo aviso" ou "Novo estudo": flutuante e com texto no canto inferior direito no celular, e botão comum ao lado do título no computador. Quem não pode criar não o vê.
+- Listas de avisos, estudos e ministérios usam cartões com etiqueta, título, prévia e data; uma coluna no celular e mais colunas nas telas maiores.
 
 TELA INICIAL
 
 - O cartão de destaque mostra a próxima escala da pessoa com "Confirmar presença" e "Pedir troca" no próprio cartão, usando as mesmas respostas e pedidos já existentes.
-- Abaixo, a lista "Precisa de você" com as escalas sem resposta, os pedidos de troca e as consultas de disponibilidade abertas, cada uma com contador e levando à tela correspondente; depois, o estudo em andamento e o informativo mais recente.
+- Abaixo, a lista "Precisa de você" com as escalas sem resposta, os pedidos de troca e as consultas de disponibilidade abertas, cada uma com contador e levando à tela correspondente; depois, o estudo em andamento e o aviso mais recente.
 - Quem ainda não participa de nenhum ministério vê um cartão de boas-vindas que leva à lista de ministérios, o aviso "Tudo em dia" quando não há pendências e a trilha "Comece por aqui" quando houver.
 
 ENTRAR E CRIAR CONTA
 
-- Entrar traz a faixa com o logo e o horário do culto, "Continuar com Google" em primeiro lugar, depois email e senha, "Esqueci a minha senha", "Criar conta" e "Ver informativos públicos". A senha tem o botão "Mostrar". Os erros aparecem acima do formulário e junto ao campo, com ícone e texto.
+- Entrar traz a faixa com o logo e o horário do culto, "Continuar com Google" em primeiro lugar, depois email e senha, "Esqueci a minha senha", "Criar conta" e "Ver avisos públicos". A senha tem o botão "Mostrar". Os erros aparecem acima do formulário e junto ao campo, com ícone e texto.
 - Criar conta é dividido em dois passos com barra de progresso e botão Voltar: acesso (Google, nome, email, senha) e depois "Sobre você" (sexo, telefone, ministérios de interesse e confirmação de idade). Os campos, as validações e o que é gravado não mudam; o que a pessoa digitou no primeiro passo não se perde ao voltar. Quem entra pelo Google continua sem o primeiro passo.
 
 FORMULÁRIOS E RESPOSTAS
@@ -51,7 +51,7 @@ FORMULÁRIOS E RESPOSTAS
 
 LEITURA E QUIZ
 
-- Estudos, informativos, trilhas e termos usam leitura com texto de 17 px, destaques em cartão colorido e a ação principal na barra fixa ("Marcar como concluído", "Fazer o quiz").
+- Estudos, avisos, trilhas e termos usam leitura com texto de 17 px, destaques em cartão colorido e a ação principal na barra fixa ("Marcar como concluído", "Fazer o quiz").
 - O quiz mostra "Pergunta X de Y" com barra de progresso e alternativas grandes; o resultado mostra "Você acertou X de Y" e, por pergunta, "Acertou" ou "Errou" com ícone e texto, a resposta correta e a explicação.
 
 TELAS DE GESTÃO E RELATÓRIOS
@@ -62,7 +62,7 @@ TELAS DE GESTÃO E RELATÓRIOS
 
 ESTADOS
 
-- Telas sem conteúdo (sem escalas, sem informativos, sem pendências) explicam o motivo e oferecem o próximo passo.
+- Telas sem conteúdo (sem escalas, sem avisos, sem pendências) explicam o motivo e oferecem o próximo passo.
 - Sem conexão ou falha ao carregar aparece em cor de atenção (nunca vermelho), com "Tentar de novo".
 - "Aguardando aprovação", cadastro recusado e acesso removido usam o mesmo bloco centralizado.
 - Avisos usam ícones desenhados (sem emoji); não lido tem ponto e título em negrito; mantêm "Marcar todos como lidos" e "Carregar mais".
@@ -73,4 +73,4 @@ A cor da barra do navegador e os ícones do app instalado passam a seguir a nova
 
 TELAS SEM DESENHO
 
-As telas do capítulo 5 do guia que não têm referência própria (editores de estudo e de quiz, gestão de estudos, trilhas e informativos, Louvor, Usuários, funções e aptidões, Meus dados, termos, recuperar senha) seguem o padrão indicado no guia e devem ser conferidas uma a uma depois de aplicada a base e os padrões de tela.
+As telas do capítulo 5 do guia que não têm referência própria (editores de estudo e de quiz, gestão de estudos, trilhas e avisos, Louvor, Usuários, funções e aptidões, Meus dados, termos, recuperar senha) seguem o padrão indicado no guia e devem ser conferidas uma a uma depois de aplicada a base e os padrões de tela.

@@ -199,13 +199,13 @@ export const LOCAIS: Record<string, LocalPessoal> = {
   },
 
   // ---- Conteúdos que a pessoa criou ----
-  informativos: {
+  avisos: {
     secao: "conteudos",
     colunas: {
       ...tec("id", "ministerio_id", "texto", "situacao", "fixado", "publico", "validade", "publicado_em", "editado_em", "imagem_alt", "imagem_versao", "atualizado_em"),
       titulo: { entra: true, nota: "só o título e a data de criação; o texto é conteúdo da igreja" },
       criado_em: E,
-      criado_por: { entra: true, nota: "define quais informativos aparecem como criados pela pessoa" },
+      criado_por: { entra: true, nota: "define quais avisos aparecem como criados pela pessoa" },
     },
   },
   estudos: {
@@ -233,11 +233,11 @@ export const LOCAIS: Record<string, LocalPessoal> = {
     colunas: { ...tec("id", "largura", "altura", "leitura", "miniatura", "criado_em"), criado_por: nao("envio temporário de imagem do quiz, apagado automaticamente") },
   },
 
-  // ---- Avisos (015) ----
-  avisos: {
-    secao: "avisos",
+  // ---- Notificações (015) ----
+  notificacoes: {
+    secao: "notificacoes",
     colunas: {
-      ...tec("id", "perfil_id", "link", "ministerio_id", "escala_id", "consulta_id", "informativo_id", "estudo_id", "pedido_troca_id", "pedido_entrada_id", "evento_id", "chave"),
+      ...tec("id", "perfil_id", "link", "ministerio_id", "escala_id", "consulta_id", "aviso_id", "estudo_id", "pedido_troca_id", "pedido_entrada_id", "evento_id", "chave"),
       tipo: E,
       dados: { entra: true, nota: "só o que a mensagem mostra (datas, rótulos); nunca sexo, telefone nem dado que a pessoa não veja nas telas" },
       categoria: E,
@@ -246,16 +246,16 @@ export const LOCAIS: Record<string, LocalPessoal> = {
       resolvido_em: E,
     },
   },
-  preferencias_aviso: {
-    secao: "preferencias_avisos",
+  preferencias_notificacao: {
+    secao: "preferencias_notificacoes",
     colunas: { ...tec("perfil_id"), categoria: E, canal: E, ligado: E },
   },
-  configuracoes_aviso: {
-    secao: "preferencias_avisos",
+  configuracoes_notificacao: {
+    secao: "preferencias_notificacoes",
     colunas: { ...tec("perfil_id"), lembrete_escala: E, convite_dispensado_em: E, convite_recusado: E },
   },
-  aparelhos_aviso: {
-    secao: "aparelhos_avisos",
+  aparelhos_notificacao: {
+    secao: "aparelhos_notificacoes",
     colunas: {
       ...tec("id", "perfil_id"),
       nome: E,
@@ -264,19 +264,19 @@ export const LOCAIS: Record<string, LocalPessoal> = {
       endpoint: nao("endereço técnico de contato do aparelho; funciona como uma chave de envio e não diz nada que a pessoa possa usar"),
       chave_p256dh: nao("chave técnica de criptografia do aparelho; não é entregue por segurança"),
       chave_auth: nao("segredo técnico de criptografia do aparelho; não é entregue por segurança"),
-      ultimo_teste_em: nao("controle interno do limite de avisos de teste; não é dado de uso da pessoa"),
+      ultimo_teste_em: nao("controle interno do limite de notificações de teste; não é dado de uso da pessoa"),
     },
   },
-  entregas_aviso: {
+  entregas_notificacao: {
     colunas: {
-      ...tec("aviso_id", "enviar_apos", "enviada_em"),
-      canal: nao("controle de envio do aviso no aparelho; o aviso em si já está na cópia"),
+      ...tec("notificacao_id", "enviar_apos", "enviada_em"),
+      canal: nao("controle de envio da notificação no aparelho; a notificação em si já está na cópia"),
     },
   },
 
   // ---- Progresso dos estudos (017) ----
   // Finalidade: ajudar a própria pessoa a acompanhar o que estudou e permitir à liderança ver só TOTAIS (sem nomes, com 5 ou mais pessoas com acesso).
-  // Só a dona lê; não alimenta avisos, relatórios nominais nem rankings (specs/017-conclusao-progresso-estudos, RF-022 a RF-026).
+  // Só a dona lê; não alimenta notificações, relatórios nominais nem rankings (specs/017-conclusao-progresso-estudos, RF-022 a RF-026).
   conclusoes_estudo: {
     secao: "progresso",
     colunas: { ...tec("estudo_id", "pessoa_id"), concluido_em: { entra: true, nota: "título do estudo (se a pessoa ainda pode lê-lo) e data da conclusão; finalidade: acompanhar os próprios estudos" } },
@@ -323,7 +323,7 @@ export const SEM_DADOS_PESSOAIS: Record<string, string> = {
   instalacao_contadores: "contadores anônimos do guia de instalação do app (dia, sistema, navegador e tipo de evento); não guardam pessoa, conta, aparelho nem endereço de rede (025)",
   ocorrencias_evento: "datas, horários e local de cada ocorrência dos eventos; conteúdo da igreja, sem nenhuma pessoa associada (024)",
   imagens_quiz: "imagens das perguntas e alternativas dos quizzes; conteúdo da igreja",
-  imagens_informativo: "imagens dos informativos; conteúdo da igreja",
+  imagens_aviso: "imagens dos avisos; conteúdo da igreja",
   paises_telefone: "tabela de apoio com códigos e formatos de telefone por país",
   regras_ministerio: "regras de montagem das escalas (códigos e parâmetros); não identificam pessoas",
   saidas_ministerio: "contagem anônima de saídas de ministério (só o ministério e a data; nenhuma pessoa associada) para o relatório de pessoas (020)",

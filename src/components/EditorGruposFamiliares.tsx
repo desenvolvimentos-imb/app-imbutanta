@@ -65,7 +65,7 @@ export function EditorGruposFamiliares({ ministerioId, grupos, participantes }: 
                 <FormularioGrupo ministerioId={ministerioId} grupo={g} participantes={participantes} rotuloBotao="Salvar grupo" />
               </details>
               <AcaoComConfirmacao rotulo="Remover grupo" rotuloConfirmar="Confirmar remoção"
-                aviso={`Remover o grupo “${g.nome}”? As pessoas continuam no ministério.`}
+                alerta={`Remover o grupo “${g.nome}”? As pessoas continuam no ministério.`}
                 acao={removerGrupo} campos={{ ministerio: ministerioId, grupo: g.id }}
                 nomeAcessivel={`Remover o grupo ${g.nome}`} nomeAcessivelConfirmar={`Confirmar remoção do grupo ${g.nome}`} />
             </li>

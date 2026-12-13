@@ -2,9 +2,9 @@
 // MESMO objeto, a cópia é, por construção, o que a tela mostra (RF-010). Função pura: recebe a resposta do banco e os textos das seções.
 // SÓ SERVIDOR (o telefone é formatado com a biblioteca de telefones).
 import { formatarTelefone } from "@/lib/telefone/exibir";
-import { mensagemDoAviso } from "@/lib/avisos/mensagem";
-import { NOME_DA_CATEGORIA } from "@/lib/avisos/tipos";
-import type { DadosDoAviso, TipoAviso } from "@/lib/avisos/tipos";
+import { mensagemDoNotificacao } from "@/lib/notificacoes/mensagem";
+import { NOME_DA_CATEGORIA } from "@/lib/notificacoes/tipos";
+import type { DadosDoNotificacao, TipoNotificacao } from "@/lib/notificacoes/tipos";
 import { SECOES } from "./secoes";
 import type { Bloco, Campo, Documento, IdSecao, RespostaMeusDados, SecaoDoc } from "./tipos";
 
@@ -37,7 +37,7 @@ const SITUACAO_TROCA = {
 const LADO_TROCA = { pediu: "Você pediu a troca", foi_indicada: "Você foi indicada(o) para a troca" };
 const EMOJI_REACAO = { curtir: "Curtir", amei: "Amei", orar: "Orar", celebrar: "Celebrar", sorriso: "Sorriso" };
 const RESPOSTA_PRESENCA = { vou: "Vou", nao_vou: "Não vou" };
-const CANAL_AVISO = { app: "No app", aparelho: "No aparelho" };
+const CANAL_NOTIFICACAO = { app: "No app", aparelho: "No aparelho" };
 const LEMBRETE_ESCALA = { vespera: "Na véspera", tres_dias: "Três dias antes", ambos: "Na véspera e três dias antes" };
 const ESTADO_APARELHO = { ativo: "Ativo", desativado: "Desativado" };
 const RESPOSTA_DISPONIBILIDADE = { disponivel: "Disponível", indisponivel: "Indisponível" };
@@ -198,14 +198,14 @@ const BLOCOS: Record<IdSecao, DefBloco[]> = {
       campos: [c("titulo", "Título"), c("primeira_data", "Primeira data", "data"), c("criado_em", "Criado em", "datahora")],
     },
   ],
-  avisos: [
+  notificacoes: [
     {
-      chave: "avisos",
-      titulo: "Seus avisos",
+      chave: "notificacoes",
+      titulo: "Suas notificações",
       tipo: "lista",
-      vazio: "Você não tem avisos.",
+      vazio: "Você não tem notificações.",
       campos: [
-        c("mensagem", "Aviso"),
+        c("mensagem", "Notificação"),
         c("categoria", "Categoria", { rotulos: NOME_DA_CATEGORIA }),
         c("criado_em", "Recebido em", "datahora"),
         c("lido_em", "Lido em", "datahora"),
@@ -213,7 +213,7 @@ const BLOCOS: Record<IdSecao, DefBloco[]> = {
       ],
     },
   ],
-  preferencias_avisos: [
+  preferencias_notificacoes: [
     {
       chave: "lembrete",
       titulo: "Lembrete de escala",
@@ -226,24 +226,24 @@ const BLOCOS: Record<IdSecao, DefBloco[]> = {
       titulo: "Categorias que você mudou",
       tipo: "lista",
       vazio: "Você não mudou nenhuma preferência.",
-      campos: [c("categoria", "Categoria", { rotulos: NOME_DA_CATEGORIA }), c("canal", "Onde", { rotulos: CANAL_AVISO }), c("ligado", "Ligado", "booleano")],
+      campos: [c("categoria", "Categoria", { rotulos: NOME_DA_CATEGORIA }), c("canal", "Onde", { rotulos: CANAL_NOTIFICACAO }), c("ligado", "Ligado", "booleano")],
     },
   ],
-  aparelhos_avisos: [
+  aparelhos_notificacoes: [
     {
       chave: "aparelhos",
       titulo: "Seus aparelhos",
       tipo: "lista",
-      vazio: "Você não ativou avisos em nenhum aparelho.",
+      vazio: "Você não ativou notificações em nenhum aparelho.",
       campos: [c("nome", "Aparelho"), c("ativado_em", "Ativado em", "datahora"), c("estado", "Situação", { rotulos: ESTADO_APARELHO })],
     },
   ],
   conteudos: [
     {
-      chave: "informativos",
-      titulo: "Informativos que você criou",
+      chave: "avisos",
+      titulo: "Avisos que você criou",
       tipo: "lista",
-      vazio: "Você não criou informativos.",
+      vazio: "Você não criou avisos.",
       campos: [c("titulo", "Título"), c("criado_em", "Criado em", "datahora")],
     },
     {
@@ -310,9 +310,9 @@ export function montarDocumento(resposta: RespostaMeusDados): Documento {
     const dadosSecao = (resposta as unknown as Record<string, Record<string, unknown>>)[def.id] ?? {};
     const blocos: Bloco[] = BLOCOS[def.id].map((b) => {
       let origem = b.tipo === "registro" ? [dadosSecao] : ((dadosSecao[b.chave] as Record<string, unknown>[] | undefined) ?? []);
-      // A cópia mostra a MESMA frase da tela de Avisos (a mensagem é montada de `tipo` + `dados`, que não têm nome de outra pessoa).
-      if (def.id === "avisos") {
-        origem = origem.map((l) => ({ ...l, mensagem: mensagemDoAviso(l.tipo as TipoAviso, (l.dados ?? {}) as DadosDoAviso) }));
+      // A cópia mostra a MESMA frase da tela de Notificações (a mensagem é montada de `tipo` + `dados`, que não têm nome de outra pessoa).
+      if (def.id === "notificacoes") {
+        origem = origem.map((l) => ({ ...l, mensagem: mensagemDoNotificacao(l.tipo as TipoNotificacao, (l.dados ?? {}) as DadosDoNotificacao) }));
       }
       return { chave: b.chave, titulo: b.titulo, tipo: b.tipo, vazio: b.vazio, itens: origem.map((l) => paraCampos(l, b.campos)) };
     });

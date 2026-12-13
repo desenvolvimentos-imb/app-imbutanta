@@ -105,9 +105,9 @@ export function registrarTestes(plataforma: "celular" | "computador") {
       await atrasarNavegacao(page, 2500);
       await linkEstudos(page).click();
       await expect(linkEstudos(page)).toHaveAttribute("data-carregando", "");
-      const informativos = navegacaoPrincipal(page).getByRole("link", { name: "Igreja" });
-      await informativos.click();
-      await expect(informativos).toHaveAttribute("data-carregando", "");
+      const avisos = navegacaoPrincipal(page).getByRole("link", { name: "Igreja" });
+      await avisos.click();
+      await expect(avisos).toHaveAttribute("data-carregando", "");
       await expect(linkEstudos(page)).not.toHaveAttribute("data-carregando", "");
       await expect(page).toHaveURL(/\/agenda$/, { timeout: 20_000 });
       await expect(page.locator("[data-carregando]")).toHaveCount(0);

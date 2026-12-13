@@ -4,7 +4,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { datasDaSerie, ateMaximo } from "@/lib/agenda/repeticao";
 import type { Repeticao } from "@/lib/agenda/tipos";
-import { SENHA } from "../e2e/ajuda/informativos";
+import { SENHA } from "../e2e/ajuda/avisos";
 import { montarMatrizEstudos } from "../e2e/ajuda/estudos";
 
 const opcoes = { auth: { persistSession: false, autoRefreshToken: false } };

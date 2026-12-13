@@ -3,7 +3,7 @@ import { execSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { expect, it } from "vitest";
 import { montarMatrizEstudos } from "../e2e/ajuda/estudos";
-import { SENHA } from "../e2e/ajuda/informativos";
+import { SENHA } from "../e2e/ajuda/avisos";
 
 it("relatorio_resumo de 12 meses e a visão geral respondem em até 2 s", async () => {
   const s = execSync("npx supabase status -o env", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });

@@ -34,13 +34,13 @@ export default async function PaginaConta() {
       </div>
       <p className="-mt-1 px-1 text-[13px] text-tinta-suave">O e-mail é o login da conta e não pode ser alterado aqui.</p>
 
-      <section className={`${classesCartao()} flex flex-col gap-1.5`} aria-labelledby="titulo-preferencias-avisos">
-        <h2 id="titulo-preferencias-avisos" className="text-[17px] leading-snug">
-          Preferências de avisos
+      <section className={`${classesCartao()} flex flex-col gap-1.5`} aria-labelledby="titulo-preferencias-notificacoes">
+        <h2 id="titulo-preferencias-notificacoes" className="text-[17px] leading-snug">
+          Preferências de notificações
         </h2>
-        <p className="text-[15px] leading-snug text-tinta-suave">Escolha de quais avisos você quer ser avisado, no app e no aparelho.</p>
-        <Link href="/conta/avisos" className={`${classesBotao("secundario")} mt-2`}>
-          Mudar preferências de avisos
+        <p className="text-[15px] leading-snug text-tinta-suave">Escolha de quais notificações você quer ser avisado, no app e no aparelho.</p>
+        <Link href="/conta/notificacoes" className={`${classesBotao("secundario")} mt-2`}>
+          Mudar preferências de notificações
         </Link>
       </section>
 

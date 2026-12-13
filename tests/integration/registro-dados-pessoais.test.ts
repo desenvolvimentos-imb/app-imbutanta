@@ -125,16 +125,16 @@ const ONDE_ENTRA: Record<string, [string, string | null]> = {
   observacoes_disponibilidade: ["disponibilidade", "observacoes"],
   tentativas_quiz: ["quiz", "tentativas"],
   conclusoes_estudo: ["progresso", "conclusoes"],
-  informativos: ["conteudos", "informativos"],
+  avisos: ["conteudos", "avisos"],
   estudos: ["conteudos", "estudos"],
   quizzes: ["conteudos", "quizzes"],
   reacoes_evento: ["agenda", "reacoes"],
   presencas_evento: ["agenda", "presencas"],
   eventos: ["agenda", "eventos"],
-  avisos: ["avisos", "avisos"],
-  preferencias_aviso: ["preferencias_avisos", "preferencias"],
-  configuracoes_aviso: ["preferencias_avisos", null],
-  aparelhos_aviso: ["aparelhos_avisos", "aparelhos"],
+  notificacoes: ["notificacoes", "notificacoes"],
+  preferencias_notificacao: ["preferencias_notificacoes", "preferencias"],
+  configuracoes_notificacao: ["preferencias_notificacoes", null],
+  aparelhos_notificacao: ["aparelhos_notificacoes", "aparelhos"],
 };
 
 describe("cobertura da cópia", () => {
@@ -189,12 +189,12 @@ describe("cobertura da cópia", () => {
     const ocr = ok(await admin.from("ocorrencias_evento").insert({ evento_id: evt, data: "2027-03-01", hora_inicio: "19:00" }).select("id").single()).id as string;
     await admin.from("reacoes_evento").insert({ ocorrencia_id: ocr, perfil_id: p.id, emoji: "amei" });
     await admin.from("presencas_evento").insert({ ocorrencia_id: ocr, perfil_id: p.id, resposta: "vou" });
-    await admin.from("informativos").insert({ titulo: "Aviso cobertura", texto: "t", criado_por: p.id });
+    await admin.from("avisos").insert({ titulo: "Notificação cobertura", texto: "t", criado_por: p.id });
     await admin.from("downloads_meus_dados").insert({ perfil_id: p.id, formato: "leitura" });
-    await admin.from("avisos").insert({ perfil_id: p.id, categoria: "informativos", tipo: "informativo_novo", dados: {}, link: "/informativos", chave: `cob-${tag}` });
-    await admin.from("preferencias_aviso").insert({ perfil_id: p.id, categoria: "estudos", canal: "app", ligado: false });
-    await admin.from("configuracoes_aviso").insert({ perfil_id: p.id, lembrete_escala: "vespera" });
-    await admin.from("aparelhos_aviso").insert({ perfil_id: p.id, nome: "Chrome no Windows", endpoint: `https://push.exemplo.test/${tag}`, chave_p256dh: "x", chave_auth: "y" });
+    await admin.from("notificacoes").insert({ perfil_id: p.id, categoria: "avisos", tipo: "aviso_novo", dados: {}, link: "/avisos", chave: `cob-${tag}` });
+    await admin.from("preferencias_notificacao").insert({ perfil_id: p.id, categoria: "estudos", canal: "app", ligado: false });
+    await admin.from("configuracoes_notificacao").insert({ perfil_id: p.id, lembrete_escala: "vespera" });
+    await admin.from("aparelhos_notificacao").insert({ perfil_id: p.id, nome: "Chrome no Windows", endpoint: `https://push.exemplo.test/${tag}`, chave_p256dh: "x", chave_auth: "y" });
 
     const c = createClient(cfg.url, cfg.anon, opcoes);
     expect((await c.auth.signInWithPassword({ email: p.email, password: SENHA })).error).toBeNull();

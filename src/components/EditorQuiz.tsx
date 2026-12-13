@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icone } from "@/components/base/Icone";
-import { AvisoSair } from "@/components/AvisoSair";
+import { AlertaSair } from "@/components/AlertaSair";
 import { BotaoDeAcao } from "@/components/BotaoDeAcao";
 import { classesBotao } from "@/components/estilos-botao";
 import { CLASSES_DICA } from "@/components/estilos-campo";
@@ -47,11 +47,11 @@ const BOTAO_SECUNDARIO = classesBotao("secundario");
 
 // A página recria o editor (`key` = versão do quiz) quando o servidor devolve a versão nova depois de salvar. O "Rascunho salvo." precisa
 // sobreviver a essa recriação, senão a pessoa salva e não vê nada: fica aqui, fora do componente, só pelos instantes da troca.
-let avisoDaRecriacao: string | null = null;
-function guardarAvisoPorUmInstante(texto: string) {
-  avisoDaRecriacao = texto;
+let alertaDaRecriacao: string | null = null;
+function guardarAlertaPorUmInstante(texto: string) {
+  alertaDaRecriacao = texto;
   setTimeout(() => {
-    avisoDaRecriacao = null;
+    alertaDaRecriacao = null;
   }, 3000);
 }
 
@@ -81,9 +81,9 @@ export function EditorQuiz({
   const [qual, setQual] = useState<"salvar" | "publicar" | "previa" | null>(null);
   const [problema, setProblema] = useState<Problema | null>(null);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(() => {
-    const guardado = avisoDaRecriacao;
-    avisoDaRecriacao = null;
+  const [alerta, setAlerta] = useState<string | null>(() => {
+    const guardado = alertaDaRecriacao;
+    alertaDaRecriacao = null;
     return guardado;
   });
   const [pedindoSalvarPrevia, setPedindoSalvarPrevia] = useState(false);
@@ -105,7 +105,7 @@ export function EditorQuiz({
   const mudar = (f: (q: Quiz) => Quiz) => {
     setQuiz(f);
     setProblema(null);
-    setAviso(null);
+    setAlerta(null);
   };
 
   function mostrarProblema(p: Problema) {
@@ -162,18 +162,18 @@ export function EditorQuiz({
     if (ocupado) return;
     setQual("salvar");
     setOcupado(true);
-    setAviso(null);
+    setAlerta(null);
     setProblema(null);
     const ok = await gravar();
     if (ok) {
-      guardarAvisoPorUmInstante("Rascunho salvo.");
-      setAviso("Rascunho salvo.");
+      guardarAlertaPorUmInstante("Rascunho salvo.");
+      setAlerta("Rascunho salvo.");
     }
     setOcupado(false);
   }
 
   async function aoPublicar() {
-    setAviso(null);
+    setAlerta(null);
     setErroGeral(null);
     const antes = validarParaPublicar(quiz);
     if (antes) {
@@ -194,7 +194,7 @@ export function EditorQuiz({
         return;
       }
       if (r.ok) {
-        router.replace(`/estudos/gerenciar/${estudoId}?aviso=quiz-publicado`);
+        router.replace(`/estudos/gerenciar/${estudoId}?alerta=quiz-publicado`);
         router.refresh();
         return;
       }
@@ -236,7 +236,7 @@ export function EditorQuiz({
 
   return (
     <div className="flex flex-col gap-4" data-testid="editor-quiz">
-      <AvisoSair alterado={alterado} />
+      <AlertaSair alterado={alterado} />
 
       <p className="text-base text-tinta-suave" data-testid="estado-quiz">
         Estado do quiz: <strong>{situacao === "publicado" ? "Publicado" : "Rascunho"}</strong>
@@ -279,9 +279,9 @@ export function EditorQuiz({
           {erroGeral}
         </p>
       )}
-      {aviso && (
-        <p role="status" className="rounded-controle border-2 border-sucesso-texto bg-sucesso-fundo p-3 text-base font-medium text-sucesso-texto" data-testid="aviso-quiz">
-          {aviso}
+      {alerta && (
+        <p role="status" className="rounded-controle border-2 border-sucesso-texto bg-sucesso-fundo p-3 text-base font-medium text-sucesso-texto" data-testid="alerta-quiz">
+          {alerta}
         </p>
       )}
 

@@ -9,7 +9,7 @@ test.afterEach(async () => {
   while (limpezas.length) await limpezas.pop()!();
 });
 
-test("'Igreja' abre a Agenda, com as abas Agenda e Informativos e cinco destinos na barra", async ({ page }) => {
+test("'Igreja' abre a Agenda, com as abas Agenda e Avisos e cinco destinos na barra", async ({ page }) => {
   const pessoa = await criarPessoaSemPendencias("Agenda");
   await entrarCom(page, pessoa.email);
   const nav = navegacaoPrincipal(page);
@@ -19,8 +19,8 @@ test("'Igreja' abre a Agenda, com as abas Agenda e Informativos e cinco destinos
   await expect(page.getByRole("heading", { level: 1, name: "Agenda" })).toBeVisible();
   const abas = page.getByRole("navigation", { name: /Seções|Abas/ });
   await expect(abas.getByRole("link", { name: "Agenda" })).toHaveAttribute("aria-current", "page");
-  await abas.getByRole("link", { name: "Informativos" }).click();
-  await expect(page).toHaveURL(/\/informativos$/);
+  await abas.getByRole("link", { name: "Avisos" }).click();
+  await expect(page).toHaveURL(/\/avisos$/);
 });
 
 test("a lista agrupa por dia, mostra horário, tipo, local e ministério, e marca o cancelado em texto", async ({ page }) => {

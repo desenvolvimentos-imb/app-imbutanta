@@ -15,12 +15,12 @@ function principal(): void {
   console.error(`Destino: ${destino} (local)`);
 
   const sql = readFileSync(path.join(__dirname, "massa-ficticia.sql"), "utf8");
-  const { avisos } = psqlLocal(sql);
-  for (const linha of avisos.split("\n")) if (linha.includes("NOTICE")) console.error(linha.replace(/^.*NOTICE:\s*/, ""));
+  const { alertas } = psqlLocal(sql);
+  for (const linha of alertas.split("\n")) if (linha.includes("NOTICE")) console.error(linha.replace(/^.*NOTICE:\s*/, ""));
 
   const massa = lerMassa();
   console.log(JSON.stringify(massa));
-  console.error(`Tamanho da massa: ${massa.pessoas} pessoas, ${massa.ministerios} ministérios, ${massa.escalas} escalas, ${massa.informativos} informativos.`);
+  console.error(`Tamanho da massa: ${massa.pessoas} pessoas, ${massa.ministerios} ministérios, ${massa.escalas} escalas, ${massa.avisos} avisos.`);
 }
 
 principal();

@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { entrarCom } from "./ajuda/login";
 import { criarEstudoDireto, limparEstudos } from "./ajuda/estudos";
-import { criarMinisterio, criarPessoa, vincular, type Pessoa } from "./ajuda/informativos";
+import { criarMinisterio, criarPessoa, vincular, type Pessoa } from "./ajuda/avisos";
 import { limparQuizzes } from "./ajuda/quiz";
 
 const sufixo = `${Date.now()}`.slice(-8);
@@ -98,7 +98,7 @@ test("líder de X: Adicionar quiz, escreve, reordena, remove, vê limites, publi
   // Corrige e salva o rascunho; depois a prévia (exige o quiz salvo).
   await page.getByLabel("Enunciado da pergunta 1", { exact: true }).fill("Qual é a primeira?");
   await page.getByRole("button", { name: "Salvar rascunho" }).click();
-  await expect(page.getByTestId("aviso-quiz")).toHaveText("Rascunho salvo.");
+  await expect(page.getByTestId("alerta-quiz")).toHaveText("Rascunho salvo.");
   await page.getByRole("button", { name: "Prévia" }).click();
   await expect(page.getByTestId("faixa-previa-quiz")).toContainText("não é contada");
   await page.getByRole("radio").first().check();

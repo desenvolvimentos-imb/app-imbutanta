@@ -14,7 +14,7 @@ type Props = {
   /** Texto do botão que confirma, ex.: "Confirmar desativação". */
   rotuloConfirmar: string;
   /** Explica o que vai acontecer, mostrado na etapa de confirmação. */
-  aviso: string;
+  alerta: string;
   acao: (anterior: EstadoForm, formData: FormData) => Promise<EstadoForm>;
   /** Campos escondidos enviados à ação (ids). */
   campos: Record<string, string>;
@@ -28,7 +28,7 @@ type Props = {
 export function AcaoComConfirmacao({
   rotulo,
   rotuloConfirmar,
-  aviso,
+  alerta,
   acao,
   campos,
   nomeAcessivel,
@@ -58,7 +58,7 @@ export function AcaoComConfirmacao({
     <form action={executar} className="flex flex-col gap-3 rounded-cartao border-2 border-erro bg-erro-fundo p-4">
       <p className="flex items-start gap-2.5 text-base text-erro-texto">
         <Icone nome="alerta" tamanho={22} className="mt-px" />
-        <span>{aviso}</span>
+        <span>{alerta}</span>
       </p>
       {Object.entries(campos).map(([nome, valor]) => (
         <input key={nome} type="hidden" name={nome} value={valor} />

@@ -1,4 +1,4 @@
-// Estado vazio: o que a tela mostra quando não há nada (sem escala, sem informativo, falha ao carregar). Sempre diz o que aconteceu e,
+// Estado vazio: o que a tela mostra quando não há nada (sem escala, sem aviso, falha ao carregar). Sempre diz o que aconteceu e,
 // quando existe, o que fazer agora. Falha de carregamento usa o tom `atencao` (âmbar), NUNCA vermelho: não é erro da pessoa.
 import type { ReactNode } from "react";
 import { Icone, type NomeDoIcone } from "./Icone";

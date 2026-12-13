@@ -4,7 +4,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { entrarCom, sairDoApp } from "./ajuda/login";
 import { limparEstudos } from "./ajuda/estudos";
-import { criarMinisterio, criarPessoa, vincular, type Pessoa } from "./ajuda/informativos";
+import { criarMinisterio, criarPessoa, vincular, type Pessoa } from "./ajuda/avisos";
 
 const sufixo = `${Date.now()}`.slice(-8);
 let adm: Pessoa, lx: Pessoa, lxy: Pessoa, ly: Pessoa, px: Pessoa, nm: Pessoa;
@@ -171,8 +171,8 @@ test("os botões Título, Negrito, Itálico, Lista e Link inserem as marcas", as
   });
   await page.getByRole("button", { name: "Link" }).click();
   await expect(texto).toHaveValue("[Nosso site](https://exemplo.com/estudos)");
-  // o botão Título não existe no formulário de informativos (continua desligado por padrão)
-  await page.goto("/informativos/gerenciar/novo");
+  // o botão Título não existe no formulário de avisos (continua desligado por padrão)
+  await page.goto("/avisos/gerenciar/novo");
   await expect(page.getByRole("button", { name: "Título" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Itálico" })).toHaveCount(0);
 });

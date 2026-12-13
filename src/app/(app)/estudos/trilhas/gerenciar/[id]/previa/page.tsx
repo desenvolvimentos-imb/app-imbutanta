@@ -20,7 +20,7 @@ export default async function PaginaPreviaTrilha({ params }: { params: Promise<{
   const passos = await listarPassosDoLeitor(trilha.id);
   return (
     <>
-      <p role="status" className="rounded-controle border-2 border-marca bg-marca-clara p-3 text-base font-medium text-marca" data-testid="aviso-previa-trilha">
+      <p role="status" className="rounded-controle border-2 border-marca bg-marca-clara p-3 text-base font-medium text-marca" data-testid="alerta-previa-trilha">
         Prévia: é assim que a trilha aparece para quem a lê. Nada foi publicado por ver esta tela. Passos cujo estudo não está publicado não aparecem aqui.
       </p>
       <LeituraTrilha nome={trilha.nome} descricao={trilha.descricao} passos={passos} />

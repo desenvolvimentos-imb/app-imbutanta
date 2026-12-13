@@ -15,10 +15,10 @@ test("1280 px: coluna lateral fixa à esquerda, mesmos cinco destinos", async ({
   expect(caixa!.width).toBeLessThan(300); // coluna, não barra
   expect(caixa!.height).toBeGreaterThan(500);
   // Fica visível ao rolar (fixa).
-  await page.goto("/informativos");
+  await page.goto("/avisos");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect(nav).toBeInViewport();
-  await semRolagemHorizontal(page, "/informativos em 1280 px");
+  await semRolagemHorizontal(page, "/avisos em 1280 px");
 });
 
 test("1920 px: o conteúdo não passa do limite de largura", async ({ page }) => {

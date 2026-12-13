@@ -17,7 +17,7 @@ const DESENHOS = {
       <path d="M3.5 10h17M8 3v4M16 3v4" />
     </>
   ),
-  informativos: (
+  avisos: (
     <>
       <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h10A1.5 1.5 0 0 1 17 5.5V19a1.5 1.5 0 0 0 1.5 1.5h0A1.5 1.5 0 0 0 20 19V9h-3" />
       <path d="M17 20.5H6A2 2 0 0 1 4 18.5v-13" />

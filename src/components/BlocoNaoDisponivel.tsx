@@ -1,4 +1,4 @@
-// A tela "não existe / não está disponível" (informativo, estudo, trilha, quiz): bloco centralizado do guia (3.13) com o título
+// A tela "não existe / não está disponível" (aviso, estudo, trilha, quiz): bloco centralizado do guia (3.13) com o título
 // como `<h1>` (é a única tela da página), a frase e UM caminho de volta. Os textos são sempre os mesmos para "não existe" e "sem
 // permissão": nada além disso é revelado, por isso quem usa não varia o texto conforme o caso.
 import Link from "next/link";

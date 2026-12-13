@@ -17,7 +17,7 @@ export type Conferencia = {
   situacao: SituacaoDoMes;
   violacoes: ItemDeViolacao[];
   flexibilizacoes: ItemDeFlexibilizacao[];
-  /** Informativo: não muda a situação do mês. */
+  /** Aviso: não muda a situação do mês. */
   vagasEmAberto: { data: string; rotulo: string }[];
 };
 

@@ -22,7 +22,7 @@ export function SeletorDatas({ hoje, inicial = [], jaExistentes = 0 }: Props) {
   const [dataNova, setDataNova] = useState("");
   const [mes, setMes] = useState(hoje.slice(0, 7));
   const [diaDaSemana, setDiaDaSemana] = useState(0);
-  const [aviso, setAviso] = useState("");
+  const [alerta, setAlerta] = useState("");
 
   const limite = MAX_DATAS_POR_CONSULTA - jaExistentes;
 
@@ -30,27 +30,27 @@ export function SeletorDatas({ hoje, inicial = [], jaExistentes = 0 }: Props) {
     const existentes = new Set(lista.map((d) => d.data));
     const aceitas = novas.filter((d) => !existentes.has(d));
     if (lista.length + aceitas.length > limite) {
-      setAviso(`Uma consulta pode ter no máximo ${MAX_DATAS_POR_CONSULTA} datas.`);
+      setAlerta(`Uma consulta pode ter no máximo ${MAX_DATAS_POR_CONSULTA} datas.`);
       return;
     }
-    setAviso(novas.length > 0 && aceitas.length === 0 ? "Essas datas já estão na lista." : "");
+    setAlerta(novas.length > 0 && aceitas.length === 0 ? "Essas datas já estão na lista." : "");
     setLista((atual) =>
       [...atual, ...aceitas.map((data) => ({ data, rotulo: "" }))].sort((a, b) => a.data.localeCompare(b.data)),
     );
   }
 
   function adicionarUma() {
-    if (!dataNova) return setAviso("Escolha uma data.");
-    if (dataNova < hoje) return setAviso("A data não pode ser anterior a hoje.");
+    if (!dataNova) return setAlerta("Escolha uma data.");
+    if (dataNova < hoje) return setAlerta("A data não pode ser anterior a hoje.");
     incluir([dataNova]);
     setDataNova("");
   }
 
   function adicionarDoMes() {
     const [ano, m] = mes.split("-").map(Number);
-    if (!ano || !m) return setAviso("Escolha o mês.");
+    if (!ano || !m) return setAlerta("Escolha o mês.");
     const datas = datasDoDiaDaSemana(ano, m, diaDaSemana, hoje);
-    if (datas.length === 0) return setAviso("Não há datas desse dia da semana neste mês a partir de hoje.");
+    if (datas.length === 0) return setAlerta("Não há datas desse dia da semana neste mês a partir de hoje.");
     incluir(datas);
   }
 
@@ -97,7 +97,7 @@ export function SeletorDatas({ hoje, inicial = [], jaExistentes = 0 }: Props) {
         </button>
       </div>
 
-      {aviso && <p role="alert" className="text-base font-medium text-erro">{aviso}</p>}
+      {alerta && <p role="alert" className="text-base font-medium text-erro">{alerta}</p>}
 
       <div>
         <p className="text-base font-medium" aria-live="polite">

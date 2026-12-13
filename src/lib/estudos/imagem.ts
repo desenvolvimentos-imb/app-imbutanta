@@ -1,4 +1,4 @@
-// Imagens dos estudos (fotos dos blocos e capa): os mesmos passos da imagem do informativo (o navegador REDUZ a foto antes de
+// Imagens dos estudos (fotos dos blocos e capa): os mesmos passos da imagem do aviso (o navegador REDUZ a foto antes de
 // enviar, o servidor confere a assinatura e os tamanhos, o banco confere de novo), com limites próprios. A foto de bloco tem
 // UMA versão (lado maior 1280 px, alvo de 200 KB); a capa tem duas (leitura e miniatura de 320 px, alvo de 40 KB).
 // Tetos do banco: foto/capa 500 KB, miniatura 60 KB, pré-visualização de vídeo 150 KB. As funções são puras, exceto
@@ -8,7 +8,7 @@ import {
   conferirArquivoOriginal,
   MAX_BYTES_ORIGINAL,
   reduzirImagem,
-} from "@/lib/informativos/imagem";
+} from "@/lib/avisos/imagem";
 
 export { conferirArquivoOriginal, MAX_BYTES_ORIGINAL };
 

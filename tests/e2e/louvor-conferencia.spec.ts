@@ -43,10 +43,10 @@ test("dependência quebrada na conferência; limite de Vocal 3 vira exceção do
   await nova.getByLabel("Rótulo (opcional)").fill("Áudio 1");
   await nova.getByLabel("Pessoa").selectOption({ label: a.nome });
   await nova.getByRole("button", { name: "Adicionar vaga" }).click();
-  const aviso = page.getByRole("alert").filter({ hasText: "Atenção" });
-  await expect(aviso).toContainText(`${a.nome} tem Vocal 3 como função e já foi escalada neste mês`);
-  await expect(aviso).toContainText("exceção feita por você");
-  await aviso.getByRole("button", { name: "Continuar mesmo assim" }).click();
+  const alerta = page.getByRole("alert").filter({ hasText: "Atenção" });
+  await expect(alerta).toContainText(`${a.nome} tem Vocal 3 como função e já foi escalada neste mês`);
+  await expect(alerta).toContainText("exceção feita por você");
+  await alerta.getByRole("button", { name: "Continuar mesmo assim" }).click();
   await expect(page.getByText("Vaga salva.").first()).toBeVisible();
   await expect(page.getByText("Exceção do líder")).toBeVisible(); // o selo ao lado da pessoa
 

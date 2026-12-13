@@ -1,4 +1,4 @@
-// Cabeçalho da página pública de informativos: o nome da igreja e, à direita, "Entrar" (visitante) ou "Ir para o
+// Cabeçalho da página pública de avisos: o nome da igreja e, à direita, "Entrar" (visitante) ou "Ir para o
 // app" (quem já está logado). SÓ o botão muda: quem está logado continua vendo a página como visitante (RF-009).
 // A faixa (cor da logo) e a largura vêm do padrão PaginaPublica.
 import Link from "next/link";
@@ -10,7 +10,7 @@ export async function CabecalhoPublico() {
   return (
     <>
       <Link
-        href="/informativos-publicos"
+        href="/avisos-publicos"
         className="flex min-h-12 items-center gap-2.5 rounded-md font-titulo text-base font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca"
       >
         <LogoIgreja tamanho={36} comNomeAoLado />

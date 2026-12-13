@@ -1,9 +1,9 @@
 // Ajuda para os testes dos estudos (010): cria estudos (com blocos e imagens) e a matriz de permissões pelo cliente
 // administrativo do Supabase LOCAL, sem passar pela interface. Só dados fictícios (ADR 0010). Reaproveita as pessoas, os
-// ministérios e as datas de `informativos.ts`. Também serve aos testes de integração, por isso não importa o Playwright.
+// ministérios e as datas de `avisos.ts`. Também serve aos testes de integração, por isso não importa o Playwright.
 import { randomUUID } from "node:crypto";
 import { clienteAdmin } from "./admin";
-import { criarMinisterio, criarPessoa, haDias, jpegMinimo, vincular, type Pessoa } from "./informativos";
+import { criarMinisterio, criarPessoa, haDias, jpegMinimo, vincular, type Pessoa } from "./avisos";
 
 export { haDias, jpegMinimo };
 

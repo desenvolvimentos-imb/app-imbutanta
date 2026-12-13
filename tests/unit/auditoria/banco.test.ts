@@ -98,7 +98,7 @@ describe("chamadasDaExpressao", () => {
   });
 
   it("ignora EXISTS, casts e funções que não são do projeto", () => {
-    expect(chamadasDaExpressao("(EXISTS ( SELECT 1 FROM informativos i WHERE (i.id = x.id)))", FUNCOES)).toEqual([]);
+    expect(chamadasDaExpressao("(EXISTS ( SELECT 1 FROM avisos i WHERE (i.id = x.id)))", FUNCOES)).toEqual([]);
     expect(chamadasDaExpressao("lower(nome) = 'a'", FUNCOES)).toEqual([]);
   });
 

@@ -1,7 +1,7 @@
 // 021: com muitos ministérios, o filtro de escopo das listas não vira uma pilha de pílulas: é um botão "Ministério: …" que abre uma
 // folha com a lista, busca e rolagem só dentro dela. Só dados fictícios.
 import { expect, test } from "@playwright/test";
-import { criarMinisterio } from "./ajuda/informativos";
+import { criarMinisterio } from "./ajuda/avisos";
 import { entrarCom } from "./ajuda/login";
 
 const sufixo = `${Date.now()}`.slice(-8);
@@ -36,8 +36,8 @@ test("muitos ministérios: um botão abre a folha; a busca filtra; escolher apli
 
 test("Esc fecha a folha e devolve o foco ao botão; sem rolagem horizontal da página", async ({ page }) => {
   await entrarCom(page, "admin@teste.local");
-  await page.goto("/informativos");
-  const nav = page.getByRole("navigation", { name: "Filtrar informativos" });
+  await page.goto("/avisos");
+  const nav = page.getByRole("navigation", { name: "Filtrar avisos" });
   const botao = nav.getByRole("button", { name: /^Ministério:/ });
   await botao.click();
   await expect(nav.getByRole("link", { name: nomes[0] })).toBeVisible();

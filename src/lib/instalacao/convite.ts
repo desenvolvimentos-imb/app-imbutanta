@@ -1,5 +1,5 @@
 // Quando mostrar o cartão "Instale o app no seu aparelho" (feature 025, RF-005 a RF-007). Puro: sem relógio nem rede.
-import { DIAS_ATE_O_CONVITE_VOLTAR } from "@/lib/avisos/convite";
+import { DIAS_ATE_O_CONVITE_VOLTAR } from "@/lib/notificacoes/convite";
 import type { Aparelho } from "./detectar";
 import type { EstadoInstalacao } from "./estado";
 

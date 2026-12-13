@@ -139,7 +139,7 @@ describe("pareceFalhaDeAmbiente", () => {
     ["API rate limit exceeded for 1.2.3.4", true],
     ["read ECONNRESET", true],
     ["Error: expect(received).toBe(expected)", false],
-    ["1 failed: informativos publicos", false],
+    ["1 failed: avisos publicos", false],
   ])("%j → %s", (trecho, esperado) => {
     expect(pareceFalhaDeAmbiente(trecho)).toBe(esperado);
   });

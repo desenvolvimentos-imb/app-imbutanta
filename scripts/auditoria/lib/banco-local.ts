@@ -26,7 +26,7 @@ function nomeDoContainer(): string {
   return `supabase_db_${projeto}`;
 }
 
-export type SaidaDoPsql = { saida: string; avisos: string };
+export type SaidaDoPsql = { saida: string; alertas: string };
 
 /**
  * Roda SQL como superusuário no banco local. A saída vem sem formatação (`-At`, uma linha por registro,
@@ -41,14 +41,14 @@ export function psqlLocal(sql: string): SaidaDoPsql {
     { input: sql, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
   );
   if (r.status !== 0) throw new Error(`psql falhou (código ${r.status}):\n${r.stderr || r.stdout}`);
-  return { saida: r.stdout, avisos: r.stderr };
+  return { saida: r.stdout, alertas: r.stderr };
 }
 
 /** Tamanho da massa de dados do banco local (vai para o perfil de medição). */
 export function lerMassa(): Massa {
   const { saida } = psqlLocal(
-    "select (select count(*) from public.perfis), (select count(*) from public.ministerios), (select count(*) from public.escalas), (select count(*) from public.informativos);",
+    "select (select count(*) from public.perfis), (select count(*) from public.ministerios), (select count(*) from public.escalas), (select count(*) from public.avisos);",
   );
-  const [pessoas, ministerios, escalas, informativos] = saida.trim().split("|").map(Number);
-  return { pessoas, ministerios, escalas, informativos };
+  const [pessoas, ministerios, escalas, avisos] = saida.trim().split("|").map(Number);
+  return { pessoas, ministerios, escalas, avisos };
 }

@@ -105,7 +105,7 @@ export default async function PaginaMinhasEscalas({ searchParams }: { searchPara
           <EstadoVazio
             icone="calendario"
             titulo="Você não está escalado em nenhuma escala próxima."
-            texto="Quando um líder colocar você em uma escala, ela aparece aqui e você recebe um aviso."
+            texto="Quando um líder colocar você em uma escala, ela aparece aqui e você recebe uma notificação."
             acao={
               <Link href="/meus-ministerios" className={classesBotao("primario")}>
                 Ver meus ministérios

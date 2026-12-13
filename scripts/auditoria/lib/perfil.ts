@@ -4,7 +4,7 @@
 // de quem mede, para ficarem registradas no arquivo.
 
 export type Rede = { descidaKbps: number; subidaKbps: number; latenciaMs: number };
-export type Massa = { pessoas: number; ministerios: number; escalas: number; informativos: number };
+export type Massa = { pessoas: number; ministerios: number; escalas: number; avisos: number };
 
 export type Perfil = {
   dispositivo: string;
@@ -44,7 +44,7 @@ export function criarPerfil(variavel: VariavelDoPerfil, repeticoes: number = PER
   };
 }
 
-export type DiferencasDePerfil = { bloqueantes: string[]; avisos: string[] };
+export type DiferencasDePerfil = { bloqueantes: string[]; alertas: string[] };
 
 const mostrar = (a: unknown, b: unknown) => `${String(a)} → ${String(b)}`;
 
@@ -55,13 +55,13 @@ const mostrar = (a: unknown, b: unknown) => `${String(a)} → ${String(b)}`;
  */
 export function diferencasDePerfil(a: Perfil, b: Perfil): DiferencasDePerfil {
   const bloqueantes: string[] = [];
-  const avisos: string[] = [];
+  const alertas: string[] = [];
 
   const bloqueante = (campo: string, x: unknown, y: unknown) => {
     if (x !== y) bloqueantes.push(`${campo}: ${mostrar(x, y)}`);
   };
-  const aviso = (campo: string, x: unknown, y: unknown) => {
-    if (x !== y) avisos.push(`${campo}: ${mostrar(x, y)}`);
+  const alerta = (campo: string, x: unknown, y: unknown) => {
+    if (x !== y) alertas.push(`${campo}: ${mostrar(x, y)}`);
   };
 
   bloqueante("dispositivo", a.dispositivo, b.dispositivo);
@@ -72,15 +72,15 @@ export function diferencasDePerfil(a: Perfil, b: Perfil): DiferencasDePerfil {
   bloqueante("massa.pessoas", a.massa.pessoas, b.massa.pessoas);
   bloqueante("massa.ministerios", a.massa.ministerios, b.massa.ministerios);
   bloqueante("massa.escalas", a.massa.escalas, b.massa.escalas);
-  bloqueante("massa.informativos", a.massa.informativos, b.massa.informativos);
+  bloqueante("massa.avisos", a.massa.avisos, b.massa.avisos);
 
-  aviso("repeticoes", a.repeticoes, b.repeticoes);
-  aviso("node", a.node, b.node);
-  aviso("next", a.next, b.next);
-  aviso("playwright", a.playwright, b.playwright);
-  aviso("supabaseCli", a.supabaseCli, b.supabaseCli);
+  alerta("repeticoes", a.repeticoes, b.repeticoes);
+  alerta("node", a.node, b.node);
+  alerta("next", a.next, b.next);
+  alerta("playwright", a.playwright, b.playwright);
+  alerta("supabaseCli", a.supabaseCli, b.supabaseCli);
 
-  return { bloqueantes, avisos };
+  return { bloqueantes, alertas };
 }
 
 export function perfisIguais(a: Perfil, b: Perfil): boolean {

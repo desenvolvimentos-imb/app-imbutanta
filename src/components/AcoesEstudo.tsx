@@ -1,11 +1,11 @@
 "use client";
-// Ações de um estudo NA GESTÃO, conforme o estado (a lógica dos informativos):
+// Ações de um estudo NA GESTÃO, conforme o estado (a lógica dos avisos):
 //   rascunho:  editar, publicar, excluir
 //   publicado: editar, voltar a rascunho, arquivar, excluir
 //   arquivado: editar, desarquivar, excluir
 // Excluir é definitivo e pede confirmação (em publicado, sugere arquivar). Em ministério desativado, Publicar e Desarquivar
 // somem e a tela explica por quê. Cada ação trata a falha de rede: mensagem em português e o estado do estudo não muda.
-// Depois de dar certo, a página recarrega com `?aviso=` (a lista continua nos mesmos filtros).
+// Depois de dar certo, a página recarrega com `?alerta=` (a lista continua nos mesmos filtros).
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -26,7 +26,7 @@ type Props = {
 };
 
 const MSG_SEM_CONEXAO = "Sem conexão. Verifique a internet e tente de novo. O estudo não foi alterado.";
-const AVISO_DA_ACAO: Record<AcaoDeEstado | "excluir", string> = {
+const ALERTA_DA_ACAO: Record<AcaoDeEstado | "excluir", string> = {
   publicar: "publicado",
   despublicar: "despublicado",
   arquivar: "arquivado",
@@ -53,11 +53,11 @@ export function AcoesEstudo({ id, titulo, situacao, ministerioAtivo, semEditar =
       }
       // Excluído, a edição não existe mais: volta à lista. Nos outros casos recarrega a mesma tela com o aviso.
       if (acao === "excluir" && caminho !== "/estudos/gerenciar") {
-        router.replace(`/estudos/gerenciar?aviso=${AVISO_DA_ACAO.excluir}`);
+        router.replace(`/estudos/gerenciar?alerta=${ALERTA_DA_ACAO.excluir}`);
         return;
       }
       const novos = new URLSearchParams(parametros.toString());
-      novos.set("aviso", AVISO_DA_ACAO[acao]);
+      novos.set("alerta", ALERTA_DA_ACAO[acao]);
       router.replace(`${caminho}?${novos.toString()}`);
       router.refresh();
     } catch {

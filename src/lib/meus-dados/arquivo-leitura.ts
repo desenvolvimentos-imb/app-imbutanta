@@ -3,7 +3,7 @@
 import { formatarDataHora } from "./documento";
 import type { Campo, Documento } from "./tipos";
 
-export const AVISO_CUIDADO = "Este arquivo contém dados pessoais. Guarde-o com cuidado e não o compartilhe.";
+export const ALERTA_CUIDADO = "Este arquivo contém dados pessoais. Guarde-o com cuidado e não o compartilhe.";
 
 export function escapar(texto: string): string {
   return texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -66,7 +66,7 @@ ${blocos}
 <main>
 <h1>Cópia dos seus dados pessoais</h1>
 <p class="legenda">IM Butantã. Gerada em ${escapar(formatarDataHora(geradoEmIso))}.</p>
-<p class="aviso" role="note">${escapar(AVISO_CUIDADO)}</p>
+<p class="aviso" role="note">${escapar(ALERTA_CUIDADO)}</p>
 ${secoes}
 </main>
 </body>

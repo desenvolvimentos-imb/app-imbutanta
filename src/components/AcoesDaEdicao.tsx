@@ -23,7 +23,7 @@ export function DescartarEdicao({ ministerioId }: { ministerioId: string }) {
   return (
     <AcaoComConfirmacao
       rotulo="Descartar a edição" rotuloConfirmar="Descartar a edição"
-      aviso="A versão em edição será apagada, com todas as alterações. A versão vigente não muda."
+      alerta="A versão em edição será apagada, com todas as alterações. A versão vigente não muda."
       acao={descartarEdicao} campos={{ ministerio: ministerioId }}
     />
   );

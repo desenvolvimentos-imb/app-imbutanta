@@ -93,7 +93,7 @@ Toda mudança de banco é um arquivo novo em `supabase/migrations/`:
    [ADR 0005](docs/decisions/0005-migracoes-automatizadas.md).
 4. Colar SQL à mão no painel só como contingência; registre o motivo no PR e conferir o histórico
    de migrações depois.
-5. Tabela com **acesso por linha** (hoje, os informativos): mudou quem lê ou quem altera? Atualize a
+5. Tabela com **acesso por linha** (hoje, os avisos): mudou quem lê ou quem altera? Atualize a
    [matriz de permissões](specs/007-informativos-igreja-ministerios/contracts/matriz-permissoes.md) e
    acrescente o caso **nela** (pgTAP, integração pela API e tela), não ao lado: o teste de acesso novo
    entra na matriz. Teste sempre com o papel e o login da pessoa, nunca como dono do banco (que ignora a RLS).
@@ -128,7 +128,7 @@ Todo PR deve explicar:
   - [ ] Lint sem erros
   - [ ] Telas novas verificadas no celular e no computador, e com acessibilidade básica
   - [ ] Este PR guarda dados de pessoas (tabela, coluna, texto livre)? Então atualizei o registro (`src/lib/meus-dados/registro.ts`), `meus_dados()`, a tela "Meus dados" (se entram na cópia) e a página de privacidade
-  - [ ] Este PR cria um acontecimento relevante para alguém (escala, pedido, publicação)? Então ele gera aviso por gatilho que chama `criar_aviso`, com texto **genérico** para o aparelho em `texto-aparelho.ts` (sem títulos nem nomes) e testes
+  - [ ] Este PR cria um acontecimento relevante para alguém (escala, pedido, publicação)? Então ele gera notificação por gatilho que chama `criar_notificacao`, com texto **genérico** para o aparelho em `texto-aparelho.ts` (sem títulos nem nomes) e testes
   - [ ] Documentação atualizada (README, comentários, `docs/decisions/`)
   - [ ] Segue a constituição (desvios justificados)
 

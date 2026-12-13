@@ -130,7 +130,7 @@ export function FormularioGeracao({ ministerioId, consulta, datas, pessoas, func
           {conferindo && (
             <section aria-labelledby="titulo-conferir" className={`${classesCartao("padrao")} flex flex-col gap-3`}>
               <h2 id="titulo-conferir" className="text-lg">5. Conferir antes de gerar</h2>
-              {(estado.avisos ?? []).length === 0 ? (
+              {(estado.alertas ?? []).length === 0 ? (
                 <p role="status" className="flex items-center gap-2 text-base font-bold text-sucesso-texto">
                   <Icone nome="confirmar" tamanho={22} />
                   Tudo certo: nenhum aviso.
@@ -139,7 +139,7 @@ export function FormularioGeracao({ ministerioId, consulta, datas, pessoas, func
                 <div role="status" className="flex items-start gap-2.5 rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base text-atencao-texto">
                   <Icone nome="alerta" tamanho={22} className="mt-px" />
                   <ul className="list-disc pl-5">
-                    {estado.avisos!.map((a) => <li key={a.codigo}>{a.mensagem}</li>)}
+                    {estado.alertas!.map((a) => <li key={a.codigo}>{a.mensagem}</li>)}
                   </ul>
                 </div>
               )}

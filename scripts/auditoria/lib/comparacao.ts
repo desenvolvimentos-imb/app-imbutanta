@@ -26,10 +26,10 @@ export type LinhaComparacao = {
   variacaoPercentual: number | null;
 };
 
-export type ResultadoComparacao = { linhas: LinhaComparacao[]; avisos: string[] };
+export type ResultadoComparacao = { linhas: LinhaComparacao[]; alertas: string[] };
 
 export function comparar(antes: ArquivoMedicoes, depois: ArquivoMedicoes): ResultadoComparacao {
-  const { bloqueantes, avisos } = diferencasDePerfil(antes.perfil, depois.perfil);
+  const { bloqueantes, alertas } = diferencasDePerfil(antes.perfil, depois.perfil);
   if (bloqueantes.length > 0) throw new ErroPerfisDiferentes(bloqueantes);
 
   const doDepois = new Map(depois.medicoes.map((m) => [m.id, m]));
@@ -61,7 +61,7 @@ export function comparar(antes: ArquivoMedicoes, depois: ArquivoMedicoes): Resul
     linhas.push({ id: d.id, unidade: d.unidade, depois: d, veredito: "não repetida", motivo: "só existe na medição final", variacaoPercentual: null });
   }
 
-  return { linhas, avisos };
+  return { linhas, alertas };
 }
 
 const numero = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));

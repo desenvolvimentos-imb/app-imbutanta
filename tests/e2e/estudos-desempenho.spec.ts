@@ -7,7 +7,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { criarEstudoDireto, criarEstudosEmLote, limparEstudos } from "./ajuda/estudos";
-import { criarPessoa, type Pessoa } from "./ajuda/informativos";
+import { criarPessoa, type Pessoa } from "./ajuda/avisos";
 import { PERFIL_PADRAO } from "../../scripts/auditoria/lib/perfil";
 
 const sufixo = `${Date.now()}`.slice(-8);

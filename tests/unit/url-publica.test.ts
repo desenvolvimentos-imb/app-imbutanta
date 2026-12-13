@@ -1,15 +1,15 @@
-// Endereços e parâmetros da página pública de informativos (feature 008).
+// Endereços e parâmetros da página pública de avisos (feature 008).
 // Tudo aqui é função pura: valida o que vem do endereço ANTES de qualquer consulta ao banco.
 import { describe, expect, it } from "vitest";
 import {
   baseDaRequisicao,
   caminhoImagemPublica,
-  caminhoInformativoPublico,
+  caminhoAvisoPublico,
   CAMINHO_PUBLICO,
-  ehRotaPublicaDeInformativos,
+  ehRotaPublicaDeAvisos,
   ehUuid,
   lerLimitePublico,
-} from "@/lib/informativos/url-publica";
+} from "@/lib/avisos/url-publica";
 
 const ID = "3f2c9a52-7d1e-4c0b-9a5e-6b1d2c3e4f50";
 
@@ -61,35 +61,35 @@ describe("lerLimitePublico", () => {
 });
 
 describe("caminhos públicos", () => {
-  it("monta o endereço permanente do informativo", () => {
-    expect(CAMINHO_PUBLICO).toBe("/informativos-publicos");
-    expect(caminhoInformativoPublico(ID)).toBe(`/informativos-publicos/${ID}`);
+  it("monta o endereço permanente do aviso", () => {
+    expect(CAMINHO_PUBLICO).toBe("/avisos-publicos");
+    expect(caminhoAvisoPublico(ID)).toBe(`/avisos-publicos/${ID}`);
   });
 
   it("monta o endereço da imagem, com o tamanho e a versão", () => {
     expect(caminhoImagemPublica(ID, "miniatura", "2026-11-30T10:00:00+00:00")).toBe(
-      `/informativos-publicos/${ID}/imagem?t=miniatura&v=2026-11-30T10%3A00%3A00%2B00%3A00`,
+      `/avisos-publicos/${ID}/imagem?t=miniatura&v=2026-11-30T10%3A00%3A00%2B00%3A00`,
     );
-    expect(caminhoImagemPublica(ID, "leitura", "a b&c")).toBe(`/informativos-publicos/${ID}/imagem?t=leitura&v=a%20b%26c`);
+    expect(caminhoImagemPublica(ID, "leitura", "a b&c")).toBe(`/avisos-publicos/${ID}/imagem?t=leitura&v=a%20b%26c`);
   });
 
   it("sem versão, não põe o v", () => {
-    expect(caminhoImagemPublica(ID, "leitura", null)).toBe(`/informativos-publicos/${ID}/imagem?t=leitura`);
+    expect(caminhoImagemPublica(ID, "leitura", null)).toBe(`/avisos-publicos/${ID}/imagem?t=leitura`);
   });
 });
 
-describe("ehRotaPublicaDeInformativos", () => {
-  it.each(["/informativos-publicos", "/informativos-publicos/", `/informativos-publicos/${ID}`, `/informativos-publicos/${ID}/imagem`])(
+describe("ehRotaPublicaDeAvisos", () => {
+  it.each(["/avisos-publicos", "/avisos-publicos/", `/avisos-publicos/${ID}`, `/avisos-publicos/${ID}/imagem`])(
     "é verdadeira para %s",
     (caminho) => {
-      expect(ehRotaPublicaDeInformativos(caminho)).toBe(true);
+      expect(ehRotaPublicaDeAvisos(caminho)).toBe(true);
     },
   );
 
-  it.each(["/informativos", `/informativos/${ID}`, "/informativos-publicosx", "/x/informativos-publicos", "/", "/entrar"])(
+  it.each(["/avisos", `/avisos/${ID}`, "/avisos-publicosx", "/x/avisos-publicos", "/", "/entrar"])(
     "é falsa para %s",
     (caminho) => {
-      expect(ehRotaPublicaDeInformativos(caminho)).toBe(false);
+      expect(ehRotaPublicaDeAvisos(caminho)).toBe(false);
     },
   );
 });

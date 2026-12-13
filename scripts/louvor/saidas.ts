@@ -70,6 +70,6 @@ export function conferenciaEmMarkdown(dados: DadosLouvor, datasDoPedido: string[
     `# Conferência do mês: ${rotuloDoMes(dados.mes)}`, "", `**Situação: ${SITUACAO[c.situacao]}**`, "",
     "## Regras obrigatórias descumpridas", "", ...lista(c.violacoes.map((v) => v.texto), "Nenhuma."), "",
     "## Preferências flexibilizadas", "", ...lista(c.flexibilizacoes.map((f) => f.texto), "Nenhuma."), "",
-    "## Vagas em aberto (informativo)", "", ...lista(c.vagasEmAberto.map(textoDaVagaEmAberto), "Nenhuma."), "",
+    "## Vagas em aberto (aviso)", "", ...lista(c.vagasEmAberto.map(textoDaVagaEmAberto), "Nenhuma."), "",
   ].join("\n");
 }

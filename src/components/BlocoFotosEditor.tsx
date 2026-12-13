@@ -42,16 +42,16 @@ export function BlocoFotosEditor({
     setPreparando(true);
     imagens.aoPreparar(true);
     const novas: FotoEditor[] = [];
-    const avisos: string[] = [];
+    const alertas: string[] = [];
     try {
       for (const arquivo of lista) {
         if (novas.length >= imagens.vagas) {
-          avisos.push(`Só cabem ${MAX_FOTOS_POR_ESTUDO} fotos por estudo, contando a capa. As fotos que passaram do limite não foram adicionadas.`);
+          alertas.push(`Só cabem ${MAX_FOTOS_POR_ESTUDO} fotos por estudo, contando a capa. As fotos que passaram do limite não foram adicionadas.`);
           break;
         }
         const conferido = conferirArquivoOriginal(arquivo.type, arquivo.size);
         if (!conferido.ok) {
-          avisos.push(`${arquivo.name}: ${conferido.mensagem}`);
+          alertas.push(`${arquivo.name}: ${conferido.mensagem}`);
           continue;
         }
         try {
@@ -60,11 +60,11 @@ export function BlocoFotosEditor({
           imagens.registrar(imagemId, { papel: "foto", leitura, largura, altura });
           novas.push({ imagemId, descricao: "", legenda: "", previaUrl: URL.createObjectURL(leitura) });
         } catch (e) {
-          avisos.push(`${arquivo.name}: ${e instanceof Error ? e.message : "Não foi possível preparar a imagem."}`);
+          alertas.push(`${arquivo.name}: ${e instanceof Error ? e.message : "Não foi possível preparar a imagem."}`);
         }
       }
       if (novas.length > 0) aplicar((e) => adicionarFotos(e, bloco.id, novas));
-      setProblemas(avisos);
+      setProblemas(alertas);
     } finally {
       setPreparando(false);
       imagens.aoPreparar(false);

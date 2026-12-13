@@ -30,7 +30,7 @@ export function EditorExcecoesAcumulo({ ministerioId, excecoes, participantes, f
                 <strong>{nomeDaPessoa(e.perfil_id)}</strong> pode ser {nomeDaFuncao(e.funcao_a)} e {nomeDaFuncao(e.funcao_b)} no mesmo culto.
               </p>
               <AcaoComConfirmacao rotulo="Remover exceção" rotuloConfirmar="Confirmar remoção"
-                aviso="Remover esta exceção? A pessoa voltará a ocupar uma só vaga por culto."
+                alerta="Remover esta exceção? A pessoa voltará a ocupar uma só vaga por culto."
                 acao={removerExcecao} campos={{ ministerio: ministerioId, excecao: e.id }}
                 nomeAcessivel={`Remover a exceção de ${nomeDaPessoa(e.perfil_id)}`}
                 nomeAcessivelConfirmar={`Confirmar remoção da exceção de ${nomeDaPessoa(e.perfil_id)}`} />

@@ -1,10 +1,10 @@
 "use client";
-// Campo de texto do informativo, com três botões que inserem a marcação (Negrito, Lista, Link). O texto é
-// guardado como Markdown simples; o que aparece para os leitores sai de `TextoInformativo`, que nunca
+// Campo de texto do aviso, com três botões que inserem a marcação (Negrito, Lista, Link). O texto é
+// guardado como Markdown simples; o que aparece para os leitores sai de `TextoAviso`, que nunca
 // interpreta HTML. Rótulo sempre visível, erro e ajuda ligados ao campo (aria-describedby), alvo ≥ 44 px.
 import { useRef, useState } from "react";
 import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
-import { MAX_TEXTO } from "@/lib/informativos/validacao";
+import { MAX_TEXTO } from "@/lib/avisos/validacao";
 
 const BOTAO =
   "inline-flex min-h-11 min-w-11 items-center justify-center rounded-controle border border-borda-controle bg-superficie px-3 text-base font-bold text-tinta hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca";
@@ -24,7 +24,7 @@ export function EditorTexto({
   rotulo?: string;
   defaultValue?: string;
   erro?: string;
-  /** Mostra o botão Título (insere `## ` no começo da linha). Desligado por padrão: o informativo não tem título interno. */
+  /** Mostra o botão Título (insere `## ` no começo da linha). Desligado por padrão: o aviso não tem título interno. */
   titulos?: boolean;
   /** Mostra o botão Itálico (envolve a seleção com `*`). Desligado por padrão. */
   italico?: boolean;

@@ -10,7 +10,7 @@ import type { EstadoRegra } from "@/lib/louvor/estado";
 import { descreverRegra } from "@/lib/louvor/regras";
 import type { ClassificacaoRegra, RegraDoConjunto } from "@/lib/louvor/tipos";
 import { camposVisiveis, descritorOuNulo, normalizarParametros } from "@/lib/louvor/tipos-regra";
-import { AvisoAfrouxar } from "./AvisoAfrouxar";
+import { AlertaAfrouxar } from "./AlertaAfrouxar";
 import { AcoesDoFormulario, SecaoDeFormulario } from "@/components/padroes/FormularioEmSecoes";
 import { Icone } from "./base/Icone";
 import { Opcao } from "./base/Opcao";
@@ -39,7 +39,7 @@ export function FormularioRegra({ ministerioId, regra, funcoes }: Props) {
   const parametrosVisiveis = Object.fromEntries(visiveis.map((c) => [c.nome, valores[c.nome] ?? c.padrao]));
   // Identifica os valores atuais: o aviso de consequência só vale enquanto nada mudar depois dele.
   const assinatura = JSON.stringify([classificacao, ativa, observacao, parametrosVisiveis]);
-  const avisoVale = estado.confirmacao && estado.assinatura === assinatura;
+  const alertaVale = estado.confirmacao && estado.assinatura === assinatura;
   const errosPorCampo = new Map((estado.errosDeRegra ?? []).filter((e) => e.campo).map((e) => [e.campo!, e.mensagem]));
   const fixa = d.classificacoesPermitidas.length === 1;
   // Enquanto o líder digita (campo vazio, por exemplo), o texto pode não ter como ser montado: some até ficar válido.
@@ -136,7 +136,7 @@ export function FormularioRegra({ ministerioId, regra, funcoes }: Props) {
         </div>
       </SecaoDeFormulario>
 
-      {avisoVale && <AvisoAfrouxar consequencia={estado.confirmacao!} />}
+      {alertaVale && <AlertaAfrouxar consequencia={estado.confirmacao!} />}
 
       <AcoesDoFormulario>
         <BotaoEnviar tamanho="formulario" enviando={enviando}>Salvar regra</BotaoEnviar>

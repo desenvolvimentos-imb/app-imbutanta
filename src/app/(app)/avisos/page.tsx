@@ -1,24 +1,74 @@
 import type { Metadata } from "next";
-import { ListaDeAvisos } from "@/components/ListaDeAvisos";
-import { Pagina } from "@/components/padroes/Pagina";
+import Link from "next/link";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { classesBotao } from "@/components/estilos-botao";
+import { FiltroAvisos } from "@/components/FiltroAvisos";
+import { ItemAviso } from "@/components/ItemAviso";
+import { LinkArquivados } from "@/components/LinkArquivados";
 import { exigirAcesso } from "@/lib/auth/sessao";
-import { contarNaoLidos, listarAvisos, type FiltroDeAvisos } from "@/lib/avisos/consultas";
+import { listarAvisos, listarMinisteriosDoFiltro } from "@/lib/avisos/consultas";
+import { LIMITE_PADRAO, lerFiltrosDaLista } from "@/lib/avisos/validacao";
+import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Avisos" };
 
-// "Avisos": a lista dos avisos da própria pessoa (a política de linha do banco garante isso). A tela inicial continua mostrando as pendências;
-// os avisos não a substituem (RF-009). Filtro "Não lidos" pela consulta `?filtro=nao_lidos`; qualquer outro valor vira "Todos".
-export default async function PaginaAvisos({ searchParams }: { searchParams: Promise<{ filtro?: string }> }) {
+// Lista principal (RF-029 a RF-031): publicados e não arquivados que a pessoa pode ler, fixados no topo.
+// QUEM pode ler cada um é decidido pelo banco; esta tela só lista o que ele devolve.
+export default async function PaginaAvisos({
+  searchParams,
+}: {
+  searchParams: Promise<{ f?: string; limite?: string }>;
+}) {
   await exigirAcesso("/avisos");
-  const { filtro: pedido } = await searchParams;
-  const filtro: FiltroDeAvisos = pedido === "nao_lidos" ? "nao_lidos" : "todos";
-  const [pagina, naoLidos] = await Promise.all([listarAvisos({ filtro }), contarNaoLidos()]);
+  const { filtro, limite } = lerFiltrosDaLista(await searchParams);
+  const [pagina, ministerios] = await Promise.all([
+    listarAvisos({ filtro, limite }),
+    listarMinisteriosDoFiltro(),
+  ]);
+
+  const vazio =
+    filtro.tipo === "gerais"
+      ? "Nenhum aviso geral no momento."
+      : filtro.tipo === "ministerio"
+        ? "Nenhum aviso deste ministério no momento."
+        : "Nenhum aviso no momento.";
+  const parametroFiltro = filtro.tipo === "gerais" ? "f=gerais&" : filtro.tipo === "ministerio" ? `f=${filtro.id}&` : "";
 
   return (
-    <Pagina variante="leitura">
+    <>
       <h1 className="text-[28px] leading-tight">Avisos</h1>
-      {/* `key` refaz a lista ao trocar o filtro, para não misturar páginas carregadas de um filtro com o outro. */}
-      <ListaDeAvisos key={filtro} filtro={filtro} avisosIniciais={pagina.avisos} cursorInicial={pagina.proximoCursor} naoLidos={naoLidos} />
-    </Pagina>
+      <FiltroAvisos base="/avisos" filtro={filtro} ministerios={ministerios} />
+      {pagina.itens.length === 0 ? (
+        <EstadoVazio
+          icone="avisos"
+          titulo={vazio}
+          texto="Quando houver um aviso novo para você, ele aparece aqui."
+          acao={
+            filtro.tipo !== "todos" ? (
+              <Link href="/avisos" className={classesBotao("secundario")}>
+                Ver todos os avisos
+              </Link>
+            ) : undefined
+          }
+        />
+      ) : (
+        <GradeDeCartoes>
+          {pagina.itens.map((item) => (
+            <li key={item.id}>
+              <ItemAviso item={item} />
+            </li>
+          ))}
+        </GradeDeCartoes>
+      )}
+      {pagina.temMais && (
+        <Link
+          href={`/avisos?${parametroFiltro}limite=${limite + LIMITE_PADRAO}`}
+          className={`${classesBotao("secundario")} sm:!w-auto sm:self-center sm:px-8`}
+        >
+          Mostrar mais
+        </Link>
+      )}
+      <LinkArquivados area="avisos" />
+    </>
   );
 }

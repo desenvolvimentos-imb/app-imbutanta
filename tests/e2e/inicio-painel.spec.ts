@@ -1,17 +1,17 @@
-// Tela inicial (specs/012, História 3): saudação, painel de atenção e informativos; sem blocos de botões.
+// Tela inicial (specs/012, História 3): saudação, painel de atenção e avisos; sem blocos de botões.
 import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { criarPedidoDeEntradaPendente, criarPessoaComEscalaSemResposta, criarPessoaSemPendencias } from "./ajuda/navegacao";
 
-test("sem pendências: mensagem curta; saudação e informativos presentes; nenhum bloco de botões de acesso", async ({ page }) => {
+test("sem pendências: mensagem curta; saudação e avisos presentes; nenhum bloco de botões de acesso", async ({ page }) => {
   const pessoa = await criarPessoaSemPendencias("Painel");
   await entrarCom(page, pessoa.email);
   await expect(page.getByRole("heading", { name: /Olá,/ })).toBeVisible();
   await expect(page.getByText("Nada esperando por você agora.")).toBeVisible();
   // "Tudo em dia" é anunciado como situação (leitor de tela), com ícone e texto, nunca só a cor (021).
   await expect(page.getByRole("status").filter({ hasText: "Tudo em dia" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Informativos" })).toBeVisible();
-  for (const antigo of ["Gerenciar informativos", "Gerenciar estudos", "Gerenciar usuários", "Meus ministérios"]) {
+  await expect(page.getByRole("heading", { name: "Avisos" })).toBeVisible();
+  for (const antigo of ["Gerenciar avisos", "Gerenciar estudos", "Gerenciar usuários", "Meus ministérios"]) {
     await expect(page.getByRole("main").getByRole("link", { name: antigo })).toHaveCount(0);
   }
 });

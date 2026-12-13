@@ -21,7 +21,7 @@ type Props = {
 };
 
 const MSG_SEM_CONEXAO = "Sem conexão. Verifique a internet e tente de novo. A trilha não foi alterada.";
-const AVISO = { arquivar: "arquivada", reativar: "reativada" } as const;
+const ALERTA = { arquivar: "arquivada", reativar: "reativada" } as const;
 
 export function AcoesTrilha({ id, nome, versao, situacao, comecePorAqui, podeMarcar }: Props) {
   const router = useRouter();
@@ -50,7 +50,7 @@ export function AcoesTrilha({ id, nome, versao, situacao, comecePorAqui, podeMar
     rodar(
       () => mudarEstadoTrilha(id, versao, acao),
       () => {
-        router.replace(`/estudos/trilhas/gerenciar/${id}?aviso=${AVISO[acao as "arquivar" | "reativar"]}`);
+        router.replace(`/estudos/trilhas/gerenciar/${id}?alerta=${ALERTA[acao as "arquivar" | "reativar"]}`);
         router.refresh();
       },
     );
@@ -79,7 +79,7 @@ export function AcoesTrilha({ id, nome, versao, situacao, comecePorAqui, podeMar
               void rodar(
                 () => marcarComecePorAqui(id, !comecePorAqui),
                 () => {
-                  router.replace(`/estudos/trilhas/gerenciar/${id}?aviso=${comecePorAqui ? "sem-marca" : "marcada"}`);
+                  router.replace(`/estudos/trilhas/gerenciar/${id}?alerta=${comecePorAqui ? "sem-marca" : "marcada"}`);
                   router.refresh();
                 },
               )
@@ -112,7 +112,7 @@ export function AcoesTrilha({ id, nome, versao, situacao, comecePorAqui, podeMar
             onClick={() =>
               void rodar(
                 () => excluirTrilha(id),
-                () => router.replace("/estudos/trilhas/gerenciar?aviso=excluida"),
+                () => router.replace("/estudos/trilhas/gerenciar?alerta=excluida"),
               )
             }
           >

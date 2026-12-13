@@ -73,30 +73,29 @@ export default function PaginaPrivacidade() {
         você baixou a cópia, para você ver quando fez isso, e nunca o conteúdo.
       </p>
 
-      <h2>Avisos e avisos no aparelho</h2>
+      <h2>Notificações no app e no aparelho</h2>
       <p>
-        O app cria <strong>avisos</strong> para você: ser escalado(a), um pedido de troca, uma consulta de disponibilidade,
-        um informativo ou estudo novo e os lembretes das escalas. Guardamos o <strong>tipo</strong> do aviso, uma frase
-        curta com fatos que você já vê nas telas do app (como o dia e o evento), se você o <strong>leu e quando</strong>.
-        Não guardamos por quanto tempo você leu nem outros hábitos de uso, e os avisos não trazem sexo, telefone nem
-        dados de outras pessoas. Só você vê os seus avisos: líderes e administradores não veem os de ninguém. Eles são{" "}
+        O app cria <strong>notificações</strong> para você: ser escalado(a), um pedido de troca, uma consulta de disponibilidade,
+        um aviso ou estudo novo e os lembretes das escalas. Guardamos o <strong>tipo</strong> da notificação, uma frase
+        curta com fatos que você já vê nas telas do app (como o dia e o evento), se você a <strong>leu e quando</strong>.
+        Não guardamos por quanto tempo você leu nem outros hábitos de uso, e as notificações não trazem sexo, telefone nem
+        dados de outras pessoas. Só você vê as suas notificações: líderes e administradores não veem os de ninguém. Elas são{" "}
         <strong>apagados automaticamente depois de 90 dias</strong> e, se você excluir a conta, na hora.
       </p>
       <p>
-        Em <em>Conta → Preferências de avisos</em> você escolhe, por categoria, se quer ser avisado(a) no app e no
+        Em <em>Conta → Preferências de notificações</em> você escolhe, por categoria, se quer ser avisado(a) no app e no
         aparelho, e quando quer o lembrete das escalas.
       </p>
       <p>
-        Se você quiser, pode <strong>ativar os avisos no aparelho</strong> (celular, tablet ou computador). Isso só
-        acontece depois que você toca em &ldquo;Ativar avisos neste aparelho&rdquo; e autoriza no próprio aparelho:{" "}
+        Se você quiser, pode <strong>ativar as notificações no aparelho</strong> (celular, tablet ou computador). Isso só
+        acontece depois que você toca em &ldquo;Ativar notificações neste aparelho&rdquo; e autoriza no próprio aparelho:{" "}
         <strong>a autorização é sua, vale para aquele aparelho e você pode retirá-la a qualquer momento</strong>, removendo
-        o aparelho em <em>Preferências de avisos</em> ou desligando a permissão nas configurações dele. Para enviar o
-        aviso, guardamos dados técnicos de contato do aparelho, uma descrição (por exemplo, &ldquo;iPhone, Safari&rdquo;) e
+        o aparelho em <em>Preferências de notificações</em> ou desligando a permissão nas configurações dele. Para enviar a notificação, guardamos dados técnicos de contato do aparelho, uma descrição (por exemplo, &ldquo;iPhone, Safari&rdquo;) e
         a data de ativação. Os dados técnicos não aparecem em nenhuma tela nem na cópia dos seus dados; a cópia mostra o
         nome do aparelho e a data. O texto que aparece na tela do aparelho é <strong>genérico</strong> (por exemplo,
-        &ldquo;Novo informativo&rdquo;), sem títulos, nomes de pessoas ou de ministérios, porque a tela de bloqueio pode
-        ser vista por outras pessoas. O aviso passa pelo serviço de entrega do fabricante do seu aparelho ou navegador
-        (Apple, Google, Microsoft ou Mozilla), que o entrega ao aparelho.
+        &ldquo;Novo aviso&rdquo;), sem títulos, nomes de pessoas ou de ministérios, porque a tela de bloqueio pode
+        ser vista por outras pessoas. A notificação passa pelo serviço de entrega do fabricante do seu aparelho ou navegador
+        (Apple, Google, Microsoft ou Mozilla), que a entrega ao aparelho.
       </p>
 
       <h2>Estudos concluídos</h2>
@@ -108,7 +107,7 @@ export default function PaginaPrivacidade() {
         líderes e administradores não veem o seu progresso nem o de ninguém, e não há ranking nem nota. A liderança
         enxerga apenas <strong>totais</strong>, sem nomes (por exemplo, &ldquo;9 de 31 concluíram&rdquo;), e só quando o
         estudo tem cinco ou mais pessoas com acesso, para que não seja possível descobrir quem concluiu. Não usamos as
-        conclusões para avisos, relatórios com nomes nem para nenhum outro fim. Você vê essas conclusões em{" "}
+        conclusões para notificações, relatórios com nomes nem para nenhum outro fim. Você vê essas conclusões em{" "}
         <em>Meus dados</em>, pode desmarcar um estudo, usar <em>Limpar meu progresso</em> (com confirmação) ou excluir a
         conta, que apaga tudo. O progresso nas <strong>trilhas de estudo</strong> é calculado a partir dessas conclusões já
         existentes: o app não guarda quem escolheu seguir uma trilha.
@@ -125,7 +124,7 @@ export default function PaginaPrivacidade() {
         excluído ou se você excluir a conta. Não há comentários nem mensagens livres. Se você criar eventos, o app guarda
         quem os criou. Por favor, <strong>não escreva dados pessoais de terceiros, principalmente de crianças</strong>, na
         descrição de um evento. Se você pedir, avisaremos na véspera dos eventos em que confirmou presença, conforme as
-        suas preferências de avisos (categoria Agenda).
+        suas preferências de notificações (categoria Agenda).
       </p>
 
       <h2>Instalar o app no celular</h2>
@@ -159,16 +158,16 @@ export default function PaginaPrivacidade() {
         <strong>pedir informações sobre elas</strong> ao líder do ministério ou à igreja (<Contato />).
       </p>
 
-      <h2>Página pública de informativos</h2>
+      <h2>Página pública de avisos</h2>
       <p>
-        Alguns informativos gerais são marcados pela administração como <strong>públicos</strong>. Eles
+        Alguns avisos gerais são marcados pela administração como <strong>públicos</strong>. Eles
         ficam visíveis <strong>na internet, a qualquer pessoa, sem login</strong>, na página{" "}
-        <strong>Informativos</strong>, e podem ser compartilhados por link. Quem visita essa página{" "}
+        <strong>Avisos</strong>, e podem ser compartilhados por link. Quem visita essa página{" "}
         <strong>não precisa criar conta</strong> e <strong>não coletamos dados de quem a visita</strong>:
         não pedimos cadastro, não usamos cookies de acompanhamento nem ferramentas de rastreamento, e
         não guardamos um registro de quem acessou. Por isso, pedimos à administração que{" "}
         <strong>não inclua dados pessoais</strong> (telefones, endereços, nomes de crianças) em
-        informativos públicos.
+        avisos públicos.
       </p>
 
       <h2>Para que usamos</h2>
@@ -216,15 +215,15 @@ export default function PaginaPrivacidade() {
         Para funcionar, o app usa prestadores de serviço que guardam ou processam dados em nosso nome:
         o <strong>Supabase</strong> (banco de dados e autenticação), a <strong>Vercel</strong>{" "}
         (hospedagem do app) e o <strong>Google</strong> (login com Google e envio dos emails de
-        confirmação). Se você ativar os avisos no aparelho, o serviço de entrega do fabricante do aparelho ou do navegador
-        também recebe o aviso. Alguns desses serviços podem processar dados fora do Brasil.
+        confirmação). Se você ativar as notificações no aparelho, o serviço de entrega do fabricante do aparelho ou do navegador
+        também recebe a notificação. Alguns desses serviços podem processar dados fora do Brasil.
       </p>
 
       <h2>Por quanto tempo guardamos</h2>
       <p>
         Guardamos os seus dados enquanto a sua conta existir. Quando você exclui a conta, o seu nome,
         o email, o sexo, o telefone e as credenciais são apagados. Registros técnicos mantidos pelos prestadores (como
-        registros de acesso) seguem as regras deles. Os avisos são guardados por até 90 dias; os aparelhos ativados, até
+        registros de acesso) seguem as regras deles. As notificações são guardadas por até 90 dias; os aparelhos ativados, até
         você removê-los ou excluir a conta.
       </p>
 

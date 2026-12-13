@@ -1,7 +1,7 @@
 // Feature 014, T031: o arquivo de leitura é um HTML autocontido e seguro.
 import { describe, expect, it } from "vitest";
 import { montarDocumento } from "@/lib/meus-dados/documento";
-import { AVISO_CUIDADO, escapar, gerarArquivoLeitura } from "@/lib/meus-dados/arquivo-leitura";
+import { ALERTA_CUIDADO, escapar, gerarArquivoLeitura } from "@/lib/meus-dados/arquivo-leitura";
 import { respostaFicticia, respostaVazia } from "./resposta-ficticia";
 
 const GERADO = "2026-12-08T17:32:10+00:00";
@@ -12,7 +12,7 @@ describe("arquivo de leitura (HTML)", () => {
     const html = gerar();
     expect(html).toMatch(/^<!DOCTYPE html>/);
     expect(html).toContain('<html lang="pt-BR">');
-    expect(html).toContain(AVISO_CUIDADO);
+    expect(html).toContain(ALERTA_CUIDADO);
     expect((html.match(/<h2 /g) ?? []).length).toBe(11);
     expect(html).toContain("Gerada em 08/12/2026 às 14:32");
   });

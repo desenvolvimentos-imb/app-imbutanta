@@ -23,9 +23,9 @@ test("ordem de foco: pular para o conteúdo, navegação, cabeçalho e conteúdo
   await expect(pular).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Início" })).toBeFocused();
-  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab"); // Escalas, Informativos, Estudos, Ministérios
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab"); // Escalas, Avisos, Estudos, Ministérios
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: /^Avisos/ })).toBeFocused();
+  await expect(page.getByRole("link", { name: /^Notificações/ })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(botaoDoMenu(page)).toBeFocused();
   await page.keyboard.press("Enter");

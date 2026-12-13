@@ -5,7 +5,7 @@ import { entrarCom } from "./ajuda/login";
 import { limparEstudos, montarMatrizEstudos, type MatrizEstudos } from "./ajuda/estudos";
 import { abrirMenuDaPessoa, semRolagemHorizontal } from "./ajuda/navegacao";
 import { criarEscalasDeRelatorio, nomesDasPessoas } from "./ajuda/relatorios";
-import { semViolacoes } from "./ajuda/avisos-acessibilidade";
+import { semViolacoes } from "./ajuda/notificacoes-acessibilidade";
 
 let m: MatrizEstudos;
 

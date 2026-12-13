@@ -1,9 +1,9 @@
 "use client";
 // O botão Sair, capaz de limpar o aparelho: antes de a ação de servidor `sair` rodar, apaga as respostas de quiz guardadas
-// neste aparelho (o aparelho pode passar para outra pessoa) e o tira da conta, para ele deixar de receber os avisos dela (feature 015, RF-034).
-// O endereço de envio é lido NA HORA de sair (não ao montar o botão): a pessoa pode ter ativado os avisos depois de abrir o app.
+// neste aparelho (o aparelho pode passar para outra pessoa) e o tira da conta, para ele deixar de receber as notificações dela (feature 015, RF-034).
+// O endereço de envio é lido NA HORA de sair (não ao montar o botão): a pessoa pode ter ativado as notificações depois de abrir o app.
 import { sair } from "@/app/actions/sair";
-import { cancelarAssinaturaSemFalhar, enderecoDoAparelhoSemFalhar } from "@/lib/avisos/aparelho-cliente";
+import { cancelarAssinaturaSemFalhar, enderecoDoAparelhoSemFalhar } from "@/lib/notificacoes/aparelho-cliente";
 import { limparTudo } from "@/lib/quiz/rascunho-local";
 import { BotaoEnviar } from "./Botao";
 

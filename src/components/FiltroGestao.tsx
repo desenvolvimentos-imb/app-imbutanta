@@ -1,10 +1,10 @@
-// Filtros da tela "Gerenciar informativos": escopo (Todos, Gerais, cada ministério) e situação
+// Filtros da tela "Gerenciar avisos": escopo (Todos, Gerais, cada ministério) e situação
 // (Todas, Rascunho, Publicado, Arquivado), combináveis, em forma de botões-link (`?escopo=` e `?situacao=`).
 // O ativo leva `aria-current` e fundo cheio (não é só uma cor).
 import { FiltroEmFolha } from "@/components/FiltroEmFolha";
 import { LinkDeFiltro } from "@/components/LinkDeFiltro";
-import type { MinisterioDoFiltro } from "@/lib/informativos/consultas";
-import type { FiltroEscopoGestao, SituacaoGestao } from "@/lib/informativos/validacao";
+import type { MinisterioDoFiltro } from "@/lib/avisos/consultas";
+import type { FiltroEscopoGestao, SituacaoGestao } from "@/lib/avisos/validacao";
 
 const SITUACOES: { valor: SituacaoGestao | null; rotulo: string }[] = [
   { valor: null, rotulo: "Todas" },
@@ -23,7 +23,7 @@ export function FiltroGestao({
   situacao,
   ministerios,
   podeGeral,
-  base = "/informativos/gerenciar",
+  base = "/avisos/gerenciar",
   rotuloGeral = "Gerais",
 }: {
   escopo: FiltroEscopoGestao;

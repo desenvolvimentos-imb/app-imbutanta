@@ -26,8 +26,8 @@ const ROTA_DA_TELA: Record<string, string> = {
   "escalas-lider": "/ministerios/[id]/escalas",
   disponibilidade: "/disponibilidade",
   louvor: "/ministerios/[id]/louvor",
-  informativos: "/informativos",
-  publica: "/informativos-publicos",
+  avisos: "/avisos",
+  publica: "/avisos-publicos",
   entrada: "/entrar",
 };
 

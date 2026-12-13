@@ -5,7 +5,7 @@
 import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { criarEstudoDireto, limparEstudos } from "./ajuda/estudos";
-import { criarPessoa } from "./ajuda/informativos";
+import { criarPessoa } from "./ajuda/avisos";
 import { criarQuizDireto, limparQuizzes, type PerguntaDireta } from "./ajuda/quiz";
 import { PERFIL_PADRAO } from "../../scripts/auditoria/lib/perfil";
 

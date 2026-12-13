@@ -1,12 +1,12 @@
 "use client";
-// Imagem do informativo: "Escolher imagem", preparo no navegador (reduz para JPEG), prévia, descrição
+// Imagem do aviso: "Escolher imagem", preparo no navegador (reduz para JPEG), prévia, descrição
 // OBRIGATÓRIA, "Trocar" e "Remover". O estado fica no formulário (`EstadoImagem`) e vai no envio; assim a
 // imagem sobrevive a um erro de validação sem a pessoa precisar escolhê-la de novo.
 import { useEffect, useRef, useState } from "react";
 import { classesBotao } from "@/components/estilos-botao";
 import { CLASSES_CAMPO, CLASSES_ERRO, CLASSES_ROTULO } from "@/components/estilos-campo";
-import { conferirArquivoOriginal, reduzirImagem } from "@/lib/informativos/imagem";
-import { MAX_DESCRICAO_IMAGEM } from "@/lib/informativos/validacao";
+import { conferirArquivoOriginal, reduzirImagem } from "@/lib/avisos/imagem";
+import { MAX_DESCRICAO_IMAGEM } from "@/lib/avisos/validacao";
 
 export type EstadoImagem = {
   /** "manter" = não mexe no que já está; "substituir" = enviar a nova; "remover" = apagar a atual. */
@@ -78,7 +78,7 @@ export function CampoImagem({
 
   const temImagem = valor.acao === "substituir" || (valor.acao === "manter" && atual !== null);
   const mensagem = erroLocal ?? erro;
-  const urlDaImagemAtual = atual ? `/informativos/${atual.id}/imagem?t=miniatura&v=${encodeURIComponent(atual.versao)}` : null;
+  const urlDaImagemAtual = atual ? `/avisos/${atual.id}/imagem?t=miniatura&v=${encodeURIComponent(atual.versao)}` : null;
 
   return (
     <fieldset className="flex flex-col gap-3 rounded-cartao border border-borda bg-superficie p-4">

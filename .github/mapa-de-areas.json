@@ -65,7 +65,7 @@
     "src/app/actions/",
     "src/components/BotaoGoogle",
     "src/components/BotaoSair",
-    "src/components/AvisoSair",
+    "src/components/AlertaSair",
     "src/components/TelaSituacao",
     "src/components/ConfirmarIdentidade",
     "src/components/ExcluirConta",
@@ -196,7 +196,7 @@
     "src/lib/louvor/tipos.ts",
     "src/lib/louvor/validacao.ts",
     "src/lib/louvor/verificar.ts",
-    "src/lib/louvor/avisos-edicao.ts",
+    "src/lib/louvor/alertas-edicao.ts",
     "src/components/PainelLouvor",
     "src/components/FormularioGeracao",
     "src/components/ResultadoGeracao",
@@ -300,44 +300,44 @@
    ]
   },
   {
-   "nome": "informativos",
+   "nome": "avisos",
    "obrigatoria": false,
    "codigo": [
-    "src/app/(app)/informativos/",
-    "src/lib/informativos/",
-    "src/components/AcoesInformativo",
+    "src/app/(app)/avisos/",
+    "src/lib/avisos/",
+    "src/components/AcoesAviso",
     "src/components/AcoesDaEdicao",
-    "src/components/AvisoLimiteFixados",
-    "src/components/AvisoAfrouxar",
-    "src/components/FiltroInformativos",
-    "src/components/FormularioInformativo",
-    "src/components/InformativoIndisponivel",
-    "src/components/InformativoNaoEncontrado",
-    "src/components/ItemInformativo.",
-    "src/components/LeituraInformativo.",
-    "src/components/MiniaturaInformativo",
-    "src/components/SecaoInformativosInicio",
-    "src/components/SelosInformativo",
-    "src/components/TextoInformativo"
+    "src/components/AlertaLimiteFixados",
+    "src/components/AlertaAfrouxar",
+    "src/components/FiltroAvisos",
+    "src/components/FormularioAviso",
+    "src/components/AvisoIndisponivel",
+    "src/components/AvisoNaoEncontrado",
+    "src/components/ItemAviso.",
+    "src/components/LeituraAviso.",
+    "src/components/MiniaturaAviso",
+    "src/components/SecaoAvisosInicio",
+    "src/components/SelosAviso",
+    "src/components/TextoAviso"
    ],
    "e2e": [
-    "tests/e2e/informativos-*.spec.ts"
+    "tests/e2e/avisos-*.spec.ts"
    ]
   },
   {
-   "nome": "informativos-publicos",
+   "nome": "avisos-publicos",
    "obrigatoria": false,
    "codigo": [
-    "src/app/informativos-publicos/",
+    "src/app/avisos-publicos/",
     "src/components/CabecalhoPublico",
-    "src/components/ItemInformativoPublico",
-    "src/components/LeituraInformativoPublico",
+    "src/components/ItemAvisoPublico",
+    "src/components/LeituraAvisoPublico",
     "src/components/CopiarLinkPublico",
     "src/components/ConfirmarPublico"
    ],
    "e2e": [
-    "tests/e2e/informativos-publicos-*.spec.ts",
-    "tests/e2e/informativos-publico.spec.ts",
+    "tests/e2e/avisos-publicos-*.spec.ts",
+    "tests/e2e/avisos-publico.spec.ts",
     "tests/e2e/publicas.computador.spec.ts"
    ]
   },
@@ -423,7 +423,7 @@
     "src/app/(app)/estudos/trilhas/",
     "src/lib/trilhas/",
     "src/components/AcoesTrilha",
-    "src/components/AvisoTrilhas",
+    "src/components/AlertaTrilhas",
     "src/components/CartaoComecePorAqui",
     "src/components/FormularioTrilha",
     "src/components/ItemTrilha",
@@ -462,23 +462,23 @@
    ]
   },
   {
-   "nome": "avisos",
+   "nome": "notificacoes",
    "obrigatoria": false,
    "codigo": [
-    "src/app/(app)/avisos/",
-    "src/app/(app)/conta/avisos/",
-    "src/app/api/avisos/",
-    "src/lib/avisos/",
-    "src/components/AtivarAvisosNoAparelho",
-    "src/components/AvisosVaga",
-    "src/components/ConviteAvisos",
-    "src/components/ListaDeAvisos",
-    "src/components/PreferenciasDeAvisos",
+    "src/app/(app)/notificacoes/",
+    "src/app/(app)/conta/notificacoes/",
+    "src/app/api/notificacoes/",
+    "src/lib/notificacoes/",
+    "src/components/AtivarNotificacoesNoAparelho",
+    "src/components/AlertasVaga",
+    "src/components/ConviteNotificacoes",
+    "src/components/ListaDeNotificacoes",
+    "src/components/PreferenciasDeNotificacoes",
     "src/components/RegistrarServiceWorker",
     "src/components/SincronizarAparelho"
    ],
    "e2e": [
-    "tests/e2e/avisos*.spec.ts"
+    "tests/e2e/notificacoes*.spec.ts"
    ]
   },
   {
@@ -512,7 +512,7 @@
    "codigo": [
     "src/app/(titular)/",
     "src/lib/meus-dados/",
-    "src/components/AvisoMeusDados",
+    "src/components/AlertaMeusDados",
     "src/components/BaixarCopia",
     "src/components/BotaoBaixar",
     "src/components/ExplicacaoDado",

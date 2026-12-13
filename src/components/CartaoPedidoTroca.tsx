@@ -3,7 +3,7 @@
 // a indicada aceita ou recusa; o líder aprova (com avisos) ou recusa; quem pediu e o líder cancelam.
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { AvisosVaga } from "@/components/AvisosVaga";
+import { AlertasVaga } from "@/components/AlertasVaga";
 import { BotaoEnviar } from "@/components/Botao";
 import { MensagemErro } from "@/components/MensagemErro";
 import { classesCartao } from "@/components/base/Cartao";
@@ -48,7 +48,7 @@ function AcoesIndicada({ p }: { p: PedidoTroca }) {
 function AcoesLider({ p }: { p: PedidoTroca }) {
   const [estado, acao] = useActionState<EstadoVaga, FormData>(decidirTroca, {});
   const [dispensado, setDispensado] = useState<EstadoVaga | null>(null);
-  const avisos = estado.avisos && dispensado !== estado ? estado.avisos : [];
+  const alertas = estado.alertas && dispensado !== estado ? estado.alertas : [];
 
   // "Continuar mesmo assim" reenvia a aprovação com a ciência do líder.
   const continuar = (formData: FormData) => {
@@ -60,11 +60,11 @@ function AcoesLider({ p }: { p: PedidoTroca }) {
   return (
     <div className="flex flex-col gap-3">
       <MensagemErro texto={estado.erro} />
-      <div className={avisos.length === 0 ? "grid grid-cols-2 gap-3" : "flex flex-col gap-3"}>
+      <div className={alertas.length === 0 ? "grid grid-cols-2 gap-3" : "flex flex-col gap-3"}>
         <form action={acao} className="flex flex-col gap-3">
           <Escondidos p={p} extra={{ aprova: "1" }} />
-          <AvisosVaga avisos={avisos} aoDispensar={() => setDispensado(estado)} aoContinuar={continuar} />
-          {avisos.length === 0 && <BotaoEnviar aria-label={`Aprovar a troca de ${p.solicitante} para ${p.indicada}`}>Aprovar</BotaoEnviar>}
+          <AlertasVaga alertas={alertas} aoDispensar={() => setDispensado(estado)} aoContinuar={continuar} />
+          {alertas.length === 0 && <BotaoEnviar aria-label={`Aprovar a troca de ${p.solicitante} para ${p.indicada}`}>Aprovar</BotaoEnviar>}
         </form>
         <form action={acao}>
           <Escondidos p={p} extra={{ aprova: "0" }} />

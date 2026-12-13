@@ -8,7 +8,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { clienteAdmin } from "../e2e/ajuda/admin";
 import { criarEstudoDireto, limparEstudos } from "../e2e/ajuda/estudos";
-import { criarPessoa, SENHA } from "../e2e/ajuda/informativos";
+import { criarPessoa, SENHA } from "../e2e/ajuda/avisos";
 import { criarQuizDireto, respostasPara, type QuizCriado } from "../e2e/ajuda/quiz";
 
 const opcoes = { auth: { persistSession: false, autoRefreshToken: false } };

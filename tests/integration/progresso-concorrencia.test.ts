@@ -4,7 +4,7 @@ import { execSync } from "node:child_process";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { clienteAdmin } from "../e2e/ajuda/admin";
-import { SENHA } from "../e2e/ajuda/informativos";
+import { SENHA } from "../e2e/ajuda/avisos";
 import { montarMatrizEstudos, type MatrizEstudos } from "../e2e/ajuda/estudos";
 
 const opcoes = { auth: { persistSession: false, autoRefreshToken: false } };

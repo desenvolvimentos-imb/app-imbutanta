@@ -26,7 +26,7 @@ test("conta aprovada incompleta vê a tela com a explicação; 'Agora não' leva
 
   await page.getByRole("button", { name: "Agora não" }).click();
   await expect(page).toHaveURL(/\/inicio/);
-  for (const rota of ["/estudos", "/informativos", "/minhas-escalas", "/inicio"]) {
+  for (const rota of ["/estudos", "/avisos", "/minhas-escalas", "/inicio"]) {
     await page.goto(rota);
     await expect(page).toHaveURL(new RegExp(rota));
   }

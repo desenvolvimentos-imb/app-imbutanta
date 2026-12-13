@@ -26,8 +26,8 @@ export type Pendencias = {
   pedidosEntrada: number;
   /** Só o administrador recebe valor maior que zero. */
   contasNovas: number;
-  /** Avisos que a pessoa ainda não leu e que não foram resolvidos (o número do sino; feature 015). */
-  avisosNaoLidos: number;
+  /** Notificações que a pessoa ainda não leu e que não foram resolvidas (o número do sino; feature 015). */
+  notificacoesNaoLidos: number;
 };
 
 export type ChavePendencia = "escalasSemResposta" | "trocas" | "consultasAguardando";
@@ -38,7 +38,7 @@ export type Destino = { id: AreaId; rotulo: string; href: string };
 export const DESTINOS: readonly Destino[] = [
   { id: "inicio", rotulo: "Início", href: "/inicio" },
   { id: "escalas", rotulo: "Escalas", href: "/minhas-escalas" },
-  // 024: o destino que era "Informativos" passou a se chamar "Igreja" e tem as abas Agenda (primeira) e Informativos. Os endereços dos informativos não mudaram.
+  // 024: o destino que era "Avisos" passou a se chamar "Igreja" e tem as abas Agenda (primeira) e Avisos. Os endereços dos avisos não mudaram.
   { id: "igreja", rotulo: "Igreja", href: "/agenda" },
   { id: "estudos", rotulo: "Estudos", href: "/estudos" },
   { id: "ministerios", rotulo: "Ministérios", href: "/meus-ministerios" },
@@ -54,7 +54,7 @@ export type AreaComAbas = Exclude<AreaId, "inicio">;
 /**
  * Abas de cada área. Só aparecem nas telas que são, elas mesmas, uma aba.
  * Regra de agrupamento (021): NO MÁXIMO 3 abas por área, porque o controle segmentado as divide em partes iguais, sem rolagem
- * lateral. O que é raro ("Arquivados") vira link no fim da lista, não aba. Área com uma aba só (Informativos) não mostra controle.
+ * lateral. O que é raro ("Arquivados") vira link no fim da lista, não aba. Área com uma aba só (Avisos) não mostra controle.
  */
 export const ABAS: Record<AreaComAbas, readonly Aba[]> = {
   escalas: [
@@ -68,7 +68,7 @@ export const ABAS: Record<AreaComAbas, readonly Aba[]> = {
   ],
   igreja: [
     { rotulo: "Agenda", href: "/agenda" },
-    { rotulo: "Informativos", href: "/informativos" },
+    { rotulo: "Avisos", href: "/avisos" },
   ],
   estudos: [
     { rotulo: "Estudos", href: "/estudos" },
@@ -92,8 +92,8 @@ export const ACOES_DA_AREA: Partial<Record<AreaComAbas, readonly AcaoDaArea[]>> 
   igreja: [
     { rotulo: "Novo evento", href: "/agenda/gerenciar/novo", quem: "decide", flutuante: true, abas: ["/agenda"] },
     { rotulo: "Gerenciar agenda", href: "/agenda/gerenciar", quem: "decide", abas: ["/agenda"] },
-    { rotulo: "Novo informativo", href: "/informativos/gerenciar/novo", quem: "decide", flutuante: true, abas: ["/informativos"] },
-    { rotulo: "Gerenciar", href: "/informativos/gerenciar", quem: "decide", abas: ["/informativos"] },
+    { rotulo: "Novo aviso", href: "/avisos/gerenciar/novo", quem: "decide", flutuante: true, abas: ["/avisos"] },
+    { rotulo: "Gerenciar", href: "/avisos/gerenciar", quem: "decide", abas: ["/avisos"] },
   ],
   estudos: [
     { rotulo: "Novo estudo", href: "/estudos/gerenciar/novo", quem: "decide", flutuante: true },
@@ -178,14 +178,14 @@ export const ROTAS: readonly RotaDoMapa[] = [
   { padrao: "/agenda/gerenciar/novo", rotulo: "Novo evento", area: "igreja", pai: "/agenda/gerenciar" },
   { padrao: "/agenda/gerenciar/[eventoId]", rotulo: "Editar evento", area: "igreja", pai: "/agenda/gerenciar" },
 
-  { padrao: "/informativos", rotulo: "Informativos", area: "igreja", pai: "/inicio" },
-  // 021: o endereço é o mesmo de sempre, mas deixou de ser aba: é tela interna (Voltar leva à lista), alcançada pelo link "Ver informativos arquivados".
-  { padrao: "/informativos/arquivados", rotulo: "Arquivados", area: "igreja", pai: "/informativos" },
-  { padrao: "/informativos/[id]", rotulo: "Informativo", area: "igreja", pai: "/informativos" },
-  { padrao: "/informativos/gerenciar", rotulo: "Gerenciar informativos", area: "igreja", pai: "/informativos" },
-  { padrao: "/informativos/gerenciar/novo", rotulo: "Novo informativo", area: "igreja", pai: "/informativos/gerenciar" },
-  { padrao: "/informativos/gerenciar/[id]", rotulo: "Editar informativo", area: "igreja", pai: "/informativos/gerenciar" },
-  { padrao: "/informativos/gerenciar/[id]/visualizar", rotulo: "Prévia", area: "igreja", pai: "/informativos/gerenciar/[id]" },
+  { padrao: "/avisos", rotulo: "Avisos", area: "igreja", pai: "/inicio" },
+  // 021: o endereço é o mesmo de sempre, mas deixou de ser aba: é tela interna (Voltar leva à lista), alcançada pelo link "Ver avisos arquivados".
+  { padrao: "/avisos/arquivados", rotulo: "Arquivados", area: "igreja", pai: "/avisos" },
+  { padrao: "/avisos/[id]", rotulo: "Aviso", area: "igreja", pai: "/avisos" },
+  { padrao: "/avisos/gerenciar", rotulo: "Gerenciar avisos", area: "igreja", pai: "/avisos" },
+  { padrao: "/avisos/gerenciar/novo", rotulo: "Novo aviso", area: "igreja", pai: "/avisos/gerenciar" },
+  { padrao: "/avisos/gerenciar/[id]", rotulo: "Editar aviso", area: "igreja", pai: "/avisos/gerenciar" },
+  { padrao: "/avisos/gerenciar/[id]/visualizar", rotulo: "Prévia", area: "igreja", pai: "/avisos/gerenciar/[id]" },
 
   { padrao: "/estudos", rotulo: "Estudos", area: "estudos", pai: "/inicio" },
   { padrao: "/estudos/arquivados", rotulo: "Arquivados", area: "estudos", pai: "/estudos" },
@@ -212,10 +212,10 @@ export const ROTAS: readonly RotaDoMapa[] = [
   { padrao: "/usuarios", rotulo: "Usuários", area: null, pai: "/inicio" },
   { padrao: "/relatorios", rotulo: "Relatórios", area: null, pai: "/inicio" },
   { padrao: "/conta", rotulo: "Conta", area: null, pai: "/inicio" },
-  { padrao: "/avisos", rotulo: "Avisos", area: null, pai: "/inicio" },
-  { padrao: "/avisos/[id]", rotulo: "Aviso", area: null, pai: "/avisos" },
+  { padrao: "/notificacoes", rotulo: "Notificações", area: null, pai: "/inicio" },
+  { padrao: "/notificacoes/[id]", rotulo: "Notificação", area: null, pai: "/notificacoes" },
   { padrao: "/instalar", rotulo: "Instalar o app", area: null, pai: "/inicio" },
-  { padrao: "/conta/avisos", rotulo: "Preferências de avisos", area: null, pai: "/conta" },
+  { padrao: "/conta/notificacoes", rotulo: "Preferências de notificações", area: null, pai: "/conta" },
   // Feature 014: "Meus dados" vive no grupo `(titular)` (aceita qualquer situação de conta); o casco do app só aparece para conta aprovada.
   { padrao: "/meus-dados", rotulo: "Meus dados", area: null, pai: "/conta" },
   { padrao: "/meus-dados/confirmar", rotulo: "Confirmar identidade", area: null, pai: "/meus-dados" },

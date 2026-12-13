@@ -2,7 +2,7 @@
 // (RF-007, RF-034): nunca mostrar erro técnico cru e nunca revelar se um email existe.
 import { describe, expect, it, vi } from "vitest";
 import { traduzirErro } from "@/lib/auth/mensagens-erro";
-import { traduzirErroInformativo } from "@/lib/informativos/erros";
+import { traduzirErroAviso } from "@/lib/avisos/erros";
 
 describe("traduzirErro", () => {
   it("credenciais inválidas: mensagem genérica, sem dizer qual campo errou", () => {
@@ -140,7 +140,7 @@ describe("traduzirErro", () => {
     expect(traduzirErro({ message: "pessoa_em_outro_grupo", details: "Família Exemplo" })).toContain("Família Exemplo");
   });
 
-  it("informativos: cada código novo tem mensagem em português, sem texto técnico", () => {
+  it("avisos: cada código novo tem mensagem em português, sem texto técnico", () => {
     const codigos = [
       "titulo_invalido", "texto_invalido", "validade_passada", "validade_vencida", "publico_so_geral",
       "limite_fixados", "imagem_invalida", "descricao_obrigatoria",
@@ -152,10 +152,10 @@ describe("traduzirErro", () => {
       expect(m, c).not.toMatch(/Algo deu errado/);
     }
   });
-  it("informativos: nao_encontrado e transicao_invalida falam de informativo, não de pessoa ou conta", () => {
-    expect(traduzirErroInformativo({ message: "nao_encontrado" })).toBe("Informativo não encontrado.");
-    expect(traduzirErroInformativo({ message: "transicao_invalida" })).toMatch(/situação atual do informativo/);
-    expect(traduzirErroInformativo({ message: "limite_fixados" })).toBe(traduzirErro({ message: "limite_fixados" }));
-    expect(traduzirErroInformativo({ message: "sem_permissao" })).toBe(traduzirErro({ message: "sem_permissao" }));
+  it("avisos: nao_encontrado e transicao_invalida falam de aviso, não de pessoa ou conta", () => {
+    expect(traduzirErroAviso({ message: "nao_encontrado" })).toBe("Aviso não encontrado.");
+    expect(traduzirErroAviso({ message: "transicao_invalida" })).toMatch(/situação atual do aviso/);
+    expect(traduzirErroAviso({ message: "limite_fixados" })).toBe(traduzirErro({ message: "limite_fixados" }));
+    expect(traduzirErroAviso({ message: "sem_permissao" })).toBe(traduzirErro({ message: "sem_permissao" }));
   });
 });

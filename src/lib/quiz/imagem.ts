@@ -1,8 +1,8 @@
 // Imagens do quiz (feature 016): o preparo no NAVEGADOR e as conferências que o servidor repete. Reaproveita o que já existe para
-// os estudos e informativos (`src/lib/informativos/imagem.ts`): confere o arquivo escolhido (tipo e tamanho), reduz para JPEG (lado
+// os estudos e avisos (`src/lib/avisos/imagem.ts`): confere o arquivo escolhido (tipo e tamanho), reduz para JPEG (lado
 // maior 1280 px, alvo de 200 KB) e gera a miniatura (320 px, alvo de 40 KB). As funções puras são testadas em Vitest; só
 // `prepararImagemQuiz` precisa do navegador.
-import { conferirAssinaturaJpeg } from "@/lib/informativos/imagem";
+import { conferirAssinaturaJpeg } from "@/lib/avisos/imagem";
 import { reduzirCapa, MAX_BYTES_ORIGINAL, conferirArquivoOriginal } from "@/lib/estudos/imagem";
 import { MAX_BYTES_IMAGEM_QUIZ, MAX_BYTES_MINIATURA_QUIZ } from "@/lib/quiz/limites";
 

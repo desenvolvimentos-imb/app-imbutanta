@@ -11,7 +11,7 @@ describe("captura do aviso de instalação", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  const aviso = (aceito: boolean) => Object.assign(new Event("beforeinstallprompt", { cancelable: true }), { prompt: vi.fn(async () => {}), userChoice: Promise.resolve({ outcome: aceito ? "accepted" : "dismissed" }) });
+  const alerta = (aceito: boolean) => Object.assign(new Event("beforeinstallprompt", { cancelable: true }), { prompt: vi.fn(async () => {}), userChoice: Promise.resolve({ outcome: aceito ? "accepted" : "dismissed" }) });
 
   it("sem aviso do navegador, não pode instalar com um toque", async () => {
     const c = await import("@/lib/instalacao/captura");
@@ -20,18 +20,18 @@ describe("captura do aviso de instalação", () => {
     expect(await c.pedirInstalacao()).toBe("indisponivel");
   });
 
-  it("guarda o aviso, bloqueia o mini-aviso e aceita ou recusa", async () => {
+  it("guarda o aviso, bloqueia o mini-alerta e aceita ou recusa", async () => {
     const c = await import("@/lib/instalacao/captura");
     c.iniciarCaptura();
     c.iniciarCaptura(); // idempotente
-    const e = aviso(false);
+    const e = alerta(false);
     janela.dispatchEvent(e);
     expect(e.defaultPrevented).toBe(true);
     expect(c.lerCaptura().podeInstalar).toBe(true);
     expect(await c.pedirInstalacao()).toBe("recusado");
     expect(c.lerCaptura().podeInstalar).toBe(false); // o aviso só serve uma vez
 
-    janela.dispatchEvent(aviso(true));
+    janela.dispatchEvent(alerta(true));
     expect(await c.pedirInstalacao()).toBe("aceito");
   });
 

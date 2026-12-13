@@ -2,7 +2,7 @@
 // formulário que não perde o que foi digitado ao redimensionar, e nenhuma rolagem horizontal. Só dados fictícios.
 import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
-import { criarInformativoDireto, criarPessoa, limparInformativos, type Pessoa } from "./ajuda/informativos";
+import { criarAvisoDireto, criarPessoa, limparAvisos, type Pessoa } from "./ajuda/avisos";
 import { semRolagemHorizontal } from "./ajuda/navegacao";
 
 const sufixo = `${Date.now()}`.slice(-8);
@@ -14,24 +14,24 @@ test.beforeAll(async () => {
 });
 
 for (const largura of [1280, 1920]) {
-  test(`${largura} px: a lista de informativos usa grade com mais de uma coluna`, async ({ page }) => {
-    await limparInformativos();
-    for (const n of ["A", "B", "C", "D"]) await criarInformativoDireto({ ministerioId: null, titulo: `Cartão ${n} ${sufixo}` });
+  test(`${largura} px: a lista de avisos usa grade com mais de uma coluna`, async ({ page }) => {
+    await limparAvisos();
+    for (const n of ["A", "B", "C", "D"]) await criarAvisoDireto({ ministerioId: null, titulo: `Cartão ${n} ${sufixo}` });
     await page.setViewportSize({ width: largura, height: 900 });
     await entrarCom(page, leitor.email);
-    await page.goto("/informativos");
+    await page.goto("/avisos");
     const itens = page.getByRole("link", { name: new RegExp(`Cartão [A-D] ${sufixo}`) });
     await expect(itens).toHaveCount(4);
     const topos = await itens.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
     expect(new Set(topos).size, "os cartões ocupam menos linhas que itens (mais de uma coluna)").toBeLessThan(4);
-    await semRolagemHorizontal(page, `/informativos em ${largura} px`);
+    await semRolagemHorizontal(page, `/avisos em ${largura} px`);
   });
 }
 
 test("redimensionar 1280 → 360 → 1280 não apaga o que foi digitado no formulário", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await entrarCom(page, gestor.email);
-  await page.goto("/informativos/gerenciar/novo");
+  await page.goto("/avisos/gerenciar/novo");
   const titulo = page.getByLabel("Título");
   await titulo.fill(`Texto digitado ${sufixo}`);
   await page.setViewportSize({ width: 360, height: 740 });

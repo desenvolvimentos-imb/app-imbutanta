@@ -53,7 +53,7 @@ function LinhaFuncao({ ministerioId, funcao }: { ministerioId: string; funcao: F
           <AcaoComConfirmacao
             rotulo="Desativar"
             rotuloConfirmar="Confirmar desativação"
-            aviso="A função deixa de poder ser escolhida em vagas novas. Escalas e vagas que já existem continuam como estão."
+            alerta="A função deixa de poder ser escolhida em vagas novas. Escalas e vagas que já existem continuam como estão."
             acao={desativarFuncao}
             campos={{ ministerio: ministerioId, funcao: funcao.id }}
             nomeAcessivel={`Desativar a função ${funcao.nome}`}

@@ -94,7 +94,7 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
             escalaId={escala.id}
             inicial={{ evento: escala.evento, data: escala.data, horario: escala.horario, observacao: escala.observacao }}
             rotuloBotao="Salvar alterações"
-            avisoRespostas={escala.situacao === "publicada"}
+            alertaRespostas={escala.situacao === "publicada"}
           />
         </section>
       )}
@@ -159,7 +159,7 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
           <AcaoComConfirmacao
             rotulo="Cancelar escala"
             rotuloConfirmar="Confirmar cancelamento"
-            aviso="A escala não é apagada: continua visível para quem estava escalado, marcada como cancelada. Pedidos de troca em andamento perdem efeito."
+            alerta="A escala não é apagada: continua visível para quem estava escalado, marcada como cancelada. Pedidos de troca em andamento perdem efeito."
             acao={cancelarEscala}
             campos={{ ministerio: id, escala: escala.id }}
           />

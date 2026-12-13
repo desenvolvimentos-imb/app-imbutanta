@@ -7,7 +7,7 @@
 //  - Falha vira `null` (sem indicadores nem erro técnico), porque um indicador faltando é melhor que uma tela quebrada.
 //  - Quem pode ver cada contagem é decidido pelo BANCO (RLS e funções): quem não decide recebe 0 em pedidos de entrada.
 import { cache } from "react";
-import { contarNaoLidos } from "@/lib/avisos/consultas";
+import { contarNaoLidos } from "@/lib/notificacoes/consultas";
 import { contarConsultasPendentes } from "@/lib/disponibilidade/consultas";
 import { contarPendencias } from "@/lib/escalas/consultas";
 import { contarPedidosPendentes } from "@/lib/ministerios/consultas";
@@ -28,7 +28,7 @@ async function contarContasNovas(): Promise<number> {
 // Os argumentos são valores simples de propósito: o `cache` compara por valor, não por referência.
 export const obterPendencias = cache(async (papel: Papel, lidera: boolean): Promise<Pendencias | null> => {
   try {
-    const [escalas, consultasAguardando, pedidosEntrada, contasNovas, avisosNaoLidos] = await Promise.all([
+    const [escalas, consultasAguardando, pedidosEntrada, contasNovas, notificacoesNaoLidos] = await Promise.all([
       contarPendencias(),
       contarConsultasPendentes(),
       papel === "administrador" || lidera ? contarPedidosPendentes() : Promise.resolve(0),
@@ -41,7 +41,7 @@ export const obterPendencias = cache(async (papel: Papel, lidera: boolean): Prom
       consultasAguardando,
       pedidosEntrada,
       contasNovas,
-      avisosNaoLidos,
+      notificacoesNaoLidos,
     };
   } catch (erro) {
     console.error("[navegacao] falha ao contar pendências", erro instanceof Error ? erro.message : erro);

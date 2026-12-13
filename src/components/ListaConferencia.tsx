@@ -49,7 +49,7 @@ export function ListaConferencia({ conferencia, rotuloDoMes }: { conferencia: Co
       </section>
 
       <section aria-labelledby="titulo-abertas" className="flex flex-col gap-2">
-        <h2 id="titulo-abertas" className="font-titulo text-xl font-extrabold text-tinta">Vagas em aberto (informativo)</h2>
+        <h2 id="titulo-abertas" className="font-titulo text-xl font-extrabold text-tinta">Vagas em aberto (alerta)</h2>
         {vagasEmAberto.length === 0 ? (
           <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Nenhuma vaga em aberto.</p>
         ) : (

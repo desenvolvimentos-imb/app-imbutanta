@@ -1,112 +1,270 @@
-// Leituras e ações de avisos feitas no servidor, com a sessão da pessoa (nunca a chave de serviço). A lista e a contagem leem `avisos` direto, sob a
-// política de linha (cada pessoa só vê os próprios; os de ministério só se ainda participa). Abrir e marcar passam por funções do banco.
-// Erros técnicos vão só para o log; quem chama recebe mensagem segura (feature 015, contracts/banco-rpc.md §2).
+// Leituras de avisos feitas no servidor. Aqui NÃO há regra de acesso: quem pode ler o quê é
+// decidido pelo banco (RLS da tabela `avisos`, por baixo da visão `avisos_leitura`, e
+// funções de gestão). Esta camada só chama e devolve tipos; se a regra mudar, muda no banco.
+// Toda leitura é dinâmica (sem cache de página): publicar, arquivar e excluir valem na próxima
+// abertura ou atualização da lista (CS-008).
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { condicaoDoCursor, decodificarCursor, proximoCursor, TAMANHO_DA_PAGINA } from "./cursor";
-import type { Aviso, Categoria } from "./tipos";
+import { LIMITE_PADRAO, type FiltroEscopoGestao, type FiltroLista, type SituacaoGestao } from "@/lib/avisos/validacao";
 
-export type FiltroDeAvisos = "todos" | "nao_lidos";
-
-export type PaginaDeAvisos = { avisos: Aviso[]; proximoCursor: string | null };
-
-const COLUNAS = "id, categoria, tipo, dados, link, criado_em, lido_em, resolvido_em";
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** Erro com mensagem segura. */
-export class ErroDeAvisos extends Error {
+/** Erro com mensagem segura; o detalhe técnico vai só para o log do servidor. */
+export class ErroConsultaAviso extends Error {
   constructor() {
     super("Não foi possível carregar os avisos agora.");
-    this.name = "ErroDeAvisos";
+    this.name = "ErroConsultaAviso";
   }
 }
 
-/** Uma página (20) do mais recente ao mais antigo. "Não lidos" esconde também os resolvidos, como a contagem do sino. */
-export async function listarAvisos(opcoes: { filtro?: FiltroDeAvisos; cursor?: string | null } = {}): Promise<PaginaDeAvisos> {
-  const supabase = await criarClienteServidor();
-  let consulta = supabase.from("avisos").select(COLUNAS).order("criado_em", { ascending: false }).order("id", { ascending: false });
-  if (opcoes.filtro === "nao_lidos") consulta = consulta.is("lido_em", null).is("resolvido_em", null);
-  const cursor = decodificarCursor(opcoes.cursor);
-  if (cursor) consulta = consulta.or(condicaoDoCursor(cursor));
-  // Pede um a mais para saber se há outra página sem uma segunda consulta.
-  const { data, error } = await consulta.limit(TAMANHO_DA_PAGINA + 1);
-  if (error) {
-    console.error("[avisos] falha ao listar", error.message);
-    throw new ErroDeAvisos();
-  }
-  const linhas = (data ?? []) as unknown as Aviso[];
-  const avisos = linhas.slice(0, TAMANHO_DA_PAGINA);
-  const ultimo = avisos[avisos.length - 1];
-  return { avisos, proximoCursor: linhas.length > TAMANHO_DA_PAGINA && ultimo ? proximoCursor(ultimo) : null };
-}
+export type SituacaoAviso = "rascunho" | "publicado" | "arquivado";
 
-/** Quantos avisos a pessoa ainda não leu e que não foram resolvidos (o número do sino). */
-export async function contarNaoLidos(): Promise<number> {
-  const supabase = await criarClienteServidor();
-  const { count, error } = await supabase
-    .from("avisos")
-    .select("id", { count: "exact", head: true })
-    .is("lido_em", null)
-    .is("resolvido_em", null);
-  if (error) {
-    console.error("[avisos] falha ao contar não lidos", error.message);
-    throw new ErroDeAvisos();
-  }
-  return count ?? 0;
-}
-
-/** Marca o aviso como lido e devolve a tela para onde ele leva; nulo se não existe, não é da pessoa ou não está mais visível. */
-export async function abrirAviso(id: string): Promise<string | null> {
-  if (!UUID.test(id)) return null;
-  const supabase = await criarClienteServidor();
-  const { data, error } = await supabase.rpc("abrir_aviso", { p_id: id });
-  if (error) {
-    console.error("[avisos] falha ao abrir", error.message);
-    throw new ErroDeAvisos();
-  }
-  return (data as string | null) ?? null;
-}
-
-/** Marca como lidos todos os avisos que contam no sino. Devolve quantos foram marcados. */
-export async function marcarTodosComoLidos(): Promise<number> {
-  const supabase = await criarClienteServidor();
-  const { data, error } = await supabase.rpc("marcar_todos_avisos_lidos");
-  if (error) {
-    console.error("[avisos] falha ao marcar todos", error.message);
-    throw new ErroDeAvisos();
-  }
-  return (data as number | null) ?? 0;
-}
-
-export type LembreteDeEscala = "vespera" | "tres_dias" | "ambos";
-
-/** Tudo da tela "Preferências de avisos". `aparelho` já vem desligado quando `app` está desligado (o aviso nem é criado). */
-export type PreferenciasDeAvisos = {
-  categorias: { categoria: Categoria; app: boolean; aparelho: boolean }[];
-  lembrete_escala: LembreteDeEscala;
-  tem_aparelho: boolean;
-  convite: { recusado: boolean; dispensado_em: string | null };
+/** Uma linha da visão `avisos_leitura` (o que os leitores enxergam; sem `publico` nem `criado_por`). */
+export type AvisoLeitura = {
+  id: string;
+  ministerio_id: string | null;
+  /** Nulo no aviso geral. */
+  ministerio_nome: string | null;
+  titulo: string;
+  texto: string;
+  /** Primeiros 400 caracteres do texto; o corte final (~160) é de `gerarTrecho`. */
+  trecho: string;
+  situacao: SituacaoAviso;
+  /** Considera a validade: publicado com validade vencida vale como arquivado. */
+  situacao_efetiva: SituacaoAviso;
+  fixado: boolean;
+  validade: string | null;
+  publicado_em: string | null;
+  editado_em: string | null;
+  /** Publicado há 7 dias ou menos (em São Paulo). */
+  novo: boolean;
+  imagem_alt: string | null;
+  imagem_versao: string | null;
 };
 
-/** Preferências da própria pessoa; as categorias que não cabem a ela (Gestão, para quem não decide) nem vêm. */
-export async function lerPreferencias(): Promise<PreferenciasDeAvisos> {
+const COLUNAS_LISTA =
+  "id, ministerio_id, ministerio_nome, titulo, trecho, situacao, situacao_efetiva, fixado, validade, publicado_em, editado_em, novo, imagem_alt, imagem_versao";
+const COLUNAS_LEITURA = `${COLUNAS_LISTA}, texto`;
+
+export type ItemDaLista = Omit<AvisoLeitura, "texto">;
+
+export type PaginaDeAvisos = { itens: ItemDaLista[]; temMais: boolean };
+
+type Escopo = { tipo: "geral" } | { tipo: "ministerio"; id: string };
+
+/**
+ * Lista principal (`arquivados: false`: publicados que a pessoa pode ler, fixados no topo) ou a seção
+ * "Arquivados" (`arquivados: true`). Pede um a mais que o limite para saber se há "Mostrar mais".
+ */
+export async function listarAvisos(opcoes: {
+  filtro?: FiltroLista;
+  arquivados?: boolean;
+  limite?: number;
+}): Promise<PaginaDeAvisos> {
+  const { filtro = { tipo: "todos" }, arquivados = false, limite = LIMITE_PADRAO } = opcoes;
   const supabase = await criarClienteServidor();
-  const { data, error } = await supabase.rpc("ler_preferencias_avisos");
+  let consulta = supabase
+    .from("avisos_leitura")
+    .select(COLUNAS_LISTA)
+    .eq("situacao_efetiva", arquivados ? "arquivado" : "publicado");
+  if (filtro.tipo === "gerais") consulta = consulta.is("ministerio_id", null);
+  if (filtro.tipo === "ministerio") consulta = consulta.eq("ministerio_id", filtro.id);
+  if (!arquivados) consulta = consulta.order("fixado", { ascending: false });
+  const { data, error } = await consulta
+    .order("publicado_em", { ascending: false })
+    .order("id", { ascending: true })
+    .limit(limite + 1);
   if (error) {
-    console.error("[avisos] falha ao ler preferências", error.message);
-    throw new ErroDeAvisos();
+    console.error("[avisos] falha ao listar", error.message);
+    throw new ErroConsultaAviso();
   }
-  return data as unknown as PreferenciasDeAvisos;
+  const linhas = (data ?? []) as unknown as ItemDaLista[];
+  return { itens: linhas.slice(0, limite), temMais: linhas.length > limite };
 }
 
-export type AparelhoDaPessoa = { id: string; nome: string; ativado_em: string; estado: "ativo" | "desativado" };
-
-/** Os aparelhos da própria pessoa: só nome, data e situação (o endereço de envio e as chaves nunca saem do banco para a tela). */
-export async function listarAparelhos(): Promise<AparelhoDaPessoa[]> {
+/**
+ * Ministérios para o filtro de "Arquivados": os que têm arquivados que a pessoa pode ler, tirados dos próprios
+ * itens (inclui ministérios desativados, que já não aparecem nos botões da lista principal).
+ */
+export async function listarMinisteriosDosArquivados(): Promise<MinisterioDoFiltro[]> {
   const supabase = await criarClienteServidor();
-  const { data, error } = await supabase.rpc("listar_aparelhos_aviso");
+  const { data, error } = await supabase
+    .from("avisos_leitura")
+    .select("ministerio_id, ministerio_nome")
+    .eq("situacao_efetiva", "arquivado")
+    .not("ministerio_id", "is", null);
   if (error) {
-    console.error("[avisos] falha ao listar aparelhos", error.message);
-    throw new ErroDeAvisos();
+    console.error("[avisos] falha ao listar ministérios dos arquivados", error.message);
+    throw new ErroConsultaAviso();
   }
-  return (data ?? []) as AparelhoDaPessoa[];
+  const porId = new Map<string, string>();
+  for (const l of (data ?? []) as { ministerio_id: string; ministerio_nome: string | null }[]) {
+    if (l.ministerio_nome) porId.set(l.ministerio_id, l.ministerio_nome);
+  }
+  return [...porId].map(([id, nome]) => ({ id, nome })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+}
+
+/** Um aviso completo, ou `null` se não existe OU a pessoa não pode ler (a tela é a mesma). */
+export async function lerAviso(id: string): Promise<AvisoLeitura | null> {
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase
+    .from("avisos_leitura")
+    .select(COLUNAS_LEITURA)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) {
+    // Id mal formado também cai aqui: para a pessoa é "não encontrado", como qualquer outro.
+    if (error.code === "22P02") return null;
+    console.error("[avisos] falha ao ler", error.message);
+    throw new ErroConsultaAviso();
+  }
+  return (data as unknown as AvisoLeitura | null) ?? null;
+}
+
+export type MinisterioDoFiltro = { id: string; nome: string };
+
+/**
+ * Ministérios para os botões de filtro: os de que a pessoa participa (ou lidera) e, para o
+ * administrador, todos os ministérios ativos.
+ */
+export async function listarMinisteriosDoFiltro(): Promise<MinisterioDoFiltro[]> {
+  const supabase = await criarClienteServidor();
+  const { data: usuario } = await supabase.auth.getUser();
+  const uid = usuario.user?.id;
+  if (!uid) return [];
+
+  const { data: perfil } = await supabase.from("perfis").select("papel").eq("id", uid).maybeSingle();
+  if (perfil?.papel === "administrador") {
+    const { data, error } = await supabase.from("ministerios").select("id, nome").eq("ativo", true).order("nome");
+    if (error) {
+      console.error("[avisos] falha ao listar ministérios", error.message);
+      throw new ErroConsultaAviso();
+    }
+    return (data ?? []) as MinisterioDoFiltro[];
+  }
+
+  // O nome vem da própria tabela de ministérios (ativos). Ministério desativado some do filtro, mas
+  // o que ele publicou continua em "Todos" e em "Arquivados".
+  const { data, error } = await supabase
+    .from("participacoes_ministerio")
+    .select("ministerios!inner(id, nome, ativo)")
+    .eq("perfil_id", uid);
+  if (error) {
+    console.error("[avisos] falha ao listar ministérios", error.message);
+    throw new ErroConsultaAviso();
+  }
+  const ministerios = (data ?? [])
+    .flatMap((p) => (Array.isArray(p.ministerios) ? p.ministerios : [p.ministerios]))
+    .filter((m): m is { id: string; nome: string; ativo: boolean } => !!m && m.ativo)
+    .map(({ id, nome }) => ({ id, nome }));
+  return ministerios.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+}
+
+// ===== Gestão (só devolve a quem pode gerir; para os demais, vazio ou nulo) =====
+
+export type ItemDaGestao = {
+  id: string;
+  ministerio_id: string | null;
+  ministerio_nome: string | null;
+  titulo: string;
+  situacao: SituacaoAviso;
+  situacao_efetiva: SituacaoAviso;
+  fixado: boolean;
+  publico: boolean;
+  validade: string | null;
+  publicado_em: string | null;
+  editado_em: string | null;
+  criado_em: string;
+  atualizado_em: string;
+  tem_imagem: boolean;
+};
+
+export type AvisoParaGestao = Omit<AvisoLeitura, "trecho" | "novo"> & {
+  publico: boolean;
+  tem_imagem?: boolean;
+  criado_em: string;
+  atualizado_em: string;
+};
+
+async function chamar<T>(nome: string, argumentos: Record<string, unknown> = {}): Promise<T> {
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc(nome, argumentos);
+  if (error) {
+    console.error(`[avisos] falha em ${nome}`, error.message);
+    throw new ErroConsultaAviso();
+  }
+  return data as T;
+}
+
+/** Tela "Gerenciar avisos": o que a pessoa gere, inclusive rascunhos, com filtros. */
+export async function listarGestao(opcoes: {
+  escopo?: FiltroEscopoGestao;
+  situacao?: SituacaoGestao | null;
+  limite?: number;
+}): Promise<PaginaDaGestao> {
+  const { escopo = { tipo: "todos" }, situacao = null, limite = LIMITE_PADRAO } = opcoes;
+  const linhas =
+    (await chamar<ItemDaGestao[] | null>("listar_avisos_gestao", {
+      p_escopo: escopo.tipo,
+      p_ministerio: escopo.tipo === "ministerio" ? escopo.id : null,
+      p_situacao: situacao,
+      p_limite: Math.min(limite + 1, 100),
+    })) ?? [];
+  return { itens: linhas.slice(0, limite), temMais: linhas.length > limite };
+}
+
+export type PaginaDaGestao = { itens: ItemDaGestao[]; temMais: boolean };
+
+/** Um aviso para editar ou visualizar: `null` se a pessoa não o gere (ou não existe). */
+export async function lerParaGestao(id: string): Promise<AvisoParaGestao | null> {
+  const linha = await chamar<AvisoParaGestao | AvisoParaGestao[] | null>("ler_aviso_gestao", {
+    p_id: id,
+  });
+  const unica = Array.isArray(linha) ? linha[0] : linha;
+  return unica?.id ? unica : null;
+}
+
+/** Ministérios ativos em que a pessoa pode CRIAR avisos (o escopo "geral" é decidido pela tela). */
+export async function ministeriosParaCriar(): Promise<MinisterioDoFiltro[]> {
+  return (await chamar<MinisterioDoFiltro[] | null>("ministerios_para_aviso")) ?? [];
+}
+
+/**
+ * Avisos publicados e fixados de um escopo (para avisar "já há 3 fixados" com a lista). Lê pela
+ * visão: quem gere o escopo pode ler todos os publicados dele.
+ */
+export async function listarFixados(escopo: Escopo): Promise<{ id: string; titulo: string }[]> {
+  const supabase = await criarClienteServidor();
+  let consulta = supabase
+    .from("avisos_leitura")
+    .select("id, titulo")
+    .eq("fixado", true)
+    .eq("situacao_efetiva", "publicado");
+  consulta = escopo.tipo === "geral" ? consulta.is("ministerio_id", null) : consulta.eq("ministerio_id", escopo.id);
+  const { data, error } = await consulta.order("publicado_em", { ascending: false });
+  if (error) {
+    console.error("[avisos] falha ao listar fixados", error.message);
+    throw new ErroConsultaAviso();
+  }
+  return (data ?? []) as { id: string; titulo: string }[];
+}
+
+/** Quantos avisos publicados e fixados há no escopo (o limite de 3 é conferido no banco). */
+export async function contarFixados(escopo: Escopo): Promise<number> {
+  return (await listarFixados(escopo)).length;
+}
+
+/**
+ * Bytes da imagem (JPEG) de um aviso, lidos com a sessão da pessoa: a RLS decide. `null` tanto
+ * para "não existe" quanto para "não pode ler" (a rota responde 404 igual nos dois casos). O PostgREST
+ * devolve `bytea` como texto hexadecimal (`\x...`), convertido aqui.
+ */
+export async function lerImagemAviso(id: string, tipo: "miniatura" | "leitura"): Promise<Buffer | null> {
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.from("imagens_aviso").select(tipo).eq("aviso_id", id).maybeSingle();
+  if (error) {
+    if (error.code === "22P02") return null;
+    console.error("[avisos] falha ao ler imagem", error.message);
+    throw new ErroConsultaAviso();
+  }
+  const hex = (data as Record<string, string> | null)?.[tipo];
+  if (typeof hex !== "string" || !hex.startsWith("\\x")) return null;
+  return Buffer.from(hex.slice(2), "hex");
 }

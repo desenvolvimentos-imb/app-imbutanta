@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { criarEstudosEmLote, limparEstudos, montarMatrizEstudos, type MatrizEstudos } from "./ajuda/estudos";
 import { clienteDa, criarTrilha, limparTrilhas } from "./ajuda/trilhas";
-import { focoVisivel, semViolacoes, tabAte } from "./ajuda/avisos-acessibilidade";
+import { focoVisivel, semViolacoes, tabAte } from "./ajuda/notificacoes-acessibilidade";
 
 let m: MatrizEstudos;
 let trilhaId: string;

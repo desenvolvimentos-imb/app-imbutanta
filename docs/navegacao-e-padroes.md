@@ -9,15 +9,15 @@ São **cinco**, iguais para qualquer papel, sempre nesta ordem. Ferramentas de a
 
 | Destino | Leva a | Pertencem a ele |
 |---|---|---|
-| Início | `/inicio` | saudação, painel de atenção, informativos recentes |
+| Início | `/inicio` | saudação, painel de atenção, avisos recentes |
 | Escalas | `/minhas-escalas` | Minhas escalas, Pedidos de troca, Disponibilidade (abas) e as telas de escalas e consultas de um ministério |
-| Igreja | `/agenda` | duas abas: Agenda (lista, mês, detalhe, "Novo evento" e "Gerenciar agenda") e Informativos (`/informativos`: lista, leitura e a gestão; os arquivados abrem pelo link "Ver informativos arquivados" no fim da lista). As ações de cada aba aparecem só nela (`AcaoDaArea.abas`) |
+| Igreja | `/agenda` | duas abas: Agenda (lista, mês, detalhe, "Novo evento" e "Gerenciar agenda") e Avisos (`/avisos`: lista, leitura e a gestão; os arquivados abrem pelo link "Ver avisos arquivados" no fim da lista). As ações de cada aba aparecem só nela (`AcaoDaArea.abas`) |
 | Estudos | `/estudos` | Estudos, Trilhas e Meu progresso (abas), leitura, quiz e a gestão; os arquivados abrem pelo link "Ver estudos arquivados" |
 | Ministérios | `/meus-ministerios` | Meus ministérios, Todos os ministérios (abas), a central de cada ministério e o Louvor |
 
 Conta, Pedidos e aprovações, Usuários, Instalar o app (025), Termos e privacidade e Sair ficam no **menu da pessoa** (botão com as iniciais, no cabeçalho).
 
-**Sino de avisos**: fica no cabeçalho (celular e computador), é um link para `/avisos` e mostra a contagem de avisos não lidos (`avisosNaoLidos` em `Pendencias`); `/avisos`, `/avisos/[id]` e `/conta/avisos` estão em `ROTAS` (a última é filha de `/conta`).
+**Sino de notificações**: fica no cabeçalho (celular e computador), é um link para `/notificacoes` e mostra a contagem de notificações não lidos (`notificacoesNaoLidos` em `Pendencias`); `/notificacoes`, `/notificacoes/[id]` e `/conta/notificacoes` estão em `ROTAS` (a última é filha de `/conta`).
 
 **Fora do casco**: `/cadastrar` (público) e `/completar-cadastro` (grupo `(situacao)`, sem menu nem abas) não entram em `ROTAS`; `/completar-cadastro` é uma página só com dois modos pela situação da conta (pendente: bloqueante; aprovada: adiável com "Agora não"). O destino de cada conta vem de `destinoPara` em `src/lib/auth/` (feature 013).
 
@@ -29,7 +29,7 @@ Tudo que lista destinos, abas, itens do menu, linhas do painel de atenção e a 
 | Quero… | Faço… |
 |---|---|
 | Criar uma tela nova na área logada | Acrescento a linha em `ROTAS` (padrão, rótulo, área, tela-pai). O teste `navegacao-rotas` falha se faltar |
-| Criar uma aba | Acrescento em `ABAS` e a linha em `ROTAS` (com `pai: "/inicio"`). **No máximo 3 abas por área** (o controle segmentado divide a linha em partes iguais, sem rolar); cada aba precisa de `rotuloCurto` se o nome inteiro não couber, e o nome completo continua sendo o nome acessível. Uma quarta tela irmã vira **link no fim da lista** (como "Ver informativos arquivados", `LinkArquivados`), com `pai` apontando para a lista |
+| Criar uma aba | Acrescento em `ABAS` e a linha em `ROTAS` (com `pai: "/inicio"`). **No máximo 3 abas por área** (o controle segmentado divide a linha em partes iguais, sem rolar); cada aba precisa de `rotuloCurto` se o nome inteiro não couber, e o nome completo continua sendo o nome acessível. Uma quarta tela irmã vira **link no fim da lista** (como "Ver avisos arquivados", `LinkArquivados`), com `pai` apontando para a lista |
 | Criar uma ação de criar/gerenciar na área | `ACOES_DA_AREA`. A ação principal de criar (`flutuante`) vira **botão flutuante abaixo de 1024 px** e botão na linha do título a partir daí; "Gerenciar" é link-ação no celular e botão secundário no computador. As telas **não** desenham esses botões: o casco (`AbasDeSecao`) é quem os mostra, só a quem já podia usá-los |
 | Mudar o menu da pessoa | `ITENS_DO_MENU` |
 | Acrescentar algo ao painel de atenção | `Pendencias` (`definicao.ts`), `obterPendencias` (`pendencias.ts`) e `linhasDoPainel` (`painel.ts`) |
@@ -65,10 +65,10 @@ O comportamento é **só CSS** (`sm:`, `lg:`, `xl:` do Tailwind). **Nunca** troq
 | Padrão | Para quê | Pequena | Média | Larga |
 |---|---|---|---|---|
 | `Pagina` | contêiner (variantes padrão, estreita, leitura) | largura toda | largura toda | centrado, até 90 rem |
-| `GradeDeCartoes` | listas de cartões (informativos, estudos, ministérios, participantes) | 1 coluna | 2 colunas | 3 colunas |
+| `GradeDeCartoes` | listas de cartões (avisos, estudos, ministérios, participantes) | 1 coluna | 2 colunas | 3 colunas |
 | `TabelaDeTrabalho` | tabelas e grades de trabalho (disponibilidade, Louvor, relatórios, usuários) | como era | como era | rolagem própria e cabeçalho fixo; `scope` e `caption` |
 | `FormularioEmSecoes` | formulários longos | 1 coluna | 1 coluna | seções lado a lado |
-| `LeituraComLateral` | leitura (informativo, estudo, quiz, termos) | texto, mídia, lateral | idem | texto até 44 rem e coluna ao lado; mídia pode passar do texto |
+| `LeituraComLateral` | leitura (aviso, estudo, quiz, termos) | texto, mídia, lateral | idem | texto até 44 rem e coluna ao lado; mídia pode passar do texto |
 | `CentralDeArea` | tela de uma área com opções agrupadas | grupos em coluna | grupos em grade | idem |
 
 Regras: **nenhuma largura de contêiner** (`max-w-sm`…`max-w-7xl`, `max-w-[…]`) fora de `padroes/` e `casco/` (um teste confere);

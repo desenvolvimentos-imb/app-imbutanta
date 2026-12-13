@@ -34,7 +34,7 @@ test("a tela atual fica marcada com aria-current, e o endereço antigo de uma te
   await expect(navegacaoPrincipal(page).locator('a[aria-current="page"]')).toHaveCount(1);
   await page.goto("/ministerios");
   await expect(navegacaoPrincipal(page).getByRole("link", { name: "Ministérios" })).toHaveAttribute("aria-current", "page");
-  await page.goto("/informativos/gerenciar");
+  await page.goto("/avisos/gerenciar");
   await expect(navegacaoPrincipal(page).getByRole("link", { name: "Igreja" })).toHaveAttribute("aria-current", "page");
 });
 

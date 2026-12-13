@@ -79,11 +79,11 @@ export function GuiaDeInstalacao() {
         instalado && <MensagemInfo texto={TEXTOS.instaladoNesteAparelho} />
       )}
 
-      {guia.aviso === "nao_reconhecido" && <MensagemAtencao texto={TEXTOS.naoReconhecido} />}
-      {guia.aviso === "ios_antigo" && <MensagemAtencao texto={TEXTOS.iosAntigoAviso} />}
-      {guia.aviso === "embutido" && (
+      {guia.alerta === "nao_reconhecido" && <MensagemAtencao texto={TEXTOS.naoReconhecido} />}
+      {guia.alerta === "ios_antigo" && <MensagemAtencao texto={TEXTOS.iosAntigoAlerta} />}
+      {guia.alerta === "embutido" && (
         <div className="flex flex-col gap-3">
-          <MensagemAtencao texto={TEXTOS.embutidoAviso} />
+          <MensagemAtencao texto={TEXTOS.embutidoAlerta} />
           <ol className="flex list-none flex-col gap-3 p-0" aria-label="Como abrir no navegador">
             {guia.passosAntes.map((p, i) => (
               <PassoDeInstalacao key={p.texto} numero={i + 1} passo={p} />
@@ -102,7 +102,7 @@ export function GuiaDeInstalacao() {
 
       <ol className="flex list-none flex-col gap-3 p-0" aria-label="Passos para instalar">
         {guia.passos.map((p, i) => (
-          <PassoDeInstalacao key={p.texto} numero={guia.aviso === "embutido" ? guia.passosAntes.length + i + 1 : i + 1} passo={p} />
+          <PassoDeInstalacao key={p.texto} numero={guia.alerta === "embutido" ? guia.passosAntes.length + i + 1 : i + 1} passo={p} />
         ))}
       </ol>
 

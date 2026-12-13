@@ -112,7 +112,7 @@ test("o visitante sem login é levado a entrar (lista, estudo e imagem) e a pág
   expect([307, 404]).toContain(imagem.status());
   expect(imagem.headers()["content-type"] ?? "").not.toContain("image/");
 
-  await page.goto("/informativos-publicos");
+  await page.goto("/avisos-publicos");
   await expect(page.getByRole("link", { name: /estudo/i })).toHaveCount(0);
   await expect(page.locator('a[href*="/estudos"]')).toHaveCount(0);
   expect(await page.locator("body").innerText()).not.toContain(m.titulos.G2);

@@ -1,12 +1,12 @@
 "use client";
 // Mantém a contagem do sino em dia sem consultar o servidor continuamente (RF-014). O casco (layout) não é refeito a cada navegação, então pede as
 // contagens de novo em dois momentos: (1) quando a pessoa volta à aba ou ao aplicativo e (2) quando navega, sempre no máximo uma vez a cada 30
-// segundos (`devoAtualizar`). Ao SAIR da tela "Avisos" atualiza na hora, porque abrir um aviso acabou de baixar a contagem. Não desenha nada.
+// segundos (`devoAtualizar`). Ao SAIR da tela "Notificações" atualiza na hora, porque abrir uma notificação acabou de baixar a contagem. Não desenha nada.
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { devoAtualizar } from "@/lib/avisos/sino";
+import { devoAtualizar } from "@/lib/notificacoes/sino";
 
-const naTelaDeAvisos = (caminho: string | null) => caminho === "/avisos" || (caminho?.startsWith("/avisos/") ?? false);
+const naTelaDeNotificacoes = (caminho: string | null) => caminho === "/notificacoes" || (caminho?.startsWith("/notificacoes/") ?? false);
 
 export function AtualizarAoVoltar() {
   const roteador = useRouter();
@@ -35,7 +35,7 @@ export function AtualizarAoVoltar() {
     caminhoAnterior.current = caminho;
     if (anterior === caminho) return;
     const agora = Date.now();
-    if (!naTelaDeAvisos(anterior) && !devoAtualizar(ultima.current, agora)) return;
+    if (!naTelaDeNotificacoes(anterior) && !devoAtualizar(ultima.current, agora)) return;
     ultima.current = agora;
     roteador.refresh();
   }, [caminho, roteador]);

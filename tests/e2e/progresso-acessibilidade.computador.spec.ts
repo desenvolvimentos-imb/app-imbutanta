@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { limparEstudos, montarMatrizEstudos, type MatrizEstudos } from "./ajuda/estudos";
-import { focoVisivel, semViolacoes, tabAte } from "./ajuda/avisos-acessibilidade";
+import { focoVisivel, semViolacoes, tabAte } from "./ajuda/notificacoes-acessibilidade";
 
 let m: MatrizEstudos;
 

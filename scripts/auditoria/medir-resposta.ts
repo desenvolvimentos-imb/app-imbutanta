@@ -17,7 +17,7 @@ import { mediana } from "./lib/estatistica";
 const SENHA_DO_SEED = "Senha1234"; // senha das contas de teste do seed local (a mesma de tests/e2e/ajuda/email.ts)
 const DESTINOS = [
   { nome: "Estudos", caminho: "/estudos" },
-  { nome: "Informativos", caminho: "/informativos" },
+  { nome: "Avisos", caminho: "/avisos" },
   { nome: "Ministérios", caminho: "/meus-ministerios" },
   { nome: "Escalas", caminho: "/minhas-escalas" },
 ] as const;

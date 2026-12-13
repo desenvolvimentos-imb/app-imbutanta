@@ -72,7 +72,7 @@ export default async function PaginaMinisterio({
   const consultasAbertas = podeGerir ? (await listarConsultasMinisterio(ministerio.id)).filter((c) => c.aberta).length : 0;
   // Antes de o administrador confirmar a desativação, o app diz quantas escalas futuras serão canceladas.
   const escalasFuturas = ehAdmin && ministerio.ativo ? await contarEscalasFuturas(ministerio.id) : 0;
-  const avisoEscalas =
+  const alertaEscalas =
     escalasFuturas === 0
       ? ""
       : escalasFuturas === 1
@@ -193,7 +193,7 @@ export default async function PaginaMinisterio({
             <AcaoComConfirmacao
               rotulo="Desativar ministério"
               rotuloConfirmar="Confirmar desativação"
-              aviso={`O ministério sai da lista de ativos e deixa de receber pedidos. Participantes e histórico continuam registrados.${avisoEscalas}`}
+              alerta={`O ministério sai da lista de ativos e deixa de receber pedidos. Participantes e histórico continuam registrados.${alertaEscalas}`}
               acao={desativarMinisterio}
               campos={{ id: ministerio.id }}
             />

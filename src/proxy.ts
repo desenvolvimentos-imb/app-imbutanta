@@ -3,7 +3,7 @@
 // ver são os layouts de cada grupo de rotas e, de verdade, o banco (RLS).
 import { NextResponse, type NextRequest } from "next/server";
 import { renovarSessao } from "@/lib/supabase/proxy";
-import { ehRotaPublicaDeInformativos } from "@/lib/informativos/url-publica";
+import { ehRotaPublicaDeAvisos } from "@/lib/avisos/url-publica";
 
 // Rotas acessíveis sem login (RF-024). As telas de situação exigem login, mas não aprovação.
 // "/privacidade" e "/termos" são páginas legais abertas a todos (exigidas pelo Google e pela LGPD).
@@ -15,7 +15,7 @@ const ROTAS_PUBLICAS = [
   "/privacidade",
   "/termos",
   "/auth",
-  "/informativos-publicos",
+  "/avisos-publicos",
 ];
 
 const ehPublica = (caminho: string) =>
@@ -24,14 +24,14 @@ const ehPublica = (caminho: string) =>
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  // Página pública de informativos (feature 008): não exige login e NÃO renova a sessão. Quem está logado a
+  // Página pública de avisos (feature 008): não exige login e NÃO renova a sessão. Quem está logado a
   // vê como visitante (as páginas usam um cliente sem cookies), então ler o login seria uma ida ao serviço
   // de autenticação à toa; e renovar a sessão pode gravar `Set-Cookie`, o que impediria o cache da imagem.
-  if (ehRotaPublicaDeInformativos(pathname)) return NextResponse.next();
+  if (ehRotaPublicaDeAvisos(pathname)) return NextResponse.next();
 
-  // Envio de avisos ao aparelho (feature 015): quem chama é o agendador do banco, sem login nem cookie. Não redireciona para /entrar e não toca na sessão;
-  // quem protege a rota é o segredo `SEGREDO_ENVIO_AVISOS` (sem ele, a própria rota responde 401).
-  if (pathname === "/api/avisos/enviar") return NextResponse.next();
+  // Envio de notificações ao aparelho (feature 015): quem chama é o agendador do banco, sem login nem cookie. Não redireciona para /entrar e não toca na sessão;
+  // quem protege a rota é o segredo `SEGREDO_ENVIO_NOTIFICACOES` (sem ele, a própria rota responde 401).
+  if (pathname === "/api/notificacoes/enviar") return NextResponse.next();
 
   const { resposta, usuario } = await renovarSessao(request);
 

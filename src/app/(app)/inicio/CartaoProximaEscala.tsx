@@ -80,7 +80,7 @@ function SemEscala() {
         <h2 id="titulo-proxima-escala" className={TITULO}>
           Você não tem escala próxima
         </h2>
-        <p className="mt-1.5 text-base text-sobre-marca">Quando um líder colocar você em uma escala, ela aparece aqui e você recebe um aviso.</p>
+        <p className="mt-1.5 text-base text-sobre-marca">Quando um líder colocar você em uma escala, ela aparece aqui e você recebe uma notificação.</p>
       </div>
       <Link href="/minhas-escalas" className={classesBotao("sobreMarca")}>
         Ver escalas

@@ -32,7 +32,7 @@ describe("rota de download quando a geração falha", () => {
     lerMeusDados.mockRejectedValue(new Error("banco fora"));
     const r = await POST(pedido(formato));
     expect(r.status).toBe(303);
-    expect(r.headers.get("location")).toBe("http://localhost:3000/meus-dados?aviso=falha");
+    expect(r.headers.get("location")).toBe("http://localhost:3000/meus-dados?alerta=falha");
     expect(r.headers.get("content-disposition")).toBeNull();
     expect(registrarDownload).not.toHaveBeenCalled();
   });
@@ -42,7 +42,7 @@ describe("rota de download quando a geração falha", () => {
     lerMeusDados.mockResolvedValue(respostaFicticia());
     registrarDownload.mockResolvedValue({ tipo: "falha" });
     const r = await POST(pedido("estruturado"));
-    expect(r.headers.get("location")).toBe("http://localhost:3000/meus-dados?aviso=falha");
+    expect(r.headers.get("location")).toBe("http://localhost:3000/meus-dados?alerta=falha");
     expect(r.headers.get("content-disposition")).toBeNull();
   });
 });

@@ -73,12 +73,12 @@ export function lerBrutoLocal(): string | null {
   }
 }
 
-export function inscreverEstado(aviso: () => void): () => void {
-  window.addEventListener("storage", aviso);
-  window.addEventListener(EVENTO_ESTADO, aviso);
+export function inscreverEstado(alerta: () => void): () => void {
+  window.addEventListener("storage", alerta);
+  window.addEventListener(EVENTO_ESTADO, alerta);
   return () => {
-    window.removeEventListener("storage", aviso);
-    window.removeEventListener(EVENTO_ESTADO, aviso);
+    window.removeEventListener("storage", alerta);
+    window.removeEventListener(EVENTO_ESTADO, alerta);
   };
 }
 

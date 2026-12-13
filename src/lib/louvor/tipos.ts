@@ -209,7 +209,7 @@ export type Verificacao = {
    * apresentado como "sem pendências". Fica à parte de `violacoes`: ninguém ocupa vaga indevida.
    */
   composicoesIncompletas: Violacao[];
-  /** Vagas em aberto das escalas atuais (informativo; não é violação). */
+  /** Vagas em aberto das escalas atuais (aviso; não é violação). */
   vagasEmAberto: { data: string; rotulo: string }[];
 };
 

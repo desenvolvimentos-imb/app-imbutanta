@@ -1,4 +1,4 @@
-// Botão de criar (Novo informativo, Novo estudo) flutuando no canto, só abaixo de 1024 px, acima da barra inferior. A partir de
+// Botão de criar (Novo aviso, Novo estudo) flutuando no canto, só abaixo de 1024 px, acima da barra inferior. A partir de
 // 1024 px quem cria é um botão na linha do título (AbasDeSecao). Sempre com ícone E texto: botão só com "+" não diz o que cria.
 import Link from "next/link";
 import { Icone } from "./Icone";

@@ -9,7 +9,7 @@ export function PaginaDeEntrada({ children }: { children: React.ReactNode }) {
       <aside className="hidden flex-col justify-center gap-4 bg-marca px-12 py-10 text-white lg:flex lg:w-2/5">
         <LogoIgreja tamanho={88} comNomeAoLado />
         <p className="font-titulo text-4xl font-extrabold">IM Butantã</p>
-        <p className="max-w-sm text-lg text-sobre-marca">Escalas, informativos e estudos da Igreja Metodista no Butantã.</p>
+        <p className="max-w-sm text-lg text-sobre-marca">Escalas, avisos e estudos da Igreja Metodista no Butantã.</p>
       </aside>
       <main className="flex flex-1 flex-col">
         <div className="flex items-center gap-3 bg-marca-logo px-4 pb-10 pt-6 text-texto-sobre-logo lg:hidden">

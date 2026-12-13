@@ -11,12 +11,12 @@ import { PresencaDoEvento } from "@/components/PresencaDoEvento";
 import { buscarOcorrencia, podeGerirEvento, totaisDePresenca, totaisDeReacoes } from "@/lib/agenda/consultas";
 import { hojeEmBrasilia } from "@/lib/agenda/formatar";
 
-const AVISOS: Record<string, string> = { criado: "Evento criado.", editado: "Evento salvo.", cancelado: "Evento cancelado.", restaurado: "Cancelamento desfeito." };
+const ALERTAS: Record<string, string> = { criado: "Evento criado.", editado: "Evento salvo.", cancelado: "Evento cancelado.", restaurado: "Cancelamento desfeito." };
 
 export const metadata: Metadata = { title: "Evento" };
 
 // Detalhe de uma ocorrência (024). Evento que não existe e evento que a pessoa não pode ver dão a MESMA resposta (404): o banco devolve 0 linhas nos dois casos.
-export default async function PaginaEvento({ params, searchParams }: { params: Promise<{ ocorrenciaId: string }>; searchParams: Promise<{ aviso?: string }> }) {
+export default async function PaginaEvento({ params, searchParams }: { params: Promise<{ ocorrenciaId: string }>; searchParams: Promise<{ alerta?: string }> }) {
   await exigirAcesso("/agenda");
   const { ocorrenciaId } = await params;
   const o = await buscarOcorrencia(ocorrenciaId);
@@ -26,7 +26,7 @@ export default async function PaginaEvento({ params, searchParams }: { params: P
     o.permite_reacoes ? totaisDeReacoes(o.ocorrencia_id) : Promise.resolve([]),
     o.pede_presenca ? totaisDePresenca(o.ocorrencia_id) : Promise.resolve([]),
   ]);
-  const { aviso } = await searchParams;
+  const { alerta } = await searchParams;
 
   return (
     <LeituraComLateral
@@ -39,7 +39,7 @@ export default async function PaginaEvento({ params, searchParams }: { params: P
         </>
       }
     >
-      <MensagemInfo texto={aviso ? AVISOS[aviso] : undefined} />
+      <MensagemInfo texto={alerta ? ALERTAS[alerta] : undefined} />
       <DetalheDoEvento o={o} />
       {o.permite_reacoes && !o.cancelada && <BarraDeReacoes ocorrenciaId={o.ocorrencia_id} inicial={reacoes} />}
       {o.pede_presenca && !o.cancelada && <PresencaDoEvento ocorrenciaId={o.ocorrencia_id} inicial={presencas} encerrada={o.data < hojeEmBrasilia()} />}

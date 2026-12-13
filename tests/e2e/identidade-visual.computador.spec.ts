@@ -24,7 +24,7 @@ for (const [nome, tamanho] of [["1280 px", TAMANHOS.computador], ["1920 px", TAM
     test.use({ viewport: tamanho });
 
     test("entrada e páginas públicas", async ({ page }) => {
-      for (const rota of ["/entrar", "/cadastrar", "/termos", "/informativos-publicos"]) await conferir(page, rota, tamanho.width);
+      for (const rota of ["/entrar", "/cadastrar", "/termos", "/avisos-publicos"]) await conferir(page, rota, tamanho.width);
     });
 
     test("membro: coluna lateral à esquerda, sem barra inferior, e as telas principais", async ({ page }) => {
@@ -33,14 +33,14 @@ for (const [nome, tamanho] of [["1280 px", TAMANHOS.computador], ["1920 px", TAM
       const caixa = await navegacaoPrincipal(page).boundingBox();
       expect(caixa!.x, "a navegação fica na coluna da esquerda").toBeLessThan(10);
       expect(caixa!.width, "e é uma coluna, não uma barra").toBeLessThan(400);
-      for (const rota of ["/inicio", "/minhas-escalas", "/disponibilidade", "/informativos", "/estudos", "/estudos/trilhas", "/meus-ministerios", "/avisos", "/conta"]) {
+      for (const rota of ["/inicio", "/minhas-escalas", "/disponibilidade", "/avisos", "/estudos", "/estudos/trilhas", "/meus-ministerios", "/notificacoes", "/conta"]) {
         await conferir(page, rota, tamanho.width);
       }
     });
 
     test("líder e administrador: central, formulários e tabelas de trabalho", async ({ page }) => {
       await entrarCom(page, "lider@teste.local");
-      for (const rota of [`/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/escalas/nova`, "/informativos/gerenciar/novo", "/estudos/gerenciar", "/aprovacoes"]) {
+      for (const rota of [`/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/escalas/nova`, "/avisos/gerenciar/novo", "/estudos/gerenciar", "/aprovacoes"]) {
         await conferir(page, rota, tamanho.width);
       }
       await page.context().clearCookies();

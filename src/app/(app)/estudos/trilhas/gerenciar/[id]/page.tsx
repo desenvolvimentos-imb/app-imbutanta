@@ -14,7 +14,7 @@ import { validarId } from "@/lib/trilhas/validacao";
 export const metadata: Metadata = { title: "Editar trilha" };
 
 const SITUACOES = { rascunho: "Rascunho", publicado: "Publicado", arquivado: "Arquivado" } as const;
-const AVISOS: Record<string, string> = {
+const ALERTAS: Record<string, string> = {
   salva: "Pronto: a trilha foi salva.",
   publicada: "Pronto: a trilha foi publicada.",
   arquivada: "Pronto: a trilha foi arquivada. Ela some das listas, mas dá para reativar.",
@@ -24,10 +24,10 @@ const AVISOS: Record<string, string> = {
 };
 
 // Editar uma trilha (feature 019). Quem não gerencia o escopo (ou a trilha não existe) recebe a MESMA tela de "não disponível".
-export default async function PaginaEditarTrilha({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ aviso?: string; erro?: string }> }) {
+export default async function PaginaEditarTrilha({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ alerta?: string; erro?: string }> }) {
   const perfil = await exigirAcesso("/estudos/trilhas/gerenciar");
   const { id } = await params;
-  const { aviso, erro } = await searchParams;
+  const { alerta, erro } = await searchParams;
   const valido = validarId(id);
   const trilha = valido.ok ? await lerTrilha(valido.valor) : null;
   if (!trilha || !trilha.gerenciavel) return <TrilhaIndisponivel />;
@@ -49,8 +49,8 @@ export default async function PaginaEditarTrilha({ params, searchParams }: { par
         Situação: <strong>{SITUACOES[trilha.situacao]}</strong>
         {trilha.comece_por_aqui ? " · ★ Comece por aqui" : ""}
       </p>
-      <MensagemInfo texto={AVISOS[aviso ?? ""]} />
-      <MensagemInfo texto={aviso === "salva-sem-publicar" ? "A trilha foi salva, mas não foi publicada." : undefined} />
+      <MensagemInfo texto={ALERTAS[alerta ?? ""]} />
+      <MensagemInfo texto={alerta === "salva-sem-publicar" ? "A trilha foi salva, mas não foi publicada." : undefined} />
       <MensagemErro texto={erro ? mensagemDeErroTrilha({ message: erro }) : undefined} />
       <Link href={`/estudos/trilhas/gerenciar/${trilha.id}/previa`} className={`${classesBotao("secundario")} sm:!w-auto sm:self-start sm:px-8`}>
         Ver a prévia (como o leitor vê)

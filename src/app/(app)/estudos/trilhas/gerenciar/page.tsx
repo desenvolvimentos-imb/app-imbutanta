@@ -19,12 +19,12 @@ const SITUACOES: Record<string, { texto: string; tom: TomEtiqueta; icone: NomeDo
   publicado: { texto: "Publicado", tom: "sucesso", icone: "confirmar" },
   arquivado: { texto: "Arquivado", tom: "atencao", icone: "relogio" },
 };
-const AVISOS: Record<string, string> = { excluida: "Pronto: a trilha foi excluída. Os estudos e as conclusões continuam." };
+const ALERTAS: Record<string, string> = { excluida: "Pronto: a trilha foi excluída. Os estudos e as conclusões continuam." };
 
 // Gestão de trilhas (feature 019): tudo o que a pessoa gerencia, em qualquer situação. O banco limita ao escopo dela (administrador: tudo; líder: o ministério).
-export default async function PaginaGerenciarTrilhas({ searchParams }: { searchParams: Promise<{ aviso?: string }> }) {
+export default async function PaginaGerenciarTrilhas({ searchParams }: { searchParams: Promise<{ alerta?: string }> }) {
   await exigirAcesso("/estudos/trilhas/gerenciar");
-  const { aviso } = await searchParams;
+  const { alerta } = await searchParams;
   let trilhas: TrilhaLista[] = [];
   let escopos: { id: string; nome: string }[] = [];
   let falhou = false;
@@ -44,7 +44,7 @@ export default async function PaginaGerenciarTrilhas({ searchParams }: { searchP
       <Link href="/estudos/trilhas/gerenciar/novo" className={`${classesBotao("primario")} sm:!w-auto sm:self-start sm:px-8`}>
         Nova trilha
       </Link>
-      <MensagemInfo texto={AVISOS[aviso ?? ""]} />
+      <MensagemInfo texto={ALERTAS[alerta ?? ""]} />
       <MensagemErro texto={falhou ? "Não foi possível carregar as trilhas agora. Tente de novo em instantes." : undefined} />
       {!falhou &&
         (trilhas.length === 0 ? (

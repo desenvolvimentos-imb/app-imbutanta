@@ -11,7 +11,7 @@ import {
   MAX_BYTES_PREVIA_VIDEO,
   MAX_FOTOS_POR_ESTUDO,
 } from "@/lib/estudos/imagem";
-import { calcularDimensoes, escolherQualidade } from "@/lib/informativos/imagem";
+import { calcularDimensoes, escolherQualidade } from "@/lib/avisos/imagem";
 import { MAX_FOTOS } from "@/lib/estudos/validacao";
 
 describe("limites das imagens dos estudos", () => {

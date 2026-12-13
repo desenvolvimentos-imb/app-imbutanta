@@ -56,7 +56,7 @@ const CHAMADAS = path.join(os.tmpdir(), "imbutanta-chamadas.jsonl");
 const PRELOAD = "./scripts/auditoria/contar-chamadas.cjs";
 const NEXT = path.join(RAIZ, "node_modules", "next", "dist", "bin", "next");
 const LOUVOR = "22222222-2222-2222-2222-222222222201";
-const INFORMATIVO_PUBLICO = "88888888-8888-8888-8888-888888888811";
+const AVISO_PUBLICO = "88888888-8888-8888-8888-888888888811";
 
 // --- Argumentos -------------------------------------------------------------------------------------
 
@@ -442,10 +442,10 @@ async function medirProducao(opcoes: Opcoes): Promise<void> {
 // --- Caracterização (texto das telas) ---------------------------------------------------------------
 
 const PAGINAS: { ator: Ator; rota: string }[] = [
-  ...["/entrar", "/cadastrar", "/recuperar-senha", "/informativos-publicos", `/informativos-publicos/${INFORMATIVO_PUBLICO}`, "/privacidade", "/termos"].map((rota) => ({ ator: "visitante" as const, rota })),
-  ...["/inicio", "/minhas-escalas", "/disponibilidade", "/informativos", "/meus-ministerios", "/conta", "/pedidos-de-troca", "/ministerios"].map((rota) => ({ ator: "membro" as const, rota })),
-  ...["/inicio", `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/escalas`, `/ministerios/${LOUVOR}/disponibilidade`, `/ministerios/${LOUVOR}/funcoes`, `/ministerios/${LOUVOR}/louvor`, `/ministerios/${LOUVOR}/louvor/regras`, `/ministerios/${LOUVOR}/louvor/cadastros`, `/ministerios/${LOUVOR}/louvor/limitacoes`, `/ministerios/${LOUVOR}/louvor/gerar`, "/informativos", "/informativos/gerenciar"].map((rota) => ({ ator: "lider" as const, rota })),
-  ...["/inicio", "/ministerios", "/aprovacoes", "/usuarios", "/informativos", "/informativos/gerenciar", "/informativos/arquivados", "/minhas-escalas", "/disponibilidade", "/conta"].map((rota) => ({ ator: "admin" as const, rota })),
+  ...["/entrar", "/cadastrar", "/recuperar-senha", "/avisos-publicos", `/avisos-publicos/${AVISO_PUBLICO}`, "/privacidade", "/termos"].map((rota) => ({ ator: "visitante" as const, rota })),
+  ...["/inicio", "/minhas-escalas", "/disponibilidade", "/avisos", "/meus-ministerios", "/conta", "/pedidos-de-troca", "/ministerios"].map((rota) => ({ ator: "membro" as const, rota })),
+  ...["/inicio", `/ministerios/${LOUVOR}`, `/ministerios/${LOUVOR}/escalas`, `/ministerios/${LOUVOR}/disponibilidade`, `/ministerios/${LOUVOR}/funcoes`, `/ministerios/${LOUVOR}/louvor`, `/ministerios/${LOUVOR}/louvor/regras`, `/ministerios/${LOUVOR}/louvor/cadastros`, `/ministerios/${LOUVOR}/louvor/limitacoes`, `/ministerios/${LOUVOR}/louvor/gerar`, "/avisos", "/avisos/gerenciar"].map((rota) => ({ ator: "lider" as const, rota })),
+  ...["/inicio", "/ministerios", "/aprovacoes", "/usuarios", "/avisos", "/avisos/gerenciar", "/avisos/arquivados", "/minhas-escalas", "/disponibilidade", "/conta"].map((rota) => ({ ator: "admin" as const, rota })),
 ];
 
 type Pagina = { ator: Ator; rota: string; status: number | null; caminhoFinal: string; texto: string; links: string };

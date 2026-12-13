@@ -44,7 +44,7 @@ export function FormularioTrilha({ modo, id, versao, escopo, escopoNome, situaca
   const [conflito, setConflito] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [publicando, setPublicando] = useState(false); // qual dos dois botões está salvando (só ele mostra o indicador)
-  const [aviso, setAviso] = useState("");
+  const [alerta, setAlerta] = useState("");
   const [confirmarRetirada, setConfirmarRetirada] = useState(false);
   const foco = useRef<{ estudoId: string; acao: "subir" | "descer" | "remover" } | null>(null);
   const titulos = useMemo(() => new Map([...estudos.map((e) => [e.id, e.titulo] as const), ...inicial.passos.map((p) => [p.estudoId, p.titulo] as const)]), [estudos, inicial.passos]);
@@ -67,19 +67,19 @@ export function FormularioTrilha({ modo, id, versao, escopo, escopoNome, situaca
     const novoIndice = acao === "subir" ? indice - 1 : indice + 1;
     setPassos(acao === "subir" ? subir(passos, indice) : descer(passos, indice));
     foco.current = { estudoId: p.estudoId, acao };
-    setAviso(`“${p.titulo}” movido para a posição ${novoIndice + 1} de ${passos.length}.`);
+    setAlerta(`“${p.titulo}” movido para a posição ${novoIndice + 1} de ${passos.length}.`);
   }
   function tirar(indice: number) {
     const p = passos[indice];
     setPassos(remover(passos, indice));
-    setAviso(`“${p.titulo}” removido da trilha.`);
+    setAlerta(`“${p.titulo}” removido da trilha.`);
     setConfirmarRetirada(false);
   }
   function incluir(e: EstudoParaEscolher) {
     const nova = adicionar(passos, e.id, MAX_PASSOS);
     if (nova.length === passos.length) return; // repetido ou no limite: o seletor já explica
     setPassos([...passos, { ...nova[nova.length - 1], titulo: e.titulo }]);
-    setAviso(`“${e.titulo}” adicionado como passo ${passos.length + 1}.`);
+    setAlerta(`“${e.titulo}” adicionado como passo ${passos.length + 1}.`);
     setConfirmarRetirada(false);
   }
   function mudarObservacao(indice: number, texto: string) {
@@ -116,15 +116,15 @@ export function FormularioTrilha({ modo, id, versao, escopo, escopoNome, situaca
         const p = await mudarEstadoTrilha(r.id, r.versao, "publicar");
         if (!p.ok) {
           // Salvou, mas não publicou: recarrega a edição (versão nova) e diz o motivo, sem perder nada.
-          router.replace(`/estudos/trilhas/gerenciar/${r.id}?aviso=salva-sem-publicar&erro=${encodeURIComponent(p.codigo ?? "")}`);
+          router.replace(`/estudos/trilhas/gerenciar/${r.id}?alerta=salva-sem-publicar&erro=${encodeURIComponent(p.codigo ?? "")}`);
           router.refresh();
           return;
         }
-        router.replace(`/estudos/trilhas/gerenciar/${r.id}?aviso=publicada`);
+        router.replace(`/estudos/trilhas/gerenciar/${r.id}?alerta=publicada`);
         router.refresh();
         return;
       }
-      router.replace(`/estudos/trilhas/gerenciar/${r.id}?aviso=salva`);
+      router.replace(`/estudos/trilhas/gerenciar/${r.id}?alerta=salva`);
       router.refresh();
     } catch {
       setErro(MSG_SEM_CONEXAO);
@@ -174,7 +174,7 @@ export function FormularioTrilha({ modo, id, versao, escopo, escopoNome, situaca
         </h2>
         <p className={CLASSES_DICA}>A ordem é uma sugestão para quem estuda: ninguém fica impedido de abrir um estudo fora de ordem.</p>
         <p role="status" aria-live="polite" className="sr-only" data-testid="anuncio-passos">
-          {aviso}
+          {alerta}
         </p>
         {passos.length === 0 ? (
           <p className="rounded-controle border border-borda bg-superficie p-3 text-base text-tinta-suave">Ainda não há passos. Escolha estudos abaixo.</p>
@@ -227,7 +227,7 @@ export function FormularioTrilha({ modo, id, versao, escopo, escopoNome, situaca
       <SeletorEstudosTrilha estudos={estudos} usados={usados} totalPassos={passos.length} onAdicionar={incluir} />
 
       {avisaRetirada && (
-        <p role="status" className="rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base font-medium text-atencao-texto" data-testid="aviso-retirada">
+        <p role="status" className="rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base font-medium text-atencao-texto" data-testid="alerta-retirada">
           Você retirou {retirados.length === 1 ? "um passo" : `${retirados.length} passos`} de uma trilha publicada. Isso muda o progresso de quem já {retirados.length === 1 ? "o concluiu" : "os concluiu"}: eles deixam de contar na trilha (as conclusões dos estudos continuam guardadas).
           {confirmarRetirada ? " Toque em salvar de novo para confirmar." : ""}
         </p>

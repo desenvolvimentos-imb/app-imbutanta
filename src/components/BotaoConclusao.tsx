@@ -67,7 +67,7 @@ export function BotaoConclusao({
             </p>
           )}
           {editadoDepois && editadoEm && (
-            <p className="flex items-start gap-2.5 rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base text-atencao-texto" data-testid="aviso-editado-depois">
+            <p className="flex items-start gap-2.5 rounded-controle border-2 border-atencao-texto bg-atencao-fundo p-3 text-base text-atencao-texto" data-testid="alerta-editado-depois">
               <Icone nome="alerta" tamanho={22} className="mt-px" />
               <span>
                 <strong>Editado depois de concluir</strong> em {formatarDataEstudo(editadoEm)}. Você pode reler.

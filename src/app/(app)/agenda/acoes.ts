@@ -80,7 +80,7 @@ export async function criarEvento(_anterior: EstadoEvento, f: FormData): Promise
   }
   atualizarTelas();
   const linha = (data as { ocorrencia_id: string }[] | null)?.[0];
-  redirect(linha ? `/agenda/${linha.ocorrencia_id}?aviso=criado` : "/agenda/gerenciar");
+  redirect(linha ? `/agenda/${linha.ocorrencia_id}?alerta=criado` : "/agenda/gerenciar");
 }
 
 export async function editarEvento(_anterior: EstadoEvento, f: FormData): Promise<EstadoEvento> {
@@ -126,7 +126,7 @@ export async function editarEvento(_anterior: EstadoEvento, f: FormData): Promis
     return { erro: mensagemDoErro(error.message), valores };
   }
   atualizarTelas();
-  redirect(`/agenda/${UUID.test(ocorrencia) ? ocorrencia : texto(f, "voltar")}?aviso=editado`);
+  redirect(`/agenda/${UUID.test(ocorrencia) ? ocorrencia : texto(f, "voltar")}?alerta=editado`);
 }
 
 /** Cancela (ou desfaz o cancelamento de) uma ocorrência ou de todas. */
@@ -151,7 +151,7 @@ export async function cancelarOcorrencias(_anterior: EstadoEvento, f: FormData):
     return { erro: mensagemDoErro(error.message) };
   }
   atualizarTelas();
-  redirect(`/agenda/${ocorrencia}?aviso=${cancelar ? "cancelado" : "restaurado"}`);
+  redirect(`/agenda/${ocorrencia}?alerta=${cancelar ? "cancelado" : "restaurado"}`);
 }
 
 export async function excluirEvento(_anterior: EstadoEvento, f: FormData): Promise<EstadoEvento> {
@@ -164,7 +164,7 @@ export async function excluirEvento(_anterior: EstadoEvento, f: FormData): Promi
     return { erro: mensagemDoErro(error.message) };
   }
   atualizarTelas();
-  redirect("/agenda/gerenciar?aviso=excluido");
+  redirect("/agenda/gerenciar?alerta=excluido");
 }
 
 const EMOJIS_VALIDOS = ["curtir", "amei", "orar", "celebrar", "sorriso"];

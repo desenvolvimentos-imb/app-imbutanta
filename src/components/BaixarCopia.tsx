@@ -5,7 +5,7 @@ import { formatarDataHora } from "@/lib/meus-dados/documento";
 import type { FormatoCopia } from "@/lib/meus-dados/consultas";
 import { BotaoBaixar } from "./BotaoBaixar";
 
-type Props = { ultimoDownloadEm: string | null; formatoMarcado?: FormatoCopia | null; descricaoAviso?: string };
+type Props = { ultimoDownloadEm: string | null; formatoMarcado?: FormatoCopia | null; descricaoAlerta?: string };
 
 export function BaixarCopia({ ultimoDownloadEm, formatoMarcado }: Props) {
   return (
@@ -13,7 +13,7 @@ export function BaixarCopia({ ultimoDownloadEm, formatoMarcado }: Props) {
       <h2 id="titulo-baixar" className="text-[19px] leading-snug">
         Baixar uma cópia
       </h2>
-      <p id="aviso-cuidado" className="rounded-controle border border-atencao-texto/30 bg-atencao-fundo p-3 text-base text-atencao-texto">
+      <p id="alerta-cuidado" className="rounded-controle border border-atencao-texto/30 bg-atencao-fundo p-3 text-base text-atencao-texto">
         O arquivo tem seus dados pessoais. Guarde-o com cuidado e não o compartilhe.
       </p>
       <BotaoBaixar formato="leitura" texto="Baixar para ler e imprimir (arquivo .html)" marcado={formatoMarcado === "leitura"} />

@@ -10,7 +10,7 @@ import { LogoIgreja } from "@/components/base/LogoIgreja";
 import type { Contexto, Pendencias } from "@/lib/navegacao/definicao";
 import { abasDe, casarRota, nomeDaSecao, paiDe, trilhaDe } from "@/lib/navegacao/rotas";
 import { MenuDaPessoa } from "./MenuDaPessoa";
-import { SinoDeAvisos } from "./SinoDeAvisos";
+import { SinoDeNotificacoes } from "./SinoDeNotificacoes";
 
 export function CabecalhoApp({ nome, contexto, pendencias }: { nome: string; contexto: Contexto; pendencias: Promise<Pendencias | null> }) {
   const caminho = usePathname();
@@ -46,7 +46,7 @@ export function CabecalhoApp({ nome, contexto, pendencias }: { nome: string; con
             </p>
           )}
         </div>
-        <SinoDeAvisos pendencias={pendencias} />
+        <SinoDeNotificacoes pendencias={pendencias} />
         <MenuDaPessoa nome={nome} contexto={contexto} pendencias={pendencias} />
       </div>
       {trilha.length > 1 && (

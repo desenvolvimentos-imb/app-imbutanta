@@ -1,9 +1,9 @@
 "use client";
-// "Copiar link público" (administrador, na gestão, só em informativo geral, público e publicado): copia o endereço
-// permanente do informativo. Se o navegador não deixar usar a área de transferência, mostra o endereço num campo
+// "Copiar link público" (administrador, na gestão, só em aviso geral, público e publicado): copia o endereço
+// permanente do aviso. Se o navegador não deixar usar a área de transferência, mostra o endereço num campo
 // para copiar à mão (nunca falha em silêncio).
 import { useRef, useState } from "react";
-import { caminhoInformativoPublico } from "@/lib/informativos/url-publica";
+import { caminhoAvisoPublico } from "@/lib/avisos/url-publica";
 
 export function CopiarLinkPublico({ id, titulo }: { id: string; titulo: string }) {
   const [estado, setEstado] = useState<"parado" | "copiado" | "manual">("parado");
@@ -11,7 +11,7 @@ export function CopiarLinkPublico({ id, titulo }: { id: string; titulo: string }
   const campo = useRef<HTMLInputElement>(null);
 
   async function copiar() {
-    const url = `${window.location.origin}${caminhoInformativoPublico(id)}`;
+    const url = `${window.location.origin}${caminhoAvisoPublico(id)}`;
     setEndereco(url);
     try {
       await navigator.clipboard.writeText(url);

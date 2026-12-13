@@ -4,7 +4,7 @@
 // arquivar e excluir valem na próxima abertura ou atualização da lista.
 // Sempre COLUNAS EXPLÍCITAS (nunca `select *`): `criado_por` não é legível e os bytes das imagens não entram em lista.
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { ErroConsultaInformativo, listarMinisteriosDoFiltro as ministeriosDoFiltroInformativos } from "@/lib/informativos/consultas";
+import { ErroConsultaAviso, listarMinisteriosDoFiltro as ministeriosDoFiltroAvisos } from "@/lib/avisos/consultas";
 import { escaparCuringas, normalizarBusca } from "@/lib/estudos/busca";
 import { LIMITE_PADRAO, type FiltroEscopoGestao, type FiltroLista, type SituacaoGestao } from "@/lib/estudos/validacao";
 
@@ -157,12 +157,12 @@ export async function listarImagens(estudoId: string): Promise<ImagemDoEstudo[]>
 
 export type MinisterioDoFiltro = { id: string; nome: string };
 
-/** Ministérios para os botões de filtro: os da pessoa e, para o administrador, todos os ativos (a mesma regra dos informativos). */
+/** Ministérios para os botões de filtro: os da pessoa e, para o administrador, todos os ativos (a mesma regra dos avisos). */
 export async function listarMinisteriosDoFiltro(): Promise<MinisterioDoFiltro[]> {
   try {
-    return await ministeriosDoFiltroInformativos();
+    return await ministeriosDoFiltroAvisos();
   } catch (erro) {
-    if (erro instanceof ErroConsultaInformativo) throw new ErroConsultaEstudo();
+    if (erro instanceof ErroConsultaAviso) throw new ErroConsultaEstudo();
     throw erro;
   }
 }

@@ -15,7 +15,7 @@ import {
   type MatrizEstudos,
   type SiglaDoAtorEstudo,
 } from "../e2e/ajuda/estudos";
-import { SENHA } from "../e2e/ajuda/informativos";
+import { SENHA } from "../e2e/ajuda/avisos";
 
 const opcoes = { auth: { persistSession: false, autoRefreshToken: false } };
 
