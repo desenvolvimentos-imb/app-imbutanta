@@ -2,7 +2,7 @@
 
 Pré-requisitos: `npx supabase start`; contas do seed (administrador, líder e participante). Contratos em [contracts/](contracts/); decisões em [research.md](research.md).
 
-1. `npm run typecheck && npm run lint && npm test` (inclui `tokens-contraste` com o tema escuro, `sem-cores-antigas`, varredura de textos e símbolos, `tema`, `faixa-de-cartoes`).
+1. `npm run typecheck && npm run lint && npm test` (inclui `tokens-contraste` com o tema escuro, `sem-cores-antigas`, varredura de textos e símbolos, `tema`, `relatorios-faixa`).
 2. `npm run build && npm start` e abrir como **administrador**, no celular (360 px) e no computador (1280 px):
    - **Filtros**: Agenda, Avisos, Estudos, gestão de avisos e de estudos (escopo e situação), conclusão dos estudos, Equipe, Usuários e Notificações mostram lista de seleção; trocar a opção, recarregar e abrir o link filtrado; abas, Lista/Mês, Próximas/Passadas e formulários não mudaram.
    - **Largura** (computador): na Agenda, abas, filtro e Lista/Mês na largura da área; abas de Escalas, Ministérios, Igreja e Estudos iguais às do ministério.

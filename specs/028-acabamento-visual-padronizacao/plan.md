@@ -73,6 +73,7 @@ src/components/padroes/
 └── FaixaDeCartoes.tsx                    # NOVO: faixa única, colunas fixas sem órfãos
 src/components/casco/AbasDeSecao.tsx      # remove lg:max-w-xl; "Gerenciar" único
 src/components/ (filtros)                 # FiltroEmFolha → SeletorDeFiltro (FiltroDaAgenda, FiltroAvisos, FiltroEstudos, FiltroGestao, FiltroConclusao), ListaDeNotificacoes
+src/components/SeletorDeGestao.tsx        # NOVO: Segmentado Estudos | Trilhas no topo das duas gestões
 src/components/ (demais)                  # AlternadorDeVisao (largura), PainelDaPessoa (sanfona, recuo), EditorFuncoes (lápis), AcaoWhatsApp (variante), CartaoNumero/SecoesRelatorio/EquilibrioEscalas/TabelaEmpilhavel/TabelaRelatorio/TabelaLimitacoes/VisoesDoResultado, TextoRegra, BarraDeReacoes, PresencaDoEvento, VisaoGeralMinisterios, GuiaDeInstalacao, ConviteInstalacao, AtivarNotificacoesNoAparelho, ImagemQuiz/GaleriaFotos/Miniaturas/CampoImagem/CampoCapa
 src/components/conta/SeletorDeTema.tsx    # NOVO (cliente), usado em (app)/conta/page.tsx
 src/app/(app)/ (telas)                    # agenda/page, relatorios/page, usuarios/lista, estudos/gerenciar e trilhas/gerenciar (seletor Estudos | Trilhas), ministerios/[id]/resultado/page, instalar/page, conta/page
@@ -85,6 +86,15 @@ docs/decisions/0038-acabamento-visual-e-tema-escuro.md, docs/design/guia-visual.
 ```
 
 **Decisão de estrutura**: peças novas em `components/base/` e `components/padroes/` (as pastas transversais já existentes, ADR 0020/0030); regras puras do tema em `src/lib/tema/` (testáveis sem navegador); nada de pasta por área. O `FiltroEmFolha` é **substituído** (a folha de busca para ≥ 8 ministérios deixa de existir: `<select>` nativo já rola e tem busca por digitação no teclado).
+
+## Conceitos de teste usados (constituição IV)
+
+- **Teste unitário puro**: roda uma função sozinha, sem navegador nem banco (ex.: `resolver(escolha, aparelhoEscuro)` do tema, `colunasDaFaixa(total)`); rápido e exato.
+- **Teste de varredura**: lê os arquivos de `src/` como texto e falha se achar algo proibido (símbolos de texto, frases removidas, `text-white`/`bg-white` fora das exceções); impede que o padrão volte por descuido.
+- **Teste de contraste**: calcula a razão entre duas cores pela fórmula da WCAG e falha se ficar abaixo de 4,5:1 (texto) ou 3:1 (contorno); agora vale para os dois temas.
+- **Script executado em simulação**: o texto do script do tema roda em `node:vm` com `localStorage` e `matchMedia` falsos, para provar que escolhe o tema certo e que não quebra se o armazenamento falhar.
+- **axe (acessibilidade automática)**: ferramenta que percorre a página no navegador e aponta falhas de contraste e de nome acessível; roda no tema escuro nas telas principais.
+- **e2e (ponta a ponta)**: o Playwright abre o app de verdade (build de produção), clica e mede (larguras, margens, posição na linha); **primeiro quadro sem piscar** é provado lendo `data-tema` antes da hidratação.
 
 ## Complexity Tracking
 
