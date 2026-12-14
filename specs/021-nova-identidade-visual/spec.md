@@ -263,7 +263,7 @@ A mudança é conferida tela a tela e a decisão fica registrada para quem vier 
 - **Conexão lenta**: o logo e as fontes não bloqueiam o uso; enquanto não chegam, o texto aparece com a fonte padrão do aparelho, sem salto brusco de layout.
 - **Tablet (640 a 1023 px)**: segue o celular com grades de 2 colunas, como hoje.
 - **Leitores de tela e teclado**: a ordem de leitura e de foco acompanha a ordem visual; a barra fixa de ação e o botão flutuante são alcançáveis por teclado e não prendem o foco.
-- **Tema**: o app continua só com tema claro; o modo escuro do aparelho não altera as telas.
+- **Tema**: o app continua só com tema claro; o modo escuro do aparelho não altera as telas. *(Superado pela funcionalidade 028: a pessoa pode escolher Escuro ou Automático em Conta; o padrão segue Claro. Ver ADR 0038.)*
 - **Impressão**: a página de impressão não herda o visual de tela.
 
 ## Requisitos *(obrigatório)*
