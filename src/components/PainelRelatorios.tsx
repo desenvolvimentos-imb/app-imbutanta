@@ -8,7 +8,7 @@ import { classesBotao } from "@/components/estilos-botao";
 import { BotoesSaidaRelatorio } from "@/components/BotoesSaidaRelatorio";
 import { EquilibrioEscalas } from "@/components/EquilibrioEscalas";
 import { FiltrosRelatorio, type OpcaoDeEscopo } from "@/components/FiltrosRelatorio";
-import { SecaoDisponibilidade, SecaoEscalas, SecaoEstudos, SecaoPendencias, SecaoPessoas } from "@/components/SecoesRelatorio";
+import { NumerosDoRelatorio, SecaoDisponibilidade, SecaoEstudos, SecaoPendencias } from "@/components/SecoesRelatorio";
 import { VisaoGeralMinisterios } from "@/components/VisaoGeralMinisterios";
 import { CHAVE_ESCOLHA, gravarEscolha, lerEscolha, type Escolha } from "@/lib/relatorios/escolha";
 import { calcularPeriodo, formatarData, hojeEmSaoPaulo } from "@/lib/relatorios/periodo";
@@ -122,8 +122,12 @@ export function PainelRelatorios({ escopos }: { escopos: OpcaoDeEscopo[] }) {
   const escopoDosDados = resumo?.escopo ?? null;
   return (
     <div className="flex flex-col gap-6">
-      <FiltrosRelatorio escolha={escolha} escopos={escopos} erroPeriodo={erroPeriodo} aoMudar={mudar} />
-      <BotoesSaidaRelatorio consulta={consulta} desabilitado={!periodo.ok} />
+      {/* Filtros e botões de saída na mesma linha no computador largo (xl, 1280 px ou mais); abaixo disso, um sobre o outro como sempre. Os campos ficam um pouco mais estreitos
+          nessa linha para os botões caberem ao lado. */}
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between xl:[&_form>div:nth-child(1)]:w-60 xl:[&_form>div:nth-child(2)]:w-48">
+        <FiltrosRelatorio escolha={escolha} escopos={escopos} erroPeriodo={erroPeriodo} aoMudar={mudar} />
+        <BotoesSaidaRelatorio consulta={consulta} desabilitado={!periodo.ok} />
+      </div>
 
       <div aria-live="polite" aria-busy={carregando} className="flex flex-col gap-2">
         {carregando && <p className="text-base text-tinta-suave">Atualizando os números…</p>}
@@ -151,17 +155,18 @@ export function PainelRelatorios({ escopos }: { escopos: OpcaoDeEscopo[] }) {
 
       {dados && "resumo" in dados && (
         <>
-          <SecaoEscalas resumo={dados.resumo} de={dados.de} ate={dados.ate} />
-          <SecaoPessoas resumo={dados.resumo} />
+          <NumerosDoRelatorio resumo={dados.resumo} de={dados.de} ate={dados.ate} />
           {!detalhesAtuais && !erro && <p aria-busy="true" className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Carregando os detalhes…</p>}
           {!detalhesAtuais && erro && <p className="text-base text-tinta-suave">Os detalhes não puderam ser carregados. Use “Tentar de novo”.</p>}
           {detalhesAtuais && escopoDosDados && (
-            <>
-              <SecaoPendencias pendencias={detalhesAtuais.valor.pendencias} />
-              <EquilibrioEscalas linhas={detalhesAtuais.valor.equilibrio} />
-              <SecaoDisponibilidade consultas={detalhesAtuais.valor.disponibilidade} ministerioId={escopoDosDados} />
-              <SecaoEstudos estudos={detalhesAtuais.valor.estudos} />
-            </>
+            // No celular as quatro seções seguem empilhadas na ordem de sempre. A partir de `xl`, Pendências e Disponibilidade ficam lado a lado e o Equilíbrio e
+            // os Estudos ocupam a linha inteira abaixo (a ordem visual muda só aí, por `order`).
+            <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
+              <SecaoPendencias pendencias={detalhesAtuais.valor.pendencias} className="xl:order-1" />
+              <EquilibrioEscalas linhas={detalhesAtuais.valor.equilibrio} className="xl:order-3 xl:col-span-2" />
+              <SecaoDisponibilidade consultas={detalhesAtuais.valor.disponibilidade} ministerioId={escopoDosDados} className="xl:order-2" />
+              <SecaoEstudos estudos={detalhesAtuais.valor.estudos} className="xl:order-4 xl:col-span-2" />
+            </div>
           )}
         </>
       )}

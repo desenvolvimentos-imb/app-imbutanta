@@ -65,7 +65,7 @@ export function CampoImagemQuiz({
     return imagem ? (
       <div className="flex flex-col gap-1" data-testid="imagem-editor">
         {/* eslint-disable-next-line @next/next/no-img-element -- rota autenticada de arquivo */}
-        <img src={urlMiniatura(imagem)} alt={imagem.descricao} className="max-h-24 w-auto self-start rounded-controle border border-borda" />
+        <img src={urlMiniatura(imagem)} alt={imagem.descricao} className="moldura-de-foto max-h-24 w-auto self-start rounded-controle border border-borda" />
         <p className={CLASSES_DICA}>Descrição da imagem {rotulo}: {imagem.descricao}</p>
       </div>
     ) : null;
@@ -89,7 +89,7 @@ export function CampoImagemQuiz({
           <img
             src={urlMiniatura(imagem)}
             alt={imagem.descricao ? `Miniatura: ${imagem.descricao}` : `Miniatura da imagem ${rotulo}`}
-            className="max-h-24 w-auto self-start rounded-controle border border-borda object-contain"
+            className="moldura-de-foto max-h-24 w-auto self-start rounded-controle border border-borda object-contain"
             data-testid="miniatura-imagem"
           />
           <div className="flex flex-col gap-1.5">

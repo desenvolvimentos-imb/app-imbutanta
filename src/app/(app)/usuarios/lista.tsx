@@ -1,6 +1,8 @@
 "use client";
-// Usuários em tabela (tela larga) ou linhas compactas com "Ações" (022), um grupo por situação. As ações são as de sempre: alterar
-// papel, remover acesso, reaprovar, restaurar acesso e abrir o WhatsApp. Esconder uma ação NÃO é segurança: o banco decide.
+// Usuários em tabela (tela larga) ou linhas compactas (022), um grupo por situação. A linha mostra só nome, e-mail, papel, telefone
+// (com o ícone do WhatsApp) e "Ações"; alterar papel, remover, reaprovar e restaurar acesso ficam no painel aberto por "Ações", no computador
+// e no celular, como na Equipe (028). No painel o nome aparece só no título: os rótulos visíveis não o repetem, mas os nomes acessíveis
+// continuam completos ("Remover acesso de Pessoa 12"). Esconder uma ação NÃO é segurança: o banco decide.
 import { useActionState, useMemo } from "react";
 import { BotaoEnviar } from "@/components/Botao";
 import { MensagemErro } from "@/components/MensagemErro";
@@ -36,20 +38,32 @@ export function ListaDeUsuarios({ usuarios, contatos = {} }: { usuarios: Usuario
   // Uma lista por grupo, estável enquanto o servidor não mandar outra (a folha de ações só fecha quando a lista muda).
   const porGrupo = useMemo(() => GRUPOS.map((g) => usuarios.filter((u) => u.situacao === g.situacao)), [usuarios]);
 
-  const botaoSituacao = (u: Usuario, nova: Situacao, rotulo: string, variante: "primario" | "secundario") => (
+  // `nomeAcessivel` leva o nome da pessoa (o texto visível não o repete: o título do painel já o diz).
+  const botaoSituacao = (u: Usuario, nova: Situacao, rotulo: string, nomeAcessivel: string, variante: "primario" | "secundario") => (
     <form action={acaoSituacao}>
       <input type="hidden" name="id" value={u.id} />
       <input type="hidden" name="nova" value={nova} />
       <input type="hidden" name="esperada" value={u.situacao} />
-      <BotaoEnviar variante={variante} aria-label={`${rotulo} ${u.nome}`}>
+      <BotaoEnviar variante={variante} aria-label={nomeAcessivel}>
         {rotulo}
       </BotaoEnviar>
     </form>
   );
 
   const colunasAprovados: ColunaDePessoa<Usuario>[] = [
-    { titulo: "Sexo", celula: (u) => (contatos[u.id]?.sexo ? ROTULO_SEXO[contatos[u.id].sexo!] : "ainda não informado") },
-    { titulo: "Telefone", celula: (u) => contatos[u.id]?.telefone ?? "ainda não informado" },
+    {
+      titulo: "Telefone",
+      celula: (u) => {
+        const c = contatos[u.id];
+        if (!c?.telefone) return "ainda não informado";
+        return (
+          <span className="flex flex-wrap items-center gap-1">
+            <span>{c.telefone}</span>
+            {c.whatsapp && <AcaoWhatsApp nome={u.nome} telefone={c.telefone} whatsapp={c.whatsapp} variante="icone" />}
+          </span>
+        );
+      },
+    },
   ];
 
   return (
@@ -74,34 +88,32 @@ export function ListaDeUsuarios({ usuarios, contatos = {} }: { usuarios: Usuario
               vazio={g.vazio}
               erro={erro}
               erroSoNaFolha
+              acoesSempreEmFolha
               acoes={(u, { prefixo }) => (
                 <>
                   {u.situacao === "aprovado" && (
                     <>
-                      {/* Na tabela, sexo e telefone são colunas; na folha do celular entram aqui, para ninguém perder o dado. */}
-                      {prefixo === "f-" && (
-                        <>
-                          <p className="text-base">
-                            <span className="text-sm text-tinta-suave">Sexo: </span>
-                            {contatos[u.id]?.sexo ? ROTULO_SEXO[contatos[u.id].sexo!] : "ainda não informado"}
-                          </p>
-                          {!(contatos[u.id]?.telefone && contatos[u.id]?.whatsapp) && (
-                            <p className="text-base">
-                              <span className="text-sm text-tinta-suave">Telefone: </span>ainda não informado
-                            </p>
-                          )}
-                        </>
-                      )}
-                      {contatos[u.id]?.telefone && contatos[u.id]?.whatsapp && (
-                        <AcaoWhatsApp nome={u.nome} telefone={contatos[u.id].telefone!} whatsapp={contatos[u.id].whatsapp!} apenasLink={prefixo === "t-"} />
+                      {/* Sexo e telefone aparecem só aqui (a tabela mostra o telefone com o ícone, e o celular não tem coluna). */}
+                      <p className="text-base">
+                        <span className="text-sm text-tinta-suave">Sexo: </span>
+                        {contatos[u.id]?.sexo ? ROTULO_SEXO[contatos[u.id].sexo!] : "ainda não informado"}
+                      </p>
+                      {contatos[u.id]?.telefone && contatos[u.id]?.whatsapp ? (
+                        <AcaoWhatsApp nome={u.nome} telefone={contatos[u.id].telefone!} whatsapp={contatos[u.id].whatsapp!} />
+                      ) : (
+                        <p className="text-base">
+                          <span className="text-sm text-tinta-suave">Telefone: </span>
+                          {contatos[u.id]?.telefone ?? "ainda não informado"}
+                        </p>
                       )}
                       <form action={acaoPapel} className="flex flex-col gap-2">
                         <input type="hidden" name="id" value={u.id} />
                         <label htmlFor={`${prefixo}papel-${u.id}`} className="text-sm font-bold">
-                          Papel de {u.nome}
+                          Papel
                         </label>
                         <select
                           id={`${prefixo}papel-${u.id}`}
+                          aria-label={`Papel de ${u.nome}`}
                           name="papel"
                           defaultValue={u.papel}
                           className="min-h-12 rounded-controle border-2 border-borda-controle bg-superficie px-3 text-base"
@@ -116,11 +128,11 @@ export function ListaDeUsuarios({ usuarios, contatos = {} }: { usuarios: Usuario
                           Alterar papel
                         </BotaoEnviar>
                       </form>
-                      {botaoSituacao(u, "acesso_removido", "Remover acesso de", "secundario")}
+                      {botaoSituacao(u, "acesso_removido", "Remover acesso", `Remover acesso de ${u.nome}`, "secundario")}
                     </>
                   )}
-                  {u.situacao === "recusado" && botaoSituacao(u, "aprovado", "Reaprovar", "primario")}
-                  {u.situacao === "acesso_removido" && botaoSituacao(u, "aprovado", "Restaurar acesso de", "primario")}
+                  {u.situacao === "recusado" && botaoSituacao(u, "aprovado", "Reaprovar", `Reaprovar ${u.nome}`, "primario")}
+                  {u.situacao === "acesso_removido" && botaoSituacao(u, "aprovado", "Restaurar acesso", `Restaurar acesso de ${u.nome}`, "primario")}
                 </>
               )}
             />

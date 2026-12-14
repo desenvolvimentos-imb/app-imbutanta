@@ -1,6 +1,6 @@
-// Filtro "Todos / Não concluídos / Concluídos" da lista de estudos (feature 017, RF-008). Links (funcionam sem JavaScript); o ativo leva
-// `aria-current` e fundo cheio (nunca só cor). Mantém o escopo (`f`) e a busca (`q`) ao trocar; a paginação volta ao início.
-import { LinkDeFiltro } from "@/components/LinkDeFiltro";
+// Filtro "Todos / Não concluídos / Concluídos" da lista de estudos (feature 017, RF-008), numa lista de seleção (028).
+// Mantém o escopo (`f`) e a busca (`q`) ao trocar; a paginação volta ao início.
+import { SeletorDeFiltro } from "@/components/base/SeletorDeFiltro";
 import type { FiltroConclusao } from "@/lib/progresso/filtro";
 
 const OPCOES: { valor: FiltroConclusao; rotulo: string }[] = [
@@ -19,16 +19,10 @@ export function FiltroConclusaoEstudos({ base, atual, escopo, busca = "" }: { ba
     return texto ? `${base}?${texto}` : base;
   };
   return (
-    <nav aria-label="Filtrar por conclusão">
-      <ul className="flex flex-wrap gap-2">
-        {OPCOES.map((o) => (
-          <li key={o.valor}>
-            <LinkDeFiltro href={endereco(o.valor)} ativo={atual === o.valor}>
-              {o.rotulo}
-            </LinkDeFiltro>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <SeletorDeFiltro
+      rotulo="Conclusão"
+      nomeAcessivel="Filtrar por conclusão"
+      opcoes={OPCOES.map((o) => ({ rotulo: o.rotulo, href: endereco(o.valor), atual: atual === o.valor }))}
+    />
   );
 }

@@ -87,6 +87,10 @@ Tela que mostra **várias pessoas** usa uma destas peças, nunca uma pilha de ca
 
 Regras: os botões de ação continuam os mesmos componentes de antes (mesmos nomes acessíveis); `acoes(p, { emFolha, prefixo })` recebe um prefixo para os ids de campos; mantenha a lista que passa à peça **estável** entre renderizações (`useMemo`), pois a folha fecha quando a lista muda. Busca, filtro e "Mostrar mais" vivem só na tela (`src/lib/pessoas/lista.ts`). Em teste, use `tests/e2e/ajuda/listas.ts` (`acoesDe`, `linhaDe`, `visivel`). Decisão: [ADR 0031](decisions/0031-listas-de-pessoas-compactas.md).
 
+### Padrões do acabamento (028)
+
+Detalhes e motivos no [guia visual](design/guia-visual.md) §3.16 e §3.17 e no ADR 0038. Em resumo, ao criar ou mexer em tela: filtro de dados é `SeletorDeFiltro` (lista de seleção); a faixa de controles ocupa a largura da área; mês navega com `NavegacaoDeMes`; a gestão de estudos tem um só "Gerenciar" com o seletor Estudos | Trilhas (`SeletorDeGestao`); cores só por token (o tema escuro depende disso).
+
 ### Resposta ao toque e carregamento (023)
 
 Toda navegação e toda gravação respondem em até 100 ms. **Uma tela nova herda isto de graça**; o que se faz à mão:

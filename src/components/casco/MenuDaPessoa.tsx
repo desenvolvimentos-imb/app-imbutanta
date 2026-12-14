@@ -82,7 +82,7 @@ export function MenuDaPessoa({ nome, contexto, pendencias }: Props) {
         aria-expanded={aberto}
         aria-controls={idPainel}
         onClick={() => setAberto((v) => !v)}
-        className="relative inline-flex size-11 items-center justify-center rounded-full bg-marca text-sm font-extrabold text-white hover:bg-marca/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca"
+        className="relative inline-flex size-11 items-center justify-center rounded-full bg-marca text-sm font-extrabold text-na-marca hover:bg-marca/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca"
       >
         <span aria-hidden="true">{iniciaisDe(nome)}</span>
         <span className="sr-only">Menu da pessoa, {nome}</span>
@@ -93,7 +93,7 @@ export function MenuDaPessoa({ nome, contexto, pendencias }: Props) {
         )}
       </button>
 
-      {aberto && <div aria-hidden="true" onClick={() => setAberto(false)} className="fixed inset-0 z-40 bg-tinta/50 lg:hidden" />}
+      {aberto && <div aria-hidden="true" onClick={() => setAberto(false)} className="fixed inset-0 z-40 bg-veu lg:hidden" />}
 
       <div
         id={idPainel}
@@ -102,7 +102,7 @@ export function MenuDaPessoa({ nome, contexto, pendencias }: Props) {
       >
         <span aria-hidden="true" className="mx-auto mb-3 block h-1 w-11 rounded-full bg-borda lg:hidden" />
         <div className="flex items-center gap-3 pb-3">
-          <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-marca text-lg font-extrabold text-white">
+          <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-marca text-lg font-extrabold text-na-marca">
             {iniciaisDe(nome)}
           </span>
           <div className="min-w-0 flex-1">

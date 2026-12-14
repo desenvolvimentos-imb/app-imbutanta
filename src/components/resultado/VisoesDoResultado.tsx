@@ -2,6 +2,7 @@
 // das telas que existiam separadas (agora uma só tela com três visões), sem mudar o que mostram. Componentes de servidor.
 import Link from "next/link";
 import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { NavegacaoDeMes } from "@/components/base/NavegacaoDeMes";
 import { classesBotao } from "@/components/estilos-botao";
 import { CLASSES_CAMPO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { ListaConferencia } from "@/components/ListaConferencia";
@@ -9,6 +10,7 @@ import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { SeloVersaoRegras } from "@/components/SeloVersaoRegras";
 import { TabelaLimitacoes } from "@/components/TabelaLimitacoes";
 import { TabelaRelatorio } from "@/components/TabelaRelatorio";
+import { mesAnterior, mesSeguinte } from "@/lib/agenda/grade";
 import { montarConferencia } from "@/lib/louvor/conferencia";
 import { ErroDadosLouvor, lerDadosLouvor, lerUltimaGeracao } from "@/lib/louvor/dados";
 import { primeiroDiaDoMes, rotuloDoMes } from "@/lib/louvor/mes";
@@ -19,6 +21,7 @@ const hojeEmSaoPaulo = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Ameri
 /** `mes` vem como AAAA-MM; sem ele ou inválido, vale o mês atual. Devolve AAAA-MM-01. */
 export const mesDoPedido = (mes?: string) => (/^\d{4}-\d{2}$/.test(mes ?? "") ? `${mes}-01` : primeiroDiaDoMes(hojeEmSaoPaulo()));
 
+// Atalho para saltar a um mês distante (continua um formulário GET): a navegação de mês em si é a mesma da Agenda (028).
 function SeletorDeMes({ visao, mes }: { visao: string; mes: string }) {
   return (
     <form method="get" className="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -29,6 +32,21 @@ function SeletorDeMes({ visao, mes }: { visao: string; mes: string }) {
       </div>
       <button type="submit" className={`${classesBotao("secundario")} sm:w-auto sm:px-8`}>Ver o mês</button>
     </form>
+  );
+}
+
+function CabecalhoDoMes({ visao, mes }: { visao: string; mes: string }) {
+  const aaaaMm = mes.slice(0, 7);
+  const para = (m: string) => `?visao=${visao}&mes=${m}`;
+  return (
+    <NavegacaoDeMes
+      rotulo="Mês do resultado"
+      nomeDoMes={rotuloDoMes(mes)}
+      anteriorHref={para(mesAnterior(aaaaMm))}
+      proximoHref={para(mesSeguinte(aaaaMm))}
+      hojeHref={aaaaMm !== mesDoPedido().slice(0, 7) ? `?visao=${visao}` : undefined}
+      atalho={<SeletorDeMes visao={visao} mes={mes} />}
+    />
   );
 }
 
@@ -49,8 +67,7 @@ export async function ConferenciaDoMes({ ministerioId, mes }: { ministerioId: st
   }
   return (
     <>
-      <SeletorDeMes visao="conferencia" mes={mes} />
-      <h2 className="text-xl">{rotuloDoMes(mes)}</h2>
+      <CabecalhoDoMes visao="conferencia" mes={mes} />
       {versaoRegras && <SeloVersaoRegras numero={versaoRegras.numero} publicadaEm={versaoRegras.publicadaEm} />}
       {erro ? <MensagemErro texto={erro} /> : conferencia && <ListaConferencia conferencia={conferencia} rotuloDoMes={rotuloDoMes(mes)} />}
     </>
@@ -70,8 +87,7 @@ export async function RelatorioDoMes({ ministerioId, mes }: { ministerioId: stri
   }
   return (
     <>
-      <SeletorDeMes visao="relatorio" mes={mes} />
-      <h2 className="text-xl">{rotuloDoMes(mes)}</h2>
+      <CabecalhoDoMes visao="relatorio" mes={mes} />
       <p className="text-base text-tinta-suave">Calculado das escalas atuais do mês (rascunhos e publicadas), inclusive as edições do líder.</p>
       {erro ? <MensagemErro texto={erro} /> : linhas && <TabelaRelatorio linhas={linhas} />}
     </>

@@ -10,7 +10,9 @@ const opcao = (page: Page, categoria: string, escolha: Escolha) =>
   page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2, name: categoria, exact: true }) }).getByRole("radio", { name: escolha, exact: true });
 
 test("a tela mostra uma escolha por categoria com as três opções, e Gestão não aparece para quem não decide", async ({ page }) => {
-  await entrarCom(page, "membro@teste.local"); // Marta: participante, não líder
+  // Pessoa nova (membro, sem liderança): a Marta do seed pode virar líder de um ministério de teste em outro spec da mesma rodada.
+  const membro = await criarPessoaSemPendencias("Prefs");
+  await entrarCom(page, membro.email);
   await page.goto("/conta/notificacoes");
   await expect(page.getByRole("heading", { level: 1, name: "Preferências de notificações" })).toBeVisible();
   for (const nome of ["Escalas e trocas", "Disponibilidade", "Avisos", "Estudos"]) {

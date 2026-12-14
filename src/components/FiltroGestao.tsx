@@ -1,8 +1,6 @@
-// Filtros da tela "Gerenciar avisos": escopo (Todos, Gerais, cada ministério) e situação
-// (Todas, Rascunho, Publicado, Arquivado), combináveis, em forma de botões-link (`?escopo=` e `?situacao=`).
-// O ativo leva `aria-current` e fundo cheio (não é só uma cor).
-import { FiltroEmFolha } from "@/components/FiltroEmFolha";
-import { LinkDeFiltro } from "@/components/LinkDeFiltro";
+// Filtros das telas de gestão: escopo (Todos, Gerais, cada ministério) e situação (Todas, Rascunho, Publicado, Arquivado),
+// combináveis, em duas listas de seleção (028) que vão para o endereço (`?escopo=` e `?situacao=`); uma preserva a outra.
+import { SeletorDeFiltro } from "@/components/base/SeletorDeFiltro";
 import type { MinisterioDoFiltro } from "@/lib/avisos/consultas";
 import type { FiltroEscopoGestao, SituacaoGestao } from "@/lib/avisos/validacao";
 
@@ -42,26 +40,17 @@ export function FiltroGestao({
     ...ministerios.map((m) => ({ rotulo: m.nome, valor: m.id })),
   ];
   return (
-    <div className="flex flex-col gap-3">
-      <FiltroEmFolha
-        nome="Filtrar por escopo"
-        rotulo="Ministério"
-        opcoes={escopos.map((e) => ({ rotulo: e.rotulo, href: endereco(base, e.valor, situacao), ativo: e.valor === valorEscopo }))}
+    <div className="grid gap-3 lg:grid-cols-2">
+      <SeletorDeFiltro
+        rotulo="Escopo"
+        nomeAcessivel="Filtrar por escopo"
+        opcoes={escopos.map((e) => ({ rotulo: e.rotulo, href: endereco(base, e.valor, situacao), atual: e.valor === valorEscopo }))}
       />
-      <nav aria-label="Filtrar por situação">
-        <ul className="flex flex-wrap gap-2">
-          {SITUACOES.map((s) => {
-            const ativo = s.valor === situacao;
-            return (
-              <li key={s.rotulo}>
-                <LinkDeFiltro href={endereco(base, valorEscopo, s.valor)} ativo={ativo}>
-                  {s.rotulo}
-                </LinkDeFiltro>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <SeletorDeFiltro
+        rotulo="Situação"
+        nomeAcessivel="Filtrar por situação"
+        opcoes={SITUACOES.map((s) => ({ rotulo: s.rotulo, href: endereco(base, valorEscopo, s.valor), atual: s.valor === situacao }))}
+      />
     </div>
   );
 }

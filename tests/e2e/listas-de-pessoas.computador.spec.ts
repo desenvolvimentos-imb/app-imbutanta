@@ -2,6 +2,7 @@
 // mesmas ações e os mesmos nomes acessíveis de antes; e nada a mais para quem só participa.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { filtro } from "./ajuda/filtro";
 import { clienteAdmin } from "./ajuda/admin";
 import { criarMinisterioGrande, type MinisterioGrande } from "./ajuda/ministerio-grande";
 import { entrarCom } from "./ajuda/login";
@@ -54,9 +55,9 @@ test("busca, filtro e 'Mostrar mais' na tabela; passa no axe", async ({ page }) 
   await page.getByLabel("Buscar na equipe").fill(grande.pessoas[58].nome);
   await expect(tabela.getByRole("row")).toHaveCount(2);
   await page.getByLabel("Buscar na equipe").fill("");
-  await page.getByRole("button", { name: "Líderes", exact: true }).click();
+  await filtro(page, "Filtrar por papel").selectOption({ label: "Líderes" });
   await expect(tabela.getByRole("row")).toHaveCount(4);
-  await page.getByRole("button", { name: "Todos", exact: true }).click();
+  await filtro(page, "Filtrar por papel").selectOption({ label: "Todos" });
   await page.getByRole("button", { name: "Mostrar mais pessoas" }).click();
   await expect(tabela.getByRole("row")).toHaveCount(41);
   const resultado = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
@@ -68,9 +69,7 @@ test("percurso por teclado: busca, filtro e ações recebem foco visível", asyn
   await page.goto(`/ministerios/${grande.id}/equipe`);
   await page.getByLabel("Buscar na equipe").focus();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Todos", exact: true })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Líderes", exact: true })).toBeFocused();
+  await expect(filtro(page, "Filtrar por papel")).toBeFocused();
   await page.keyboard.press("Tab"); // tabela (região rolável) e depois as ações da primeira linha
   const foco = await page.evaluate(() => {
     const el = document.activeElement as HTMLElement;
@@ -91,15 +90,24 @@ test("participante comum: tabela sem coluna de ações nem contato", async ({ pa
   await expect(page.getByRole("button", { name: /Promover|Rebaixar|Remover/ })).toHaveCount(0);
 });
 
-test("Usuários em tabela (administrador) tem as ações de hoje", async ({ page }) => {
+test("Usuários em tabela (administrador): a linha só traz 'Ações'; papel e acesso ficam no painel", async ({ page }) => {
   await entrarCom(page, "admin@teste.local");
   await page.goto("/usuarios");
   const tabela = page.getByRole("table", { name: "Aprovados" });
   await expect(tabela).toBeVisible();
   const nome = "Marta Membro"; // conta do seed (o banco de teste acumula mais de 1000 contas)
   await page.getByRole("region", { name: /^Aprovados/ }).getByRole("searchbox", { name: "Buscar pessoa por nome" }).fill(nome);
-  await expect(tabela.getByLabel(`Papel de ${nome}`, { exact: true })).toBeVisible();
-  await expect(tabela.getByRole("button", { name: `Alterar papel de ${nome}` })).toBeVisible();
-  await expect(tabela.getByRole("button", { name: `Remover acesso de ${nome}` })).toBeVisible();
+  // 028: as ações deixam de ficar soltas na linha; abrem pelo botão "Ações", como na Equipe.
+  await expect(tabela.getByRole("button", { name: `Ações de ${nome}` })).toBeVisible();
+  await expect(tabela.getByLabel(`Papel de ${nome}`, { exact: true })).toHaveCount(0);
+  await expect(tabela.getByRole("button", { name: `Alterar papel de ${nome}` })).toHaveCount(0);
+  await expect(tabela.getByRole("button", { name: `Remover acesso de ${nome}` })).toHaveCount(0);
+
+  await tabela.getByRole("button", { name: `Ações de ${nome}` }).click();
+  const painel = page.getByRole("dialog", { name: nome });
+  await expect(painel.getByLabel(`Papel de ${nome}`, { exact: true })).toBeVisible();
+  await expect(painel.getByRole("button", { name: `Alterar papel de ${nome}` })).toBeVisible();
+  await expect(painel.getByRole("button", { name: `Remover acesso de ${nome}` })).toBeVisible();
+  await page.keyboard.press("Escape");
   await semRolagemLateral(page);
 });

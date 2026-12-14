@@ -7,6 +7,7 @@ import type { NomeDoIcone } from "@/components/base/Icone";
 import { AcoesEstudo } from "@/components/AcoesEstudo";
 import { FiltroGestao } from "@/components/FiltroGestao";
 import { MensagemInfo } from "@/components/MensagemErro";
+import { SeletorDeGestao } from "@/components/SeletorDeGestao";
 import { classesBotao } from "@/components/estilos-botao";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarEstudosGestao, listarMinisteriosParaEstudo } from "@/lib/estudos/consultas";
@@ -43,6 +44,7 @@ export default async function PaginaGerenciarEstudos({
   return (
     <>
       <h1 className="text-[28px] leading-tight">Gerenciar estudos</h1>
+      <SeletorDeGestao atual="estudos" />
       <MensagemInfo texto={ALERTAS_ESTUDO[busca.alerta ?? ""]} />
       <Link href="/estudos/gerenciar/novo" className={`${classesBotao("primario")} sm:!w-auto sm:self-start sm:px-8`}>
         Novo estudo

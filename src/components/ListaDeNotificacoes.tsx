@@ -8,6 +8,7 @@ import { carregarMaisNotificacoes, marcarTodosComoLidosAcao } from "@/app/(app)/
 import { EstadoVazio } from "@/components/base/EstadoVazio";
 import { Etiqueta } from "@/components/base/Etiqueta";
 import { Icone, type NomeDoIcone } from "@/components/base/Icone";
+import { SeletorDeFiltro } from "@/components/base/SeletorDeFiltro";
 import { BotaoDeAcao } from "@/components/BotaoDeAcao";
 import { MensagemErro } from "@/components/MensagemErro";
 import { agruparPorDia, horaDoNotificacao } from "@/lib/notificacoes/agrupar-por-dia";
@@ -45,10 +46,6 @@ export function ListaDeNotificacoes({ filtro, notificacoesIniciais, cursorInicia
   const [qual, setQual] = useState<"mais" | "todos" | null>(null);
   const grupos = useMemo(() => agruparPorDia(notificacoes), [notificacoes]);
 
-  function trocarFiltro(novo: FiltroDeNotificacoes) {
-    if (novo !== filtro) roteador.replace(novo === "nao_lidos" ? "/notificacoes?filtro=nao_lidos" : "/notificacoes");
-  }
-
   function carregarMais() {
     if (!cursor || ocupado) return;
     setErro(null);
@@ -80,26 +77,18 @@ export function ListaDeNotificacoes({ filtro, notificacoesIniciais, cursorInicia
     });
   }
 
-  const botaoFiltro = (valor: FiltroDeNotificacoes, rotulo: string) => (
-    <button
-      type="button"
-      aria-pressed={filtro === valor}
-      onClick={() => trocarFiltro(valor)}
-      className={`flex min-h-11 flex-1 items-center justify-center rounded-[11px] px-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca ${
-        filtro === valor ? "bg-superficie font-extrabold text-marca shadow-seletor" : "font-bold text-tinta-suave hover:bg-superficie/60"
-      }`}
-    >
-      {rotulo}
-    </button>
-  );
-
   return (
     <div className="flex flex-col gap-4">
-      {/* Mesmo visual do controle segmentado, mas aqui são botões (o filtro troca a lista nesta tela, não leva a outra). */}
-      <div className="flex gap-1 rounded-controle bg-trilho p-1" role="group" aria-label="Filtro das notificações">
-        {botaoFiltro("todos", "Todas")}
-        {botaoFiltro("nao_lidos", "Não lidas")}
-      </div>
+      {/* Lista de seleção (028); a escolha continua indo para o endereço (`?filtro=nao_lidos`), sem empilhar histórico. */}
+      <SeletorDeFiltro
+        rotulo="Mostrar"
+        nomeAcessivel="Mostrar notificações"
+        trocar="replace"
+        opcoes={[
+          { rotulo: "Todas", href: "/notificacoes", atual: filtro === "todos" },
+          { rotulo: "Não lidas", href: "/notificacoes?filtro=nao_lidos", atual: filtro === "nao_lidos" },
+        ]}
+      />
       <div className="flex justify-end">
         <BotaoDeAcao variante="link" onClick={marcarTodos} disabled={faltam === 0} ocupado={ocupado && qual === "todos"} textoOcupado="Marcando..." className="px-2 font-bold no-underline">
           Marcar todas como lidas

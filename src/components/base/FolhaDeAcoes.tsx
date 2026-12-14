@@ -1,5 +1,5 @@
 "use client";
-// Folha de ações (022): painel que abre de baixo no celular (e fica centralizado no computador) com as ações possíveis sobre UMA
+// Folha de ações (022): painel sempre centralizado, com margens iguais em qualquer largura (028), com as ações possíveis sobre UMA
 // pessoa, no mesmo padrão do menu da pessoa e do filtro por ministério (021). Usa o <dialog> do navegador: o Esc fecha, o foco fica
 // preso dentro e o fundo fica inerte sem código nosso. O que o <dialog> não garante em todo navegador é devolver o foco ao botão que
 // abriu, então guardamos esse botão e o refocamos ao fechar. O conteúdo só deve ser montado por quem usa quando `aberta` (assim os
@@ -39,11 +39,10 @@ export function FolhaDeAcoes({ aberta, titulo, aoFechar, children }: Props) {
       onClick={(e) => {
         if (e.target === dialogo.current) aoFechar();
       }}
-      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-[28px] border-0 bg-superficie p-0 text-tinta backdrop:bg-tinta/50 lg:inset-0 lg:m-auto lg:h-fit lg:w-lg lg:rounded-cartao lg:border lg:border-borda lg:shadow-flutuante"
+      className="fixed inset-0 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[min(calc(100%-2rem),32rem)] overflow-hidden rounded-cartao border border-borda bg-superficie p-0 text-tinta shadow-flutuante backdrop:bg-veu"
     >
       {aberta && (
-        <div className="flex max-h-[85dvh] flex-col px-4 pb-6 pt-3">
-          <span aria-hidden="true" className="mx-auto mb-3 block h-1 w-11 shrink-0 rounded-full bg-borda lg:hidden" />
+        <div className="flex max-h-[calc(100dvh-2rem)] flex-col px-4 pb-4 pt-4">
           <div className="flex shrink-0 items-center gap-3 pb-3">
             <p className="min-w-0 flex-1 break-words font-titulo text-lg font-extrabold">{titulo}</p>
             <button

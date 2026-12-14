@@ -28,7 +28,9 @@ test("em 2 toques: números com fórmula, pendências, equilíbrio alfabético e
   await abrirRelatorio(page);
   await page.getByLabel("Período", { exact: true }).selectOption("ultimos-3-meses");
   await expect(page.getByText("Atualizando os números…")).toHaveCount(0);
-  await expect(page.getByText("vagas preenchidas ÷ vagas totais das escalas publicadas").first()).toBeVisible();
+  // "Como foi calculado": no celular a frase aparece sempre (no computador fica recolhida num <details>, que o spec .computador abre); o texto também existe,
+  // escondido, na outra versão, por isso procuramos só o que está visível.
+  await expect(page.getByText("vagas preenchidas ÷ vagas totais das escalas publicadas").filter({ visible: true }).first()).toBeVisible();
 
   // Pendências: a escala de daqui a 3 dias tem vaga vazia e pessoa sem resposta, com atalho para ela.
   await expect(page.getByRole("link", { name: "Culto em 3 dias (teste)" }).first()).toBeVisible();

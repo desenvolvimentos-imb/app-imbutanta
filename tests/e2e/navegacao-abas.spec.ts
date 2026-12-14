@@ -67,6 +67,8 @@ test("quem gerencia vê Novo e Gerenciar dentro de Avisos e Estudos; membro comu
   for (const [area, novo] of [["avisos", "Novo aviso"], ["estudos", "Novo estudo"]] as const) {
     await page.goto(`/${area}`);
     await expect(page.getByRole("link", { name: novo })).toBeVisible();
+    // 028: Estudos tem um só "Gerenciar"; as trilhas se alcançam pelo seletor dentro da gestão.
+    await expect(page.getByRole("link", { name: /^Gerenciar trilhas/ })).toHaveCount(0);
     await page.getByRole("link", { name: "Gerenciar", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/${area}/gerenciar$`));
   }

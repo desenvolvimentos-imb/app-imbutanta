@@ -48,6 +48,8 @@ test("administrador promove membro a administrador; a pessoa conectada vê a mud
   await page.goto("/usuarios");
   await buscarUsuario(page, pessoa.nome);
   let acoes = await acoesDe(page, pessoa.nome);
+  // 028: o painel mostra o rótulo "Papel" e o botão "Alterar papel" sem repetir o nome (o título já o diz); o nome acessível segue completo.
+  await expect(acoes.getByRole("button", { name: `Alterar papel de ${pessoa.nome}` })).toHaveText("Alterar papel");
   await acoes.getByLabel(`Papel de ${pessoa.nome}`, { exact: true }).selectOption("administrador");
   await acoes.getByRole("button", { name: `Alterar papel de ${pessoa.nome}` }).click();
   await esperarPapel(pessoa.id, "administrador");

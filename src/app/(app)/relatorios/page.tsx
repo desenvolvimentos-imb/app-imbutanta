@@ -34,7 +34,7 @@ export default async function PaginaRelatorios() {
         Números do ministério sobre escalas, respostas, trocas, disponibilidade e estudos. São totais calculados na hora a partir do que já existe no app: não avaliam
         pessoas e não formam ranking.
       </p>
-      {/* Guia de instalação (025): contadores anônimos, só para o administrador; fora da planilha e da impressão. */}
+      {/* Guia de instalação (025): contadores anônimos, só para o administrador; fora da planilha e da impressão. No computador vai para o fim da tela (`md:order-last`, 028); no celular fica onde sempre esteve. */}
       {administrador && <CartaoInstalacaoApp />}
       <MensagemErro texto={falhou ? TEXTOS.erroSemNumeros : undefined} />
       {!falhou && escopos.length === 0 ? (

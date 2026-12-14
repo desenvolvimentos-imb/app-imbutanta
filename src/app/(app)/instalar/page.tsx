@@ -12,7 +12,7 @@ export default async function PaginaInstalar() {
   return (
     <Pagina variante="leitura">
       <h1 className="text-[28px] leading-tight">Instalar o app</h1>
-      <p className="text-base text-tinta-suave">Coloque o IM Butantã na tela inicial do seu celular ou tablet. É opcional: o app continua funcionando por inteiro no navegador.</p>
+      <p className="text-base text-tinta-suave">Coloque o IM Butantã na tela inicial do seu celular ou tablet.</p>
       <GuiaDeInstalacao />
     </Pagina>
   );

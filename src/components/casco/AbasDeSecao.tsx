@@ -4,7 +4,7 @@
 // igual (máx. 3, sem rolagem lateral); uma área com UMA aba só não mostra controle algum.
 //
 // Ações (decisão D8): "Novo aviso" e "Novo estudo" flutuam no canto abaixo de 1024 px e viram botão na linha do título a
-// partir daí; "Gerenciar" e "Gerenciar trilhas" são link-ação no celular e botão secundário no computador; "Novo ministério" é
+// partir daí; "Gerenciar" é link-ação no celular e botão secundário no computador; "Novo ministério" é
 // botão primário em qualquer largura. Quem vê o quê continua sendo decidido por `acoesDaArea` (e, de verdade, pelo banco).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -25,7 +25,7 @@ function IndicadorDaAba({ aba, pendencias }: { aba: Aba; pendencias: Promise<Pen
 
 const ROTULO_DA_AREA = { escalas: "Escalas", ministerios: "Ministérios", igreja: "Igreja", estudos: "Estudos" } as const;
 
-/** "Novo …" é a ação principal da área; as demais ("Gerenciar", "Gerenciar trilhas") são secundárias. */
+/** "Novo …" é a ação principal da área; as demais ("Gerenciar") são secundárias. */
 const ehPrincipal = (a: AcaoDaArea) => a.flutuante === true || a.rotulo.startsWith("Novo");
 
 export function AbasDeSecao({ contexto, pendencias }: { contexto: Contexto; pendencias: Promise<Pendencias | null> }) {
@@ -39,7 +39,7 @@ export function AbasDeSecao({ contexto, pendencias }: { contexto: Contexto; pend
   const noCelular = acoes.filter((a) => !a.flutuante);
 
   return (
-    <div className="flex flex-col gap-3 px-4 lg:px-8">
+    <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-3 px-4 lg:px-8">
       {/* Computador: o título da tela e as ações na mesma linha (o `<h1>` real é o da página, escondido só visualmente). */}
       <div className="hidden items-center justify-between gap-4 lg:flex">
         <p aria-hidden="true" className="font-titulo text-[32px] font-extrabold leading-tight text-tinta">
@@ -62,7 +62,6 @@ export function AbasDeSecao({ contexto, pendencias }: { contexto: Contexto; pend
       {achou.abas.length > 1 && (
         <Segmentado
           rotuloDoGrupo={`Abas de ${rotuloDaArea}`}
-          className="lg:max-w-xl"
           opcoes={achou.abas.map((aba) => ({
             rotulo: aba.rotulo,
             rotuloCurto: aba.rotuloCurto,

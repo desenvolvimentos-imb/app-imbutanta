@@ -150,7 +150,7 @@ export function BlocoFotosEditor({
                   <img
                     src={foto.previaUrl}
                     alt={foto.descricao ? `Prévia: ${foto.descricao}` : `Prévia da foto ${n}`}
-                    className="max-h-48 w-auto self-start rounded-controle border border-borda object-contain"
+                    className="moldura-de-foto max-h-48 w-auto self-start rounded-controle border border-borda object-contain"
                   />
                 )}
                 <div className="flex flex-col gap-1.5">

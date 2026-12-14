@@ -1,5 +1,6 @@
 // 015: acessibilidade das notificações em celular: axe (WCAG AA), uso só por teclado, foco visível, nomes acessíveis e destaque que não depende só de cor.
 import { expect, test } from "@playwright/test";
+import { filtro, escolherFiltro } from "./ajuda/filtro";
 import { entrarCom } from "./ajuda/login";
 import { criarPessoaSemPendencias, semRolagemHorizontal } from "./ajuda/navegacao";
 import { focoVisivel, pessoaComNotificacoes, semViolacoes, tabAte } from "./ajuda/notificacoes-acessibilidade";
@@ -10,7 +11,7 @@ test("/notificacoes com notificações novas, lidos e resolvidos, o filtro 'Não
   await page.goto("/notificacoes");
   await expect(page.getByRole("link", { name: "Notificações, 1 não lida" })).toBeVisible();
   await semViolacoes(page, "/notificacoes");
-  await page.getByRole("button", { name: "Não lidas" }).click();
+  await escolherFiltro(page, "Mostrar notificações", "Não lidas");
   await expect(page).toHaveURL(/filtro=nao_lidos/);
   await semViolacoes(page, "/notificacoes?filtro=nao_lidos");
   await semRolagemHorizontal(page, "/notificacoes (celular)");
@@ -33,9 +34,11 @@ test("só pelo teclado: do sino à lista, aos filtros e a abrir uma notificaçã
   await focoVisivel(page);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/notificacoes$/);
-  await tabAte(page, /^Não lidas$/);
+  await tabAte(page, /^Mostrar notificações/);
   await focoVisivel(page);
-  await page.keyboard.press("Enter");
+  // O foco vai ao <select>: Enter não escolhe opção, a seta para baixo sim (cada opção navega).
+  await expect(filtro(page, "Mostrar notificações")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
   await expect(page).toHaveURL(/filtro=nao_lidos/);
   await tabAte(page, /Aviso novo/);
   await focoVisivel(page);

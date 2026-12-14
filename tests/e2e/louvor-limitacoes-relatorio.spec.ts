@@ -31,8 +31,9 @@ test("limitações da última geração e relatório do mês, que reflete as edi
   await page.getByRole("link", { name: "Ver as limitações da geração" }).click();
   await expect(page.getByText(/Gerada em .* por /)).toBeVisible();
   await expect(page.getByText(/Fica aqui até a próxima geração/)).toBeVisible();
-  await expect(page.getByText(/Teclado:.*nenhuma pessoa tem aptidão/).first()).toBeVisible();
-  await expect(page.getByText(/Decisão do líder/).first()).toBeVisible(); // ninguém no Áudio
+  // No celular são cartões por data; no computador (028) é uma tabela no envelope dos relatórios. O texto existe nas duas versões (uma fica escondida).
+  await expect(page.getByText(/Teclado:.*nenhuma pessoa tem aptidão/).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/Decisão do líder/).filter({ visible: true }).first()).toBeVisible(); // ninguém no Áudio
   const textoLimitacoes = await page.locator("main").innerText();
 
   // ===== Relatório =====

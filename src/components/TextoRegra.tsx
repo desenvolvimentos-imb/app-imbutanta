@@ -21,8 +21,7 @@ export function TextoRegra({ regra, hrefEditar }: Props) {
   return (
     <li className={`flex flex-col gap-2 rounded-cartao border border-borda p-4 ${desativada ? "bg-fundo" : "bg-superficie"}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <Etiqueta tom={obrigatoria ? "atencao" : "neutra"}>
-          <span aria-hidden="true">{obrigatoria ? "■" : "◇"}</span>
+        <Etiqueta tom={obrigatoria ? "atencao" : "neutra"} icone={obrigatoria ? "alerta" : "informacao"}>
           {obrigatoria ? "Obrigatória" : "Preferência"}
         </Etiqueta>
         {conjunto?.essencial && <Etiqueta tom="neutra" icone="cadeado">Essencial</Etiqueta>}

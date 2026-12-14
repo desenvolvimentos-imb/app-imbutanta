@@ -1,6 +1,7 @@
 // 027 (história 4): a Equipe reúne as pessoas do ministério; quem gere resolve tudo no painel da pessoa (aptidões, papel, grupo
 // familiar, dependências, exceções), e participante comum só lê. Só pessoas fictícias.
 import { expect, test } from "@playwright/test";
+import { opcaoAtual } from "./ajuda/filtro";
 import { clienteAdmin } from "./ajuda/admin";
 import { criarPessoa, ID_LUCAS } from "./ajuda/disponibilidade";
 import { criarLouvorDeTeste } from "./ajuda/louvor";
@@ -68,7 +69,7 @@ test("o aviso de sexo não informado leva à lista filtrada", async ({ page }) =
   await page.goto(`/ministerios/${c.ministerioId}/equipe`);
   await expect(page.getByText(/1 participante com aptidão vocal ou de ministro está sem sexo informado/)).toBeVisible();
   await page.goto(`/ministerios/${c.ministerioId}/equipe?filtro=sem-sexo`);
-  await expect(page.getByRole("button", { name: "Sem sexo informado" })).toHaveAttribute("aria-pressed", "true");
+  expect(await opcaoAtual(page, "Filtrar por papel")).toBe("Sem sexo informado");
   await expect(linhaDe(page, c.pessoas[0].nome)).toBeVisible();
   await expect(linhaDe(page, c.pessoas[1].nome)).toHaveCount(0);
 });

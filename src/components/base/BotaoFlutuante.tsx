@@ -8,7 +8,7 @@ export function BotaoFlutuante({ href, rotulo }: { href: string; rotulo: string 
     <Link
       href={href}
       data-botao-flutuante
-      className="fixed bottom-[88px] right-4 z-20 inline-flex min-h-14 items-center gap-2 rounded-full bg-marca px-5 text-base font-bold text-white shadow-flutuante hover:bg-marca/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca lg:hidden"
+      className="fixed bottom-[88px] right-4 z-20 inline-flex min-h-14 items-center gap-2 rounded-full bg-marca px-5 text-base font-bold text-na-marca shadow-flutuante hover:bg-marca/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca lg:hidden"
     >
       <Icone nome="mais" tamanho={22} />
       {rotulo}

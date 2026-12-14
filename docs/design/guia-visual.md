@@ -165,7 +165,7 @@ Em formulários, leitura e resposta de disponibilidade: faixa branca colada emba
 
 ### 3.11 Folha de baixo (menu da pessoa)
 
-Abre de baixo com fundo escurecido (`rgba(27,27,31,0.5)`), canto superior 28 px, alça de 44×5, cabeçalho com iniciais, nome e função, botão de fechar de 44 px, itens de 56 px com contador e seta, e "Sair" como botão secundário **separado**, no fim, com texto `erro`. Referência: `menu-da-pessoa`. Continua fechando por toque fora, `Esc` e escolha de item, devolvendo o foco ao botão que abriu (regra existente).
+Abre de baixo com fundo escurecido (token `veu`), canto superior 28 px, alça de 44×5, cabeçalho com iniciais, nome e função, botão de fechar de 44 px, itens de 56 px com contador e seta, e "Sair" como botão secundário **separado**, no fim, com texto `erro`. *(Isto vale para o menu da pessoa. A folha de ações de uma pessoa, `FolhaDeAcoes`, é desde a 028 sempre um painel centralizado, com margens iguais em qualquer largura, sem alça.)* Referência: `menu-da-pessoa`. Continua fechando por toque fora, `Esc` e escolha de item, devolvendo o foco ao botão que abriu (regra existente).
 
 ### 3.12 Mensagens
 
@@ -184,6 +184,25 @@ Dentro de um cartão de raio 24: título e frase de apoio no alto, `<table>` com
 Logo verde-azulada em um **quadrado branco** de raio 10 com borda `borda` (40 px na coluna lateral, 36 px no cabeçalho do Início do celular, 64–88 px na tela Entrar). A versão preta é para uso em impressão (relatórios impressos). A faixa da tela Entrar usa `marca-logo` como fundo e texto `#0F2A33`.
 
 ---
+
+### 3.16 Padrões do acabamento (028)
+
+- **Filtro de dados = lista de seleção** (`SeletorDeFiltro`, `<select>` nativo, a opção atual sempre à vista, a escolha continua no endereço onde já estava). Aba, alternador de visão (Lista/Mês, Próximas/Passadas) e escolha de formulário não mudam de peça.
+- **Faixa de controles na largura da área**: abas de área, filtro e alternador ocupam a largura do conteúdo, nunca uma faixa estreita à esquerda. Telas com dois filtros usam `grid gap-3 lg:grid-cols-2`.
+- **Navegação de mês** (`NavegacaoDeMes`): no computador anterior, mês e próximo na mesma linha, "Hoje" só fora do mês atual; no celular o mês numa linha e os botões abaixo.
+- **WhatsApp**: ícone discreto ao lado do telefone nas tabelas (`AcaoWhatsApp variante="icone"`, alvo de 44 px, nome acessível completo); botão com texto no celular e nos painéis.
+- **Painel da pessoa**: seções em sanfona (`<details name>`); o nome da pessoa só no título, os nomes acessíveis dos botões levam o nome completo.
+- **Tipos de evento**: ícones do traço do app (cruz, pessoas, livro, estrela, calendário), sempre com o nome do tipo em texto ao lado ou como nome acessível. Símbolos de texto (◆ ● ■ ★ ✓ ⓘ) não são usados: use `Icone`.
+- **Relatórios no computador**: faixa única de cartões-resumo com colunas fixas por largura (`colunasDaFaixa`), tabelas no mesmo envelope (`EnvelopeDeTabela`, título dentro, números à direita), "como foi calculado" recolhido.
+
+### 3.17 Modo escuro (028)
+
+Escolha em Conta → Aparência: **Claro (padrão)**, Escuro ou Automático (segue o aparelho), guardada só no aparelho (`localStorage["im-butanta:tema"]`). Um script em linha no `<head>` (`src/lib/tema/script.ts`) grava `data-tema` no `<html>` antes da primeira pintura, sem piscar. O escuro é o mesmo conjunto de tokens com outros valores, num bloco `@media screen { html[data-tema="escuro"] { … } }` em `globals.css` (a impressão fica sempre clara). Regras para telas novas:
+
+- só tokens; **proibido** `text-white`, `bg-white`, `text-black`, `bg-black` e hexadecimais soltos (`tests/unit/sem-cores-antigas.test.ts`). Texto sobre fundo `marca` usa `text-na-marca`; fundo de diálogo e campo usa `bg-superficie`; fundo atrás de diálogo usa `bg-veu`;
+- fotos recebem a classe `moldura-de-foto` no `<img>` (fundo `superficie-foto` e leve escurecimento no escuro);
+- exceções fixas de propósito: logo da igreja, botão do Google, impressão, cópia dos dados pessoais, ícone do app e e-mails;
+- cor nova entra nos **dois** temas e no par de contraste de `tests/unit/tokens-contraste.test.ts`; falha de contraste no escuro se corrige no token, não na tela.
 
 ## 4. Padrões de tela
 

@@ -2,6 +2,7 @@
 // busca, filtro, "Mostrar mais", folha de ações (Esc devolve o foco), sem rolagem lateral e sem dar poder a quem não tem.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { filtro, opcaoAtual } from "./ajuda/filtro";
 import { clienteAdmin } from "./ajuda/admin";
 import { criarMinisterioGrande, type MinisterioGrande } from "./ajuda/ministerio-grande";
 import { entrarCom } from "./ajuda/login";
@@ -46,8 +47,8 @@ test("filtro 'Líderes' mostra só líderes; busca sem resultado oferece limpar"
   await page.goto(`/ministerios/${grande.id}/equipe`);
   const lista = page.getByRole("list", { name: "Equipe" });
 
-  await page.getByRole("button", { name: "Líderes", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Líderes", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await filtro(page, "Filtrar por papel").selectOption({ label: "Líderes" }); // estado da tela: não navega
+  expect(await opcaoAtual(page, "Filtrar por papel")).toBe("Líderes");
   await expect(lista.getByRole("listitem")).toHaveCount(3); // Lucas + 2 líderes de teste
 
   await page.getByLabel("Buscar na equipe").fill("zzzzzz");
@@ -65,10 +66,12 @@ test("'Ações' abre a folha com as ações de hoje; Esc fecha e devolve o foco 
   await abrir.click();
 
   const folha = page.getByRole("dialog", { name: pessoa });
+  // 028: as seções são uma sanfona (abrir uma fecha a outra), então cada ação se confere com a sua seção aberta.
   await abrirSecao(folha, "Papel e contato");
-  await abrirSecao(folha, "Remover do ministério");
   await expect(folha.getByRole("button", { name: `Promover ${pessoa} a líder` })).toBeVisible();
+  await abrirSecao(folha, "Remover do ministério");
   await expect(folha.getByRole("button", { name: `Remover ${pessoa}` })).toBeVisible();
+  await expect(folha.getByRole("button", { name: `Promover ${pessoa} a líder` })).toBeHidden();
   await semRolagemLateral(page);
 
   await page.keyboard.press("Escape");
@@ -138,6 +141,9 @@ test("Usuários (administrador): linhas compactas, busca e folha com as ações"
   await expect(folha.getByLabel(`Papel de ${"Marta Membro"}`, { exact: true })).toBeVisible();
   await expect(folha.getByRole("button", { name: `Alterar papel de ${"Marta Membro"}` })).toBeVisible();
   await expect(folha.getByRole("button", { name: `Remover acesso de ${"Marta Membro"}` })).toBeVisible();
+  // 028: os textos visíveis não repetem o nome (o título da folha já o diz); os nomes acessíveis acima continuam completos.
+  await expect(folha.getByRole("button", { name: `Remover acesso de ${"Marta Membro"}` })).toHaveText("Remover acesso");
+  await expect(folha.getByRole("button", { name: `Alterar papel de ${"Marta Membro"}` })).toHaveText("Alterar papel");
   await page.keyboard.press("Escape");
   await semRolagemLateral(page);
 });

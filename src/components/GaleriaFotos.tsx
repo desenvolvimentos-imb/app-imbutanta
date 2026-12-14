@@ -71,7 +71,7 @@ export function GaleriaFotos({
                   alt={foto.descricao}
                   loading="lazy"
                   decoding="async"
-                  className="h-auto max-h-96 w-full object-cover"
+                  className="moldura-de-foto h-auto max-h-96 w-full object-cover"
                 />
                 <span className="sr-only">(toque para ampliar)</span>
               </button>
@@ -100,7 +100,7 @@ export function GaleriaFotos({
             ir(1);
           }
         }}
-        className="m-auto w-[min(100vw-1rem,48rem)] max-w-none rounded-cartao border border-borda bg-white p-0 backdrop:bg-tinta/80"
+        className="m-auto w-[min(100vw-1rem,48rem)] max-w-none rounded-cartao border border-borda bg-superficie p-0 backdrop:bg-veu"
       >
         {atual && aberta !== null && (
           <div className="flex max-h-[92vh] flex-col gap-3 overflow-y-auto p-3">
@@ -110,7 +110,7 @@ export function GaleriaFotos({
               src={enderecoDaFoto(estudoId, atual.id)}
               alt={atual.descricao}
               data-testid="foto-ampliada"
-              className="h-auto max-h-[65vh] w-full rounded-controle object-contain"
+              className="moldura-de-foto h-auto max-h-[65vh] w-full rounded-controle object-contain"
             />
             {atual.legenda && <p className="break-words text-base text-tinta">{atual.legenda}</p>}
             <p className="text-center text-base font-medium text-tinta" aria-live="polite">

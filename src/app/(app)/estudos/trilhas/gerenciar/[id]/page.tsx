@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icone } from "@/components/base/Icone";
 import { classesBotao } from "@/components/estilos-botao";
 import { AcoesTrilha } from "@/components/AcoesTrilha";
 import { FormularioTrilha } from "@/components/FormularioTrilha";
@@ -47,7 +48,15 @@ export default async function PaginaEditarTrilha({ params, searchParams }: { par
       <h1 className="text-[28px] leading-tight">Editar trilha</h1>
       <p className="text-base text-tinta-suave" data-testid="situacao-trilha">
         Situação: <strong>{SITUACOES[trilha.situacao]}</strong>
-        {trilha.comece_por_aqui ? " · ★ Comece por aqui" : ""}
+        {trilha.comece_por_aqui && (
+          <>
+            {" · "}
+            <span className="inline-flex items-center gap-1 align-bottom">
+              <Icone nome="estrela" tamanho={20} className="size-4" />
+              Comece por aqui
+            </span>
+          </>
+        )}
       </p>
       <MensagemInfo texto={ALERTAS[alerta ?? ""]} />
       <MensagemInfo texto={alerta === "salva-sem-publicar" ? "A trilha foi salva, mas não foi publicada." : undefined} />

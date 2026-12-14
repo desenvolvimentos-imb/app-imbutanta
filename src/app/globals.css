@@ -17,6 +17,14 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
+  /* Texto e ícone sobre fundo `marca` (branco no claro, escuro no escuro), véu atrás de diálogos e fundo da moldura de foto (028) */
+  --color-na-marca: #ffffff;
+  --color-veu: rgb(27 27 31 / 0.5);
+  --color-superficie-foto: #ffffff;
+  /* Quadro do vídeo: escuro nos dois temas (tela de cinema), com texto claro por cima */
+  --color-quadro-video: #1b1b1f;
+  --color-texto-sobre-video: #f6f3ee;
+
   /* Superfícies e contornos */
   --color-fundo: #f6f3ee;
   --color-superficie: #ffffff;
@@ -69,8 +77,62 @@
   --font-sans: var(--fonte-corpo), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
+/*
+ * Tema escuro (028, ADR 0038): os MESMOS nomes de token com outros valores. Só vale na tela (`@media screen`): a impressão sai
+ * sempre clara. O teste tokens-contraste lê este bloco pelos marcadores e exige os mesmos pares de contraste do claro.
+ * `marca-logo` e `texto-sobre-logo` não mudam: a logo é um desenho fixo.
+ */
+/* tema-escuro:inicio */
+@media screen {
+  html[data-tema="escuro"] {
+    color-scheme: dark;
+    --color-fundo: #101619;
+    --color-superficie: #182125;
+    --color-borda: #2b383d;
+    --color-linha-suave: #222d31;
+    --color-borda-controle: #7f949b;
+    --color-cabecalho-tabela: #1d282c;
+    --color-tinta: #ecefef;
+    --color-tinta-suave: #b4bec2;
+    --color-marca: #8cc3d1;
+    --color-marca-clara: #1f3a43;
+    --color-marca-logo: #7a9fa8;
+    --color-texto-sobre-logo: #0f2a33;
+    --color-sobre-marca: #12303a;
+    --color-sobre-marca-rotulo: #1a3c47;
+    --color-contorno-sobre-marca: #2f6272;
+    --color-atencao-fundo: #3a2a0c;
+    --color-atencao-texto: #f7d58a;
+    --color-sucesso-fundo: #12301d;
+    --color-sucesso-texto: #a7e3b9;
+    --color-erro: #ff9a8f;
+    --color-erro-fundo: #3b1713;
+    --color-erro-texto: #ffc2bb;
+    --color-trilho: #222d31;
+    --color-trilho-barra: #2b383d;
+    --color-na-marca: #0b1c22;
+    --color-veu: rgb(0 0 0 / 0.65);
+    --color-superficie-foto: #232f34;
+    --color-quadro-video: #0b1013;
+  }
+}
+/* tema-escuro:fim */
+
+/*
+ * Fotos de estudos, avisos e quiz (028): a classe vai no próprio <img>. O fundo aparece atrás de fotos com transparência ou
+ * com barras laterais, e no escuro a foto escurece um pouco (brilho .9) para o branco dela não gritar. A impressão não muda.
+ */
+.moldura-de-foto {
+  background: var(--color-superficie-foto);
+}
+@media screen {
+  html[data-tema="escuro"] .moldura-de-foto {
+    filter: brightness(0.9);
+  }
+}
+
 @layer base {
-  /* Apenas tema claro: contraste garantido sem manter dois esquemas de cor; o modo escuro do aparelho não altera as telas. */
+  /* O claro é o padrão. O escuro só vale quando a pessoa o escolhe em Conta (data-tema no <html>): bloco `tema-escuro` mais abaixo. */
   :root {
     color-scheme: light;
   }

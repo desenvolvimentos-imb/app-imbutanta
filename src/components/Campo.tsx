@@ -15,9 +15,11 @@ type Props = {
   maxLength?: number;
   /** Quando vários formulários na mesma página têm um campo com o mesmo `name`, dá um id único a cada um. */
   idCampo?: string;
+  /** Leva o foco ao campo quando ele aparece (ex.: ao abrir a edição de um nome). */
+  autoFocus?: boolean;
 };
 
-export function Campo({ nome, rotulo, tipo = "text", erro, dica, autoComplete, defaultValue, obrigatorio = true, maxLength, idCampo }: Props) {
+export function Campo({ nome, rotulo, tipo = "text", erro, dica, autoComplete, defaultValue, obrigatorio = true, maxLength, idCampo, autoFocus }: Props) {
   const id = idCampo ?? nome;
   const idErro = `${id}-erro`;
   const idDica = `${id}-dica`;
@@ -36,6 +38,7 @@ export function Campo({ nome, rotulo, tipo = "text", erro, dica, autoComplete, d
         maxLength={maxLength}
         autoComplete={autoComplete}
         defaultValue={defaultValue}
+        autoFocus={autoFocus}
         aria-invalid={erro ? true : undefined}
         aria-describedby={descricao}
         className={CLASSES_CAMPO}

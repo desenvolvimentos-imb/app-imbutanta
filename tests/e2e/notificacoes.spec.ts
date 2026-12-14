@@ -3,6 +3,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
+import { escolherFiltro, opcaoAtual } from "./ajuda/filtro";
 import { entrarCom } from "./ajuda/login";
 import { criarPessoaComEscalaSemResposta, criarPessoaSemPendencias, semRolagemHorizontal } from "./ajuda/navegacao";
 
@@ -52,7 +53,7 @@ test("sem notificações o sino não mostra número e a tela diz que não há na
   await expect(page).toHaveURL(/\/notificacoes$/);
   await expect(page.getByRole("heading", { level: 1, name: "Notificações" })).toBeVisible();
   await expect(page.getByText("Nenhuma notificação por enquanto.")).toBeVisible();
-  await page.getByRole("button", { name: "Não lidas" }).click();
+  await escolherFiltro(page, "Mostrar notificações", "Não lidas");
   await expect(page.getByText("Você não tem notificações novas.")).toBeVisible();
 });
 
@@ -97,10 +98,10 @@ test("o filtro 'Não lidas' esconde lidos e resolvidos", async ({ page }) => {
   ]);
   await entrarCom(page, pessoa.email);
   await page.goto("/notificacoes");
-  await expect(page.getByRole("button", { name: "Todas", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Não lidas" }).click();
+  expect(await opcaoAtual(page, "Mostrar notificações")).toBe("Todas");
+  await escolherFiltro(page, "Mostrar notificações", "Não lidas");
   await expect(page).toHaveURL(/filtro=nao_lidos/);
-  await expect(page.getByRole("button", { name: "Não lidas" })).toHaveAttribute("aria-pressed", "true");
+  expect(await opcaoAtual(page, "Mostrar notificações")).toBe("Não lidas");
   await expect(page.getByText("Aviso inf 1")).toBeVisible();
   await expect(page.getByText("Já lido")).toHaveCount(0);
   await expect(page.getByText("Resolvida")).toHaveCount(0);

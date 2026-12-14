@@ -4,6 +4,7 @@
 // Só dados fictícios (ADR 0010).
 import { expect, test, type Page } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
+import { escolherFiltro } from "./ajuda/filtro";
 import { entrarCom, sairDoApp } from "./ajuda/login";
 import { criarAvisoDireto, criarMinisterio, criarPessoa, diaEm, haDias, limparAvisos, vincular, type Pessoa } from "./ajuda/avisos";
 
@@ -54,11 +55,11 @@ test("Arquivados mostra só o que a pessoa leria se estivesse publicado, do mais
   await expect(page.getByText(t("X rascunho"))).toHaveCount(0);
   await expect(page.getByText(t("X publicado"))).toHaveCount(0);
 
-  const nav = page.getByRole("navigation", { name: "Filtrar avisos" });
-  await nav.getByRole("link", { name: "Gerais" }).click();
+  const filtroMinisterio = "Filtrar avisos por ministério";
+  await escolherFiltro(page, filtroMinisterio, "Gerais");
   await expect(link(page, t("Geral antigo"))).toBeVisible();
   await expect(link(page, t("X recente"))).toHaveCount(0);
-  await nav.getByRole("link", { name: X.nome, exact: true }).click();
+  await escolherFiltro(page, filtroMinisterio, X.nome);
   await expect(link(page, t("X recente"))).toBeVisible();
   await expect(link(page, t("Geral antigo"))).toHaveCount(0);
 

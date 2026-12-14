@@ -2,7 +2,7 @@
 // filtros combinados, voltar a rascunho / arquivar / desarquivar / excluir (com confirmação), barreiras por endereço direto,
 // "Carregar mais" e falha de rede sem mudar o estado do estudo. Só dados fictícios.
 import { expect, test, type Page } from "@playwright/test";
-import { abrirFiltro } from "./ajuda/filtro";
+import { escolherFiltro, opcoesDoFiltro } from "./ajuda/filtro";
 import { entrarCom } from "./ajuda/login";
 import { criarEstudoDireto, criarEstudosEmLote, haDias, limparEstudos, montarMatrizEstudos, type MatrizEstudos } from "./ajuda/estudos";
 
@@ -45,24 +45,24 @@ test("o líder de X e Y vê só os estudos de X e de Y, nunca os da igreja nem d
   await page.goto("/estudos/gerenciar");
   for (const c of ["X1", "X2", "X3", "Y1", "Y2"] as const) await expect(itemDe(page, m.titulos[c]), c).toBeVisible();
   for (const c of ["G1", "G2", "G3", "Z1", "Z3"] as const) await expect(page.getByText(m.titulos[c]), c).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Filtrar por escopo" }).getByRole("link", { name: "Da igreja" })).toHaveCount(0);
+  expect(await opcoesDoFiltro(page, "Filtrar por escopo")).not.toContain("Da igreja");
 });
 
 test("os filtros de escopo e de estado se combinam", async ({ page }) => {
   await entrarCom(page, m.atores.ADM.email);
   await page.goto("/estudos/gerenciar");
-  const escopo = () => abrirFiltro(page, "Filtrar por escopo");
-  const estado = page.getByRole("navigation", { name: "Filtrar por situação" });
-  await (await escopo()).getByRole("link", { name: m.ministerios.X.nome, exact: true }).click();
+  const escopo = (opcao: string) => escolherFiltro(page, "Filtrar por escopo", opcao);
+  const estado = (opcao: string) => escolherFiltro(page, "Filtrar por situação", opcao);
+  await escopo(m.ministerios.X.nome);
   await expect(page.getByTestId("item-gestao")).toHaveCount(3);
-  await estado.getByRole("link", { name: "Rascunho" }).click();
+  await estado("Rascunho");
   await expect(page).toHaveURL(/escopo=.*situacao=rascunho|situacao=rascunho.*escopo=/);
   await expect(page.getByTestId("item-gestao")).toHaveCount(1);
   await expect(itemDe(page, m.titulos.X1)).toBeVisible();
-  await (await escopo()).getByRole("link", { name: "Da igreja" }).click();
+  await escopo("Da igreja");
   await expect(page.getByTestId("item-gestao")).toHaveCount(1);
   await expect(itemDe(page, m.titulos.G1)).toBeVisible();
-  await estado.getByRole("link", { name: "Publicado" }).click();
+  await estado("Publicado");
   await expect(itemDe(page, m.titulos.G2)).toBeVisible();
   await expect(page.getByTestId("item-gestao")).toHaveCount(1);
 });

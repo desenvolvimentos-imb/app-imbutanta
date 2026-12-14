@@ -137,6 +137,13 @@ export default function PaginaPrivacidade() {
         rede nem lista de quem instalou, e por isso nada disso aparece em <em>Meus dados</em>.
       </p>
 
+      <h2>Aparência do app</h2>
+      <p>
+        Em <em>Minha conta</em> você escolhe entre o visual claro, o escuro e o automático (que segue o seu aparelho). Essa
+        escolha fica <strong>só no aparelho</strong>, e o app não a guarda em nenhuma conta; por isso ela não aparece em{" "}
+        <em>Meus dados</em>.
+      </p>
+
       <h2>Relatórios para a liderança</h2>
       <p>
         Administradores e líderes de ministério veem <strong>relatórios com números do ministério</strong> (escalas

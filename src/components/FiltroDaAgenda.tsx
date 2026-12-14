@@ -1,15 +1,15 @@
-// Filtro da Agenda: Todos, Meus ministérios, Igreja toda e um por ministério. Cada opção é um link com o filtro na URL (vale para lista e mês).
-import { FiltroEmFolha } from "@/components/FiltroEmFolha";
+// Filtro da Agenda: Todos, Meus ministérios, Igreja toda e um por ministério, numa lista de seleção (028). Cada opção leva ao endereço com o filtro (vale para lista e mês).
+import { SeletorDeFiltro } from "@/components/base/SeletorDeFiltro";
 import type { Filtro, Parametros } from "@/lib/agenda/filtros";
 import { enderecoDaAgenda } from "@/lib/agenda/url";
 
 export function FiltroDaAgenda({ parametros, ministerios }: { parametros: Parametros; ministerios: { id: string; nome: string }[] }) {
   const { filtro, mes } = parametros;
-  const opcao = (rotulo: string, f: Filtro, ativo: boolean) => ({ rotulo, href: enderecoDaAgenda({ filtro: f, mes }), ativo });
+  const opcao = (rotulo: string, f: Filtro, ativo: boolean) => ({ rotulo, href: enderecoDaAgenda({ filtro: f, mes }), atual: ativo });
   return (
-    <FiltroEmFolha
-      nome="Filtrar a agenda"
+    <SeletorDeFiltro
       rotulo="Ministério"
+      nomeAcessivel="Filtrar a agenda por ministério"
       opcoes={[
         opcao("Todos", { tipo: "todos" }, filtro.tipo === "todos"),
         opcao("Meus ministérios", { tipo: "meus" }, filtro.tipo === "meus"),

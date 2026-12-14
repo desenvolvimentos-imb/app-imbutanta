@@ -61,8 +61,10 @@ export default async function PaginaEstudos({
       <h1 className="text-[28px] leading-tight">Estudos</h1>
       {resumo && <ResumoProgresso variante="destaque" total={resumo.total} concluidos={resumo.concluidos} linkMeuProgresso />}
       <BuscaEstudos base="/estudos" filtro={filtro} busca={busca} conclusao={conclusao} />
-      <FiltroConclusaoEstudos base="/estudos" atual={conclusao} escopo={escopo} busca={busca} />
-      <FiltroEstudos base="/estudos" filtro={filtro} ministerios={ministerios} busca={busca} conclusao={conclusao} />
+      <div className="grid gap-3 lg:grid-cols-2">
+        <FiltroEstudos base="/estudos" filtro={filtro} ministerios={ministerios} busca={busca} conclusao={conclusao} />
+        <FiltroConclusaoEstudos base="/estudos" atual={conclusao} escopo={escopo} busca={busca} />
+      </div>
       {pagina.itens.length === 0 ? (
         <EstadoVazio
           icone="livro"

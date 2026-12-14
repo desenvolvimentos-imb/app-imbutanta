@@ -12,9 +12,9 @@ export function mensagemResultado(acertos: number, total: number): MensagemResul
   return { titulo, complemento: "Bom caminho! Reveja as respostas abaixo e refaça quando quiser." };
 }
 
-/** Acerto e erro SEMPRE por texto e símbolo, nunca só por cor. */
-export function rotuloItem(acertou: boolean): { texto: string; simbolo: string } {
-  return acertou ? { texto: "Acertou", simbolo: "✓" } : { texto: "Errou", simbolo: "✗" };
+/** Acerto e erro SEMPRE por texto (a tela soma o ícone desenhado), nunca só por cor. */
+export function rotuloItem(acertou: boolean): { texto: string } {
+  return acertou ? { texto: "Acertou" } : { texto: "Errou" };
 }
 
 /** "Falta responder a pergunta 4." / "Faltam responder as perguntas 2 e 7." / "… 1, 3 e 5." */

@@ -14,7 +14,7 @@ import type { MinhaEscala } from "@/lib/escalas/consultas";
 import { formatarDataPorExtenso, formatarHorario } from "@/lib/escalas/datas";
 
 const ROTULO = "text-xs font-bold uppercase tracking-[0.08em] text-sobre-marca-rotulo";
-const TITULO = "mt-1 font-titulo text-[26px] font-extrabold leading-8 text-white";
+const TITULO = "mt-1 font-titulo text-[26px] font-extrabold leading-8 text-na-marca";
 
 export function CartaoProximaEscala({ escala, temMinisterio }: { escala: MinhaEscala | null; temMinisterio: boolean }) {
   if (escala) return <ComEscala escala={escala} />;

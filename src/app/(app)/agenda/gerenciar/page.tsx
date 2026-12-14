@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EstadoVazio } from "@/components/base/EstadoVazio";
 import { Etiqueta } from "@/components/base/Etiqueta";
+import { Icone } from "@/components/base/Icone";
 import { classesBotao } from "@/components/estilos-botao";
 import { CLASSES_CAMPO, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { MensagemInfo } from "@/components/MensagemErro";
@@ -92,8 +93,8 @@ export default async function PaginaGerenciarAgenda({ searchParams }: { searchPa
                     <Link href={`/agenda/gerenciar/${o.evento_id}?ocorrencia=${o.ocorrencia_id}`} className="text-marca underline">
                       {o.titulo}
                     </Link>
-                    <span className="block text-[13px] font-normal text-tinta-suave">
-                      <span aria-hidden="true">{DADOS_DO_TIPO[o.tipo].simbolo} </span>
+                    <span className="flex items-center gap-1 text-[13px] font-normal text-tinta-suave">
+                      <Icone nome={DADOS_DO_TIPO[o.tipo].icone} tamanho={20} className="size-4" />
                       {DADOS_DO_TIPO[o.tipo].rotulo}
                     </span>
                   </th>

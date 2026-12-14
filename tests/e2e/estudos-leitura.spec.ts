@@ -1,7 +1,7 @@
 // T022 (História 1 da 010): o membro lê os estudos que lhe dizem respeito: lista, selos, "Novo", filtro, busca, paginação,
 // leitura completa e administrador. O conteúdo é criado direto no banco (sem usar telas de gestão).
 import { expect, test } from "@playwright/test";
-import { abrirFiltro } from "./ajuda/filtro";
+import { escolherFiltro, opcaoAtual, opcoesDoFiltro } from "./ajuda/filtro";
 import { clienteAdmin } from "./ajuda/admin";
 import { entrarCom } from "./ajuda/login";
 import { criarEstudoDireto, criarEstudosEmLote, haDias, limparEstudos, montarMatrizEstudos, type MatrizEstudos } from "./ajuda/estudos";
@@ -64,14 +64,14 @@ test('"Novo" aparece em publicado de até 7 dias (4 dias) e não passa disso', a
 test("filtro: Todos, Da igreja e o ministério da pessoa", async ({ page }) => {
   await entrarCom(page, m.atores.PX.email);
   await page.goto("/estudos");
-  const nav = page.getByRole("navigation", { name: "Filtrar estudos" });
-  await expect(nav.getByRole("link", { name: "Todos" })).toHaveAttribute("aria-current", "true");
-  await nav.getByRole("link", { name: "Da igreja" }).click();
+  const nome = "Filtrar estudos por ministério";
+  expect(await opcaoAtual(page, nome)).toBe("Todos");
+  await escolherFiltro(page, nome, "Da igreja");
   await expect(page).toHaveURL(/f=igreja/);
-  await expect(nav.getByRole("link", { name: "Da igreja" })).toHaveAttribute("aria-current", "true");
+  expect(await opcaoAtual(page, nome)).toBe("Da igreja");
   await expect(page.getByText(m.titulos.G2)).toBeVisible();
   await expect(page.getByText(m.titulos.X2)).toHaveCount(0);
-  await nav.getByRole("link", { name: m.ministerios.X.nome, exact: true }).click();
+  await escolherFiltro(page, nome, m.ministerios.X.nome);
   await expect(page.getByText(m.titulos.X2)).toBeVisible();
   await expect(page.getByText(m.titulos.G2)).toHaveCount(0);
 });
@@ -188,10 +188,10 @@ test("o administrador vê todos; o filtro lista cada ministério ativo uma só v
   // Os testes anteriores deixaram estudos publicados (a lista mostra 10 por vez): pede a lista inteira.
   await page.goto("/estudos?limite=100");
   for (const c of ["G2", "X2", "Y2"] as const) await expect(page.getByText(m.titulos[c])).toBeVisible();
-  const nav = await abrirFiltro(page, "Filtrar estudos"); // 021: com muitos ministérios o filtro é uma folha
-  await expect(nav.getByRole("link", { name: m.ministerios.X.nome, exact: true })).toHaveCount(1);
-  await expect(nav.getByRole("link", { name: m.ministerios.Y.nome, exact: true })).toHaveCount(1);
-  await expect(nav.getByRole("link", { name: m.ministerios.Z.nome, exact: true })).toHaveCount(0);
+  const opcoes = await opcoesDoFiltro(page, "Filtrar estudos por ministério");
+  expect(opcoes.filter((o) => o === m.ministerios.X.nome)).toHaveLength(1);
+  expect(opcoes.filter((o) => o === m.ministerios.Y.nome)).toHaveLength(1);
+  expect(opcoes).not.toContain(m.ministerios.Z.nome);
   await expect(page.getByText(m.titulos.G2)).toHaveCount(1);
   await expect(page.getByText(m.titulos.X2)).toHaveCount(1);
 });

@@ -85,17 +85,17 @@ export function AlertaSair({ alterado }: { alterado: boolean }) {
         setPendente(null);
       }}
       aria-labelledby="alerta-sair-titulo"
-      className={`${JANELA_DE_CONFIRMACAO} rounded-xl border border-borda-controle bg-white p-5 text-tinta shadow-xl backdrop:bg-tinta/50`}
+      className={`${JANELA_DE_CONFIRMACAO} rounded-xl border border-borda-controle bg-superficie p-5 text-tinta shadow-xl backdrop:bg-veu`}
     >
       <h2 id="alerta-sair-titulo" className="text-xl font-bold text-marca">
         Sair sem salvar?
       </h2>
       <p className="mt-2 text-base">Você tem alterações que ainda não foram salvas. Se sair agora, elas serão perdidas.</p>
       <div className="mt-4 flex flex-col gap-3">
-        <button type="button" onClick={() => setPendente(null)} className={`${BOTAO} border-marca bg-marca text-white hover:bg-marca/90`}>
+        <button type="button" onClick={() => setPendente(null)} className={`${BOTAO} border-marca bg-marca text-na-marca hover:bg-marca/90`}>
           Continuar editando
         </button>
-        <button type="button" onClick={sair} className={`${BOTAO} border-borda-controle bg-white text-tinta hover:bg-fundo`}>
+        <button type="button" onClick={sair} className={`${BOTAO} border-borda-controle bg-superficie text-tinta hover:bg-fundo`}>
           Sair sem salvar
         </button>
       </div>

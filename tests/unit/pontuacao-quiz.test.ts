@@ -27,9 +27,9 @@ describe("mensagemResultado", () => {
 });
 
 describe("rotuloItem", () => {
-  it("texto e símbolo, nunca só cor", () => {
-    expect(rotuloItem(true)).toEqual({ texto: "Acertou", simbolo: "✓" });
-    expect(rotuloItem(false)).toEqual({ texto: "Errou", simbolo: "✗" });
+  it("só texto (o ícone é desenhado pela tela), nunca só cor", () => {
+    expect(rotuloItem(true)).toEqual({ texto: "Acertou" });
+    expect(rotuloItem(false)).toEqual({ texto: "Errou" });
   });
 });
 

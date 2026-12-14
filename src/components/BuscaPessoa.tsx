@@ -27,11 +27,11 @@ export function BuscaPessoa({ ministerioId, termo, resultados }: Props) {
           defaultValue={termo}
           minLength={2}
           autoComplete="off"
-          className="min-h-12 rounded-lg border border-borda-controle bg-white px-3 text-base text-tinta focus:outline-3 focus:outline-offset-2 focus:outline-marca"
+          className="min-h-12 rounded-lg border border-borda-controle bg-superficie px-3 text-base text-tinta focus:outline-3 focus:outline-offset-2 focus:outline-marca"
         />
         <button
           type="submit"
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-borda-controle bg-white px-4 text-base font-semibold text-tinta hover:bg-fundo focus:outline-3 focus:outline-offset-2 focus:outline-marca"
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-borda-controle bg-superficie px-4 text-base font-semibold text-tinta hover:bg-fundo focus:outline-3 focus:outline-offset-2 focus:outline-marca"
         >
           Buscar
         </button>
