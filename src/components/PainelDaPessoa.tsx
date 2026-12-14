@@ -91,7 +91,7 @@ export function PainelDaPessoa({ ministerioId, pessoa, secoes, funcoes, aptidoes
           <AcaoComConfirmacao
             rotulo="Remover"
             rotuloConfirmar="Confirmar remoção"
-            alerta={`${pessoa.nome} deixa de participar deste ministério. A conta dela continua ativa.`}
+            alerta="A pessoa deixa de participar deste ministério. A conta dela continua ativa."
             acao={removerParticipante}
             campos={{ id: ministerioId, pessoa: pessoa.perfil_id }}
             nomeAcessivel={`Remover ${pessoa.nome}`}

@@ -82,14 +82,12 @@ type Props<T> = { titulo: string; legenda?: string; colunas: Coluna<T>[]; linhas
 - Celular (`md:hidden`): lista de cartões `<dl>` como hoje; impressão: a tabela como hoje.
 - Colunas cujo `celula` devolve vazio em todas as linhas podem ser omitidas pelo chamador (`TabelaRelatorio` faz isso com "Observações").
 
-## `MolduraDeFoto` (`src/components/base/MolduraDeFoto.tsx`)
+## Moldura de foto (classe `moldura-de-foto`, `src/app/globals.css`)
 
-```ts
-type Props = { children: ReactNode; className?: string; ajuste?: "cobrir" | "conter" };
-```
+*Decisão da implementação: em vez do componente `MolduraDeFoto` previsto no plano, a moldura é uma classe CSS posta no próprio `<img>`. Um componente que embrulhasse a imagem mudaria o layout de dez telas (tamanhos, `object-fit`, `aspect-ratio`) sem ganho; a classe dá o mesmo resultado.*
 
-- Quadro `rounded-controle border border-borda bg-superficie-foto p-1 overflow-hidden`; imagem interna `object-cover|object-contain`; no escuro, `filter: brightness(.9)` por CSS (`html[data-tema="escuro"] .moldura-de-foto img`).
-- Usada por `MiniaturaAviso`, `MiniaturaEstudo`, `GaleriaFotos`, `CampoImagem`, `CampoCapa`, `ImagemQuiz` e imagens de leitura.
+- `.moldura-de-foto`: fundo `superficie-foto` (aparece atrás de foto com transparência ou com barras laterais); no escuro, `filter: brightness(.9)` (`html[data-tema="escuro"] .moldura-de-foto`) para o branco da foto não gritar. Borda e arredondamento ficam nas classes de cada tela.
+- Usada em `MiniaturaAviso`, `MiniaturaEstudo`, `GaleriaFotos`, `CampoImagem`, `BlocoFotosEditor`, `CampoCapa`, `ImagemQuiz`, `CampoImagemQuiz`, `LeituraAviso`, `LeituraAvisoPublico` e `LeituraEstudo`.
 
 ## `Icone` (ajuste)
 

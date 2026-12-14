@@ -21,7 +21,7 @@ Depois das repaginações (021 a 027) cada tela ainda resolvia o mesmo controle 
 - Os filtros passam a exigir JavaScript (antes eram links); o app já depende dele em formulários e na navegação.
 - A sanfona nativa `details[name]` não existe em navegadores antigos (Safari < 17.2, Firefox < 130): lá as seções ficam independentes.
 - O tema não vai para a conta nem para a cópia dos dados: outro aparelho começa em Claro. A barra do aparelho (`themeColor`) não segue a escolha.
-- `bg-white` continua na logo e no botão do Google (marcas que precisam de fundo claro); lista fixa no teste de varredura.
+- `bg-white` continua só na logo (que precisa de fundo claro). O botão do Google mantém as cores da marca no desenho e o fundo do botão segue o tema; as fotos recebem a classe `moldura-de-foto` no próprio `<img>` (e não um componente). Lista fixa de exceções no teste de varredura.
 - Nenhuma migração e nenhuma permissão mudam; nada novo em `registro.ts`.
 
 ## Alternativas descartadas

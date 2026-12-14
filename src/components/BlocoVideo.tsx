@@ -25,8 +25,8 @@ export function BlocoVideo({ estudoId, blocoId, videoId, titulo, previaId }: { e
 
   return (
     <figure className="flex flex-col gap-2" data-testid="bloco-video">
-      <div className="overflow-hidden rounded-cartao border border-borda bg-tinta">
-        <div className="relative aspect-video w-full bg-tinta">
+      <div className="overflow-hidden rounded-cartao border border-borda bg-quadro-video">
+        <div className="relative aspect-video w-full bg-quadro-video">
           {estado === "reproduzindo" ? (
             <iframe
               src={urlDeIncorporacao(videoId)}
@@ -51,7 +51,7 @@ export function BlocoVideo({ estudoId, blocoId, videoId, titulo, previaId }: { e
           )}
         </div>
         {estado !== "reproduzindo" && (
-          <div className="flex flex-col gap-3 bg-tinta p-3 text-fundo">
+          <div className="flex flex-col gap-3 bg-quadro-video p-3 text-texto-sobre-video">
             <figcaption className="break-words text-[17px] font-bold">{titulo}</figcaption>
             {estado !== "indisponivel" && (
               <button

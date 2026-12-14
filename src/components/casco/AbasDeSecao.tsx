@@ -4,7 +4,7 @@
 // igual (máx. 3, sem rolagem lateral); uma área com UMA aba só não mostra controle algum.
 //
 // Ações (decisão D8): "Novo aviso" e "Novo estudo" flutuam no canto abaixo de 1024 px e viram botão na linha do título a
-// partir daí; "Gerenciar" e "Gerenciar trilhas" são link-ação no celular e botão secundário no computador; "Novo ministério" é
+// partir daí; "Gerenciar" é link-ação no celular e botão secundário no computador; "Novo ministério" é
 // botão primário em qualquer largura. Quem vê o quê continua sendo decidido por `acoesDaArea` (e, de verdade, pelo banco).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -25,7 +25,7 @@ function IndicadorDaAba({ aba, pendencias }: { aba: Aba; pendencias: Promise<Pen
 
 const ROTULO_DA_AREA = { escalas: "Escalas", ministerios: "Ministérios", igreja: "Igreja", estudos: "Estudos" } as const;
 
-/** "Novo …" é a ação principal da área; as demais ("Gerenciar", "Gerenciar trilhas") são secundárias. */
+/** "Novo …" é a ação principal da área; as demais ("Gerenciar") são secundárias. */
 const ehPrincipal = (a: AcaoDaArea) => a.flutuante === true || a.rotulo.startsWith("Novo");
 
 export function AbasDeSecao({ contexto, pendencias }: { contexto: Contexto; pendencias: Promise<Pendencias | null> }) {

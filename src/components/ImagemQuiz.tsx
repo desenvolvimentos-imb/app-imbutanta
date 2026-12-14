@@ -49,7 +49,7 @@ export function ImagemQuiz({
   if (estado === "falhou") {
     return (
       <div
-        className={`moldura-de-foto flex w-full flex-col items-start gap-2 rounded-controle border-2 border-borda-controle bg-superficie p-3 ${classe}`}
+        className={`flex w-full flex-col items-start gap-2 rounded-controle border-2 border-borda-controle bg-superficie p-3 ${classe}`}
         data-testid="imagem-falhou"
         role="group"
         aria-label="Imagem que não carregou"

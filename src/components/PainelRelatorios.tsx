@@ -122,9 +122,9 @@ export function PainelRelatorios({ escopos }: { escopos: OpcaoDeEscopo[] }) {
   const escopoDosDados = resumo?.escopo ?? null;
   return (
     <div className="flex flex-col gap-6">
-      {/* Filtros e botões de saída na mesma linha no computador (lg); no celular e no tablet, um sobre o outro como sempre. Os campos ficam um pouco mais estreitos
+      {/* Filtros e botões de saída na mesma linha no computador largo (xl, 1280 px ou mais); abaixo disso, um sobre o outro como sempre. Os campos ficam um pouco mais estreitos
           nessa linha para os botões caberem ao lado. */}
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:[&_form>div:nth-child(1)]:w-60 lg:[&_form>div:nth-child(2)]:w-48">
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between xl:[&_form>div:nth-child(1)]:w-60 xl:[&_form>div:nth-child(2)]:w-48">
         <FiltrosRelatorio escolha={escolha} escopos={escopos} erroPeriodo={erroPeriodo} aoMudar={mudar} />
         <BotoesSaidaRelatorio consulta={consulta} desabilitado={!periodo.ok} />
       </div>

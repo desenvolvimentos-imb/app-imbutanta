@@ -93,7 +93,7 @@ export function MenuDaPessoa({ nome, contexto, pendencias }: Props) {
         )}
       </button>
 
-      {aberto && <div aria-hidden="true" onClick={() => setAberto(false)} className="fixed inset-0 z-40 bg-tinta/50 lg:hidden" />}
+      {aberto && <div aria-hidden="true" onClick={() => setAberto(false)} className="fixed inset-0 z-40 bg-veu lg:hidden" />}
 
       <div
         id={idPainel}

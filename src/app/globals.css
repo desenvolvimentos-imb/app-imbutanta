@@ -21,6 +21,9 @@
   --color-na-marca: #ffffff;
   --color-veu: rgb(27 27 31 / 0.5);
   --color-superficie-foto: #ffffff;
+  /* Quadro do vídeo: escuro nos dois temas (tela de cinema), com texto claro por cima */
+  --color-quadro-video: #1b1b1f;
+  --color-texto-sobre-video: #f6f3ee;
 
   /* Superfícies e contornos */
   --color-fundo: #f6f3ee;
@@ -110,6 +113,7 @@
     --color-na-marca: #0b1c22;
     --color-veu: rgb(0 0 0 / 0.65);
     --color-superficie-foto: #232f34;
+    --color-quadro-video: #0b1013;
   }
 }
 /* tema-escuro:fim */

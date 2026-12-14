@@ -55,6 +55,7 @@ const PARES: Array<[string, string, number, string]> = [
   ["sobre-marca", "marca", 4.5, "texto de apoio no cartão de destaque"],
   ["sobre-marca-rotulo", "marca", 4.5, "rótulo no cartão de destaque"],
   ["texto-sobre-logo", "marca-logo", 4.5, "texto sobre a faixa da logo"],
+  ["texto-sobre-video", "quadro-video", 4.5, "título e botões sobre o quadro do vídeo"],
   ["atencao-texto", "atencao-fundo", 4.5, "pendência e notificação temporário"],
   ["sucesso-texto", "sucesso-fundo", 4.5, "confirmada e acertou"],
   ["erro", "superficie", 4.5, "mensagem de erro sobre cartão"],
@@ -98,7 +99,7 @@ describe("tema escuro (contrato)", () => {
   });
 
   it("todo token de cor com par de contraste do claro tem o seu valor também no escuro (ou fica igual de propósito)", () => {
-    const igualDeProposito = new Set(["marca-logo", "texto-sobre-logo"]);
+    const igualDeProposito = new Set(["marca-logo", "texto-sobre-logo", "texto-sobre-video"]);
     const usados = [...new Set(PARES.flatMap(([a, b]) => [a, b]))].filter((r) => !r.startsWith("#") && !igualDeProposito.has(r));
     const declarados = lerTokens(ESCURO);
     expect(usados.filter((r) => !declarados[r])).toEqual([]);

@@ -20,7 +20,7 @@
 ## Regras de troca de cor (varredura)
 
 - Proibido fora das exceções: `text-white`, `bg-white`, `text-black`, `bg-black`, hexadecimais soltos em `src/` (já havia `sem-cores-antigas`; passa a cobrir estes).
-- Exceções (lista fixa no teste): `LogoIgreja` (quadro branco), `BotaoGoogle` (marca Google), `src/app/(impressao)`, `ImpressaoRelatorio`, `lib/meus-dados/arquivo-leitura.ts`, `lib/avisos/imagem.ts` (canvas), `app/layout.tsx` e `app/manifest.ts` (`themeColor`, `background_color`).
+- Exceções (lista fixa no teste): `LogoIgreja` (quadro branco), `BotaoGoogle` (as quatro cores da marca Google no desenho; o fundo do botão segue o tema, como qualquer botão secundário, e fica legível), `src/app/(impressao)`, `ImpressaoRelatorio`, `lib/meus-dados/arquivo-leitura.ts`, `lib/avisos/imagem.ts` (canvas), `app/layout.tsx` e `app/manifest.ts` (`themeColor`, `background_color`).
 - Texto sobre `bg-marca` usa `text-na-marca`; véu atrás de diálogo usa `bg-veu`; fundos de diálogo e campo usam `bg-superficie`.
 
 ## O que não muda com o tema

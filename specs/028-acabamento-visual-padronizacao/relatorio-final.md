@@ -28,12 +28,12 @@ Capturas pontuais com `scripts/auditoria/capturar-relatorios.ts` (celular 390 px
 
 ### Conferência visual (modo escuro)
 
-Entrar, Início, Relatórios (computador), Conta, Agenda e Equipe vistos no navegador com o tema Escuro guardado, em 390 e 1280 px: textos legíveis, logo e botão do Google com fundo próprio, cartão de destaque com texto escuro sobre `marca` clara, tabelas e cartões no mesmo envelope. O axe (`color-contrast`) passou nas telas do `tema-escuro-contraste.spec.ts`.
+Entrar, Início, Relatórios (computador), Conta, Agenda e Equipe vistos no navegador com o tema Escuro guardado, em 390 e 1280 px: textos legíveis, logo com fundo próprio e botão do Google com o fundo do tema, cartão de destaque com texto escuro sobre `marca` clara, tabelas e cartões no mesmo envelope. O axe (`color-contrast`) passou nas telas do `tema-escuro-contraste.spec.ts`.
 
 ### Limites conhecidos
 
 - `viewport.themeColor` (barra do navegador/aparelho) fica na cor da marca: não acompanha o tema escolhido.
 - A sanfona do painel da pessoa (`<details name>`) degrada para seções independentes em navegador antigo, sem perda de função.
 - Os filtros em lista de seleção que navegam dependem de JavaScript (como as pílulas que eles substituem).
-- Filtros e botões dos Relatórios ficam na mesma linha em 1280 px ou mais; em 1024 px o formulário quebra em duas linhas.
-- A moldura de foto é uma classe (`moldura-de-foto`) aplicada ao próprio `<img>`, e não um componente.
+- Filtros e botões dos Relatórios ficam na mesma linha a partir de 1280 px (`xl`); abaixo disso ficam um sobre o outro, como sempre. Com "Personalizado" (quatro campos) a linha pode quebrar.
+- A moldura de foto é uma classe (`moldura-de-foto`) aplicada ao próprio `<img>`, e não um componente (decisão registrada no contrato e no ADR 0038).

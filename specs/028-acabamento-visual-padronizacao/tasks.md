@@ -187,3 +187,12 @@
 ## Estratégia
 
 - **MVP**: Fundação + US1 (filtros) + US2 (larguras) + US3 (mês) entregam a maior parte da coerência visível; as demais histórias são incrementos independentes. Como o pedido é entregar tudo num PR, a ordem acima é a ordem de commit (um commit por história, com os testes ajustados dela), e o modo escuro entra por último.
+
+## Fase 16: Convergência
+
+- [x] T083 Trocar o véu `bg-tinta/50` do menu da pessoa no celular por `bg-veu` em `src/components/casco/MenuDaPessoa.tsx` per contracts/tema.md (contradicts)
+- [x] T084 Dar ao quadro do vídeo tokens próprios (`quadro-video`, `texto-sobre-video`), escuros nos dois temas, em `BlocoVideo.tsx` e `globals.css`, com par de contraste em `tokens-contraste.test.ts`, per RF-031/SC-015 (partial)
+- [x] T085 Tirar o nome da pessoa do alerta de "Remover do ministério" em `PainelDaPessoa.tsx` per SC-007 (partial)
+- [x] T086 Fazer filtros e botões dos Relatórios dividirem a linha a partir de `xl` e documentar que abaixo disso empilham, per RF-027 (partial)
+- [x] T087 Registrar no contrato `componentes.md`, no ADR 0038 e no relatório final que a moldura de foto é a classe `moldura-de-foto` e que o botão do Google segue o fundo do tema; tirar a classe do `<div>` de erro de `ImagemQuiz.tsx` per contracts/componentes.md e contracts/tema.md (contradicts)
+- [x] T088 Acrescentar `EnvelopeDeTabela`, `FaixaDeCartoes`, `faixa.ts` e a moldura de foto a `docs/estrutura.md` e limpar o comentário de "Gerenciar trilhas" em `AbasDeSecao.tsx` per RF-035 (partial)

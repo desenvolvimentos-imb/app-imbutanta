@@ -2,9 +2,9 @@
 // impressa têm só números agregados, sem nomes e sem o equilíbrio das escalas.
 import { classesBotao } from "@/components/estilos-botao";
 
-// No computador largo (lg) os dois botões ficam lado a lado, só do tamanho do texto, para caberem na linha dos filtros (028).
-const GRUPO = "grid grid-cols-1 gap-3 sm:grid-cols-2 md:w-[36rem] lg:flex lg:w-auto lg:shrink-0";
-const BOTAO = `${classesBotao("secundario")} lg:w-auto lg:whitespace-nowrap`;
+// No computador largo (xl) os dois botões ficam lado a lado, só do tamanho do texto, para caberem na linha dos filtros (028).
+const GRUPO = "grid grid-cols-1 gap-3 sm:grid-cols-2 md:w-[36rem] xl:flex xl:w-auto xl:shrink-0";
+const BOTAO = `${classesBotao("secundario")} xl:w-auto xl:whitespace-nowrap`;
 
 export function BotoesSaidaRelatorio({ consulta, desabilitado }: { consulta: string; desabilitado: boolean }) {
   if (desabilitado) {
