@@ -28,7 +28,7 @@ test("o líder vê o telefone formatado e o link do WhatsApp (brasileiro e inter
   await entrarCom(page, "lider@teste.local");
   await page.goto(`/ministerios/${LOUVOR}/equipe`);
 
-  // No celular as ações e o telefone ficam na folha "Ações de …"; no computador, na linha da tabela.
+  // O telefone e o botão do WhatsApp ficam no painel da pessoa (a folha "Ações de …"), no celular e no computador (a tabela só tem o ícone).
   const cartaoMarta = await abrirSecao(await acoesDe(page, "Marta Membro"), "Papel e contato");
   await expect(cartaoMarta.getByText(TELEFONE_MARTA)).toBeVisible();
   const linkMarta = cartaoMarta.getByRole("link", { name: /Abrir conversa no WhatsApp com Marta Membro/ });
@@ -53,7 +53,10 @@ test("o administrador vê na lista de qualquer ministério e no cartão em Usuá
   const cartao = await acoesDe(page, "Marta Membro");
   await expect(cartao.getByText(TELEFONE_MARTA)).toBeVisible();
   await expect(cartao.getByText(/Sexo:/)).toBeVisible();
-  await expect(cartao.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute("href", LINK_MARTA);
+  const link = cartao.getByRole("link", { name: /WhatsApp/ });
+  await expect(link).toHaveAttribute("href", LINK_MARTA);
+  // 028: na tabela do computador o contato é só um ícone; no painel (e no celular) o botão com texto continua.
+  await expect(link).toContainText("Abrir conversa no WhatsApp");
 });
 
 test("o participante comum não vê telefone nem a ação; o telefone não aparece em listas gerais", async ({ page }) => {

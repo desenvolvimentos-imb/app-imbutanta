@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AlternadorDeVisao } from "@/components/AlternadorDeVisao";
 import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { NavegacaoDeMes } from "@/components/base/NavegacaoDeMes";
 import { classesBotao } from "@/components/estilos-botao";
 import { FiltroDaAgenda } from "@/components/FiltroDaAgenda";
 import { GradeDoMes } from "@/components/GradeDoMes";
@@ -64,22 +65,12 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
     );
 
   const navegacaoDoMes = (
-    <nav aria-label="Mês" className="flex flex-wrap items-center gap-2">
-      <Link href={enderecoDaAgenda({ filtro, mes: mesAnterior(mes) })} scroll={false} className={classesBotao("secundario")} aria-label="Mês anterior">
-        ‹
-      </Link>
-      <h2 className="min-w-40 text-center font-titulo text-lg font-extrabold capitalize text-tinta" aria-live="polite">
-        {nomeDoMes(mes)}
-      </h2>
-      <Link href={enderecoDaAgenda({ filtro, mes: mesSeguinte(mes) })} scroll={false} className={classesBotao("secundario")} aria-label="Próximo mês">
-        ›
-      </Link>
-      {mes !== mesDe(hoje) && (
-        <Link href={enderecoDaAgenda({ filtro })} scroll={false} className={classesBotao("link")}>
-          Hoje
-        </Link>
-      )}
-    </nav>
+    <NavegacaoDeMes
+      nomeDoMes={nomeDoMes(mes)}
+      anteriorHref={enderecoDaAgenda({ filtro, mes: mesAnterior(mes) })}
+      proximoHref={enderecoDaAgenda({ filtro, mes: mesSeguinte(mes) })}
+      hojeHref={mes !== mesDe(hoje) ? enderecoDaAgenda({ filtro }) : undefined}
+    />
   );
 
   const visaoMes = (
@@ -92,8 +83,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
   return (
     <>
       <h1 className="text-[28px] leading-tight">Agenda</h1>
-      <FiltroDaAgenda parametros={parametros} ministerios={ministerios} />
-      <AlternadorDeVisao lista={lista} mes={visaoMes} />
+      <AlternadorDeVisao controles={<FiltroDaAgenda parametros={parametros} ministerios={ministerios} />} lista={lista} mes={visaoMes} />
     </>
   );
 }

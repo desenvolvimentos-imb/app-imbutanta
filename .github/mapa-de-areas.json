@@ -34,7 +34,11 @@
   "tests/e2e/ajuda/",
   "tests/e2e/apoio/",
   "public/",
-  "scripts/identidade/"
+  "scripts/identidade/",
+  "src/components/base/",
+  "src/lib/tema/",
+  "src/components/AplicarTema",
+  "src/components/conta/"
  ],
  "semEfeito": [
   "docs/",
@@ -86,7 +90,8 @@
     "tests/e2e/cadastro.spec.ts",
     "tests/e2e/vinculacao-email.spec.ts",
     "tests/e2e/acessibilidade.spec.ts",
-    "tests/e2e/paginas-legais.spec.ts"
+    "tests/e2e/paginas-legais.spec.ts",
+    "tests/e2e/usuarios-painel.spec.ts"
    ]
   },
   {
@@ -134,7 +139,8 @@
     "tests/e2e/ministerio-*.spec.ts",
     "tests/e2e/equipe-*.spec.ts",
     "tests/e2e/equipe.computador.spec.ts",
-    "tests/e2e/ajustes-ministerio.spec.ts"
+    "tests/e2e/ajustes-ministerio.spec.ts",
+    "tests/e2e/funcoes-aptidoes.computador.spec.ts"
    ]
   },
   {
@@ -564,8 +570,11 @@
     "tests/e2e/erro-claro.spec.ts",
     "tests/e2e/acessibilidade.computador.spec.ts",
     "tests/e2e/identidade-visual*.spec.ts",
-    "tests/e2e/filtro-em-folha.spec.ts",
-    "tests/e2e/resposta-visual*.spec.ts"
+    "tests/e2e/resposta-visual*.spec.ts",
+    "tests/e2e/filtros-lista-de-selecao.spec.ts",
+    "tests/e2e/folha-de-acoes.spec.ts",
+    "tests/e2e/larguras-das-faixas*.spec.ts",
+    "tests/e2e/tema-escuro*.spec.ts"
    ]
   }
  ]

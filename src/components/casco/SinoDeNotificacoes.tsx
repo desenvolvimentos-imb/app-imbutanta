@@ -24,7 +24,7 @@ function Sino({ naoLidos }: { naoLidos: number | null }) {
         <span
           data-testid="sino-numero"
           aria-hidden="true"
-          className="absolute -right-1 -top-1 inline-flex min-w-5 items-center justify-center rounded-full border-2 border-fundo bg-erro px-1 text-[11px] font-bold leading-4 text-white"
+          className="absolute -right-1 -top-1 inline-flex min-w-5 items-center justify-center rounded-full border-2 border-fundo bg-erro px-1 text-[11px] font-bold leading-4 text-na-marca"
         >
           {texto}
         </span>

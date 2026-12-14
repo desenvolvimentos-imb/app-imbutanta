@@ -4,6 +4,7 @@
 // (`aria-hidden`): o nome em texto está sempre visível. Não há comentários nem texto livre.
 import { useState, useTransition } from "react";
 import { reagir } from "@/app/(app)/agenda/acoes";
+import { Icone } from "@/components/base/Icone";
 import { MensagemErro } from "@/components/MensagemErro";
 import type { TotalDeReacao } from "@/lib/agenda/consultas";
 import { EMOJIS, REACOES, type EmojiReacao } from "@/lib/agenda/tipos";
@@ -63,7 +64,7 @@ export function BarraDeReacoes({ ocorrenciaId, inicial }: { ocorrenciaId: string
                 </span>
                 <span>{enviando === e ? "Enviando..." : REACOES[e].nome}</span>
                 <span className="text-xs font-normal text-tinta-suave">
-                  {minha && <span aria-hidden="true">✓ </span>}
+                  {minha && <Icone nome="confirmar" tamanho={20} className="mr-0.5 inline size-3.5 align-text-bottom" />}
                   {t?.total ?? 0}
                   <span className="sr-only"> {(t?.total ?? 0) === 1 ? "pessoa" : "pessoas"}</span>
                 </span>

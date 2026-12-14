@@ -66,7 +66,7 @@ export function ConfirmarPublico({ inicial, situacao }: { inicial: boolean; situ
             ref={cancelar}
             type="button"
             onClick={() => setPedindo(false)}
-            className={`${BOTAO} border border-borda-controle bg-white text-tinta hover:bg-fundo`}
+            className={`${BOTAO} border border-borda-controle bg-superficie text-tinta hover:bg-fundo`}
           >
             Cancelar
           </button>
@@ -76,7 +76,7 @@ export function ConfirmarPublico({ inicial, situacao }: { inicial: boolean; situ
               setMarcado(true);
               setPedindo(false);
             }}
-            className={`${BOTAO} bg-marca text-white hover:bg-marca/90`}
+            className={`${BOTAO} bg-marca text-na-marca hover:bg-marca/90`}
           >
             Marcar como público
           </button>

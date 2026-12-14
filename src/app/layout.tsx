@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, Montserrat } from "next/font/google";
 import "./globals.css";
+import { AplicarTema } from "@/components/AplicarTema";
 import { SinalDeNavegacao } from "@/components/casco/SinalDeNavegacao";
 import { RegistrarServiceWorker } from "@/components/RegistrarServiceWorker";
+import { SCRIPT_DO_TEMA } from "@/lib/tema/script";
 
 // Fontes da identidade (ADR 0030). O `next/font` baixa os arquivos NO BUILD e os serve junto com o próprio app: o navegador de
 // quem usa o app não faz nenhum pedido ao Google (privacidade) e não há custo (constituição VI). O subconjunto `latin` cobre os
@@ -26,11 +28,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`h-full antialiased ${fonteTitulo.variable} ${fonteCorpo.variable}`}>
+    // `data-tema` nasce "claro" e o script do <head> o acerta antes da primeira pintura (028); por isso o aviso de hidratação é desligado aqui.
+    <html lang="pt-BR" data-tema="claro" suppressHydrationWarning className={`h-full antialiased ${fonteTitulo.variable} ${fonteCorpo.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_DO_TEMA }} />
+      </head>
       <body className="flex min-h-full flex-col">
         {children}
         <SinalDeNavegacao />
         <RegistrarServiceWorker />
+        <AplicarTema />
       </body>
     </html>
   );

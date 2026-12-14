@@ -39,7 +39,7 @@ export function AbasDeSecao({ contexto, pendencias }: { contexto: Contexto; pend
   const noCelular = acoes.filter((a) => !a.flutuante);
 
   return (
-    <div className="flex flex-col gap-3 px-4 lg:px-8">
+    <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-3 px-4 lg:px-8">
       {/* Computador: o título da tela e as ações na mesma linha (o `<h1>` real é o da página, escondido só visualmente). */}
       <div className="hidden items-center justify-between gap-4 lg:flex">
         <p aria-hidden="true" className="font-titulo text-[32px] font-extrabold leading-tight text-tinta">
@@ -62,7 +62,6 @@ export function AbasDeSecao({ contexto, pendencias }: { contexto: Contexto; pend
       {achou.abas.length > 1 && (
         <Segmentado
           rotuloDoGrupo={`Abas de ${rotuloDaArea}`}
-          className="lg:max-w-xl"
           opcoes={achou.abas.map((aba) => ({
             rotulo: aba.rotulo,
             rotuloCurto: aba.rotuloCurto,

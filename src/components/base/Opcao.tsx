@@ -32,7 +32,7 @@ export function Opcao({ tipo, rotulo, dica, className = "", ...resto }: Props) {
       />
       <span
         aria-hidden="true"
-        className={`flex size-6 shrink-0 items-center justify-center border-2 border-borda-controle bg-white text-white peer-checked:border-marca peer-checked:bg-marca ${tipo === "radio" ? "rounded-full" : "rounded-md"}`}
+        className={`flex size-6 shrink-0 items-center justify-center border-2 border-borda-controle bg-superficie text-na-marca peer-checked:border-marca peer-checked:bg-marca ${tipo === "radio" ? "rounded-full" : "rounded-md"}`}
       >
         <Icone nome="confirmar" tamanho={20} className="size-4 opacity-0 group-has-checked:opacity-100" />
       </span>

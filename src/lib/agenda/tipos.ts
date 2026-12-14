@@ -1,15 +1,16 @@
 // Tipos da Agenda (feature 024). ESPELHAM os tipos do banco (`tipo_evento`, `repeticao_evento`, `emoji_reacao`, `resposta_presenca`) e a visão `agenda_leitura`.
+import type { NomeDoIcone } from "@/components/base/Icone";
 
 export const TIPOS_DE_EVENTO = ["culto", "reuniao", "estudo", "especial", "outro"] as const;
 export type TipoEvento = (typeof TIPOS_DE_EVENTO)[number];
 
-/** Símbolo (nome de ícone da identidade visual) e texto de cada tipo: o tipo NUNCA aparece só com cor. */
-export const DADOS_DO_TIPO: Record<TipoEvento, { rotulo: string; simbolo: string }> = {
-  culto: { rotulo: "Culto", simbolo: "◆" },
-  reuniao: { rotulo: "Reunião", simbolo: "●" },
-  estudo: { rotulo: "Estudo", simbolo: "■" },
-  especial: { rotulo: "Evento especial", simbolo: "★" },
-  outro: { rotulo: "Outro", simbolo: "▲" },
+/** Ícone (da identidade visual, 028) e texto de cada tipo: o tipo NUNCA aparece só com cor nem só com o ícone. */
+export const DADOS_DO_TIPO: Record<TipoEvento, { rotulo: string; icone: NomeDoIcone }> = {
+  culto: { rotulo: "Culto", icone: "cruz" },
+  reuniao: { rotulo: "Reunião", icone: "pessoas" },
+  estudo: { rotulo: "Estudo", icone: "livro" },
+  especial: { rotulo: "Evento especial", icone: "estrela" },
+  outro: { rotulo: "Outro", icone: "calendario" },
 };
 
 export const REPETICOES = ["nao_repete", "semanal", "quinzenal", "mensal"] as const;

@@ -77,7 +77,7 @@ export function CampoCapa({ capa, aplicar, imagens, erro }: { capa: ImagemEditor
             <img
               src={capa.previaUrl}
               alt={capa.descricao ? `Prévia da capa: ${capa.descricao}` : "Prévia da capa"}
-              className="max-h-48 w-auto self-start rounded-controle border border-borda object-contain"
+              className="moldura-de-foto max-h-48 w-auto self-start rounded-controle border border-borda object-contain"
             />
           )}
           <div className="flex flex-col gap-1.5">

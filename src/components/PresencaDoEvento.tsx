@@ -3,6 +3,7 @@
 // Mesmo padrão da barra de reações: o resultado só aparece depois de gravado; em erro, o estado anterior fica e há "Tentar de novo".
 import { useState, useTransition } from "react";
 import { confirmarPresenca } from "@/app/(app)/agenda/acoes";
+import { Icone } from "@/components/base/Icone";
 import { MensagemErro } from "@/components/MensagemErro";
 import type { TotalDePresenca } from "@/lib/agenda/consultas";
 import { RESPOSTAS_DE_PRESENCA, ROTULO_DA_PRESENCA, type RespostaPresenca } from "@/lib/agenda/tipos";
@@ -61,7 +62,7 @@ export function PresencaDoEvento({ ocorrenciaId, inicial, encerrada }: { ocorren
               >
                 <span>{enviando === r ? "Enviando..." : ROTULO_DA_PRESENCA[r]}</span>
                 <span className="text-xs font-normal text-tinta-suave">
-                  {minha && <span aria-hidden="true">✓ </span>}
+                  {minha && <Icone nome="confirmar" tamanho={20} className="mr-0.5 inline size-3.5 align-text-bottom" />}
                   {t?.total ?? 0}
                   <span className="sr-only"> {(t?.total ?? 0) === 1 ? "pessoa" : "pessoas"}</span>
                 </span>

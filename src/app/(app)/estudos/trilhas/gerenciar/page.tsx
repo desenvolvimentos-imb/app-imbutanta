@@ -6,6 +6,7 @@ import { Etiqueta, type TomEtiqueta } from "@/components/base/Etiqueta";
 import type { NomeDoIcone } from "@/components/base/Icone";
 import { classesBotao } from "@/components/estilos-botao";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
+import { SeletorDeGestao } from "@/components/SeletorDeGestao";
 import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { ErroConsultaTrilhas, listarEscoposParaTrilha, listarTrilhasDaGestao, type TrilhaLista } from "@/lib/trilhas/consultas";
@@ -38,6 +39,7 @@ export default async function PaginaGerenciarTrilhas({ searchParams }: { searchP
   return (
     <>
       <h1 className="text-[28px] leading-tight">Gerenciar trilhas</h1>
+      <SeletorDeGestao atual="trilhas" />
       <p className="max-w-prose text-base text-tinta-suave">
         Até {MAX_TRILHAS_POR_ESCOPO} trilhas para a igreja e para cada ministério, com até {MAX_PASSOS} passos cada. Trilha nova nasce como rascunho.
       </p>
@@ -66,7 +68,11 @@ export default async function PaginaGerenciarTrilhas({ searchParams }: { searchP
                         {SITUACOES[t.situacao].texto}
                       </Etiqueta>
                       <Etiqueta tom="neutra">{nomeDoEscopo(t)}</Etiqueta>
-                      {t.comece_por_aqui && <Etiqueta tom="atencao">★ Comece por aqui</Etiqueta>}
+                      {t.comece_por_aqui && (
+                        <Etiqueta tom="atencao" icone="estrela">
+                          Comece por aqui
+                        </Etiqueta>
+                      )}
                     </span>
                     <span className="text-[13px] text-tinta-suave">{texto.passos}</span>
                   </Link>

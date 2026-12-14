@@ -5,6 +5,7 @@ import { clienteAdmin } from "./ajuda/admin";
 import { emailNovo, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
 import { DADOS_META } from "./ajuda/dados-pessoais";
+import { percursoDeRenomearFuncoes } from "./ajuda/funcoes";
 import { acoesDe, linhaDe } from "./ajuda/listas";
 
 const ID_LUCAS = "11111111-1111-1111-1111-111111111102"; // lider@teste.local (seed)
@@ -69,6 +70,11 @@ test("líder cria funções, recusa nome repetido, define aptidões e desativa u
   await page.getByRole("button", { name: "Desativar a função Violão" }).click();
   await page.getByRole("button", { name: "Confirmar desativação: Violão" }).click();
   await expect(page.getByRole("button", { name: "Reativar a função Violão" })).toBeVisible();
+});
+
+// 028: o nome da função aparece uma só vez, como título, com um lápis ao lado (celular; o computador está em funcoes-aptidoes.computador.spec.ts).
+test("renomear função pelo lápis: nome único, foco, salvar, nome repetido, cancelar, desativar e reativar", async ({ page }) => {
+  await percursoDeRenomearFuncoes(page);
 });
 
 test("membro comum não vê a gestão de funções nem o painel", async ({ page }) => {

@@ -7,7 +7,7 @@ export type VarianteCartao = "padrao" | "destaque" | "acao";
 
 const FORMA: Record<VarianteCartao, string> = {
   padrao: "rounded-cartao border border-borda bg-superficie p-4 text-tinta",
-  destaque: "rounded-destaque bg-marca p-5 text-white",
+  destaque: "rounded-destaque bg-marca p-5 text-na-marca",
   acao: "flex min-h-14 items-center gap-3 rounded-cartao border border-borda bg-superficie p-4 text-tinta hover:bg-fundo",
 };
 const FOCO = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca";

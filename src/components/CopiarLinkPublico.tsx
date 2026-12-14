@@ -29,7 +29,7 @@ export function CopiarLinkPublico({ id, titulo }: { id: string; titulo: string }
         type="button"
         onClick={copiar}
         aria-label={`Copiar link público: ${titulo}`}
-        className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-borda-controle bg-white px-4 text-base font-semibold text-tinta hover:bg-fundo focus:outline-3 focus:outline-offset-2 focus:outline-marca"
+        className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-borda-controle bg-superficie px-4 text-base font-semibold text-tinta hover:bg-fundo focus:outline-3 focus:outline-offset-2 focus:outline-marca"
       >
         Copiar link público
       </button>

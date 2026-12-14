@@ -59,7 +59,7 @@ test("abrir telas nunca pede autorização; a explicação vem antes do botão",
   await page.goto("/notificacoes");
   await page.goto("/conta/notificacoes");
   await expect(ativar(page)).toBeVisible();
-  await expect(page.getByText(/Você pode desligar quando quiser/)).toBeVisible();
+  await expect(page.getByText(/Ela diz só o assunto; os detalhes ficam no app/)).toBeVisible();
   expect(await pedidos(page)).toBe(0);
   await semRolagemHorizontal(page, "/conta/notificacoes com aparelho pronto");
 });

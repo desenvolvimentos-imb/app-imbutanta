@@ -16,11 +16,11 @@ export function ordenarVisaoGeral(linhas: LinhaVisaoGeral[], ordem: ChaveOrdem):
   return [...linhas].sort((a, b) => ORDENS[ordem].comparar(a, b) || porNome(a, b));
 }
 
-export const COLUNAS_VISAO_GERAL = [
+export const COLUNAS_VISAO_GERAL: { chave: string; titulo: string; numerica?: boolean }[] = [
   { chave: "nome", titulo: "Ministério" },
-  { chave: "vagas", titulo: "Vagas preenchidas (de vagas totais)" },
-  { chave: "pendentes", titulo: "Respostas pendentes" },
-  { chave: "trocas", titulo: "Pedidos de troca em aberto" },
+  { chave: "vagas", titulo: "Vagas preenchidas (de vagas totais)", numerica: true },
+  { chave: "pendentes", titulo: "Respostas pendentes", numerica: true },
+  { chave: "trocas", titulo: "Pedidos de troca em aberto", numerica: true },
 ];
 
 export function linhasDaVisaoGeral(linhas: LinhaVisaoGeral[]) {

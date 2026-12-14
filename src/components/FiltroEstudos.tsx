@@ -1,6 +1,5 @@
-// Filtros da lista em forma de botões (links): Todos, Da igreja e um por ministério. O ativo leva `aria-current` (e
-// não é só uma cor diferente: fundo cheio, texto em negrito e um "✓"; ver `LinkDeFiltro`). Mantém a busca ao trocar o filtro.
-import { FiltroEmFolha } from "@/components/FiltroEmFolha";
+// Filtro da lista de estudos: Todos, Da igreja e um por ministério, numa lista de seleção (028). Mantém a busca e a conclusão ao trocar.
+import { SeletorDeFiltro } from "@/components/base/SeletorDeFiltro";
 import type { MinisterioDoFiltro } from "@/lib/estudos/consultas";
 import type { FiltroLista } from "@/lib/estudos/validacao";
 import type { FiltroConclusao } from "@/lib/progresso/filtro";
@@ -29,13 +28,13 @@ export function FiltroEstudos({
     return texto ? `${base}?${texto}` : base;
   };
   const opcoes = [
-    { rotulo: "Todos", href: endereco(null), ativo: filtro.tipo === "todos" },
-    { rotulo: "Da igreja", href: endereco("igreja"), ativo: filtro.tipo === "igreja" },
+    { rotulo: "Todos", href: endereco(null), atual: filtro.tipo === "todos" },
+    { rotulo: "Da igreja", href: endereco("igreja"), atual: filtro.tipo === "igreja" },
     ...ministerios.map((m) => ({
       rotulo: m.nome,
       href: endereco(m.id),
-      ativo: filtro.tipo === "ministerio" && filtro.id === m.id,
+      atual: filtro.tipo === "ministerio" && filtro.id === m.id,
     })),
   ];
-  return <FiltroEmFolha nome="Filtrar estudos" rotulo="Ministério" opcoes={opcoes} />;
+  return <SeletorDeFiltro rotulo="Ministério" nomeAcessivel="Filtrar estudos por ministério" opcoes={opcoes} />;
 }

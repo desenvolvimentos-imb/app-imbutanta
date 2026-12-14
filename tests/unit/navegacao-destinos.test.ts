@@ -37,6 +37,12 @@ describe("destinos da navegação principal", () => {
     expect(ABAS.escalas.map((a) => a.rotuloCurto)).toEqual(["Minhas", "Trocas", undefined]);
     expect(ABAS.ministerios.map((a) => a.rotuloCurto)).toEqual(["Meus", "Todos"]);
   });
+  it("Estudos tem só duas ações, 'Novo estudo' e 'Gerenciar': as trilhas se alcançam pelo seletor dentro da gestão (028)", () => {
+    expect((ACOES_DA_AREA.estudos ?? []).map((a) => [a.rotulo, a.href])).toEqual([
+      ["Novo estudo", "/estudos/gerenciar/novo"],
+      ["Gerenciar", "/estudos/gerenciar"],
+    ]);
+  });
   it("Novo evento, Novo aviso e Novo estudo são as ações que flutuam no celular; as demais não", () => {
     const flutuantes = Object.values(ACOES_DA_AREA).flatMap((acoes) => (acoes ?? []).filter((a) => a.flutuante).map((a) => a.rotulo));
     expect(flutuantes.sort()).toEqual(["Novo aviso", "Novo estudo", "Novo evento"]);

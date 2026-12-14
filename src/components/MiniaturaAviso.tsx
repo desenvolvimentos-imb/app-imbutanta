@@ -27,7 +27,7 @@ export function MiniaturaAviso({
       height={96}
       loading="lazy"
       onError={() => setFalhou(true)}
-      className="size-20 shrink-0 rounded-controle border border-borda object-cover sm:size-24"
+      className="moldura-de-foto size-20 shrink-0 rounded-controle border border-borda object-cover sm:size-24"
     />
   );
 }

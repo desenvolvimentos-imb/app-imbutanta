@@ -85,7 +85,7 @@ export function LeituraEstudo({
           <img
             src={`/estudos/${estudo.id}/imagem/${estudo.capa_id}?t=leitura`}
             alt={estudo.capa_alt}
-            className="h-auto max-h-[28rem] w-full rounded-cartao border border-borda bg-superficie object-contain"
+            className="moldura-de-foto h-auto max-h-[28rem] w-full rounded-cartao border border-borda bg-superficie object-contain"
           />
         )}
         <p className="break-words font-medium text-tinta">{estudo.resumo}</p>

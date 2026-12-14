@@ -44,7 +44,7 @@ export function LeituraAviso({
           <img
             src={`/avisos/${id}/imagem?t=leitura${v}`}
             alt={imagemAlt}
-            className="h-auto max-h-[28rem] w-full rounded-cartao border border-borda bg-superficie object-contain"
+            className="moldura-de-foto h-auto max-h-[28rem] w-full rounded-cartao border border-borda bg-superficie object-contain"
           />
         )}
         <TextoAviso texto={texto} />

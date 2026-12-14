@@ -20,7 +20,7 @@ export function iniciaisDeMinisterio(nome: string): string {
 }
 
 const TONS = {
-  marca: "bg-marca text-white",
+  marca: "bg-marca text-na-marca",
   logo: "bg-marca-logo text-texto-sobre-logo",
 } as const;
 

@@ -1,6 +1,5 @@
-// Filtros da lista em forma de botões (links): Todos, Gerais e um por ministério. O ativo leva
-// `aria-current` (e não é só uma cor diferente: fundo cheio, texto em negrito e um "✓"; ver `LinkDeFiltro`).
-import { FiltroEmFolha } from "@/components/FiltroEmFolha";
+// Filtro da lista de avisos: Todos, Gerais e um por ministério, numa lista de seleção (028); a escolha vai para o endereço (`?f=`).
+import { SeletorDeFiltro } from "@/components/base/SeletorDeFiltro";
 import type { MinisterioDoFiltro } from "@/lib/avisos/consultas";
 import type { FiltroLista } from "@/lib/avisos/validacao";
 
@@ -15,13 +14,13 @@ export function FiltroAvisos({
   ministerios: MinisterioDoFiltro[];
 }) {
   const opcoes = [
-    { rotulo: "Todos", href: base, ativo: filtro.tipo === "todos" },
-    { rotulo: "Gerais", href: `${base}?f=gerais`, ativo: filtro.tipo === "gerais" },
+    { rotulo: "Todos", href: base, atual: filtro.tipo === "todos" },
+    { rotulo: "Gerais", href: `${base}?f=gerais`, atual: filtro.tipo === "gerais" },
     ...ministerios.map((m) => ({
       rotulo: m.nome,
       href: `${base}?f=${m.id}`,
-      ativo: filtro.tipo === "ministerio" && filtro.id === m.id,
+      atual: filtro.tipo === "ministerio" && filtro.id === m.id,
     })),
   ];
-  return <FiltroEmFolha nome="Filtrar avisos" rotulo="Ministério" opcoes={opcoes} />;
+  return <SeletorDeFiltro rotulo="Ministério" nomeAcessivel="Filtrar avisos por ministério" opcoes={opcoes} />;
 }

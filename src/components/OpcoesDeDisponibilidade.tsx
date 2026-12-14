@@ -15,7 +15,7 @@ export function OpcoesDeDisponibilidade({ nome, atual }: { nome: string; atual: 
       {OPCOES.map((o) => (
         <label
           key={o.rotulo}
-          className="relative flex min-h-[72px] cursor-pointer flex-col items-center justify-center gap-1 rounded-opcao border-2 border-borda-controle bg-superficie px-1 py-2 text-center text-sm font-bold leading-tight text-tinta has-checked:border-marca has-checked:bg-marca has-checked:font-extrabold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-marca has-disabled:cursor-default has-disabled:opacity-70"
+          className="relative flex min-h-[72px] cursor-pointer flex-col items-center justify-center gap-1 rounded-opcao border-2 border-borda-controle bg-superficie px-1 py-2 text-center text-sm font-bold leading-tight text-tinta has-checked:border-marca has-checked:bg-marca has-checked:font-extrabold has-checked:text-na-marca has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-marca has-disabled:cursor-default has-disabled:opacity-70"
         >
           <input type="radio" name={nome} value={o.valor} defaultChecked={atual === o.valor} className="absolute inset-0 z-10 m-0 size-full cursor-pointer opacity-0 disabled:cursor-default" />
           <Icone nome={o.icone} tamanho={22} />

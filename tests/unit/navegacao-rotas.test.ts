@@ -87,6 +87,9 @@ describe("voltar, trilha, nome da seção e abas", () => {
   it("voltar leva à tela de nível acima, com o id preenchido", () => {
     expect(paiDe("/ministerios/abc/louvor/regras/nova")).toBe("/ministerios/abc/louvor/regras");
     expect(paiDe("/estudos/abc/quiz")).toBe("/estudos/abc");
+    // 028: as duas gestões são irmãs (o seletor Estudos | Trilhas alterna entre elas); ambas voltam para /estudos.
+    expect(paiDe("/estudos/gerenciar")).toBe("/estudos");
+    expect(paiDe("/estudos/trilhas/gerenciar")).toBe("/estudos");
     expect(paiDe("/inicio")).toBeNull();
     expect(paiDe("/minhas-escalas")).toBe("/inicio");
     expect(paiDe("/avisos/arquivados")).toBe("/avisos");

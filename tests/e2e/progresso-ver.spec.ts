@@ -1,5 +1,6 @@
 // Feature 017, ver o progresso: resumo, filtro, tela "Meu progresso", início, limpar (RF-008 a RF-017, RF-024). Só dados fictícios.
 import { expect, test } from "@playwright/test";
+import { escolherFiltro, opcaoAtual } from "./ajuda/filtro";
 import { entrarCom } from "./ajuda/login";
 import { limparEstudos, montarMatrizEstudos, type MatrizEstudos } from "./ajuda/estudos";
 
@@ -21,9 +22,12 @@ test("resumo, filtro, Meu progresso, atalho Continuar e limpar", async ({ page }
   await page.goto("/estudos");
   await expect(page.getByTestId("resumo-progresso")).toContainText("1 de");
   await expect(page.getByTestId("marca-concluido")).toHaveCount(1);
-  await page.goto("/estudos?c=concluidos");
+  await escolherFiltro(page, "Filtrar por conclusão", "Concluídos");
+  await expect(page).toHaveURL(/c=sim/);
+  expect(await opcaoAtual(page, "Filtrar por conclusão")).toBe("Concluídos");
   await expect(page.getByTestId("marca-concluido")).toHaveCount(1);
-  await page.goto("/estudos?c=nao");
+  await escolherFiltro(page, "Filtrar por conclusão", "Não concluídos");
+  await expect(page).toHaveURL(/c=nao/);
   await expect(page.getByTestId("marca-concluido")).toHaveCount(0);
 
   await page.goto("/inicio");

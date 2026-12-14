@@ -33,12 +33,13 @@ const RESUMO = "flex min-h-12 cursor-pointer list-none items-center gap-2 text-b
 
 function Secao({ titulo, aberta = false, children }: { titulo: string; aberta?: boolean; children: ReactNode }) {
   return (
-    <details open={aberta} className="group border-t border-linha-suave first:border-t-0">
+    // `name` agrupa as seções: abrir uma fecha a que estava aberta (sanfona nativa, sem JavaScript).
+    <details name="painel-da-pessoa" open={aberta} className="group border-t border-linha-suave first:border-t-0">
       <summary className={RESUMO}>
         <Icone nome="seta" tamanho={20} className="transition-transform group-open:rotate-90" />
         <span>{titulo}</span>
       </summary>
-      <div className="pb-4 pl-7">{children}</div>
+      <div className="pb-4">{children}</div>
     </details>
   );
 }
@@ -66,7 +67,7 @@ export function PainelDaPessoa({ ministerioId, pessoa, secoes, funcoes, aptidoes
       {tem("papel") && (
         <Secao titulo="Papel e contato">
           <div className="flex flex-col gap-3">
-            {contato?.telefone && contato?.whatsapp && <AcaoWhatsApp nome={pessoa.nome} telefone={contato.telefone} whatsapp={contato.whatsapp} apenasLink={false} />}
+            {contato?.telefone && contato?.whatsapp && <AcaoWhatsApp nome={pessoa.nome} telefone={contato.telefone} whatsapp={contato.whatsapp} />}
             <form action={acaoPapel}>
               <input type="hidden" name="id" value={ministerioId} />
               <input type="hidden" name="pessoa" value={pessoa.perfil_id} />

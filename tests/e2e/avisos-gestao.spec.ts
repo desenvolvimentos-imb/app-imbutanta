@@ -2,7 +2,7 @@
 // situação, arquivar, voltar a publicar (com validade vencida), excluir com confirmação, e quem NÃO chega
 // lá. Só dados fictícios (ADR 0010). A seção "Arquivados" dos leitores é da História 7 (e2e próprio).
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { abrirFiltro } from "./ajuda/filtro";
+import { escolherFiltro, opcaoAtual, opcoesDoFiltro } from "./ajuda/filtro";
 import { clienteAdmin } from "./ajuda/admin";
 import { entrarCom, sairDoApp } from "./ajuda/login";
 import {
@@ -87,7 +87,7 @@ test("o líder vê só os avisos dos ministérios que lidera, e a tela não rola
   await expect(item(page, titulos.X3)).toBeVisible();
   for (const c of ["G1", "G2", "G3", "Y2"] as const) await expect(item(page, titulos[c])).toHaveCount(0);
   // o líder não tem o filtro "Gerais" (não gere o geral)
-  await expect(page.getByRole("link", { name: "Gerais", exact: true })).toHaveCount(0);
+  expect(await opcoesDoFiltro(page, "Filtrar por escopo")).not.toContain("Gerais");
   const rolagem = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(rolagem).toBeLessThanOrEqual(0);
 });
@@ -97,27 +97,25 @@ test("filtros por escopo e por situação, combinados", async ({ page }) => {
   await entrarCom(page, adm.email);
   await page.goto("/avisos/gerenciar");
 
-  await abrirFiltro(page, "Filtrar por escopo");
-  await page.getByRole("link", { name: "Gerais", exact: true }).click();
+  await escolherFiltro(page, "Filtrar por escopo", "Gerais");
   await expect(item(page, titulos.G1)).toBeVisible();
   await expect(item(page, titulos.X1)).toHaveCount(0);
 
-  await abrirFiltro(page, "Filtrar por escopo");
-  await page.getByRole("link", { name: X.nome, exact: true }).click();
+  await escolherFiltro(page, "Filtrar por escopo", X.nome);
   await expect(item(page, titulos.X1)).toBeVisible();
   await expect(item(page, titulos.G1)).toHaveCount(0);
   await expect(item(page, titulos.Y2)).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Arquivado", exact: true }).click();
+  await escolherFiltro(page, "Filtrar por situação", "Arquivado");
   await expect(item(page, titulos.X3)).toBeVisible();
   await expect(item(page, titulos.X1)).toHaveCount(0);
   await expect(item(page, titulos.X2)).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Arquivado", exact: true })).toHaveAttribute("aria-current", "true");
+  expect(await opcaoAtual(page, "Filtrar por situação")).toBe("Arquivado");
 
-  await page.getByRole("link", { name: "Todas", exact: true }).click();
+  await escolherFiltro(page, "Filtrar por situação", "Todas");
   await expect(item(page, titulos.X2)).toBeVisible();
 
-  await page.getByRole("link", { name: "Rascunho", exact: true }).click();
+  await escolherFiltro(page, "Filtrar por situação", "Rascunho");
   await expect(item(page, titulos.X1)).toBeVisible();
   await expect(item(page, titulos.X2)).toHaveCount(0);
 });

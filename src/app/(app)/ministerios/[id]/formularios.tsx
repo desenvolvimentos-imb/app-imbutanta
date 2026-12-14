@@ -48,7 +48,7 @@ export function FormularioReativarMinisterio({ id, pessoas }: { id: string; pess
           id="lider"
           name="lider"
           defaultValue=""
-          className="min-h-12 rounded-lg border border-borda-controle bg-white px-3 text-base text-tinta focus:outline-3 focus:outline-offset-2 focus:outline-marca"
+          className="min-h-12 rounded-lg border border-borda-controle bg-superficie px-3 text-base text-tinta focus:outline-3 focus:outline-offset-2 focus:outline-marca"
         >
           <option value="">Não preciso escolher</option>
           {pessoas.map((p) => (

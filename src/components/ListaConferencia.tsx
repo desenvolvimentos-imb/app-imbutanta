@@ -1,7 +1,8 @@
 // Conferência do mês em três listas: regras obrigatórias descumpridas, preferências flexibilizadas e
 // vagas em aberto (informativa, não muda a situação). O rótulo "Exceção feita pelo líder" é distinto do
-// cadastro de "exceção de acúmulo".
+// cadastro de "exceção de acúmulo". No computador (028) as três listas ficam numa moldura igual à dos envelopes de tabela; no celular, como sempre.
 import { Icone } from "@/components/base/Icone";
+import { MOLDURA_DO_ENVELOPE } from "@/components/padroes/EnvelopeDeTabela";
 import { SeloSituacaoMes } from "@/components/SeloSituacaoMes";
 import type { Conferencia } from "@/lib/louvor/conferencia";
 import { textoDaVagaEmAberto } from "@/lib/louvor/conferencia";
@@ -9,7 +10,7 @@ import { textoDaVagaEmAberto } from "@/lib/louvor/conferencia";
 export function ListaConferencia({ conferencia, rotuloDoMes }: { conferencia: Conferencia; rotuloDoMes: string }) {
   const { situacao, violacoes, flexibilizacoes, vagasEmAberto } = conferencia;
   return (
-    <div className="flex flex-col gap-5">
+    <div className={`flex flex-col gap-5 ${MOLDURA_DO_ENVELOPE} md:p-5`}>
       <div className="flex flex-col gap-2">
         <SeloSituacaoMes situacao={situacao} />
         <p className="text-base text-tinta-suave">

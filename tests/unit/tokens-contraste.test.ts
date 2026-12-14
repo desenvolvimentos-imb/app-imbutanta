@@ -7,10 +7,15 @@ import { describe, expect, it } from "vitest";
 
 const CSS = readFileSync(path.resolve(__dirname, "../../src/app/globals.css"), "utf-8");
 
-/** Cores declaradas como `--color-nome: #RRGGBB;` no `@theme`. */
-function lerTokens(): Record<string, string> {
+const INICIO_ESCURO = "/* tema-escuro:inicio */";
+const FIM_ESCURO = "/* tema-escuro:fim */";
+const CLARO = CSS.slice(0, CSS.indexOf(INICIO_ESCURO));
+const ESCURO = CSS.slice(CSS.indexOf(INICIO_ESCURO), CSS.indexOf(FIM_ESCURO));
+
+/** Cores declaradas como `--color-nome: #RRGGBB;` no trecho dado. */
+function lerTokens(trecho: string): Record<string, string> {
   const tokens: Record<string, string> = {};
-  for (const [, nome, valor] of CSS.matchAll(/--color-([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) tokens[nome] = valor.toUpperCase();
+  for (const [, nome, valor] of trecho.matchAll(/--color-([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) tokens[nome] = valor.toUpperCase();
   return tokens;
 }
 
@@ -29,9 +34,9 @@ export function contraste(a: string, b: string): number {
 }
 
 const BRANCO = "#FFFFFF";
-const tokens = lerTokens();
-/** Aceita o nome de um token ou um hexadecimal literal (`#FFFFFF`). */
-const cor = (ref: string) => (ref.startsWith("#") ? ref : tokens[ref]);
+const tokensClaro = lerTokens(CLARO);
+/** O escuro só redeclara o que muda: o resto (logo, texto sobre a logo) vale como no claro. */
+const tokensEscuro = { ...tokensClaro, ...lerTokens(ESCURO) };
 
 // [primeiro plano, fundo, mínimo, para quê]. Tabela de specs/021-nova-identidade-visual/contracts/tokens-e-estilos.md §4.
 const PARES: Array<[string, string, number, string]> = [
@@ -45,8 +50,8 @@ const PARES: Array<[string, string, number, string]> = [
   ["marca", "fundo", 4.5, "link sobre o fundo"],
   ["marca", "marca-clara", 4.5, "item atual e etiqueta neutra"],
   ["marca", "trilho", 4.5, "opção atual do controle segmentado"],
-  [BRANCO, "marca", 4.5, "texto do botão principal"],
-  [BRANCO, "erro", 4.5, "contador de notificação nova"],
+  ["na-marca", "marca", 4.5, "texto do botão principal"],
+  ["na-marca", "erro", 4.5, "contador de notificação nova"],
   ["sobre-marca", "marca", 4.5, "texto de apoio no cartão de destaque"],
   ["sobre-marca-rotulo", "marca", 4.5, "rótulo no cartão de destaque"],
   ["texto-sobre-logo", "marca-logo", 4.5, "texto sobre a faixa da logo"],
@@ -62,18 +67,40 @@ const PARES: Array<[string, string, number, string]> = [
   ["contorno-sobre-marca", "marca", 3, "botão secundário dentro do cartão de destaque"],
 ];
 
-describe("tokens de cor (globals.css)", () => {
+describe.each([
+  ["claro", tokensClaro],
+  ["escuro", tokensEscuro],
+] as const)("tokens de cor — tema %s (globals.css)", (tema, tokens) => {
+  /** Aceita o nome de um token ou um hexadecimal literal (`#FFFFFF`). */
+  const cor = (ref: string) => (ref.startsWith("#") ? ref : tokens[ref]);
+
   it("declara todas as cores que os pares usam", () => {
     const faltando = [...new Set(PARES.flatMap(([a, b]) => [a, b]))].filter((r) => !r.startsWith("#") && !tokens[r]);
     expect(faltando, "cores sem declaração `--color-…` em globals.css").toEqual([]);
   });
 
-  it.each(PARES)("%s sobre %s tem pelo menos %s:1 (%s)", (frente, fundo, minimo) => {
+  it.each(PARES)(`%s sobre %s tem pelo menos %s:1 (%s) [${tema}]`, (frente, fundo, minimo) => {
     const razao = contraste(cor(frente), cor(fundo));
     expect(razao, `${frente} (${cor(frente)}) sobre ${fundo} (${cor(fundo)}) = ${razao.toFixed(2)}:1`).toBeGreaterThanOrEqual(minimo);
   });
 
   it("a cor da logo não serve para texto: sobre branco fica abaixo de 3:1 e por isso só decora", () => {
     expect(contraste(cor("marca-logo"), BRANCO)).toBeLessThan(3);
+  });
+});
+
+describe("tema escuro (contrato)", () => {
+  it("o bloco escuro existe, entre os marcadores, e só vale na tela (a impressão fica clara)", () => {
+    expect(ESCURO.length).toBeGreaterThan(100);
+    expect(ESCURO).toContain("@media screen");
+    expect(ESCURO).toContain('html[data-tema="escuro"]');
+    expect(ESCURO).toContain("color-scheme: dark");
+  });
+
+  it("todo token de cor com par de contraste do claro tem o seu valor também no escuro (ou fica igual de propósito)", () => {
+    const igualDeProposito = new Set(["marca-logo", "texto-sobre-logo"]);
+    const usados = [...new Set(PARES.flatMap(([a, b]) => [a, b]))].filter((r) => !r.startsWith("#") && !igualDeProposito.has(r));
+    const declarados = lerTokens(ESCURO);
+    expect(usados.filter((r) => !declarados[r])).toEqual([]);
   });
 });

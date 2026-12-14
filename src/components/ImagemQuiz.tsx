@@ -49,7 +49,7 @@ export function ImagemQuiz({
   if (estado === "falhou") {
     return (
       <div
-        className={`flex w-full flex-col items-start gap-2 rounded-controle border-2 border-borda-controle bg-superficie p-3 ${classe}`}
+        className={`moldura-de-foto flex w-full flex-col items-start gap-2 rounded-controle border-2 border-borda-controle bg-superficie p-3 ${classe}`}
         data-testid="imagem-falhou"
         role="group"
         aria-label="Imagem que não carregou"
@@ -85,7 +85,7 @@ export function ImagemQuiz({
       loading={lenta ? "lazy" : "eager"}
       onLoad={() => setEstado("ok")}
       onError={() => setEstado("falhou")}
-      className={`h-full w-full object-contain transition-opacity ${estado === "ok" ? "opacity-100" : "opacity-0"}`}
+      className={`moldura-de-foto h-full w-full object-contain transition-opacity ${estado === "ok" ? "opacity-100" : "opacity-0"}`}
       data-testid="imagem-quiz"
     />
   );
@@ -139,7 +139,7 @@ export function DialogoImagemQuiz({
       aria-label={`Imagem ampliada: ${imagem.descricao}`}
       // `close` também dispara com a tecla Esc: o pai volta a "fechado" e o foco volta ao botão que abriu.
       onClose={aoFechar}
-      className="m-auto max-h-[95vh] w-[min(95vw,1100px)] rounded-cartao border-2 border-borda-controle bg-white p-3 backdrop:bg-tinta/70"
+      className="m-auto max-h-[95vh] w-[min(95vw,1100px)] rounded-cartao border-2 border-borda-controle bg-superficie p-3 backdrop:bg-veu"
       data-testid="dialogo-imagem"
     >
       {aberto && (

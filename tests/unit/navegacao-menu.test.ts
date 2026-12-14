@@ -40,11 +40,10 @@ describe("ações de criar e gerenciar dentro da área (RF-014)", () => {
     for (const area of ["avisos", "estudos"] as const) {
       const id = area === "avisos" ? "igreja" : area;
       expect(acoesDaArea(id, membro)).toEqual([]);
-      // Estudos ganhou "Gerenciar trilhas" (019).
-      const extra = area === "estudos" ? ["/estudos/trilhas/gerenciar"] : [];
+      // Estudos tem um só "Gerenciar" (028): as trilhas se alcançam pelo seletor Estudos | Trilhas dentro da gestão.
       // Igreja traz as ações da Agenda antes das dos avisos (024); cada uma só aparece na sua aba.
       const antes = area === "avisos" ? ["/agenda/gerenciar/novo", "/agenda/gerenciar"] : [];
-      const esperado = [...antes, `/${area}/gerenciar/novo`, `/${area}/gerenciar`, ...extra];
+      const esperado = [...antes, `/${area}/gerenciar/novo`, `/${area}/gerenciar`];
       expect(acoesDaArea(id, lider).map((a) => a.href)).toEqual(esperado);
       expect(acoesDaArea(id, admin).map((a) => a.href)).toEqual(esperado);
     }

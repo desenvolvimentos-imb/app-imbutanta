@@ -171,7 +171,7 @@ export function FormularioEvento(props: Props) {
             <select id="tipo" name="tipo" value={v.tipo} disabled={trava} onChange={(e) => muda("tipo", e.currentTarget.value)} className={CLASSES_CAMPO}>
               {TIPOS_DE_EVENTO.map((t) => (
                 <option key={t} value={t}>
-                  {DADOS_DO_TIPO[t].simbolo} {DADOS_DO_TIPO[t].rotulo}
+                  {DADOS_DO_TIPO[t].rotulo}
                 </option>
               ))}
             </select>

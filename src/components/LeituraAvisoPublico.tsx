@@ -23,7 +23,7 @@ export function LeituraAvisoPublico({ aviso: i }: { aviso: AvisoPublico }) {
         <img
           src={caminhoImagemPublica(i.id, "leitura", i.imagem_versao)}
           alt={i.imagem_alt}
-          className="h-auto max-h-[28rem] w-full rounded-cartao border border-borda bg-superficie object-contain"
+          className="moldura-de-foto h-auto max-h-[28rem] w-full rounded-cartao border border-borda bg-superficie object-contain"
         />
       )}
       <TextoAviso texto={i.texto} />

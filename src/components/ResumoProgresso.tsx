@@ -39,9 +39,9 @@ export function ResumoProgresso({
         aria-valuemax={total}
         aria-valuenow={Math.min(concluidos, total)}
         aria-valuetext={t.leitorDeTela}
-        className="h-2 w-full overflow-hidden rounded-full bg-white/25"
+        className="h-2 w-full overflow-hidden rounded-full bg-na-marca/25"
       >
-        <div className="h-full rounded-full bg-white" style={{ width: `${t.percentual}%` }} />
+        <div className="h-full rounded-full bg-na-marca" style={{ width: `${t.percentual}%` }} />
       </div>
     ) : (
       <BarraDeProgresso
@@ -57,7 +57,7 @@ export function ResumoProgresso({
       <h2 id="titulo-resumo-progresso" className={`text-xs font-bold uppercase tracking-[0.08em] ${destaque ? "text-sobre-marca-rotulo" : "text-tinta-suave"}`}>
         {titulo}
       </h2>
-      <p className={`font-titulo text-[22px] font-extrabold leading-7 ${destaque ? "text-white" : "text-tinta"}`} data-testid="resumo-progresso-texto">
+      <p className={`font-titulo text-[22px] font-extrabold leading-7 ${destaque ? "text-na-marca" : "text-tinta"}`} data-testid="resumo-progresso-texto">
         {t.resumo}
       </p>
       {barra}

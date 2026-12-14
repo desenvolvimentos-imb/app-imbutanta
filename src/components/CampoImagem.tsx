@@ -106,7 +106,7 @@ export function CampoImagem({
         <img
           src={previa ?? urlDaImagemAtual ?? undefined}
           alt={valor.alt ? `Prévia: ${valor.alt}` : "Prévia da imagem"}
-          className="max-h-48 w-auto self-start rounded-controle border border-borda object-contain"
+          className="moldura-de-foto max-h-48 w-auto self-start rounded-controle border border-borda object-contain"
         />
       )}
 

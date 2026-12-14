@@ -5,7 +5,7 @@ import { NOME_ICONE, type Passo } from "@/lib/instalacao/guias";
 export function PassoDeInstalacao({ passo, numero }: { passo: Passo; numero: number }) {
   return (
     <li className="flex items-start gap-3">
-      <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-marca text-base font-extrabold text-white">
+      <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-marca text-base font-extrabold text-na-marca">
         {numero}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-2 rounded-cartao border border-borda bg-superficie p-4">

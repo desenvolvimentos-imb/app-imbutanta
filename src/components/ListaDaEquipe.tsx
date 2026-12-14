@@ -62,7 +62,7 @@ export function ListaDaEquipe({ ministerioId, participantes, funcoes, aptidoes, 
             return (
               <span className="flex flex-wrap items-center gap-2">
                 <span>{c.telefone}</span>
-                {c.whatsapp && <AcaoWhatsApp nome={p.nome} telefone={c.telefone} whatsapp={c.whatsapp} apenasLink />}
+                {c.whatsapp && <AcaoWhatsApp nome={p.nome} telefone={c.telefone} whatsapp={c.whatsapp} variante="icone" />}
               </span>
             );
           },

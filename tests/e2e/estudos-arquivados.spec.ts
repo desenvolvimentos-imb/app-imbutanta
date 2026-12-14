@@ -4,6 +4,7 @@
 // ministério desativado; reativar não republica; ex-líder lê mas não gerencia. Só dados fictícios.
 import { expect, test, type Page } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
+import { escolherFiltro, opcaoAtual, opcoesDoFiltro } from "./ajuda/filtro";
 import { entrarCom, sairDoApp } from "./ajuda/login";
 import { criarEstudoDireto, haDias, limparEstudos } from "./ajuda/estudos";
 import { criarMinisterio, criarPessoa, vincular, type Pessoa } from "./ajuda/avisos";
@@ -56,18 +57,18 @@ test("Arquivados mostra só o que a pessoa leria se estivesse publicado, do mais
   await expect(page.getByText(t("X publicado"))).toHaveCount(0);
 
   // os mesmos filtros da lista principal
-  const nav = page.getByRole("navigation", { name: "Filtrar estudos" });
-  await expect(nav.getByRole("link", { name: "Todos" })).toHaveAttribute("aria-current", "true");
-  await nav.getByRole("link", { name: "Da igreja" }).click();
+  const filtroMinisterio = "Filtrar estudos por ministério";
+  expect(await opcaoAtual(page, filtroMinisterio)).toBe("Todos");
+  await escolherFiltro(page, filtroMinisterio, "Da igreja");
   await expect(link(page, t("Geral antigo"))).toBeVisible();
   await expect(link(page, t("X recente"))).toHaveCount(0);
-  await nav.getByRole("link", { name: X.nome, exact: true }).click();
+  await escolherFiltro(page, filtroMinisterio, X.nome);
   await expect(link(page, t("X recente"))).toBeVisible();
   await expect(link(page, t("Geral antigo"))).toHaveCount(0);
 
   // a mesma busca por parte do título, combinada com o filtro
-  await nav.getByRole("link", { name: "Todos" }).click();
-  await expect(nav.getByRole("link", { name: "Todos" })).toHaveAttribute("aria-current", "true");
+  await escolherFiltro(page, filtroMinisterio, "Todos");
+  expect(await opcaoAtual(page, filtroMinisterio)).toBe("Todos");
   await page.getByLabel("Buscar por título").fill("geral ANTIGO");
   await page.getByRole("button", { name: "Buscar" }).click();
   await expect(link(page, t("Geral antigo"))).toBeVisible();
@@ -157,10 +158,10 @@ test("desativar o ministério arquiva os publicados e mantém rascunhos; publica
   await entrarCom(page, px.email);
   await page.goto("/estudos");
   await expect(link(page, t("X publicado"))).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Filtrar estudos" }).getByRole("link", { name: X.nome, exact: true })).toHaveCount(0);
+  expect(await opcoesDoFiltro(page, "Filtrar estudos por ministério")).not.toContain(X.nome);
   await page.goto("/estudos/arquivados");
   await expect(link(page, t("X publicado"))).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Filtrar estudos" }).getByRole("link", { name: X.nome, exact: true })).toBeVisible();
+  expect(await opcoesDoFiltro(page, "Filtrar estudos por ministério")).toContain(X.nome);
   await sairDoApp(page);
 
   // reativar o ministério não republica nada; só desarquivar traz o estudo de volta

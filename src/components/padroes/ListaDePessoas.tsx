@@ -8,6 +8,7 @@
 // acessibilidade). Por isso `acoes` recebe um `prefixo` para os ids dos campos não se repetirem entre tabela e folha.
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { Etiqueta } from "@/components/base/Etiqueta";
+import { SeletorDeFiltro } from "@/components/base/SeletorDeFiltro";
 import { MensagemErro } from "@/components/MensagemErro";
 import { FolhaDeAcoes } from "@/components/base/FolhaDeAcoes";
 import { classesBotao } from "@/components/estilos-botao";
@@ -36,6 +37,8 @@ type Props<T extends PessoaDaLista> = {
   acoes?: (p: T, contexto: ContextoDeAcoes) => ReactNode;
   filtros?: FiltroDePessoas<T>[];
   nomeDoFiltro?: string;
+  /** Rótulo visível da lista de seleção do filtro (precisa estar contido no `nomeDoFiltro`). */
+  rotuloDoFiltro?: string;
   rotuloDaBusca?: string;
   /** Só mostra a busca a partir deste número de pessoas (padrão: sempre). */
   buscaMinima?: number;
@@ -65,6 +68,7 @@ export function ListaDePessoas<T extends PessoaDaLista>({
   acoes,
   filtros = [],
   nomeDoFiltro = "Filtrar por papel",
+  rotuloDoFiltro = "Papel",
   rotuloDaBusca = "Buscar pessoa por nome",
   buscaMinima = 0,
   vazio,
@@ -123,24 +127,18 @@ export function ListaDePessoas<T extends PessoaDaLista>({
             </div>
           )}
           {filtros.length > 0 && (
-            <div role="group" aria-label={nomeDoFiltro} className="flex flex-wrap gap-2">
-              {[{ id: null, rotulo: "Todos" }, ...filtros].map((f) => (
-                <button
-                  key={f.id ?? "todos"}
-                  type="button"
-                  aria-pressed={filtroAtivo === f.id}
-                  onClick={() => {
-                    setFiltroAtivo(f.id);
-                    setQuantidade(passo);
-                  }}
-                  className={`inline-flex min-h-11 items-center rounded-full border-2 px-4 text-[15px] font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca ${
-                    filtroAtivo === f.id ? "border-marca bg-marca text-white" : "border-borda-controle bg-superficie text-tinta hover:bg-marca-clara"
-                  }`}
-                >
-                  {f.rotulo}
-                </button>
-              ))}
-            </div>
+            // Lista de seleção (028): o filtro é só estado da tela, a lista é filtrada aqui mesmo. "" = Todos.
+            <SeletorDeFiltro
+              rotulo={rotuloDoFiltro}
+              nomeAcessivel={nomeDoFiltro}
+              className="lg:w-72"
+              valor={filtroAtivo ?? ""}
+              opcoesLocais={[{ valor: "", rotulo: "Todos" }, ...filtros.map((f) => ({ valor: f.id, rotulo: f.rotulo }))]}
+              aoMudar={(v) => {
+                setFiltroAtivo(v === "" ? null : v);
+                setQuantidade(passo);
+              }}
+            />
           )}
         </div>
       )}

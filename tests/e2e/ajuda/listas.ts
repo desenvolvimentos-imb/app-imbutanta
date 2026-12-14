@@ -10,8 +10,9 @@ export const linhaDe = (page: Page, nome: string) =>
   visivel(page.getByRole("row").or(page.getByRole("listitem")).filter({ hasText: nome }));
 
 /**
- * Onde estão as ações da pessoa: no celular abre a folha "Ações de {nome}" e devolve o painel; no computador devolve a linha da
- * tabela, onde as ações já estão. Nos dois casos o nome acessível dos botões é o de sempre.
+ * Onde estão as ações da pessoa: quando o botão "Ações de {nome}" está na tela (celular; e, desde a 028, também a tabela da Equipe e a
+ * de Usuários) abre a folha e devolve o painel; nas demais tabelas do computador (aprovações, disponibilidade...) devolve a linha, onde
+ * as ações já estão. Nos dois casos o nome acessível dos botões é o de sempre.
  */
 export async function acoesDe(page: Page, nome: string): Promise<Locator> {
   const abrir = page.getByRole("button", { name: `Ações de ${nome}` }).first();
@@ -28,6 +29,22 @@ export async function abrirSecao(painel: Locator, titulo: string): Promise<Locat
   const aberta = await resumo.evaluate((el) => (el.parentElement as HTMLDetailsElement).open);
   if (!aberta) await resumo.click();
   return painel;
+}
+
+/** Abre a folha de ações da pessoa pelo botão "Ações" (nas duas larguras, desde a 028) e devolve o painel. */
+export async function abrirFolhaDe(page: Page, nome: string): Promise<Locator> {
+  await page.getByRole("button", { name: `Ações de ${nome}` }).first().click();
+  const painel = page.getByRole("dialog", { name: nome });
+  await painel.waitFor();
+  return painel;
+}
+
+/** Distância do diálogo até cada borda da janela, em px (a folha centralizada tem as quatro iguais, 028). */
+export async function medirMargens(page: Page, nome: string) {
+  return page.getByRole("dialog", { name: nome }).evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { esquerda: r.left, direita: window.innerWidth - r.right, topo: r.top, base: window.innerHeight - r.bottom };
+  });
 }
 
 /** Fecha a folha de ações, se estiver aberta (Esc). */

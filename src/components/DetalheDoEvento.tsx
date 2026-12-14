@@ -1,6 +1,7 @@
-// O corpo do evento (024, RF-009 a RF-012): título, tipo (símbolo + texto), data e horário, local, ministério, descrição e, se houve edição, "editado em".
+// O corpo do evento (024, RF-009 a RF-012): título, tipo (ícone + texto), data e horário, local, ministério, descrição e, se houve edição, "editado em".
 // A descrição é TEXTO: o que parece link `https` vira link; o resto aparece como texto (nunca HTML). Reutilizada na prévia do formulário.
 import { Etiqueta } from "@/components/base/Etiqueta";
+import { Icone } from "@/components/base/Icone";
 import { dataCurta, textoDaData, textoDoHorario } from "@/lib/agenda/formatar";
 import { textoDaRegra } from "@/lib/agenda/repeticao";
 import { dividirDescricao, linkValido } from "@/lib/agenda/texto";
@@ -16,8 +17,8 @@ export function DetalheDoEvento({ o }: { o: Dados }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold text-tinta-suave">
-        <span>
-          <span aria-hidden="true">{tipo.simbolo} </span>
+        <span className="inline-flex items-center gap-1">
+          <Icone nome={tipo.icone} tamanho={20} className="size-4" />
           {tipo.rotulo}
         </span>
         {o.so_lideranca && <Etiqueta tom="discreta">Só liderança</Etiqueta>}

@@ -4,6 +4,7 @@
 // (estado só do cliente). Setas, Home/End e PageUp/PageDown seguem `moverFoco`; fora da grade, muda o mês pela URL.
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
+import { Icone } from "@/components/base/Icone";
 import { CartaoEvento } from "@/components/CartaoEvento";
 import { moverFoco, montarGrade, type TeclaDaGrade } from "@/lib/agenda/grade";
 import { rotuloDoDia, textoDaData } from "@/lib/agenda/formatar";
@@ -70,20 +71,22 @@ export function GradeDoMes({ mes, hoje, itens, filtro }: { mes: string; hoje: st
                       c.foraDoMes ? "bg-fundo text-tinta-suave" : "text-tinta"
                     } ${aberto === c.data ? "bg-marca-clara" : "hover:bg-fundo"}`}
                   >
-                    <span className={`inline-flex size-6 items-center justify-center rounded-full text-sm font-bold ${c.hoje ? "bg-marca text-white" : ""}`}>{c.dia}</span>
+                    <span className={`inline-flex size-6 items-center justify-center rounded-full text-sm font-bold ${c.hoje ? "bg-marca text-na-marca" : ""}`}>{c.dia}</span>
                     <span className="sr-only">
                       {textoDaData(c.data, false).replace(/^\d+/, "")}
                       {c.hoje ? ", hoje" : ""}, {c.itens.length === 0 ? "sem eventos" : c.itens.length === 1 ? "1 evento" : `${c.itens.length} eventos`}
                     </span>
                     {primeiro && (
-                      <span aria-hidden="true" className="text-xs font-extrabold text-marca lg:hidden">
-                        {DADOS_DO_TIPO[primeiro.tipo].simbolo} {c.itens.length}
+                      <span aria-hidden="true" className="inline-flex items-center gap-0.5 text-xs font-extrabold text-marca lg:hidden">
+                        <Icone nome={DADOS_DO_TIPO[primeiro.tipo].icone} tamanho={20} className="size-3.5" />
+                        {c.itens.length}
                       </span>
                     )}
                     <span aria-hidden="true" className="hidden min-w-0 flex-col gap-0.5 lg:flex">
                       {c.visiveis.map((o) => (
-                        <span key={o.ocorrencia_id} className={`truncate rounded-controle bg-marca-clara px-1 text-xs ${o.cancelada ? "line-through" : ""}`}>
-                          {DADOS_DO_TIPO[o.tipo].simbolo} {o.titulo}
+                        <span key={o.ocorrencia_id} className={`flex items-center gap-1 rounded-controle bg-marca-clara px-1 text-xs ${o.cancelada ? "line-through" : ""}`}>
+                          <Icone nome={DADOS_DO_TIPO[o.tipo].icone} tamanho={20} className="size-3.5" />
+                          <span className="truncate">{o.titulo}</span>
                         </span>
                       ))}
                       {c.maisN > 0 && <span className="text-xs font-bold text-tinta-suave">+{c.maisN}</span>}

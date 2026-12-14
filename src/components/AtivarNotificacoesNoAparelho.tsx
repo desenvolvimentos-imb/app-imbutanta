@@ -18,8 +18,8 @@ const dataBr = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "Am
 function Explicacao() {
   return (
     <p className="text-base text-tinta-suave">
-      Vamos mostrar uma notificação curta na tela deste aparelho quando acontecer algo com você, como ser escalado(a) ou receber um pedido de troca. A notificação diz só o assunto, sem nomes nem
-      títulos, e os detalhes ficam aqui no app. Você pode desligar quando quiser, em &quot;Remover&quot; ou nas configurações do aparelho.
+      Vamos mostrar uma notificação curta na tela quando algo acontecer com você, como uma escala nova ou um pedido de troca. Ela diz só o assunto; os detalhes ficam no app. Para desligar, use
+      &quot;Remover&quot;.
     </p>
   );
 }

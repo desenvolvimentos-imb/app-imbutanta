@@ -46,10 +46,10 @@ export function MonitorDeInstalacao() {
 
   if (!mensagem) return null;
   return (
-    <div role="status" className="fixed inset-x-3 bottom-24 z-50 flex items-start lg:inset-x-auto lg:right-6 lg:w-96 gap-3 rounded-cartao border border-marca bg-marca p-4 text-white shadow-lg lg:bottom-6">
+    <div role="status" className="fixed inset-x-3 bottom-24 z-50 flex items-start lg:inset-x-auto lg:right-6 lg:w-96 gap-3 rounded-cartao border border-marca bg-marca p-4 text-na-marca shadow-lg lg:bottom-6">
       <Icone nome="confirmar" tamanho={24} />
       <p className="flex-1 text-base font-bold">{TEXTOS.confirmacaoPronto}</p>
-      <button type="button" onClick={() => setMensagem(false)} className="min-h-11 min-w-11 rounded-controle px-2 text-base font-bold underline focus-visible:outline-3 focus-visible:outline-white">
+      <button type="button" onClick={() => setMensagem(false)} className="min-h-11 min-w-11 rounded-controle px-2 text-base font-bold underline focus-visible:outline-3 focus-visible:outline-na-marca">
         Fechar
       </button>
     </div>

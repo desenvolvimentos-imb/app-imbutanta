@@ -6,7 +6,7 @@ import { LogoIgreja } from "@/components/base/LogoIgreja";
 export function PaginaDeEntrada({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex w-full flex-1 flex-col lg:flex-row">
-      <aside className="hidden flex-col justify-center gap-4 bg-marca px-12 py-10 text-white lg:flex lg:w-2/5">
+      <aside className="hidden flex-col justify-center gap-4 bg-marca px-12 py-10 text-na-marca lg:flex lg:w-2/5">
         <LogoIgreja tamanho={88} comNomeAoLado />
         <p className="font-titulo text-4xl font-extrabold">IM Butantã</p>
         <p className="max-w-sm text-lg text-sobre-marca">Escalas, avisos e estudos da Igreja Metodista no Butantã.</p>

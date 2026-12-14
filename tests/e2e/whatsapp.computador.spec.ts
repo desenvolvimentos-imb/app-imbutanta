@@ -1,4 +1,4 @@
-// 013 / História 7 em tela de computador: a lista de participantes sem rolagem horizontal e a ação alcançável pelo teclado.
+// 013 / História 7 em tela de computador: a lista de participantes sem rolagem horizontal e o ícone do WhatsApp (028) alcançável pelo teclado.
 import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 
@@ -13,6 +13,7 @@ test("1440 px: lista de participantes sem rolagem horizontal e a ação do Whats
   expect(rolagem).toBeLessThanOrEqual(0);
 
   const link = page.getByRole("link", { name: /Abrir conversa no WhatsApp com Marta Membro/ });
+  await expect(link).not.toContainText("Abrir conversa"); // 028: na tabela é só o ícone (o nome completo fica como nome acessível)
   await link.focus();
   await expect(link).toBeFocused();
 });

@@ -51,7 +51,7 @@ export function BlocoVideo({ estudoId, blocoId, videoId, titulo, previaId }: { e
           )}
         </div>
         {estado !== "reproduzindo" && (
-          <div className="flex flex-col gap-3 bg-tinta p-3 text-white">
+          <div className="flex flex-col gap-3 bg-tinta p-3 text-fundo">
             <figcaption className="break-words text-[17px] font-bold">{titulo}</figcaption>
             {estado !== "indisponivel" && (
               <button

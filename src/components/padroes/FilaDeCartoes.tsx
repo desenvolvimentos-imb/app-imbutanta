@@ -70,7 +70,7 @@ export function FilaDeCartoes<T extends { id: string; nome: string }>({
             }}
             placeholder={rotuloDaBusca}
             autoComplete="off"
-            className="min-h-12 w-full rounded-controle border-2 border-borda-controle bg-superficie px-3.5 text-base text-tinta focus:outline-3 focus:outline-offset-2 focus:outline-marca lg:max-w-md"
+            className="min-h-12 w-full rounded-controle border-2 border-borda-controle bg-superficie px-3.5 text-base text-tinta focus:outline-3 focus:outline-offset-2 focus:outline-marca"
           />
         </div>
       )}

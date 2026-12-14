@@ -113,6 +113,16 @@ const DESENHOS = {
     </>
   ),
   menos: <path d="M5 12h14" />,
+  // Tipos de evento da Agenda (028): cruz (culto) e estrela (evento especial); `pessoas`, `livro` e `calendario` já existiam.
+  cruz: <path d="M12 3.5v17M6.5 9h11" />,
+  estrela: <path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z" />,
+  // Contato por WhatsApp (028): balão com fone, desenho próprio no traço do app (não é o logotipo da marca).
+  whatsapp: (
+    <>
+      <path d="M4 20l1.2-4.1A8.2 8.2 0 1 1 8.3 18.9Z" />
+      <path d="M9.4 8.6c0 2.6 2.6 5.4 5.2 5.4l1-1.3-1.9-1.2-.9.7a3.9 3.9 0 0 1-1.8-1.8l.7-.9-1.2-1.9Z" />
+    </>
+  ),
   trocar: <path d="M4 8h14.5M15 4.5 18.5 8 15 11.5M20 16H5.5M9 12.5 5.5 16 9 19.5" />,
 } satisfies Record<string, ReactNode>;
 

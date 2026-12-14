@@ -2,7 +2,7 @@
 // importa; um teste confere). Componente de servidor: usa as mesmas seções da tela, então os números são os mesmos.
 import { BotaoImprimir } from "@/components/BotaoImprimir";
 import { TabelaEmpilhavel } from "@/components/TabelaEmpilhavel";
-import { SecaoDisponibilidade, SecaoEscalas, SecaoEstudos, SecaoPendencias, SecaoPessoas } from "@/components/SecoesRelatorio";
+import { NumerosDoRelatorio, SecaoDisponibilidade, SecaoEstudos, SecaoPendencias } from "@/components/SecoesRelatorio";
 import type { RelatorioSemNomes } from "@/lib/relatorios/consultas";
 import { formatarData } from "@/lib/relatorios/periodo";
 import { TEXTOS } from "@/lib/relatorios/texto";
@@ -20,24 +20,21 @@ export function ImpressaoRelatorio({ dados, ministerioId }: { dados: RelatorioSe
       </header>
 
       {dados.visaoGeral && (
-        <section aria-labelledby="titulo-visao-geral-impressa" className="flex flex-col gap-3">
-          <h2 id="titulo-visao-geral-impressa" className="text-xl font-semibold">
-            Visão geral dos ministérios
-          </h2>
-          <p className="text-base">{TEXTOS.alertaComparacao}</p>
-          <TabelaEmpilhavel
-            legenda="Ministérios e seus principais números"
-            colunas={COLUNAS_VISAO_GERAL}
-            linhas={linhasDaVisaoGeral(ordenarVisaoGeral(dados.visaoGeral, "alfabetica"))}
-            vazio="Nada neste período: não há ministérios ativos."
-          />
-        </section>
+        <TabelaEmpilhavel
+          titulo="Visão geral dos ministérios"
+          idDoTitulo="titulo-visao-geral-impressa"
+          classeDoTitulo="text-xl font-semibold"
+          intro={<p className="text-base">{TEXTOS.alertaComparacao}</p>}
+          legenda="Ministérios e seus principais números"
+          colunas={COLUNAS_VISAO_GERAL}
+          linhas={linhasDaVisaoGeral(ordenarVisaoGeral(dados.visaoGeral, "alfabetica"))}
+          vazio="Nada neste período: não há ministérios ativos."
+        />
       )}
 
       {dados.resumo && ministerioId && (
         <>
-          <SecaoEscalas resumo={dados.resumo} de={dados.de} ate={dados.ate} />
-          <SecaoPessoas resumo={dados.resumo} />
+          <NumerosDoRelatorio resumo={dados.resumo} de={dados.de} ate={dados.ate} />
           <SecaoPendencias pendencias={dados.pendencias} comLinks={false} />
           <SecaoDisponibilidade consultas={dados.disponibilidade} ministerioId={ministerioId} comLinks={false} />
           {dados.estudos && <SecaoEstudos estudos={dados.estudos} />}
