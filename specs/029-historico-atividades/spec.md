@@ -188,7 +188,7 @@ No celular, a lista é uma coluna de cartões com os filtros numa folha aberta p
 
 ### Casos de Borda
 
-- Pessoa com nome mudado depois: o registro mostra o nome que ela tinha na hora, para não reescrever o passado.
+- Pessoa com nome mudado depois: o histórico mostra o nome atual dela (o registro não copia o nome, só a liga à conta; assim, excluir a conta apaga a ligação).
 - Autor sem nome (conta recusada ou removida): "Conta excluída" ou "Sistema", nunca vazio.
 - Item com nome muito longo: o texto da linha corta com reticências e o detalhe mostra inteiro.
 - Item sem ministério (por exemplo, uma conta): a coluna Ministério fica vazia e só administradores veem.
@@ -290,7 +290,8 @@ No celular, a lista é uma coluna de cartões com os filtros numa folha aberta p
 - O histórico começa quando a funcionalidade entra no ar: atividades anteriores não são reconstruídas, e a tela avisa a data de início.
 - Quem consulta é definido pelo papel e pela liderança atuais; "áreas gerais" (contas, aprovações, entradas no app, perfil, notificações do sistema) são só da administração.
 - Atividades de uma pessoa sobre o próprio perfil e preferências ficam na área "Perfil" e "Notificações e preferências", visíveis só à administração e à própria pessoa em "Meus dados".
-- O papel guardado no registro é o papel da hora (administrador, líder, membro), para não reescrever o passado.
+- O papel guardado no registro é o papel da hora (administrador, líder, membro), para não reescrever o passado; o nome da pessoa, ao contrário, é lido da conta no momento da consulta.
+- Respostas pessoais de disponibilidade (as datas que a pessoa marca) são uso pessoal, como as reações: não aparecem individualmente; ficam registradas a abertura, as datas e o fechamento da consulta e as restrições do líder.
 - "Entrada no app" é o login; renovação automática da sessão não conta.
 - A categoria do aparelho (celular ou computador) é deduzida do tipo de tela do navegador; se não for possível saber, fica "desconhecido".
 - O prazo de 24 meses é o proposto no pedido; mudá-lo exige nova decisão.
