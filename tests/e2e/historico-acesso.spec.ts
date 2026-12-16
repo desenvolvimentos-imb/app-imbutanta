@@ -48,7 +48,8 @@ test("administrador: vê a lista, filtra, vê o detalhe e baixa a planilha", asy
   await expect(page.getByTestId("periodo-coberto")).toContainText(/desde \d{2}\/\d{2}\/\d{4}/);
   await expect(page.getByTestId("lista-historico")).toBeVisible();
 
-  const planilha = await page.request.get("/historico/planilha");
+  // Acima de 10 000 registros a planilha pede filtro (banco local de teste acumula); sem exagero, o filtro de "entrou" cabe.
+  const planilha = await page.request.get("/historico/planilha?acao=entrou");
   expect(planilha.status()).toBe(200);
   expect(planilha.headers()["content-type"]).toContain("text/csv");
   expect(await planilha.text()).toContain("Data e hora (Brasília)");

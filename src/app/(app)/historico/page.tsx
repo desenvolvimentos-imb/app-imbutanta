@@ -47,6 +47,14 @@ export default async function PaginaHistorico({ searchParams }: { searchParams: 
         <div className="flex flex-col gap-5 md:grid md:grid-cols-[18rem_1fr] md:items-start md:gap-8">
           <FiltrosDoHistorico filtro={filtro} opcoes={opcoes} ativos={contarFiltros(filtro)} />
           <div className="flex min-w-0 flex-col gap-5">
+            {(filtro.item_id || filtro.item_tipo) && (
+              <p className="flex flex-wrap items-center gap-2 rounded-cartao border border-borda bg-superficie p-3 text-base" data-testid="filtro-de-item">
+                Mostrando só as atividades de um item.
+                <Link href={`/historico${paraBusca({ ...filtro, item_tipo: undefined, item_id: undefined })}`} className={classesBotao("link")}>
+                  Ver todas as atividades
+                </Link>
+              </p>
+            )}
             {administrador && (
               <div>
                 <a href={`/historico/planilha${paraBusca(filtro)}`} className={classesBotao("secundario")} download>
