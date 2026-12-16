@@ -26,24 +26,25 @@ export function ListaDoHistorico({ linhas }: { linhas: LinhaDoHistorico[] }) {
               <caption className="sr-only">Atividades de {g.rotulo}</caption>
               <thead className="bg-cabecalho-tabela text-sm text-tinta-suave">
                 <tr>
-                  <th scope="col" className="w-20 px-3 py-2 font-semibold">Hora</th>
+                  <th scope="col" className="w-16 px-3 py-2 font-semibold">Hora</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Atividade</th>
-                  <th scope="col" className="w-44 px-3 py-2 font-semibold">Área</th>
-                  <th scope="col" className="w-40 px-3 py-2 font-semibold">Ministério</th>
+                  <th scope="col" className="w-44 px-3 py-2 font-semibold">Área e ministério</th>
                 </tr>
               </thead>
               <tbody>
                 {g.linhas.map((l) => (
                   <tr key={l.id} className="border-t border-borda">
                     <td className="px-3 py-2 tabular-nums">{horaDeBrasilia(l.criado_em)}</td>
-                    <th scope="row" className="px-3 py-2 font-normal">
+                    <th scope="row" className="break-words px-3 py-2 font-normal">
                       <Link href={`/historico/${l.id}`} className="text-tinta underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-marca">
                         {fraseDaAtividade(l)}
                       </Link>
                       <span className="sr-only"> ({rotuloDaAcao(l.acao)})</span>
                     </th>
-                    <td className="px-3 py-2">{rotuloDaArea(l.area)}</td>
-                    <td className="px-3 py-2">{l.ministerio_nome ?? "—"}</td>
+                    <td className="break-words px-3 py-2">
+                      {rotuloDaArea(l.area)}
+                      {l.ministerio_nome && <span className="block text-sm text-tinta-suave">{l.ministerio_nome}</span>}
+                    </td>
                   </tr>
                 ))}
               </tbody>

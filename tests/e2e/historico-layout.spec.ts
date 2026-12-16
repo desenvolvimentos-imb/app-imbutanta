@@ -1,4 +1,4 @@
-// Feature 029, uso no celular e no computador: no celular, a lista é uma coluna de cartões e os filtros abrem numa folha; no computador, uma tabela com os filtros
+// Feature 029, uso no celular e no computador: no celular, a lista é uma coluna de cartões e os filtros abrem numa folha; no computador (≥ 1024 px), uma tabela com os filtros
 // fixos ao lado. Sem rolagem horizontal em nenhuma largura.
 import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
@@ -19,7 +19,7 @@ for (const largura of [320, 360, 768, 1024, 1920]) {
     await expect(page.getByRole("heading", { name: "Histórico de atividades" })).toBeVisible();
     const largo = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     expect(largo).toBe(false);
-    if (largura < 768) {
+    if (largura < 1024) {
       const botao = page.getByRole("button", { name: /^Filtros/ });
       await expect(botao).toBeVisible();
       await botao.click();

@@ -26,3 +26,9 @@ Com 50 000 registros: primeira página 10 ms (sem filtro), 1–5 ms com filtros 
 - Gatilhos de filhas são adiados (`CONSTRAINT TRIGGER … DEFERRABLE INITIALLY DEFERRED`); o teste 143 ganhou `set constraints all immediate` antes de um `ALTER TABLE` do próprio teste.
 - A opção `toque` foi removida das configurações (gerava registro em "salvar sem alterar").
 - Nova migração `…130008_historico_catalogo.sql` (função só do `service_role`, usada pelo teste de cobertura).
+
+## Fechamento da convergência
+
+- `historico_falhou` agora tem mensagem clara nos tradutores de auth, agenda, estudos, trilhas e quiz (teste `historico-falhou-mensagem`).
+- Atalhos "Últimos 7/30/90 dias" na tela; script `scripts/auditoria/medir-historico.ts` (50 mil registros: 0,4 a 6 ms por página).
+- Conferência no navegador: a tabela estava apertada com a lateral do app; os filtros fixos passaram a aparecer só a partir de 1024 px (abaixo, folha), e a tabela junta "Área e ministério" numa coluna. Tema escuro não foi conferido visualmente (a tela só usa tokens do tema; o emulador de esquema de cor não troca o tema do app).

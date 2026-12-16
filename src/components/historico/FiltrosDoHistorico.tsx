@@ -74,7 +74,7 @@ export function FiltrosDoHistorico({ filtro, opcoes, ativos }: { filtro: FiltroD
   const [aberta, setAberta] = useState(false);
   return (
     <>
-      <div className="md:hidden">
+      <div className="lg:hidden">
         <button type="button" onClick={() => setAberta(true)} className={classesBotao("secundario")} aria-haspopup="dialog">
           Filtros{ativos > 0 ? ` (${ativos})` : ""}
         </button>
@@ -84,7 +84,7 @@ export function FiltrosDoHistorico({ filtro, opcoes, ativos }: { filtro: FiltroD
           </form>
         </FolhaDeAcoes>
       </div>
-      <form method="get" action="/historico" aria-label="Filtros do histórico" className="hidden md:sticky md:top-4 md:block md:self-start">
+      <form method="get" action="/historico" aria-label="Filtros do histórico" className="hidden lg:sticky lg:top-4 lg:block lg:self-start">
         <Campos filtro={filtro} opcoes={opcoes} sufixo="fixo" />
       </form>
     </>

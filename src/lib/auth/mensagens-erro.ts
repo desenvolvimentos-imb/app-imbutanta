@@ -9,6 +9,8 @@ const LIMITE = "Muitas tentativas. Aguarde alguns minutos e tente de novo.";
 
 // Códigos do Supabase Auth (campo `code`) e das nossas funções SQL (message = código).
 const POR_CODIGO: Record<string, string> = {
+  // Histórico de atividades (029): o registro falhou, então a ação inteira foi desfeita.
+  historico_falhou: "Não foi possível registrar esta ação no histórico, então ela não foi feita. Tente de novo.",
   invalid_credentials: "Email ou senha incorretos.",
   email_not_confirmed: "Confirme o seu email antes de entrar. Enviamos um link para você.",
   user_already_exists:

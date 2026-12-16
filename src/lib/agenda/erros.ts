@@ -1,5 +1,7 @@
 // Código de erro do banco → mensagem em português (feature 024). Nunca mostra texto técnico (princípio III).
 const MENSAGENS: Record<string, string> = {
+  // Histórico de atividades (029): o registro falhou, então a ação inteira foi desfeita.
+  historico_falhou: "Não foi possível registrar esta ação no histórico, então ela não foi feita. Tente de novo.",
   sem_permissao: "Você não tem permissão para fazer isso.",
   nao_encontrado: "Esse evento não existe mais.",
   conflito_versao: "Alguém alterou este evento enquanto você editava. Veja a versão atual antes de salvar.",

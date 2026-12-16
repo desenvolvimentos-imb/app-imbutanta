@@ -7,6 +7,8 @@ export const MSG_SESSAO = "Sua sessão terminou. Entre de novo para continuar.";
 export const MSG_CONFLITO = "Esta trilha mudou enquanto você editava. Nada do que você escreveu foi perdido: veja a versão atual e salve de novo.";
 
 const PROPRIAS: Record<string, string> = {
+  // Histórico de atividades (029): o registro falhou, então a ação inteira foi desfeita.
+  historico_falhou: "Não foi possível registrar esta ação no histórico, então ela não foi feita. Tente de novo.",
   sem_permissao: "Você não tem permissão para fazer isto nesta trilha.",
   nao_encontrado: "Trilha não encontrada.",
   conflito_versao: MSG_CONFLITO,

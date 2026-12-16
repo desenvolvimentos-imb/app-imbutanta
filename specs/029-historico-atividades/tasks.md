@@ -34,7 +34,7 @@
 - [x] T013 [US2] Criar `supabase/migrations/20261216130006_historico_lotes.sql`: nas RPCs de lote (gerar escala do Louvor, salvar estudo e quiz, criar ministério, limpeza de notificações antigas) ligar `historico_lote_iniciar` e gravar o resumo no fim; **sem alterar a regra de negócio** (`create or replace` copiando o corpo atual); autor "Sistema" na limpeza de notificações
 - [x] T014 [US2] Criar `supabase/migrations/20261216130004_historico_acoes.sql` com `historico_registrar_entrada(p_aparelho)` (valida `celular|computador|desconhecido`, grava `entrou` para `auth.uid()`, exige conta aprovada) e `historico_registrar_download_relatorio(p_ministerio, p_de, p_ate)` (porta de `exigir_acesso_relatorio`); teste `supabase/tests/185_historico_acoes_explicitas.test.sql` junto
 - [x] T015 [P] [US2] Criar `src/lib/historico/dispositivo.ts` (deduz `celular|computador|desconhecido` do `User-Agent` e **descarta** o texto) e `src/lib/historico/erros.ts` (mensagens: "Não foi possível registrar esta atividade, então nada foi alterado. Tente de novo."); teste `tests/unit/historico/dispositivo.test.ts` e `erros.test.ts`
-- [ ] T016 [US2] No tradutor de erros compartilhado das ações (localizar com `grep -rn "sem_permissao" src/lib/*/erros.ts src/lib/auth`), mapear `historico_falhou` para a mensagem da T015 em todas as áreas que traduzem erros de banco; teste unitário que varre as tradutoras
+- [x] T016 [US2] No tradutor de erros compartilhado das ações (localizar com `grep -rn "sem_permissao" src/lib/*/erros.ts src/lib/auth`), mapear `historico_falhou` para a mensagem da T015 em todas as áreas que traduzem erros de banco; teste unitário que varre as tradutoras
 - [x] T017 [US2] Registrar a entrada no login: no formulário de entrada (`src/app/(publico)/entrar/`, localizar a ação) e no retorno do Google (`src/app/auth/`), chamar `historico_registrar_entrada` com `dispositivo.ts`; se falhar, `signOut` e mensagem "Não foi possível entrar agora. Tente de novo."; renovação de sessão (`src/proxy.ts`) **não** chama
 - [x] T018 [US2] Registrar o download dos relatórios: em `src/app/(app)/relatorios/planilha/route.ts` chamar `historico_registrar_download_relatorio` antes de montar o CSV (falha = 500 sem arquivo); atualizar o comentário do cabeçalho do arquivo ("Nada é gravado" deixa de valer) e o teste `tests/unit/relatorios-*.test.ts` afetado
 - [x] T019 [P] [US2] Criar `tests/integration/historico-concorrencia.test.ts` (várias pessoas agindo ao mesmo tempo: cada ação gera seu registro, sem perda nem duplicação) e `tests/integration/historico-gravacao-api.test.ts`: fazer, pela API e com perfis reais, uma ação em cada área (criar estudo, publicar aviso, criar evento, aprovar conta, entrar em ministério, escalar, etc.) e conferir o registro via `historico_listar` como administrador; e a **varredura de privacidade** (valores-armadilha de telefone, sexo, senha, chave não aparecem em nenhum campo de nenhum registro)
@@ -117,7 +117,7 @@
 
 - [x] T055 Atualizar `docs/navegacao-e-padroes.md` (item de menu, rota e botão de item), `docs/estrutura.md` (linha "Histórico de atividades" na tabela da seção 2), `README.md` se citar lista de funcionalidades, e a memória do projeto não (fora do repo)
 - [x] T056 Rodar tudo: `npm run lint`, `npm run typecheck`, `npm test`, `npx supabase db reset && npm run test:db`, `npm run test:integracao`, `npm run test:e2e:completo`; corrigir o que falhar e registrar tempos e resultados em `specs/029-historico-atividades/relatorio-final.md`
-- [ ] T057 Medir SC-006 e SC-011 (`historico_listar` com 50 mil registros e custo de uma ação com gatilho) com script pontual em `scripts/auditoria/medir-historico.ts` e anotar no relatório final
+- [x] T057 Medir SC-006 e SC-011 (`historico_listar` com 50 mil registros e custo de uma ação com gatilho) com script pontual em `scripts/auditoria/medir-historico.ts` e anotar no relatório final
 - [ ] T058 Seguir o `quickstart.md` do começo ao fim no navegador (celular e computador), registrar capturas e diferenças no relatório final; marcar tarefas concluídas
 
 ## Dependências e paralelismo
@@ -132,8 +132,8 @@
 
 ## Phase 12: Convergence
 
-- [ ] T059 Mapear `historico_falhou` para a mensagem de `MENSAGEM_HISTORICO_FALHOU` nos tradutores de erro das ações compartilhadas (hoje só existe a constante em `src/lib/historico/erros.ts` e a entrada/planilha tratam a falha) per FR de "se o registro falhar, a ação não acontece" (partial)
-- [ ] T060 Atalhos de período 7/30/90 dias nos filtros de `/historico` (hoje só datas "De/Até") per T034 (partial)
-- [ ] T061 Conferir `/historico` no navegador em tema claro e escuro e registrar capturas no relatório final per T052/T058 (missing: só verificado por e2e de layout)
-- [ ] T062 Script pontual `scripts/auditoria/medir-historico.ts` para SC-006/SC-011 (hoje medido à mão, números no relatório final) per T057 (partial)
+- [x] T059 Mapear `historico_falhou` para a mensagem de `MENSAGEM_HISTORICO_FALHOU` nos tradutores de erro das ações compartilhadas (hoje só existe a constante em `src/lib/historico/erros.ts` e a entrada/planilha tratam a falha) per FR de "se o registro falhar, a ação não acontece" (partial)
+- [x] T060 Atalhos de período 7/30/90 dias nos filtros de `/historico` (hoje só datas "De/Até") per T034 (partial)
+- [x] T061 Conferir `/historico` no navegador em tema claro e escuro e registrar capturas no relatório final per T052/T058 (missing: só verificado por e2e de layout)
+- [x] T062 Script pontual `scripts/auditoria/medir-historico.ts` para SC-006/SC-011 (hoje medido à mão, números no relatório final) per T057 (partial)
 

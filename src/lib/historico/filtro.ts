@@ -60,3 +60,9 @@ export function contarFiltros(f: FiltroDoHistorico): number {
   const { item_tipo, item_id, ...resto } = f;
   return Object.values(resto).filter(Boolean).length + (item_tipo || item_id ? 1 : 0);
 }
+
+/** Atalho de período ("últimos N dias"): devolve `de` e `ate` em Brasília, no formato AAAA-MM-DD. */
+export function periodoDosUltimosDias(dias: number, agora: Date = new Date()): { de: string; ate: string } {
+  const f = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" });
+  return { de: f.format(new Date(agora.getTime() - (dias - 1) * 86_400_000)), ate: f.format(agora) };
+}

@@ -9,7 +9,7 @@ import { ListaDoHistorico } from "@/components/historico/TabelaDoHistorico";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { decide } from "@/lib/navegacao/definicao";
 import { ErroSemAcessoHistorico, inicioDoHistorico, listarHistorico, opcoesDoHistorico } from "@/lib/historico/consultas";
-import { contarFiltros, lerCursor, lerFiltro, paraBusca, temFiltro } from "@/lib/historico/filtro";
+import { contarFiltros, lerCursor, lerFiltro, paraBusca, periodoDosUltimosDias, temFiltro } from "@/lib/historico/filtro";
 import type { InicioDoHistorico, OpcoesDoHistorico, PaginaDoHistorico } from "@/lib/historico/tipos";
 
 export const metadata: Metadata = { title: "Histórico de atividades" };
@@ -44,9 +44,16 @@ export default async function PaginaHistorico({ searchParams }: { searchParams: 
       {!pagina || !opcoes ? (
         <MensagemErro texto="Não foi possível carregar o histórico agora. Tente de novo em instantes." />
       ) : (
-        <div className="flex flex-col gap-5 md:grid md:grid-cols-[18rem_1fr] md:items-start md:gap-8">
+        <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[18rem_1fr] lg:items-start lg:gap-8">
           <FiltrosDoHistorico filtro={filtro} opcoes={opcoes} ativos={contarFiltros(filtro)} />
           <div className="flex min-w-0 flex-col gap-5">
+            <nav aria-label="Período" className="flex flex-wrap gap-2">
+              {[7, 30, 90].map((d) => (
+                <Link key={d} href={`/historico${paraBusca({ ...filtro, ...periodoDosUltimosDias(d) })}`} className="inline-flex min-h-11 items-center rounded-controle border-2 border-borda-controle bg-superficie px-3.5 text-[15px] font-semibold text-tinta hover:bg-fundo focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca">
+                  Últimos {d} dias
+                </Link>
+              ))}
+            </nav>
             {(filtro.item_id || filtro.item_tipo) && (
               <p className="flex flex-wrap items-center gap-2 rounded-cartao border border-borda bg-superficie p-3 text-base" data-testid="filtro-de-item">
                 Mostrando só as atividades de um item.

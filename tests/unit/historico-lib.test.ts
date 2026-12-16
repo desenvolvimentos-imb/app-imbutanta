@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { categoriaDoAparelho } from "@/lib/historico/dispositivo";
 import { falhouRegistro } from "@/lib/historico/erros";
 import { agruparPorDia, fraseDaAtividade, rotuloDoDia } from "@/lib/historico/frase";
-import { contarFiltros, lerCursor, lerFiltro, paraBusca } from "@/lib/historico/filtro";
+import { periodoDosUltimosDias, contarFiltros, lerCursor, lerFiltro, paraBusca } from "@/lib/historico/filtro";
 import { celula, montarCsvDoHistorico } from "@/lib/historico/csv";
 import type { LinhaDoHistorico } from "@/lib/historico/tipos";
 
@@ -78,5 +78,12 @@ describe("planilha do histórico", () => {
     expect(csv).toContain("telefone: alterou");
     expect(csv).toContain("titulo: A → B");
     expect(csv).toContain("'=cmd");
+  });
+});
+
+describe("atalhos de período", () => {
+  it("os últimos 7 dias incluem hoje, no dia de Brasília", () => {
+    expect(periodoDosUltimosDias(7, new Date("2026-12-16T12:00:00Z"))).toEqual({ de: "2026-12-10", ate: "2026-12-16" });
+    expect(periodoDosUltimosDias(1, new Date("2026-12-16T01:00:00Z"))).toEqual({ de: "2026-12-15", ate: "2026-12-15" });
   });
 });
