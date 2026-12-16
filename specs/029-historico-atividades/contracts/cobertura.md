@@ -6,7 +6,7 @@ Fonte de verdade no repositório: `src/lib/historico/cobertura.ts` (o teste de c
 - **no_pai**: sem gatilho; a mudança aparece no registro da tabela-pai (nome da tabela-pai na coluna "Pai");
 - **nao_registrada**: sem gatilho, com **motivo** obrigatório.
 
-Áreas (códigos): `escalas`, `louvor`, `disponibilidade`, `estudos`, `quiz`, `trilhas`, `informativos`, `agenda`, `ministerios_equipe`, `contas`, `perfil`, `notificacoes`, `relatorios`.
+Áreas (códigos): `escalas`, `louvor`, `disponibilidade`, `estudos`, `quiz`, `trilhas`, `avisos`, `agenda`, `ministerios_equipe`, `contas`, `perfil`, `notificacoes`, `relatorios`.
 
 | Tabela | Tratamento | Área | Item | Ministério | Observações |
 |---|---|---|---|---|---|
@@ -42,8 +42,8 @@ Fonte de verdade no repositório: `src/lib/historico/cobertura.ts` (o teste de c
 | `conclusoes_estudo` | nao_registrada | — | — | — | privado (conclusões) |
 | `trilhas` | registrada | trilhas | trilha | `ministerio_id` (se houver) | |
 | `passos_trilha` | no_pai | trilhas | — | — | pai: `trilhas` |
-| `avisos` | registrada | informativos | aviso | `ministerio_id` | nome=`titulo`; `publicou`/`cancelou`/arquivou por `transicoes` |
-| `imagens_aviso` | no_pai | informativos | — | — | pai: `avisos` |
+| `avisos` | registrada | avisos | aviso | `ministerio_id` | nome=`titulo`; `publicou`/`cancelou`/arquivou por `transicoes` |
+| `imagens_aviso` | no_pai | avisos | — | — | pai: `avisos` |
 | `eventos` | registrada | agenda | evento | `ministerio_id` | nome=`titulo` |
 | `ocorrencias_evento` | no_pai | agenda | — | — | pai: `eventos` |
 | `reacoes_evento`, `presencas_evento` | nao_registrada | — | — | — | privado (reações, presenças); no máximo contagem |

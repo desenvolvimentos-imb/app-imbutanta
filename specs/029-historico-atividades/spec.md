@@ -17,7 +17,7 @@ Hoje, se um estudo some ou uma escala muda, ninguém consegue dizer quem fez nem
 - **Atividade**: ação feita no app que cria, altera, exclui, publica, cancela, aprova, recusa ou muda a situação de algo, ou uma entrada no app.
 - **Registro**: a anotação de uma atividade no histórico.
 - **Autor**: a pessoa que fez a atividade, ou "Sistema" quando foi uma rotina automática (geração de escalas, limpeza de notificações antigas).
-- **Área**: a parte do app a que a atividade pertence: Escalas, Louvor, Disponibilidade, Estudos, Quiz, Trilhas, Informativos, Agenda, Ministérios e equipe, Contas e aprovações, Perfil, Notificações e preferências, Relatórios.
+- **Área**: a parte do app a que a atividade pertence: Escalas, Louvor, Disponibilidade, Estudos, Quiz, Trilhas, Avisos, Agenda, Ministérios e equipe, Contas e aprovações, Perfil, Notificações e preferências, Relatórios.
 - **Item**: o objeto afetado (um estudo, uma escala, um evento, um ministério, uma conta...).
 - **Quem consulta**: administradores (tudo) e líderes (apenas as áreas e itens dos ministérios que lideram).
 - **Prazo de guarda**: 24 meses; registros mais antigos deixam de existir.
@@ -298,4 +298,5 @@ No celular, a lista é uma coluna de cartões com os filtros numa folha aberta p
 - O registro identifica pessoas citadas apenas pelo nome da hora, e os nomes somem quando a conta é excluída.
 - A planilha traz as mesmas colunas da tabela do computador mais o detalhe resumido; o antes e depois completo fica na tela.
 - O envio de notificações e o conteúdo individual de reações, presenças, conclusões e quiz seguem fora do histórico, por decisão do pedido.
+- A área que o pedido chama de "Informativos" usa o nome atual do app, **Avisos** (vocabulário da 026); "Notificações e preferências" continua como está.
 - Os conceitos de teste usados serão explicados no plano, como pede a constituição.

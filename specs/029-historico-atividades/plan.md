@@ -57,7 +57,8 @@ supabase/migrations/
   20261216130001_historico_tabela.sql       # extensões, papel historico_manutencao, tabela, índices, bloqueio de UPDATE/DELETE/TRUNCATE, sem permissões
   20261216130002_historico_gravar.sql       # historico_gravar (interna), historico_gatilho (genérico), historico_cobrir(...), modo lote
   20261216130003_historico_cobertura.sql    # aplica historico_cobrir a cada tabela, conforme contracts/cobertura.md
-  20261216130004_historico_leitura.sql      # historico_listar, historico_detalhe, historico_inicio, historico_exportar, historico_registrar_entrada
+  20261216130004_historico_acoes.sql        # historico_registrar_entrada e historico_registrar_download_relatorio
+  20261216130007_historico_consulta.sql     # exigir_acesso_historico, historico_listar, _detalhe, _inicio, _opcoes, _exportar
   20261216130005_historico_privacidade.sql  # anonimização em perfis, limpeza de 24 meses (pg_cron), meus_dados() com "atividades"
   20261216130006_historico_lotes.sql        # RPCs em lote (geração de escalas, estudos/quiz salvos) com resumo único
 supabase/tests/179…18x_historico_*.test.sql
