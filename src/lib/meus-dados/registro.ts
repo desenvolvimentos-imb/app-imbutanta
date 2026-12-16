@@ -81,6 +81,25 @@ export const LOCAIS: Record<string, LocalPessoal> = {
     secao: "conta",
     colunas: { ...tec("id", "perfil_id", "formato"), baixado_em: { entra: true, nota: "só a data do último download" } },
   },
+  // ---- Histórico de atividades (029) ----
+  historico_atividades: {
+    secao: "atividades",
+    colunas: {
+      ...tec("id", "autor_tipo", "item_id", "ministerio_id", "alvo_excluido", "resumo"),
+      criado_em: { entra: true, nota: "data e hora de cada atividade" },
+      autor_id: { entra: true, nota: "só as atividades feitas pela própria pessoa; o histórico geral é de quem administra ou lidera" },
+      autor_papel: E,
+      area: E,
+      acao: E,
+      tipo_item: E,
+      nome_item: E,
+      nome_busca: nao("cópia em minúsculas do nome do item, só para a busca da tela"),
+      ministerio_nome: E,
+      alvo_id: nao("pessoa afetada por uma atividade feita por OUTRA pessoa: a cópia traz só o que a própria pessoa fez, nunca o que fizeram sobre ela (privacidade de quem agiu)"),
+      mudancas: { entra: true, nota: "só os nomes dos campos alterados; valores antes e depois não saem (nunca guardamos telefone, sexo, senhas, códigos ou chaves)" },
+      aparelho: { entra: true, nota: "só a categoria (celular, computador), sem endereço de rede nem texto do navegador" },
+    },
+  },
   administradores_iniciais: {
     colunas: { email: nao("lista de e-mails que viram administrador ao confirmar a conta; configuração do sistema, não dado de uso da pessoa") },
   },

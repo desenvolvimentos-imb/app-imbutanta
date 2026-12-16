@@ -485,6 +485,18 @@
    ]
   },
   {
+   "nome": "historico",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/historico/",
+    "src/lib/historico/",
+    "src/components/historico/"
+   ],
+   "e2e": [
+    "tests/e2e/historico-*.spec.ts"
+   ]
+  },
+  {
    "nome": "notificacoes",
    "obrigatoria": false,
    "codigo": [

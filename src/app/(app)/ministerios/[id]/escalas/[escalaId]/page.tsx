@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BotaoHistoricoDoItem } from "@/components/historico/BotaoHistoricoDoItem";
 import { notFound } from "next/navigation";
 import { classesCartao } from "@/components/base/Cartao";
 import { MensagemAtencao, MensagemInfo } from "@/components/MensagemErro";
@@ -71,6 +72,7 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
     <>
       <div className="flex flex-col gap-2">
         <h1 className="text-[28px] leading-tight">{escala.evento}</h1>
+      <div><BotaoHistoricoDoItem tipo="escala" id={escalaId} /></div>
         <p className="flex flex-wrap items-center gap-2">
           <SeloSituacao situacao={escala.situacao} />
           <span className="text-base text-tinta-suave">{escala.ministerio}</span>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BotaoHistoricoDoItem } from "@/components/historico/BotaoHistoricoDoItem";
 import Link from "next/link";
 import { Icone } from "@/components/base/Icone";
 import { classesBotao } from "@/components/estilos-botao";
@@ -46,6 +47,7 @@ export default async function PaginaEditarTrilha({ params, searchParams }: { par
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-[28px] leading-tight">Editar trilha</h1>
+      <div><BotaoHistoricoDoItem tipo="trilha" id={id} /></div>
       <p className="text-base text-tinta-suave" data-testid="situacao-trilha">
         Situação: <strong>{SITUACOES[trilha.situacao]}</strong>
         {trilha.comece_por_aqui && (

@@ -98,6 +98,29 @@ export default function PaginaPrivacidade() {
         (Apple, Google, Microsoft ou Mozilla), que a entrega ao aparelho.
       </p>
 
+      <h2>Histórico de atividades</h2>
+      <p>
+        Para a <strong>segurança e a prestação de contas da igreja</strong>, o app registra o que é feito nele: criar, alterar,
+        excluir, publicar, cancelar, aprovar ou recusar algo, e também a sua <strong>entrada no app</strong>. Cada registro
+        guarda <strong>quem fez, quando, em qual área, qual ação, qual item e qual ministério</strong>, e, nas alterações,
+        <strong> quais campos mudaram</strong> (com o valor antes e depois, exceto textos longos, que aparecem só como
+        &ldquo;alterou o texto&rdquo;). Na entrada guardamos apenas se o aparelho era <strong>celular ou computador</strong>:
+        não guardamos endereço de rede nem o texto completo do navegador.
+      </p>
+      <p>
+        <strong>Nunca</strong> entram no histórico telefone, sexo, senhas, códigos nem chaves (aparece só &ldquo;alterou o
+        telefone&rdquo;). Também não registramos o que o app promete manter privado: reações e presenças da agenda, estudos
+        e trilhas concluídos, respostas e tentativas de quiz, nem a leitura de telas, buscas ou cada envio de notificação.
+      </p>
+      <p>
+        Só <strong>administradores</strong> (tudo) e <strong>líderes</strong> (apenas os ministérios que lideram) consultam o
+        histórico; participantes comuns não o veem. <strong>Ninguém</strong> altera ou apaga registros, nem administradores.
+        Você vê o que <strong>você</strong> fez em <em>Meus dados</em>. Os registros são{" "}
+        <strong>apagados automaticamente depois de 24 meses</strong>. Se você excluir a conta, os registros ficam até o fim
+        desse prazo, mas o seu nome deixa de aparecer: passam a mostrar &ldquo;Conta excluída&rdquo;, sem e-mail, telefone
+        ou qualquer ligação com você.
+      </p>
+
       <h2>Estudos concluídos</h2>
       <p>
         Em cada estudo você pode tocar em &ldquo;Marcar como concluído&rdquo;. O app guarda apenas{" "}

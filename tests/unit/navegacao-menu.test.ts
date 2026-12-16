@@ -13,11 +13,11 @@ describe("itens do menu da pessoa", () => {
   it("membro: Conta, Instalar o app (025), Termos e privacidade e Sair", () => {
     expect(rotulos(membro)).toEqual(["Conta", "Instalar o app", "Termos e privacidade", "Sair"]);
   });
-  it("líder: acrescenta Pedidos e aprovações e Relatórios (020)", () => {
-    expect(rotulos(lider)).toEqual(["Conta", "Pedidos e aprovações", "Relatórios", "Instalar o app", "Termos e privacidade", "Sair"]);
+  it("líder: acrescenta Pedidos e aprovações, Relatórios (020) e Histórico de atividades (029)", () => {
+    expect(rotulos(lider)).toEqual(["Conta", "Pedidos e aprovações", "Relatórios", "Histórico de atividades", "Instalar o app", "Termos e privacidade", "Sair"]);
   });
   it("administrador: acrescenta Pedidos e aprovações, Relatórios e Usuários, lidere ou não", () => {
-    const esperado = ["Conta", "Pedidos e aprovações", "Relatórios", "Usuários", "Instalar o app", "Termos e privacidade", "Sair"];
+    const esperado = ["Conta", "Pedidos e aprovações", "Relatórios", "Histórico de atividades", "Usuários", "Instalar o app", "Termos e privacidade", "Sair"];
     expect(rotulos(admin)).toEqual(esperado);
     expect(rotulos({ papel: "administrador", lidera: true })).toEqual(esperado);
   });

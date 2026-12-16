@@ -124,6 +124,8 @@ export const ITENS_DO_MENU: readonly ItemDoMenu[] = [
   { tipo: "link", id: "aprovacoes", rotulo: "Pedidos e aprovações", href: "/aprovacoes", quem: "decide" },
   // Relatórios para a liderança (020): quem decide (administrador ou líder). Participante comum nem vê o item; a página responde "não existe" a quem digita o endereço.
   { tipo: "link", id: "relatorios", rotulo: "Relatórios", href: "/relatorios", quem: "decide" },
+  // Histórico de atividades (029): quem decide (administrador ou líder). Participante comum nem vê o item; a página responde "não existe" a quem digita o endereço.
+  { tipo: "link", id: "historico", rotulo: "Histórico de atividades", href: "/historico", quem: "decide" },
   { tipo: "link", id: "usuarios", rotulo: "Usuários", href: "/usuarios", quem: "administra" },
   // Guia de instalação (025): sempre disponível, em qualquer aparelho; no computador a tela só explica.
   { tipo: "link", id: "instalar", rotulo: "Instalar o app", href: "/instalar", quem: "todos" },
@@ -218,6 +220,8 @@ export const ROTAS: readonly RotaDoMapa[] = [
   { padrao: "/aprovacoes", rotulo: "Pedidos e aprovações", area: null, pai: "/inicio" },
   { padrao: "/usuarios", rotulo: "Usuários", area: null, pai: "/inicio" },
   { padrao: "/relatorios", rotulo: "Relatórios", area: null, pai: "/inicio" },
+  { padrao: "/historico", rotulo: "Histórico de atividades", area: null, pai: "/inicio" },
+  { padrao: "/historico/[id]", rotulo: "Detalhe da atividade", area: null, pai: "/historico" },
   { padrao: "/conta", rotulo: "Conta", area: null, pai: "/inicio" },
   { padrao: "/notificacoes", rotulo: "Notificações", area: null, pai: "/inicio" },
   { padrao: "/notificacoes/[id]", rotulo: "Notificação", area: null, pai: "/notificacoes" },

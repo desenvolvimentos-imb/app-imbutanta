@@ -59,6 +59,8 @@ function mensagemTextoLongo(d: DetalheQuiz | null): string {
 }
 
 const PROPRIAS: Record<string, string> = {
+  // Histórico de atividades (029): o registro falhou, então a ação inteira foi desfeita.
+  historico_falhou: "Não foi possível registrar esta ação no histórico, então ela não foi feita. Tente de novo.",
   nao_encontrado: "Quiz não encontrado.",
   transicao_invalida: "Esta ação não é possível na situação atual do quiz.",
   ministerio_inativo: "O ministério está desativado; reative-o para publicar o quiz.",

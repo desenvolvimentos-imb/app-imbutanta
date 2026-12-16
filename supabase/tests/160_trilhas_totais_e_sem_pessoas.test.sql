@@ -53,7 +53,7 @@ select is((select count(*)::int from information_schema.columns
 select is((select count(*)::int from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and (relname ilike '%trilha%') and relname not in ('trilhas', 'passos_trilha')), 0, 'não existe tabela de inscrição, atribuição ou participantes de trilha');
 select is((select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname ilike '%trilha%'
               and exists (select 1 from unnest(coalesce(p.proargnames, '{}')) a where a ilike '%pessoa%' or a ilike '%perfil%')), 0, 'nenhuma função de trilhas recebe ou devolve pessoa');
-select is((select count(*)::int from pg_trigger where tgrelid in ('public.trilhas'::regclass, 'public.passos_trilha'::regclass) and not tgisinternal), 2, 'só os 2 gatilhos de escopo (nenhum aviso nasce de trilha)');
+select is((select count(*)::int from pg_trigger where tgrelid in ('public.trilhas'::regclass, 'public.passos_trilha'::regclass) and not tgisinternal and tgname not like 'historico\_%'), 2, 'só os 2 gatilhos de escopo (nenhum aviso nasce de trilha)');
 select is(pg_temp.ler('PX', 'select (public.meus_dados()::text ilike ''%trilha%'')::text'), 'false', '"Meus dados" não menciona trilhas: nada de trilha é dado da pessoa');
 select is(pg_temp.ler('PX', 'select (public.meus_dados() ? ''progresso'')::text'), 'true', 'controle positivo: "Meus dados" segue trazendo o progresso dos estudos (017)');
 

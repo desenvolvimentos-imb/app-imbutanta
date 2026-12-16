@@ -98,4 +98,12 @@ export const SECOES: DefSecao[] = [
     comoCorrigirOuApagar: "Remova um aparelho em Preferências de notificações. Para apagar tudo, use Excluir conta.",
     caminhos: ["/conta/notificacoes"],
   },
+  {
+    id: "atividades",
+    titulo: "Histórico das suas atividades",
+    paraQueServe:
+      "Registra o que você fez no app (criar, alterar, excluir, publicar, entrar), com data, área e item, para a segurança e a prestação de contas da igreja. Guarda só quais campos mudaram, nunca os valores. São apagados depois de 24 meses.",
+    comoCorrigirOuApagar: "O histórico não pode ser editado nem apagado por ninguém: ele é a garantia de prestação de contas. Os registros somem sozinhos em 24 meses; ao Excluir conta, seu nome deixa de aparecer neles (passam a mostrar “Conta excluída”).",
+    caminhos: ["/conta"],
+  },
 ];

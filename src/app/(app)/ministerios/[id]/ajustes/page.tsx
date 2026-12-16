@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BotaoHistoricoDoItem } from "@/components/historico/BotaoHistoricoDoItem";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AbasDoMinisterio } from "@/components/AbasDoMinisterio";
@@ -50,6 +51,7 @@ export default async function PaginaAjustes({ params }: { params: Promise<{ id: 
     <>
       <header className="flex flex-col gap-2">
         <h1 className="break-words text-[28px] leading-tight">Ajustes</h1>
+      <div><BotaoHistoricoDoItem ministerio={id} /></div>
         <p><Etiqueta>{ministerio.nome}</Etiqueta></p>
       </header>
       <AbasDoMinisterio ministerioId={ministerio.id} atual="ajustes" gere participa />

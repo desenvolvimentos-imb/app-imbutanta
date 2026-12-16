@@ -8,6 +8,8 @@ const ID = "[^/]+";
 // A primeira regra que casar vence; as mais específicas vêm antes.
 const REGRAS: Array<[RegExp, FormaDoEsqueleto]> = [
   [/^\/relatorios$/, "numeros"],
+  [/^\/historico$/, "cartoes"],
+  [/^\/historico\/[^/]+$/, "leitura"],
   [/^\/usuarios$/, "tabela"],
   [/^\/(conta|meus-dados)(\/|$)/, "formulario"],
   [new RegExp(`^/ministerios/(novo|${ID}/(escalas|disponibilidade)/nova|${ID}/louvor/(regras/(editar|nova|importar|exportar|publicar|testar)|gerar))`), "formulario"],

@@ -5,6 +5,7 @@ import { formatarTelefone } from "@/lib/telefone/exibir";
 import { mensagemDoNotificacao } from "@/lib/notificacoes/mensagem";
 import { NOME_DA_CATEGORIA } from "@/lib/notificacoes/tipos";
 import type { DadosDoNotificacao, TipoNotificacao } from "@/lib/notificacoes/tipos";
+import { AREAS, ACOES, TIPOS } from "@/lib/historico/rotulos";
 import { SECOES } from "./secoes";
 import type { Bloco, Campo, Documento, IdSecao, RespostaMeusDados, SecaoDoc } from "./tipos";
 
@@ -238,6 +239,23 @@ const BLOCOS: Record<IdSecao, DefBloco[]> = {
       campos: [c("nome", "Aparelho"), c("ativado_em", "Ativado em", "datahora"), c("estado", "Situação", { rotulos: ESTADO_APARELHO })],
     },
   ],
+  atividades: [
+    {
+      chave: "registros",
+      titulo: "O que você fez no app",
+      tipo: "lista",
+      vazio: "Ainda não há atividades suas registradas.",
+      campos: [
+        c("criado_em", "Quando", "datahora"),
+        c("area", "Área", { rotulos: AREAS }),
+        c("acao", "Ação", { rotulos: ACOES }),
+        c("tipo_item", "Tipo de item", { rotulos: Object.fromEntries(Object.entries(TIPOS).map(([k, v]) => [k, v.replace(/^(o|a|os|as) /, "")])) }),
+        c("nome_item", "Item"),
+        c("ministerio", "Ministério"),
+        c("campos", "Campos alterados"),
+      ],
+    },
+  ],
   conteudos: [
     {
       chave: "avisos",
@@ -314,6 +332,7 @@ export function montarDocumento(resposta: RespostaMeusDados): Documento {
       if (def.id === "notificacoes") {
         origem = origem.map((l) => ({ ...l, mensagem: mensagemDoNotificacao(l.tipo as TipoNotificacao, (l.dados ?? {}) as DadosDoNotificacao) }));
       }
+      if (def.id === "atividades") origem = origem.map((l) => ({ ...l, campos: Array.isArray(l.campos) ? l.campos.join(", ") : null }));
       return { chave: b.chave, titulo: b.titulo, tipo: b.tipo, vazio: b.vazio, itens: origem.map((l) => paraCampos(l, b.campos)) };
     });
     return {

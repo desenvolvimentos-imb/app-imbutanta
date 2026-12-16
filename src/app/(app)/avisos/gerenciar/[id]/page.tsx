@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BotaoHistoricoDoItem } from "@/components/historico/BotaoHistoricoDoItem";
 import Link from "next/link";
 import { classesBotao } from "@/components/estilos-botao";
 import { AcoesAviso } from "@/components/AcoesAviso";
@@ -56,6 +57,7 @@ export default async function PaginaEditarAviso({
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-[28px] leading-tight">Editar aviso</h1>
+      <div><BotaoHistoricoDoItem tipo="aviso" id={id} /></div>
       <p className="text-base text-tinta-suave" data-testid="situacao-aviso">
         Situação: <strong>{SITUACOES[aviso.situacao_efetiva]}</strong>
       </p>
