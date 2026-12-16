@@ -2,6 +2,7 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { registrarEntrada } from "@/lib/historico/registrar-entrada";
 import { destinoPosLogin } from "@/lib/auth/destino-pos-login";
 
 export async function GET(request: NextRequest) {
@@ -12,6 +13,8 @@ export async function GET(request: NextRequest) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.auth.exchangeCodeForSession(codigo);
   if (error) return NextResponse.redirect(`${origin}/entrar?erro=google`);
+
+  if (!(await registrarEntrada(supabase))) return NextResponse.redirect(`${origin}/entrar?erro=google`);
 
   const guarda = await cookies();
   const voltar = guarda.get("voltar")?.value;

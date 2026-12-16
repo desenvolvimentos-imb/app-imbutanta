@@ -27,7 +27,9 @@ select pg_temp.poe('QG1', 1, 2, 'Quadro fictício');
 select is(pg_temp.problema('QG1'), 'completo', 'com imagens descritas continua completo');
 
 -- O banco já recusa descrição em branco ao gravar; para exercitar a SEGUNDA camada, a restrição sai só dentro desta transação.
+set constraints all immediate;
 alter table public.imagens_quiz drop constraint imagens_quiz_descricao_check;
+set constraints all deferred;
 update public.imagens_quiz set descricao = '   ' where alternativa_id = pg_temp.alt('QG1', 1, 2);
 select is(pg_temp.problema('QG1'), '1:imagem:2', 'descrição em branco na imagem da alternativa 2: aponta a pergunta 1 e o campo imagem:2');
 update public.imagens_quiz set descricao = '' where alternativa_id is null and quiz_id = pg_temp.quiz('QG1');

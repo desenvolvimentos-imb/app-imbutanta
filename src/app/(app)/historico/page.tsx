@@ -1,0 +1,85 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { MensagemErro } from "@/components/MensagemErro";
+import { classesBotao } from "@/components/estilos-botao";
+import { FiltrosDoHistorico } from "@/components/historico/FiltrosDoHistorico";
+import { ListaDoHistorico } from "@/components/historico/TabelaDoHistorico";
+import { exigirAcesso } from "@/lib/auth/sessao";
+import { decide } from "@/lib/navegacao/definicao";
+import { ErroSemAcessoHistorico, inicioDoHistorico, listarHistorico, opcoesDoHistorico } from "@/lib/historico/consultas";
+import { contarFiltros, lerCursor, lerFiltro, paraBusca, temFiltro } from "@/lib/historico/filtro";
+import type { InicioDoHistorico, OpcoesDoHistorico, PaginaDoHistorico } from "@/lib/historico/tipos";
+
+export const metadata: Metadata = { title: "Histórico de atividades" };
+
+// Histórico de atividades (feature 029). Quem não é administrador nem líder vê a mesma resposta de uma página que não existe. A barreira de verdade é do banco:
+// cada função `historico_*` confere quem chama e restringe ao alcance da pessoa (líder: só os ministérios que lidera).
+export default async function PaginaHistorico({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const perfil = await exigirAcesso("/historico");
+  if (!decide({ papel: perfil.papel, lidera: perfil.lidera })) notFound();
+  const parametros = await searchParams;
+  const filtro = lerFiltro(parametros);
+  const cursor = lerCursor(parametros);
+
+  let pagina: PaginaDoHistorico | null = null;
+  let inicio: InicioDoHistorico | null = null;
+  let opcoes: OpcoesDoHistorico | null = null;
+  try {
+    [pagina, inicio, opcoes] = await Promise.all([listarHistorico(filtro, cursor), inicioDoHistorico(), opcoesDoHistorico()]);
+  } catch (e) {
+    if (e instanceof ErroSemAcessoHistorico) notFound();
+  }
+  const administrador = perfil.papel === "administrador";
+  const desde = inicio?.desde ? new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(inicio.desde)) : null;
+
+  return (
+    <>
+      <h1 className="text-[28px] leading-tight">Histórico de atividades</h1>
+      <p className="max-w-prose text-base text-tinta-suave" data-testid="periodo-coberto">
+        {desde ? `Histórico desde ${desde}. ` : ""}
+        Os registros ficam guardados por {inicio?.meses_guarda ?? 24} meses; depois disso são apagados automaticamente.
+      </p>
+      {!pagina || !opcoes ? (
+        <MensagemErro texto="Não foi possível carregar o histórico agora. Tente de novo em instantes." />
+      ) : (
+        <div className="flex flex-col gap-5 md:grid md:grid-cols-[18rem_1fr] md:items-start md:gap-8">
+          <FiltrosDoHistorico filtro={filtro} opcoes={opcoes} ativos={contarFiltros(filtro)} />
+          <div className="flex min-w-0 flex-col gap-5">
+            {administrador && (
+              <div>
+                <a href={`/historico/planilha${paraBusca(filtro)}`} className={classesBotao("secundario")} download>
+                  Baixar planilha (CSV)
+                </a>
+              </div>
+            )}
+            {pagina.linhas.length === 0 ? (
+              <EstadoVazio
+                icone="informacao"
+                titulo={temFiltro(filtro) ? "Nenhuma atividade encontrada" : "Ainda não há atividades"}
+                texto={temFiltro(filtro) ? "Nenhuma atividade combina com esses filtros. Tente mudar ou limpar os filtros." : "As atividades aparecem aqui assim que acontecerem."}
+              />
+            ) : (
+              <ListaDoHistorico linhas={pagina.linhas} />
+            )}
+            {pagina.proximo && (
+              <div>
+                <Link href={`/historico${paraBusca(filtro, pagina.proximo)}`} className={classesBotao("secundario")}>
+                  Ver atividades mais antigas
+                </Link>
+              </div>
+            )}
+            {cursor && (
+              <div>
+                <Link href={`/historico${paraBusca(filtro)}`} className={classesBotao("link")}>
+                  Voltar às mais recentes
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

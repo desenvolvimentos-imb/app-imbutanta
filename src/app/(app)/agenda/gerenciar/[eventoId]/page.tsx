@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BotaoHistoricoDoItem } from "@/components/historico/BotaoHistoricoDoItem";
 import { notFound } from "next/navigation";
 import { FormularioEvento } from "@/components/FormularioEvento";
 import { buscarOcorrencia, podeGerirEvento, primeiraOcorrenciaDoEvento } from "@/lib/agenda/consultas";
@@ -16,6 +17,7 @@ export default async function PaginaEditarEvento({ params, searchParams }: { par
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-[28px] leading-tight">Editar evento</h1>
+      <div><BotaoHistoricoDoItem tipo="evento" id={eventoId} /></div>
       <FormularioEvento modo="editar" o={o} />
     </section>
   );

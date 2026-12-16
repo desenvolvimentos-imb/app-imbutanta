@@ -57,9 +57,13 @@ export type RespostaMeusDados = {
     preferencias: { categoria: string; canal: string; ligado: boolean }[];
   };
   aparelhos_notificacoes: { aparelhos: { nome: string; ativado_em: string; estado: string }[] };
+  atividades: {
+    total: number;
+    registros: { criado_em: string; area: string; acao: string; tipo_item: string; nome_item: string | null; ministerio: string | null; campos: string[] }[];
+  };
 };
 
-export type IdSecao = "conta" | "ministerios" | "escalas" | "disponibilidade" | "quiz" | "progresso" | "agenda" | "conteudos" | "notificacoes" | "preferencias_notificacoes" | "aparelhos_notificacoes";
+export type IdSecao = "conta" | "ministerios" | "escalas" | "disponibilidade" | "quiz" | "progresso" | "agenda" | "conteudos" | "notificacoes" | "preferencias_notificacoes" | "aparelhos_notificacoes" | "atividades";
 
 /** Um dado: `valor` é o texto da tela e do arquivo de leitura; `bruto` é o valor do arquivo estruturado. */
 export type Campo = { chave: string; rotulo: string; valor: string; bruto: string | number | boolean | null };

@@ -135,6 +135,7 @@ const ONDE_ENTRA: Record<string, [string, string | null]> = {
   preferencias_notificacao: ["preferencias_notificacoes", "preferencias"],
   configuracoes_notificacao: ["preferencias_notificacoes", null],
   aparelhos_notificacao: ["aparelhos_notificacoes", "aparelhos"],
+  historico_atividades: ["atividades", "registros"],
 };
 
 describe("cobertura da cópia", () => {
@@ -198,6 +199,8 @@ describe("cobertura da cópia", () => {
 
     const c = createClient(cfg.url, cfg.anon, opcoes);
     expect((await c.auth.signInWithPassword({ email: p.email, password: SENHA })).error).toBeNull();
+    // Histórico (029): uma atividade feita pela própria pessoa (a entrada no app), para a seção "atividades" vir com dado.
+    ok(await c.rpc("historico_registrar_entrada", { p_aparelho: "computador" }));
     resposta = ok(await c.rpc("meus_dados")) as typeof resposta;
   });
 

@@ -61,6 +61,10 @@ export function respostaFicticia(sobrescrever: Partial<RespostaMeusDados["conta"
       preferencias: [{ categoria: "estudos", canal: "app", ligado: false }],
     },
     aparelhos_notificacoes: { aparelhos: [{ nome: "iPhone, Safari", ativado_em: "2026-12-01T10:00:00+00:00", estado: "ativo" }] },
+    atividades: {
+      total: 1,
+      registros: [{ criado_em: "2026-12-02T15:00:00+00:00", area: "estudos", acao: "alterou", tipo_item: "estudo", nome_item: "Estudo fictício", ministerio: null, campos: ["titulo"] }],
+    },
   };
 }
 
@@ -79,5 +83,6 @@ export function respostaVazia(): RespostaMeusDados {
     notificacoes: { notificacoes: [] },
     preferencias_notificacoes: { lembrete_escala: null, convite_recusado: null, convite_dispensado_em: null, preferencias: [] },
     aparelhos_notificacoes: { aparelhos: [] },
+    atividades: { total: 0, registros: [] },
   };
 }

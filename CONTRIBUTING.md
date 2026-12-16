@@ -97,6 +97,13 @@ Toda mudança de banco é um arquivo novo em `supabase/migrations/`:
    [matriz de permissões](specs/007-informativos-igreja-ministerios/contracts/matriz-permissoes.md) e
    acrescente o caso **nela** (pgTAP, integração pela API e tela), não ao lado: o teste de acesso novo
    entra na matriz. Teste sempre com o papel e o login da pessoa, nunca como dono do banco (que ignora a RLS).
+6. **Tabela nova no esquema `public` = histórico de atividades** (feature 029): no MESMO PR, ligue o histórico na migração
+   (`select public.historico_cobrir('tabela', '{"area":"…","tipo":"…","nome":"{coluna}",…}')`, ou `historico_cobrir_filho` para
+   tabela que é parte de outra) **e** acrescente a linha em `src/lib/historico/cobertura.ts`; ou marque `nao_registrada` ali, com o
+   motivo (por exemplo, "privado: reações"). Ação que muda o estado sem passar por uma tabela coberta (como entrar ou baixar uma
+   planilha) entra em `ACOES_EXPLICITAS`. Nome, e-mail, telefone, sexo, senhas, códigos e chaves vão em `ocultas`: nunca entram no
+   histórico. O teste `tests/integration/historico-cobertura.test.ts` falha se faltar. Contrato:
+   `specs/029-historico-atividades/contracts/cobertura.md`.
 
 ## Commits
 

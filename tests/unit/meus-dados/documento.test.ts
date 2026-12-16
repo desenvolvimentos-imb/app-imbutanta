@@ -7,7 +7,7 @@ import { respostaFicticia, respostaVazia } from "./resposta-ficticia";
 describe("montarDocumento", () => {
   it("traz as dez seções, na ordem, com os textos de cada uma", () => {
     const doc = montarDocumento(respostaFicticia());
-    expect(doc.secoes.map((s) => s.id)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "progresso", "agenda", "conteudos", "notificacoes", "preferencias_notificacoes", "aparelhos_notificacoes"]);
+    expect(doc.secoes.map((s) => s.id)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "progresso", "agenda", "conteudos", "notificacoes", "preferencias_notificacoes", "aparelhos_notificacoes", "atividades"]);
     for (const s of doc.secoes) {
       const def = SECOES.find((d) => d.id === s.id)!;
       expect(s.paraQueServe).toBe(def.paraQueServe);

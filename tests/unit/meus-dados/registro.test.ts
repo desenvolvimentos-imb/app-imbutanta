@@ -43,8 +43,8 @@ describe("registro de dados pessoais", () => {
     for (const s of SECOES) for (const caminho of s.caminhos) expect(padroes.has(caminho), `${s.id}: ${caminho}`).toBe(true);
   });
 
-  it("as onze seções têm os três textos preenchidos", () => {
-    expect(SECOES).toHaveLength(11);
+  it("as doze seções têm os três textos preenchidos", () => {
+    expect(SECOES).toHaveLength(12);
     for (const s of SECOES) {
       expect(s.titulo.length).toBeGreaterThan(3);
       expect(s.paraQueServe.length).toBeGreaterThan(20);

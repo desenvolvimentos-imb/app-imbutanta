@@ -15,7 +15,7 @@ São **cinco**, iguais para qualquer papel, sempre nesta ordem. Ferramentas de a
 | Estudos | `/estudos` | Estudos, Trilhas e Meu progresso (abas), leitura, quiz e a gestão; os arquivados abrem pelo link "Ver estudos arquivados" |
 | Ministérios | `/meus-ministerios` | Meus ministérios, Todos os ministérios (abas), cada ministério em 3 abas (Escalas, Equipe, Ajustes; ADR 0037) |
 
-Conta, Pedidos e aprovações, Usuários, Instalar o app (025), Termos e privacidade e Sair ficam no **menu da pessoa** (botão com as iniciais, no cabeçalho).
+Conta, Pedidos e aprovações, Relatórios e Histórico de atividades (029, só quem decide), Usuários, Instalar o app (025), Termos e privacidade e Sair ficam no **menu da pessoa** (botão com as iniciais, no cabeçalho).
 
 **Sino de notificações**: fica no cabeçalho (celular e computador), é um link para `/notificacoes` e mostra a contagem de notificações não lidos (`notificacoesNaoLidos` em `Pendencias`); `/notificacoes`, `/notificacoes/[id]` e `/conta/notificacoes` estão em `ROTAS` (a última é filha de `/conta`).
 
