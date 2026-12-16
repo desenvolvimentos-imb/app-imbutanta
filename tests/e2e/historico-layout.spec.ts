@@ -31,3 +31,13 @@ for (const largura of [320, 360, 768, 1024, 1920]) {
     }
   });
 }
+
+test("320px: o texto longo de cada cartão quebra em linhas dentro do cartão, sem estourar", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await entrarCom(page, m.atores.ADM.email);
+  await page.goto("/historico");
+  const cartoes = page.getByTestId("lista-historico").locator("ul a");
+  await expect(cartoes.first()).toBeVisible();
+  const estouros = await cartoes.evaluateAll((els) => els.filter((a) => a.scrollWidth > a.clientWidth + 1 || a.getBoundingClientRect().right > window.innerWidth).length);
+  expect(estouros).toBe(0);
+});
