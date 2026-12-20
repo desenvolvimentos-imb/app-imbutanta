@@ -163,6 +163,17 @@ detalhes em [`specs/010-estudos-texto-video-fotos`](specs/010-estudos-texto-vide
 "YouTube falso" local (`tests/e2e/apoio/youtube-falso.ts`) e aponta as duas variáveis para ele. Os tempos de CS-007
 (`estudos-desempenho`) só valem no servidor de produção: `npm run build` e `CI=1 npx playwright test estudos-desempenho`.
 
+## Bíblia (em implementação)
+
+A tela `/biblia` (feature 030) lê a **Bíblia Livre (BLIVRE TR, 2018.2.0, CC BY 3.0 BR)**, versão de entrega ([ADR 0043](docs/decisions/0043-biblia-blivre-entrega-nvi-ntlh-extensoes.md)),
+com o crédito e os links da licença junto ao texto; só pessoa autenticada lê, um capítulo por vez, no servidor. **NVI (© Biblica) e NTLH (© SBB)** são extensões futuras
+que **só entram com a permissão escrita dos titulares** (gate G-NVI-NTLH, [ADR 0042](docs/decisions/0042-biblia-nvi-ntlh-escopo.md)); a Almeida 1911 está fora.
+Para ter o texto no banco local: `npx tsx scripts/biblia/baixar-blivre.ts` (só o asset oficial, SHA-256 fixado) e `npx tsx scripts/biblia/importar-supabase.ts --versao blivre-2018-tr`.
+**Este repositório é público: nenhum texto bíblico real nem asset real entra no Git** (arquivos locais ficam em `dados-locais/`, ignorado). A rotina
+`scripts/biblia/importar-supabase.ts` grava só no Supabase local (NVI/NTLH recusam rodar sem a autorização escrita registrada). Nenhum dado pessoal é guardado nem sincronizado sem
+consentimento específico da pessoa; detalhes em [docs/privacidade-biblia.md](docs/privacidade-biblia.md) e no
+[ADR 0040](docs/decisions/0040-biblia-no-app.md) e [ADR 0041](docs/decisions/0041-biblia-uma-versao-blivre.md).
+
 ## Tecnologias
 
 - Next.js 16 (App Router) + TypeScript + Tailwind CSS, hospedado na Vercel
