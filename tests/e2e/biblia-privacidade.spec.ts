@@ -50,7 +50,14 @@ test("/biblia mostra o aviso antes do aceite e, sem aceitar, não grava nada no 
   expect(await bancoPessoal(page)).toEqual([]);
 });
 
+// A posição só é guardada depois que o capítulo renderiza de verdade (T070): sem o corpus importado (CI, ambientes novos), não há o que guardar.
+async function corpusImportado(): Promise<boolean> {
+  const { count } = await clienteAdmin().from("biblia_versiculos").select("*", { count: "exact", head: true });
+  return (count ?? 0) > 0;
+}
+
 test("T022: com aceite, o capítulo lido é guardado e a leitura sem endereço retoma dele; sem aceite a abertura é a padrão", async ({ page }) => {
+  test.skip(!(await corpusImportado()), "precisa do corpus da BLIVRE importado (dados-locais/, fora do Git)");
   const { email } = await pessoaAprovada();
   await entrarCom(page, email);
   await page.goto("/biblia");
