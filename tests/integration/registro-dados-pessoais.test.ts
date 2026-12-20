@@ -136,6 +136,10 @@ const ONDE_ENTRA: Record<string, [string, string | null]> = {
   configuracoes_notificacao: ["preferencias_notificacoes", null],
   aparelhos_notificacao: ["aparelhos_notificacoes", "aparelhos"],
   historico_atividades: ["atividades", "registros"],
+  biblia_consentimentos: ["biblia", null],
+  // T051: `meus_dados()` traz posição (objeto), versão padrão e marcações da própria pessoa.
+  biblia_estado_pessoal: ["biblia", "posicao"],
+  biblia_marcacoes: ["biblia", "marcacoes"],
 };
 
 describe("cobertura da cópia", () => {
@@ -197,6 +201,13 @@ describe("cobertura da cópia", () => {
     await admin.from("configuracoes_notificacao").insert({ perfil_id: p.id, lembrete_escala: "vespera" });
     await admin.from("aparelhos_notificacao").insert({ perfil_id: p.id, nome: "Chrome no Windows", endpoint: `https://push.exemplo.test/${tag}`, chave_p256dh: "x", chave_auth: "y" });
 
+    // Bíblia (030): estado e marcação fictícios da pessoa (a API pública não escreve nessas tabelas; semeadas como dono do banco).
+    const banco = execSync("docker ps --format '{{.Names}}' | grep supabase_db | head -1", { encoding: "utf8" }).trim();
+    const psql = (c: string) => execSync(`docker exec ${banco} psql -U postgres -v ON_ERROR_STOP=1 -c "${c}"`, { stdio: "ignore" });
+    psql(`insert into public.biblia_estado_pessoal (pessoa_id, versao_padrao, preferencia_momento, preferencia_sequencia, preferencia_operacao, posicao_versao, posicao_livro, posicao_capitulo, posicao_momento, posicao_sequencia, posicao_operacao) values ('${p.id}', 'versao-ficticia', now(), 1, gen_random_uuid(), 'versao-ficticia', 'livro-a', 1, now(), 2, gen_random_uuid())`);
+    psql(`insert into public.biblia_marcacoes (pessoa_id, versao, livro, capitulo, versiculo, marcada, momento, sequencia, operacao_id, revisao) values ('${p.id}', 'versao-ficticia', 'livro-a', 1, 1, true, now(), 3, gen_random_uuid(), 1)`);
+    psql(`insert into public.biblia_consentimentos (perfil_id, decisao, versao_do_aviso) values ('${p.id}', 'aceito', 1)`);
+
     const c = createClient(cfg.url, cfg.anon, opcoes);
     expect((await c.auth.signInWithPassword({ email: p.email, password: SENHA })).error).toBeNull();
     // Histórico (029): uma atividade feita pela própria pessoa (a entrada no app), para a seção "atividades" vir com dado.
@@ -223,7 +234,10 @@ describe("cobertura da cópia", () => {
     for (const [tabela, [secao, lista]] of Object.entries(ONDE_ENTRA)) {
       const bloco = resposta[secao];
       if (lista === null) expect(Object.keys(bloco).length, `${tabela} → ${secao}`).toBeGreaterThan(0);
-      else expect((bloco[lista] as unknown[]).length, `${tabela} → ${secao}.${lista}`).toBeGreaterThan(0);
+      else {
+        const v = bloco[lista];
+        expect(Array.isArray(v) ? v.length : v ? 1 : 0, `${tabela} → ${secao}.${lista}`).toBeGreaterThan(0);
+      }
     }
   });
 

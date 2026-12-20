@@ -3,12 +3,14 @@
 // então nada colado no texto executa (RF-022, CS-004). Nó desconhecido nem chega aqui: o interpretador só
 // produz os tipos previstos. Reaproveita o desenho dos avisos (`TextoAviso`).
 import { desenharBloco } from "@/components/TextoAviso";
+import type { Catalogo } from "@/lib/biblia/catalogo";
+import { catalogoPublicado } from "@/lib/biblia/publicado";
 import { interpretarTextoEstudo } from "@/lib/estudos/texto";
 
-export function TextoEstudo({ texto }: { texto: string }) {
+export function TextoEstudo({ texto, catalogo = catalogoPublicado() }: { texto: string; catalogo?: Catalogo }) {
   return (
     <div className="flex flex-col gap-4 text-[17px] leading-[27px] text-tinta">
-      {interpretarTextoEstudo(texto).map(desenharBloco)}
+      {interpretarTextoEstudo(texto).map((b, i) => desenharBloco(b, i, catalogo))}
     </div>
   );
 }

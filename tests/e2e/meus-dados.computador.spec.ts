@@ -13,6 +13,8 @@ async function verificar(page: Page, descricao: string) {
 }
 
 test("axe em Meus dados, na confirmação e nos avisos (computador)", async ({ page }) => {
+  // Cinco páginas longas são analisadas em sequência; o limite padrão de 30s interrompe o segundo axe antes de retornar violações.
+  test.setTimeout(120_000);
   const pessoa = await criarPessoaSemPendencias("AxeDados");
   await entrarCom(page, pessoa.email);
   for (const rota of ["/meus-dados", "/meus-dados/confirmar?formato=leitura", "/meus-dados?alerta=falha", "/meus-dados?alerta=limite&limite=5&ate=2026-12-08T15%3A00%3A00.000Z", "/meus-dados?confirmado=1&formato=leitura"]) {

@@ -37,7 +37,10 @@ export function TelaSituacao({ titulo, tom = "atencao", icone, children, rodape 
       <div className="flex flex-col gap-3">
         {!icone && <BotaoSair />}
         {/* Direito do titular (LGPD): ver e baixar os próprios dados vale em qualquer situação da conta (feature 014). */}
-        <p className="flex justify-center">
+        <p className="flex justify-center gap-2">
+          <Link href="/biblia" className={`${classesBotao("link")} inline-flex items-center px-3 font-bold no-underline`}>
+            Bíblia
+          </Link>
           <Link href="/meus-dados" className={`${classesBotao("link")} inline-flex items-center px-3 font-bold no-underline`}>
             Meus dados
           </Link>

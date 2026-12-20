@@ -13,7 +13,7 @@ describe("arquivo estruturado (JSON)", () => {
     expect(j.formato_versao).toBe(FORMATO_VERSAO);
     expect(j.gerado_em).toBe(GERADO);
     expect(j.alerta).toMatch(/dados pessoais/);
-    expect(Object.keys(j.secoes)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "progresso", "agenda", "conteudos", "notificacoes", "preferencias_notificacoes", "aparelhos_notificacoes", "atividades"]);
+    expect(Object.keys(j.secoes)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "progresso", "agenda", "conteudos", "notificacoes", "preferencias_notificacoes", "aparelhos_notificacoes", "atividades", "biblia"]);
   });
 
   it("a conta é um objeto; o telefone vai em E.164 e a data em ISO", () => {

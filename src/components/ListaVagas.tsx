@@ -1,5 +1,6 @@
 // Vagas de uma escala em modo de leitura: função, rótulo e quem ocupa (ou "Em aberto").
 // O gestor recebe também a resposta, o motivo da recusa e o destaque (FR-022, FR-023).
+import { TextoCampo } from "@/components/biblia/TextoCampo";
 import { classesCartao } from "@/components/base/Cartao";
 import { DestaqueVaga } from "@/components/DestaqueVaga";
 import { SeloDisponibilidade } from "@/components/SeloDisponibilidade";
@@ -47,7 +48,12 @@ export function ListaVagas({ vagas, disponibilidade = {}, excecoesDoLider = [] }
           {v.resposta && (
             <p className="text-base text-tinta-suave">
               Resposta: {ROTULO_RESPOSTA[v.resposta]}
-              {v.resposta === "recusado" && v.motivo ? ` — ${v.motivo}` : ""}
+              {v.resposta === "recusado" && v.motivo ? (
+                <>
+                  {" — "}
+                  <TextoCampo texto={v.motivo} />
+                </>
+              ) : null}
             </p>
           )}
         </li>

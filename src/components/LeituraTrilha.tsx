@@ -1,6 +1,7 @@
 // A trilha COMO O LEITOR A VÊ (feature 019, RF-006, RF-014 a RF-019, RF-033): nome, descrição, passos na ordem, "Continuar", progresso e, ao fim, "Trilha concluída".
 // É a MESMA tela para a leitura e para a prévia da gestão, para quem gerencia ver exatamente o que será lido. No computador, o progresso fica numa coluna ao
 // lado da lista de passos (visíveis juntos), sem esticar as linhas. O "Continuar" fica na coluna (e não numa barra fixa) porque a prévia usa esta mesma tela.
+import { TextoCampo } from "@/components/biblia/TextoCampo";
 import Link from "next/link";
 import { EstadoVazio } from "@/components/base/EstadoVazio";
 import { classesBotao } from "@/components/estilos-botao";
@@ -28,8 +29,8 @@ export function LeituraTrilha({ nome, descricao, passos }: { nome: string; descr
       }
     >
       <header className="flex flex-col gap-2">
-        <h1 className="break-words text-[28px] leading-tight text-tinta">{nome}</h1>
-        {descricao && <p className="break-words text-base text-tinta-suave">{descricao}</p>}
+        <h1 className="break-words text-[28px] leading-tight text-tinta"><TextoCampo texto={nome} /></h1>
+        {descricao && <p className="break-words text-base text-tinta-suave"><TextoCampo texto={descricao} /></p>}
       </header>
       {t.situacao === "sem_passos" ? (
         <div data-testid="trilha-sem-passos">

@@ -30,6 +30,7 @@ export function BlocoTextoEditor({
       limite={MAX_TEXTO_BLOCO}
       obrigatorio={false}
       aoMudar={aoMudar}
+      referencias
     />
   );
 }

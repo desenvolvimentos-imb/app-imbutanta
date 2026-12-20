@@ -1,11 +1,13 @@
 // Campo de formulário acessível: rótulo sempre visível e erro ligado ao campo (aria-describedby) para leitores de tela (WCAG AA).
+import { InputProsa } from "@/components/biblia/InputProsa";
 import { Icone } from "@/components/base/Icone";
 import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ERRO, CLASSES_ROTULO } from "./estilos-campo";
 
 type Props = {
   nome: string;
   rotulo: string;
-  tipo?: "text" | "email" | "password";
+  /** `prosa` = texto livre que ganha o botão "Incluir referência" (opt-in explícito, feature 030); os demais tipos nunca ganham. */
+  tipo?: "text" | "email" | "password" | "prosa";
   erro?: string;
   dica?: string;
   autoComplete?: string;
@@ -30,6 +32,20 @@ export function Campo({ nome, rotulo, tipo = "text", erro, dica, autoComplete, d
       <label htmlFor={id} className={CLASSES_ROTULO}>
         {rotulo}
       </label>
+      {tipo === "prosa" ? (
+        <InputProsa
+          id={id}
+          nome={nome}
+          rotulo={rotulo}
+          obrigatorio={obrigatorio}
+          maxLength={maxLength}
+          autoComplete={autoComplete}
+          defaultValue={defaultValue}
+          autoFocus={autoFocus}
+          invalido={Boolean(erro)}
+          descricao={descricao}
+        />
+      ) : (
       <input
         id={id}
         name={nome}
@@ -43,6 +59,7 @@ export function Campo({ nome, rotulo, tipo = "text", erro, dica, autoComplete, d
         aria-describedby={descricao}
         className={CLASSES_CAMPO}
       />
+      )}
       {dica && (
         <p id={idDica} className={CLASSES_DICA}>
           {dica}

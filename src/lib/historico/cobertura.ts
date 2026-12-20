@@ -21,7 +21,18 @@ const nao = (motivo: string): Tratamento => ({ tratamento: "nao_registrada", mot
 
 const PRIVADO = "o app promete manter privado o que cada pessoa fez aqui; no máximo entram contagens sem identificar pessoas";
 
+const SENSIVEL_BIBLIA = "dado religioso sensível (decisão pessoal sobre guardar marcações da Bíblia); só a própria pessoa lê, nem liderança nem administração; não entra no histórico de atividades (ADR 0039/0040, FR-029/031)";
+
+const CONTEUDO_BIBLIA = "conteúdo público da Bíblia, escrito só por migração/rotina do mantenedor (nunca pelo app); não é dado de uso nem de pessoa, e não há quem registrar";
+
+const SENSIVEL_BIBLIA_ESTADO = "dado religioso sensível (marcações, posição de leitura e versão padrão da Bíblia); só a própria pessoa lê, nem liderança nem administração; sem gatilho, log ou telemetria, e não entra no histórico de atividades (ADR 0039/0040, FR-029/031)";
+
 export const COBERTURA: Record<string, Tratamento> = {
+  biblia_catalogos: nao(CONTEUDO_BIBLIA),
+  biblia_versiculos: nao(CONTEUDO_BIBLIA),
+  biblia_consentimentos: nao(SENSIVEL_BIBLIA),
+  biblia_estado_pessoal: nao(SENSIVEL_BIBLIA_ESTADO),
+  biblia_marcacoes: nao(SENSIVEL_BIBLIA_ESTADO),
   // Contas, perfil e privacidade
   perfis: reg("contas"),
   dados_pessoais: reg("perfil"),

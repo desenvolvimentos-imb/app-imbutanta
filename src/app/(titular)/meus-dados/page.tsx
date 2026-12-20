@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AcoesBibliaMeusDados } from "@/components/biblia/AcoesBibliaMeusDados";
 import { AlertaMeusDados } from "@/components/AlertaMeusDados";
 import { BaixarCopia } from "@/components/BaixarCopia";
 import { classesCartao } from "@/components/base/Cartao";
@@ -20,7 +21,9 @@ export default async function PaginaMeusDados({ searchParams }: { searchParams: 
   const perfil = await exigirAcesso("/meus-dados");
   const parametros = await searchParams;
   // Uma chamada ao banco: a mesma resposta alimenta a tela (e, na rota de download, os arquivos).
-  const doc = montarDocumento(await lerMeusDados());
+  const resposta = await lerMeusDados();
+  const doc = montarDocumento(resposta);
+  const biblia = resposta.biblia;
 
   const alerta = lerAlerta(parametros);
   const formatoMarcado = parametros.confirmado === "1" && formatoValido(parametros.formato) ? parametros.formato : null;
@@ -41,7 +44,15 @@ export default async function PaginaMeusDados({ searchParams }: { searchParams: 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div className="flex min-w-0 flex-col gap-4">
           {doc.secoes.map((s) => (
-            <SecaoMeusDados key={s.id} secao={s} />
+            <div key={s.id} className="flex flex-col gap-4">
+              <SecaoMeusDados secao={s} />
+              {s.id === "biblia" && (
+                <AcoesBibliaMeusDados
+                  aceito={biblia.consentimento?.decisao === "aceito"}
+                  temDados={Boolean(biblia.versao_padrao || biblia.posicao || biblia.marcacoes.length)}
+                />
+              )}
+            </div>
           ))}
         </div>
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4">

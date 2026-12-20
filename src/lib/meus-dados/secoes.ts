@@ -106,4 +106,12 @@ export const SECOES: DefSecao[] = [
     comoCorrigirOuApagar: "O histórico não pode ser editado nem apagado por ninguém: ele é a garantia de prestação de contas. Os registros somem sozinhos em 24 meses; ao Excluir conta, seu nome deixa de aparecer neles (passam a mostrar “Conta excluída”).",
     caminhos: ["/conta"],
   },
+  {
+    id: "biblia",
+    titulo: "Bíblia: sua decisão sobre guardar marcações",
+    paraQueServe:
+      "Mostra se você aceitou, recusou ou retirou o consentimento para o app guardar suas marcações, posição de leitura e versão padrão da Bíblia, com a data e a versão do aviso. Esta decisão é só sua: líderes e administração não a veem.",
+    comoCorrigirOuApagar: "Quando houver algo guardado, retire o consentimento e apague marcações, posição e versão padrão pelos botões desta seção, ou mude a decisão na tela da Bíblia. Ações que ficaram na fila de um aparelho sem internet são descartadas quando você retira o consentimento ou sai da conta, e a limpeza no servidor vale em todos os aparelhos assim que eles se conectarem. Excluir conta também apaga tudo.",
+    caminhos: ["/biblia", "/meus-dados"],
+  },
 ];

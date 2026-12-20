@@ -497,6 +497,20 @@
    ]
   },
   {
+   "nome": "biblia",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(titular)/biblia/",
+    "src/lib/biblia/",
+    "src/components/biblia/",
+    "scripts/biblia/",
+    "public/biblia/"
+   ],
+   "e2e": [
+    "tests/e2e/biblia-*.spec.ts"
+   ]
+  },
+  {
    "nome": "notificacoes",
    "obrigatoria": false,
    "codigo": [

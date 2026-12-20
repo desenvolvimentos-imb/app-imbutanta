@@ -61,9 +61,17 @@ export type RespostaMeusDados = {
     total: number;
     registros: { criado_em: string; area: string; acao: string; tipo_item: string; nome_item: string | null; ministerio: string | null; campos: string[] }[];
   };
+  /** Bíblia (030): só a decisão da pessoa sobre guardar marcações, posição e versão padrão; `null` = ainda não decidiu. */
+  biblia: {
+    consentimento: { decisao: "aceito" | "recusado" | "retirado"; versao_do_aviso: number; decidido_em: string } | null;
+    versao_padrao: string | null;
+    posicao: { versao: string; livro: string; capitulo: number } | null;
+    /** Inclui as desmarcações retidas (`marcada: false`). */
+    marcacoes: { versao: string; livro: string; capitulo: number; versiculo: number; marcada: boolean; momento: string }[];
+  };
 };
 
-export type IdSecao = "conta" | "ministerios" | "escalas" | "disponibilidade" | "quiz" | "progresso" | "agenda" | "conteudos" | "notificacoes" | "preferencias_notificacoes" | "aparelhos_notificacoes" | "atividades";
+export type IdSecao = "conta" | "ministerios" | "escalas" | "disponibilidade" | "quiz" | "progresso" | "agenda" | "conteudos" | "notificacoes" | "preferencias_notificacoes" | "aparelhos_notificacoes" | "atividades" | "biblia";
 
 /** Um dado: `valor` é o texto da tela e do arquivo de leitura; `bruto` é o valor do arquivo estruturado. */
 export type Campo = { chave: string; rotulo: string; valor: string; bruto: string | number | boolean | null };

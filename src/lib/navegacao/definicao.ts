@@ -230,4 +230,6 @@ export const ROTAS: readonly RotaDoMapa[] = [
   // Feature 014: "Meus dados" vive no grupo `(titular)` (aceita qualquer situação de conta); o casco do app só aparece para conta aprovada.
   { padrao: "/meus-dados", rotulo: "Meus dados", area: null, pai: "/conta" },
   { padrao: "/meus-dados/confirmar", rotulo: "Confirmar identidade", area: null, pai: "/meus-dados" },
+  // Feature 030: a Bíblia também vive no grupo `(titular)` (qualquer situação de conta). Não é um sexto destino principal.
+  { padrao: "/biblia", rotulo: "Bíblia", area: null, pai: "/inicio" },
 ];
