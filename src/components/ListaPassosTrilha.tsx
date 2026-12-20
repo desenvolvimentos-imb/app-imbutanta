@@ -1,5 +1,6 @@
 // Os passos de uma trilha, na ordem (feature 019, RF-014): número, título do estudo (link), a marca "Concluído" (texto + símbolo) e a observação do passo.
 // Serve à leitura, à prévia e à gestão. Na gestão, o passo cujo estudo não está publicado aparece marcado como indisponível (RF-012), sem link.
+import { TextoCampo } from "@/components/biblia/TextoCampo";
 import Link from "next/link";
 import { Etiqueta } from "@/components/base/Etiqueta";
 import { MarcaConcluido } from "@/components/MarcaConcluido";
@@ -57,7 +58,7 @@ export function ListaPassosTrilha({ passos, proximoId = null }: { passos: PassoP
                   <Etiqueta tom="neutra">Próximo passo</Etiqueta>
                 </span>
               )}
-              {p.observacao && <p className="break-words text-[15px] leading-5 text-tinta-suave">{p.observacao}</p>}
+              {p.observacao && <p className="break-words text-[15px] leading-5 text-tinta-suave"><TextoCampo texto={p.observacao} /></p>}
             </div>
           </li>
         );

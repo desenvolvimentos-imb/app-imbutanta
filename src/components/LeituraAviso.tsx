@@ -1,6 +1,7 @@
 // O aviso completo, como os leitores veem: escopo, título, datas, texto formatado e imagem (021: rótulo, título e
 // meta no alto, como na leitura de estudo; o Voltar é do casco). É a
 // MESMA tela para a leitura e para "Visualizar" da gestão, para o autor ver exatamente o que será lido.
+import { TextoCampo } from "@/components/biblia/TextoCampo";
 import { LeituraComLateral } from "@/components/padroes/LeituraComLateral";
 import { SelosAviso } from "@/components/SelosAviso";
 import { TextoAviso } from "@/components/TextoAviso";
@@ -33,7 +34,7 @@ export function LeituraAviso({
       <LeituraComLateral>
         <header className="flex flex-col gap-2">
           <SelosAviso ministerioNome={ministerioNome} fixado={fixado} />
-          <h1 className="break-words text-[28px] leading-tight text-tinta">{titulo}</h1>
+          <h1 className="break-words text-[28px] leading-tight text-tinta"><TextoCampo texto={titulo} /></h1>
           <p className="text-sm text-tinta-suave">
             {publicadoEm ? `Publicado em ${formatarDataAviso(publicadoEm)}` : "Ainda não publicado"}
             {editadoEm && <> · Editado em {formatarDataAviso(editadoEm)}</>}

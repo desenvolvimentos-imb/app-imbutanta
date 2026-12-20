@@ -108,7 +108,7 @@ export function SinalDeNavegacao() {
           href: ancora.getAttribute("href"),
           alvo: ancora.getAttribute("target"),
           baixar: ancora.hasAttribute("download"),
-          atual: ancora.getAttribute("aria-current") === "page",
+          atual: ancora.getAttribute("aria-current") === "page" || ancora.hasAttribute("data-abre-janela"), // links que abrem pop-up (referência bíblica) não navegam
         },
         window.location.origin,
         window.location.href,

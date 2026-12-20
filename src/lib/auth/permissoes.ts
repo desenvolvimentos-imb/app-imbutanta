@@ -45,10 +45,16 @@ const REGRAS_DE_ROTA: RegraDeRota[] = [
 /** Tela do titular (feature 014): fora do grupo `(app)`, aberta a qualquer situação de conta. */
 export const MEUS_DADOS = "/meus-dados";
 
+/** Bíblia (030): também fora do grupo `(app)`, aberta a qualquer pessoa logada, de qualquer situação de conta (FR-001). Não libera nenhuma outra tela. */
+export const BIBLIA = "/biblia";
+
 const corresponde = (rota: string, base: string) => rota === base || rota.startsWith(`${base}/`);
 
 /** A rota é "Meus dados" ou uma filha? Usada também no retorno do login, para não mandar quem confirmou a identidade para outra tela. */
 export const ehMeusDados = (rota: string) => corresponde(rota.split(/[?#]/)[0], MEUS_DADOS);
+
+/** A rota é a leitura da Bíblia (ou uma filha)? */
+export const ehBiblia = (rota: string) => corresponde(rota.split(/[?#]/)[0], BIBLIA);
 
 // Tela de "Complete seu cadastro" (funcionalidade 013): UMA página, dois modos. Pendente incompleto: bloqueante. Aprovado incompleto: adiável.
 export const COMPLETAR_CADASTRO = "/completar-cadastro";
@@ -61,6 +67,8 @@ export function destinoPara(situacao: Situacao, papel: Papel, rota: string, lide
   // "Meus dados" (014): o direito de ver e baixar os próprios dados vale para QUALQUER pessoa logada, de qualquer situação da conta (aprovada,
   // pendente, recusada ou sem acesso). O que a pessoa recebe é decidido pelo banco, que só devolve os dados de quem chama.
   if (ehMeusDados(rota)) return null;
+  // Bíblia (030): a leitura vale para qualquer pessoa logada, de qualquer situação; o que ela guarda de pessoal depende de aceite (T013).
+  if (ehBiblia(rota)) return null;
 
   if (situacao !== "aprovado") {
     // Conta pendente com o cadastro incompleto só usa a tela de completar (ela é a porta de entrada para a fila de aprovação).

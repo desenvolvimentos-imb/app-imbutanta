@@ -265,6 +265,7 @@ export function FormularioAviso(props: Props) {
           <EditorTexto
             defaultValue={estado.valores?.texto ?? aviso?.texto ?? ""}
             erro={erros.texto}
+            referencias
           />
           <CampoImagem
             atual={imagemAtual}

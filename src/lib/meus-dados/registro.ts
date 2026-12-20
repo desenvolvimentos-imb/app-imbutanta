@@ -32,6 +32,8 @@ const AUTORIA = "autoria de ato de gestão (quem criou ou decidiu um registro de
 const CREDENCIAL = "credencial ou identificador interno de autenticação; não é entregue por segurança";
 const TEXTO_DE_GESTAO = "texto escrito pelo líder sobre o registro de gestão; pode citar outras pessoas";
 
+const CONTROLE_BIBLIA = "controle técnico de sincronização da Bíblia (geração, revisão, relógio e identificador de operação); não revela nada além do que já sai na cópia e não tem sentido para a pessoa";
+
 const E: Coluna = { entra: true };
 const TEC: Coluna = { tecnica: true };
 const nao = (motivo: string): Coluna => ({ entra: false, motivo });
@@ -98,6 +100,49 @@ export const LOCAIS: Record<string, LocalPessoal> = {
       alvo_id: nao("pessoa afetada por uma atividade feita por OUTRA pessoa: a cópia traz só o que a própria pessoa fez, nunca o que fizeram sobre ela (privacidade de quem agiu)"),
       mudancas: { entra: true, nota: "só os nomes dos campos alterados; valores antes e depois não saem (nunca guardamos telefone, sexo, senhas, códigos ou chaves)" },
       aparelho: { entra: true, nota: "só a categoria (celular, computador), sem endereço de rede nem texto do navegador" },
+    },
+  },
+  // ---- Bíblia no app (030) ----
+  biblia_consentimentos: {
+    secao: "biblia",
+    colunas: {
+      perfil_id: TEC,
+      decisao: E,
+      versao_do_aviso: E,
+      decidido_em: E,
+    },
+  },
+  biblia_estado_pessoal: {
+    secao: "biblia",
+    colunas: {
+      pessoa_id: TEC,
+      geracao: nao(CONTROLE_BIBLIA),
+      revisao: nao(CONTROLE_BIBLIA),
+      versao_padrao: { entra: true, nota: "só a versão escolhida de forma explícita; sem escolha, o padrão do app não é mostrado como preferência coletada" },
+      preferencia_momento: nao(CONTROLE_BIBLIA),
+      preferencia_sequencia: nao(CONTROLE_BIBLIA),
+      preferencia_operacao: nao(CONTROLE_BIBLIA),
+      posicao_versao: E,
+      posicao_livro: E,
+      posicao_capitulo: E,
+      posicao_momento: nao(CONTROLE_BIBLIA),
+      posicao_sequencia: nao(CONTROLE_BIBLIA),
+      posicao_operacao: nao(CONTROLE_BIBLIA),
+    },
+  },
+  biblia_marcacoes: {
+    secao: "biblia",
+    colunas: {
+      pessoa_id: TEC,
+      versao: E,
+      livro: E,
+      capitulo: E,
+      versiculo: E,
+      marcada: { entra: true, nota: "marcação ativa ou desmarcação retida para sincronização, explicada como tal na cópia" },
+      momento: { entra: true, nota: "instante da ação, corrigido no aparelho" },
+      sequencia: nao(CONTROLE_BIBLIA),
+      operacao_id: nao(CONTROLE_BIBLIA),
+      revisao: nao(CONTROLE_BIBLIA),
     },
   },
   administradores_iniciais: {
@@ -331,6 +376,8 @@ export const LOCAIS: Record<string, LocalPessoal> = {
 
 /** Tabelas que NÃO guardam dados de pessoas, cada uma com o motivo. */
 export const SEM_DADOS_PESSOAIS: Record<string, string> = {
+  biblia_catalogos: "catálogo estrutural das versões da Bíblia (metadados, licença e estrutura); conteúdo público, escrito só por migração; sem texto nem pessoas",
+  biblia_versiculos: "texto das versões da Bíblia (NVI/NTLH), importado só por rotina autorizada do mantenedor; conteúdo licenciado, não dado de pessoa; fechada à API",
   ministerios: "cadastro dos ministérios (nome e descrição); não identifica pessoas",
   alternativas_quiz: "alternativas das perguntas dos quizzes; conteúdo da igreja",
   perguntas_quiz: "perguntas dos quizzes; conteúdo da igreja",

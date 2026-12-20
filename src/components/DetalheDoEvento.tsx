@@ -1,5 +1,6 @@
 // O corpo do evento (024, RF-009 a RF-012): título, tipo (ícone + texto), data e horário, local, ministério, descrição e, se houve edição, "editado em".
 // A descrição é TEXTO: o que parece link `https` vira link; o resto aparece como texto (nunca HTML). Reutilizada na prévia do formulário.
+import { TextoCampo } from "@/components/biblia/TextoCampo";
 import { Etiqueta } from "@/components/base/Etiqueta";
 import { Icone } from "@/components/base/Icone";
 import { dataCurta, textoDaData, textoDoHorario } from "@/lib/agenda/formatar";
@@ -24,7 +25,7 @@ export function DetalheDoEvento({ o }: { o: Dados }) {
         {o.so_lideranca && <Etiqueta tom="discreta">Só liderança</Etiqueta>}
         {o.cancelada && <Etiqueta tom="atencao">Cancelado</Etiqueta>}
       </div>
-      <h1 className={`break-words text-[28px] leading-tight ${o.cancelada ? "line-through" : ""}`}>{o.titulo}</h1>
+      <h1 className={`break-words text-[28px] leading-tight ${o.cancelada ? "line-through" : ""}`}><TextoCampo texto={o.titulo} /></h1>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-base">
         <dt className="font-bold">Quando</dt>
         <dd>
@@ -39,7 +40,7 @@ export function DetalheDoEvento({ o }: { o: Dados }) {
         {o.local && (
           <>
             <dt className="font-bold">Local</dt>
-            <dd className="break-words">{o.local}</dd>
+            <dd className="break-words"><TextoCampo texto={o.local} /></dd>
           </>
         )}
         <dt className="font-bold">Ministério</dt>
@@ -63,7 +64,7 @@ export function DetalheDoEvento({ o }: { o: Dados }) {
                 {p.valor}
               </a>
             ) : (
-              <span key={i}>{p.valor}</span>
+              <span key={i}><TextoCampo texto={p.valor} /></span>
             ),
           )}
         </p>

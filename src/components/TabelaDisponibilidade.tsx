@@ -3,6 +3,7 @@
 // leitor de tela (`sr-only`, posição absoluta) dentro da área rolável; sem ele, eles ficam fora dela
 // e alargam a página.
 "use client";
+import { TextoCampo } from "@/components/biblia/TextoCampo";
 import { useId, useMemo, useState } from "react";
 import { classesBotao } from "@/components/estilos-botao";
 import { buscar, paginar, PASSO_TABELA } from "@/lib/pessoas/lista";
@@ -62,7 +63,7 @@ export function TabelaDisponibilidade({ grade, podeCorrigir = false }: { grade: 
                 {p.nao_respondeu && (
                   <span className="mt-1 block"><Etiqueta tom="atencao" icone="ajuda">Ainda não respondeu</Etiqueta></span>
                 )}
-                {p.observacao && <span className="mt-1 block text-sm font-normal text-tinta-suave">“{p.observacao}”</span>}
+                {p.observacao && <span className="mt-1 block text-sm font-normal text-tinta-suave">“<TextoCampo texto={p.observacao} />”</span>}
               </th>
               {grade.datas.map((d) => {
                 const c = p.respostas[d.id];

@@ -2,6 +2,7 @@
 // Grade do líder (RF-022 a RF-025): a mesma informação em duas visões, com botão para alternar.
 // Em tela estreita a visão por data é a padrão (sem rolagem horizontal da página); em tela larga,
 // a tabela. A escolha do líder vale só nesta tela, sem guardar nada dele.
+import { TextoCampo } from "@/components/biblia/TextoCampo";
 import { useState } from "react";
 import { Icone } from "@/components/base/Icone";
 import { classesBotao } from "@/components/estilos-botao";
@@ -52,7 +53,7 @@ export function GradeDisponibilidade({ grade, hrefFuncoes, podeCorrigir = false 
           <ul className="flex flex-col gap-2">
             {grade.participantes.filter((p) => p.observacao).map((p) => (
               <li key={p.perfil_id} className="rounded-cartao border border-borda bg-superficie p-3 text-base">
-                <span className="font-semibold">{p.nome}:</span> “{p.observacao}”
+                <span className="font-semibold">{p.nome}:</span> “<TextoCampo texto={p.observacao ?? ""} />”
               </li>
             ))}
           </ul>

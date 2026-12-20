@@ -12,7 +12,7 @@ export default function PaginaPrivacidade() {
     <LeituraComLateral lateral={<NavegacaoLegal atual="privacidade" />}>
     <article className="flex flex-col gap-4 [&_h2]:mt-4 [&_h2]:text-[21px] [&_h2]:leading-snug [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1">
       <h1 className="text-[28px] leading-tight sm:text-[32px]">Política de Privacidade</h1>
-      <p className="text-sm text-tinta-suave">Última atualização: 11 de dezembro de 2026.</p>
+      <p className="text-sm text-tinta-suave">Última atualização: 19 de dezembro de 2026.</p>
 
       <p>
         Este app é da <strong>Igreja Metodista no Butantã</strong>, responsável pelos dados tratados
@@ -60,6 +60,11 @@ export default function PaginaPrivacidade() {
         <li>
           <strong>Cookies necessários</strong> para manter você conectado. Não usamos cookies de
           propaganda nem ferramentas que acompanham o seu comportamento.
+        </li>
+        <li>
+          <strong>Seus dados da Bíblia, só com o seu aceite:</strong> os versículos que você marcar, o
+          capítulo onde você parou e a versão que escolher como padrão. Nada disso é guardado antes do
+          seu consentimento específico (veja a seção <em>Bíblia no app</em>).
         </li>
       </ul>
 
@@ -136,6 +141,26 @@ export default function PaginaPrivacidade() {
         existentes: o app não guarda quem escolheu seguir uma trilha.
       </p>
 
+      <h2>Bíblia no app</h2>
+      <p>
+        Na leitura da Bíblia, você pode marcar versículos, retomar o capítulo onde parou e escolher uma
+        versão padrão. Essas informações podem revelar a sua convicção religiosa, que é um{" "}
+        <strong>dado pessoal sensível</strong>. Por isso, elas só são guardadas com o seu{" "}
+        <strong>consentimento específico</strong>: antes da primeira vez em que algo seu seria guardado,
+        mostramos um aviso explicando a finalidade e você só continua se aceitar de forma afirmativa.{" "}
+        <strong>Sem aceite, nada é guardado</strong> — nem no servidor, nem no aparelho — e você continua
+        podendo ler e abrir referências normalmente, sem consentimento presumido. Se você visita sem
+        entrar, a versão que escolhe na janela vale só naquele aparelho e não vai para nenhuma conta.
+      </p>
+      <p>
+        Com o aceite, <strong>só você vê</strong> suas marcações, sua posição de leitura e sua versão
+        padrão: nem a liderança nem a administração acessam esses dados de outra pessoa, e nada disso
+        entra no histórico de atividades. Elas aparecem em <em>Meus dados</em>, seção Bíblia, e na cópia
+        dos seus dados. Você pode <strong>retirar o consentimento a qualquer momento</strong> em{" "}
+        <em>Meus dados</em>: a retirada interrompe qualquer nova guarda e sincronização dali em diante, e
+        você pode apagar o que já foi guardado. Excluir a sua conta também apaga esses dados.
+      </p>
+
       <h2>Agenda da igreja</h2>
       <p>
         Na agenda você pode dar <strong>uma reação</strong> (curtir, amei, orar, celebrar ou sorriso) a um evento e, nos
@@ -208,6 +233,7 @@ export default function PaginaPrivacidade() {
         <li>Enviar emails de confirmação do cadastro e de recuperação de senha.</li>
         <li>Avisar você, no app e, se você ativar, no aparelho, do que acontece e do que precisa fazer.</li>
         <li>Compor as vozes das escalas do Louvor (sexo) e permitir que líderes e administradores falem com você sobre escalas (telefone).</li>
+        <li>Guardar, só com o seu aceite, suas marcações, sua posição de leitura e sua versão padrão da Bíblia, para você retomar a leitura em qualquer aparelho.</li>
       </ul>
       <p>
         Não vendemos os seus dados, não os usamos para propaganda e não usamos o sexo nem o telefone para nenhuma
@@ -271,6 +297,10 @@ export default function PaginaPrivacidade() {
           <strong>excluir a sua conta e os seus dados</strong> sozinho, no próprio app, em{" "}
           <em>Conta → Excluir minha conta</em> (também disponível nas telas de aguardando aprovação,
           cadastro recusado e acesso removido);
+        </li>
+        <li>
+          <strong>retirar o consentimento da Bíblia e apagar esses dados</strong> em{" "}
+          <em>Conta → Meus dados</em>, seção Bíblia;
         </li>
         <li>pedir informações sobre com quem os dados são compartilhados.</li>
       </ul>

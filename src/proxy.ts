@@ -52,6 +52,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Ignora arquivos estáticos, ícones, manifesto e service worker.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|logo/|sw.js|manifest.webmanifest).*)"],
+  // Ignora arquivos estáticos, ícones, manifesto, service worker e os pacotes públicos da Bíblia (`/biblia/<pacote>/...`, sem texto pessoal);
+  // a rota `/biblia` (sem barra) continua protegida.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|logo/|biblia/|sw.js|manifest.webmanifest).*)"],
 };

@@ -4,6 +4,7 @@
 // as imagens carregam sob demanda.
 // Leitura (021): rótulo, título e meta no alto; corpo de 17 px; as ações ("Marcar como concluído" e "Fazer quiz") na barra fixa do pé
 // da tela (no celular a barra de navegação some enquanto ela existe). A prévia não passa `conclusao` nem `quiz`: sem barra.
+import { TextoCampo } from "@/components/biblia/TextoCampo";
 import Link from "next/link";
 import { BlocoQuiz } from "@/components/BlocoQuiz";
 import { BotaoConclusao } from "@/components/BotaoConclusao";
@@ -74,7 +75,7 @@ export function LeituraEstudo({
       <LeituraComLateral>
         <header className="flex flex-col gap-2">
           <SelosEstudo ministerioNome={estudo.ministerio_nome} novo={estudo.novo} />
-          <h1 className="break-words text-[28px] leading-tight text-tinta">{estudo.titulo}</h1>
+          <h1 className="break-words text-[28px] leading-tight text-tinta"><TextoCampo texto={estudo.titulo} /></h1>
           <p className="text-sm text-tinta-suave">
             {estudo.publicado_em ? `Publicado em ${formatarDataEstudo(estudo.publicado_em)}` : "Ainda não publicado"}
             {estudo.editado_em && <> · Editado em {formatarDataEstudo(estudo.editado_em)}</>}
@@ -88,7 +89,7 @@ export function LeituraEstudo({
             className="moldura-de-foto h-auto max-h-[28rem] w-full rounded-cartao border border-borda bg-superficie object-contain"
           />
         )}
-        <p className="break-words font-medium text-tinta">{estudo.resumo}</p>
+        <p className="break-words font-medium text-tinta"><TextoCampo texto={estudo.resumo} /></p>
         {blocos.map((bloco) => {
           if (bloco.tipo === "texto") return <TextoEstudo key={bloco.id} texto={bloco.texto} />;
           if (bloco.tipo === "video") {

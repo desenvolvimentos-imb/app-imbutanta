@@ -2,6 +2,7 @@
 // O resultado do quiz, depois do envio: "Você acertou X de Y" e, por pergunta, o que a pessoa marcou, a alternativa correta
 // (quando errou) e a explicação. Acerto e erro SEMPRE por texto e ícone, nunca só por cor. Usado também na prévia.
 // Visual (021): cartão de destaque com o total, um cartão por pergunta, ações ("Refazer quiz", "Voltar ao estudo") na barra fixa.
+import { TextoCampo } from "@/components/biblia/TextoCampo";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { classesCartao } from "@/components/base/Cartao";
@@ -107,7 +108,7 @@ export function ResultadoQuiz({
                     })}
                   </ul>
                 )}
-                {item.explicacao && <p className="text-sm text-tinta-suave">{item.explicacao}</p>}
+                {item.explicacao && <p className="text-sm text-tinta-suave"><TextoCampo texto={item.explicacao} /></p>}
               </li>
             );
           })}

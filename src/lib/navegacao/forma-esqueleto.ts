@@ -29,6 +29,8 @@ const REGRAS: Array<[RegExp, FormaDoEsqueleto]> = [
   [new RegExp(`^/notificacoes/${ID}$`), "leitura"],
   // Guia de instalação (025): passos para ler.
   [/^\/instalar$/, "leitura"],
+  // Bíblia (030): leitura de capítulo.
+  [/^\/biblia$/, "leitura"],
 ];
 
 export function formaDoEsqueleto(caminho: string): FormaDoEsqueleto {

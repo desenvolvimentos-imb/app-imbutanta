@@ -256,6 +256,40 @@ const BLOCOS: Record<IdSecao, DefBloco[]> = {
       ],
     },
   ],
+  biblia: [
+    {
+      chave: "consentimento",
+      titulo: "Sua decisão sobre guardar marcações",
+      tipo: "registro",
+      vazio: "Você ainda não decidiu se o app pode guardar suas marcações, posição de leitura e versão padrão.",
+      campos: [
+        c("decisao", "Decisão", { rotulos: { aceito: "Aceitou", recusado: "Recusou", retirado: "Retirou o consentimento" } }),
+        c("decidido_em", "Quando", "datahora"),
+        c("versao_do_aviso", "Versão do aviso", "numero"),
+      ],
+    },
+    {
+      chave: "padrao",
+      titulo: "Versão padrão escolhida",
+      tipo: "registro",
+      vazio: "Você não escolheu uma versão padrão.",
+      campos: [c("versao_padrao", "Versão")],
+    },
+    {
+      chave: "posicao",
+      titulo: "Onde você parou de ler",
+      tipo: "registro",
+      vazio: "Nenhuma posição de leitura guardada.",
+      campos: [c("versao", "Versão"), c("livro", "Livro"), c("capitulo", "Capítulo", "numero")],
+    },
+    {
+      chave: "marcacoes",
+      titulo: "Seus versículos marcados",
+      tipo: "lista",
+      vazio: "Nenhuma marcação guardada.",
+      campos: [c("versao", "Versão"), c("livro", "Livro"), c("capitulo", "Capítulo", "numero"), c("versiculo", "Versículo", "numero"), c("marcada", "Marcado", "booleano"), c("momento", "Quando", "datahora")],
+    },
+  ],
   conteudos: [
     {
       chave: "avisos",
@@ -331,6 +365,11 @@ export function montarDocumento(resposta: RespostaMeusDados): Documento {
       // A cópia mostra a MESMA frase da tela de Notificações (a mensagem é montada de `tipo` + `dados`, que não têm nome de outra pessoa).
       if (def.id === "notificacoes") {
         origem = origem.map((l) => ({ ...l, mensagem: mensagemDoNotificacao(l.tipo as TipoNotificacao, (l.dados ?? {}) as DadosDoNotificacao) }));
+      }
+      if (def.id === "biblia") {
+        if (b.chave === "consentimento") origem = dadosSecao.consentimento ? [dadosSecao.consentimento as Record<string, unknown>] : [];
+        else if (b.chave === "padrao") origem = dadosSecao.versao_padrao ? [{ versao_padrao: dadosSecao.versao_padrao }] : [];
+        else if (b.chave === "posicao") origem = dadosSecao.posicao ? [dadosSecao.posicao as Record<string, unknown>] : [];
       }
       if (def.id === "atividades") origem = origem.map((l) => ({ ...l, campos: Array.isArray(l.campos) ? l.campos.join(", ") : null }));
       return { chave: b.chave, titulo: b.titulo, tipo: b.tipo, vazio: b.vazio, itens: origem.map((l) => paraCampos(l, b.campos)) };
