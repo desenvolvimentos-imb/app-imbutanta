@@ -6,17 +6,18 @@
 --
 -- Lê o CATÁLOGO do banco; não depende de massa de dados. `has_*_privilege('anon', ...)` já considera o que o
 -- visitante herda de `public` (o grupo de todos), por isso pega também a permissão "esquecida" em função nova.
+-- Exceção aprovada na feature 030/T008: leitura do catálogo estrutural (sem texto bíblico), somente linhas publicadas via RLS.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(19);
 
 -- Tabelas, visões e colunas: LEITURA -------------------------------------------------------------------------------------
--- (1) nenhuma tabela/visão inteira legível pelo visitante
+-- (1) nenhuma tabela/visão privada legível pelo visitante; o catálogo estrutural público é a única exceção.
 select is((select coalesce(string_agg(c.relname, ', ' order by c.relname), '')
              from pg_class c join pg_namespace n on n.oid = c.relnamespace
             where n.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'p', 'f')
-              and has_table_privilege('anon', c.oid, 'select')),
-          '', 'A1 a A5: o visitante não tem select em nenhuma tabela ou visão inteira do esquema público');
+              and has_table_privilege('anon', c.oid, 'select') and c.relname <> 'biblia_catalogos'),
+          '', 'A1 a A5: o visitante não tem select em tabela privada nem visão do esquema público');
 
 -- (2) nenhuma coluna legível, exceto as 4 de `ministerios` concedidas pela 002 (para o cadastro; a página pública não as usa)
 select is((select coalesce(string_agg(c.relname || '.' || a.attname, ', ' order by c.relname collate "C", a.attname collate "C"), '')
@@ -24,8 +25,8 @@ select is((select coalesce(string_agg(c.relname || '.' || a.attname, ', ' order 
              join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
             where n.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'p', 'f')
               and has_column_privilege('anon', c.oid, a.attnum, 'select')),
-          'ministerios.ativo, ministerios.descricao, ministerios.id, ministerios.nome',
-          'A13: as únicas colunas legíveis pelo visitante são as 4 de ministerios (da 002), e nenhuma de avisos');
+          'biblia_catalogos.atribuicao, biblia_catalogos.criada_em, biblia_catalogos.edicao, biblia_catalogos.estrutura, biblia_catalogos.fonte, biblia_catalogos.licenca, biblia_catalogos.nome, biblia_catalogos.publicada, biblia_catalogos.revisao, biblia_catalogos.variante, biblia_catalogos.verificado_em, biblia_catalogos.versao, ministerios.ativo, ministerios.descricao, ministerios.id, ministerios.nome',
+          'A13/T008: além das 4 colunas de ministerios, só o catálogo estrutural público é legível; nenhuma coluna de avisos');
 
 -- (3) as tabelas desta funcionalidade, uma a uma (mensagem clara se alguém abrir uma delas)
 select is(has_table_privilege('anon', 'public.avisos', 'select')
