@@ -5,8 +5,8 @@ import { continuarParaSobreVoce, preencherDadosPessoais } from "./ajuda/dados-pe
 import { emailNovo, esperarEmail, extrairLink, SENHA } from "./ajuda/email";
 import { entrarCom } from "./ajuda/login";
 
-async function preencherBasico(page: import("@playwright/test").Page, email: string) {
-  await page.getByLabel("Nome", { exact: true }).fill("Pessoa Cadastro Completo");
+async function preencherBasico(page: import("@playwright/test").Page, email: string, nome = "Pessoa Cadastro Completo") {
+  await page.getByLabel("Nome", { exact: true }).fill(nome);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Senha").fill(SENHA);
 }
@@ -60,8 +60,9 @@ test("sem a caixa de idade o cadastro não conclui", async ({ page }) => {
 
 test("cadastro válido: confirma o e-mail, vê a espera e o administrador vê a conta na fila", async ({ page, browser }) => {
   const email = emailNovo("completo");
+  const nome = `Pessoa Cadastro Completo ${Date.now()}`;
   await page.goto("/cadastrar");
-  await preencherBasico(page, email);
+  await preencherBasico(page, email, nome);
   await preencherDadosPessoais(page);
   await page.getByRole("button", { name: "Criar conta" }).click();
   await expect(page.getByText(/enviamos um link/i)).toBeVisible();
@@ -73,7 +74,10 @@ test("cadastro válido: confirma o e-mail, vê a espera e o administrador vê a 
   const admin = await ctx.newPage();
   await entrarCom(admin, "admin@teste.local");
   await admin.goto("/aprovacoes");
-  await expect(admin.getByText("Pessoa Cadastro Completo").first()).toBeVisible();
+  // O banco local pode ter cadastros anteriores que empurram o novo para a próxima página.
+  const busca = admin.getByRole("searchbox", { name: "Buscar cadastro por nome" });
+  if (await busca.isVisible()) await busca.fill(nome);
+  await expect(admin.getByText(nome, { exact: true })).toBeVisible();
   await ctx.close();
 });
 
