@@ -7,7 +7,7 @@ import { respostaFicticia, respostaVazia } from "./resposta-ficticia";
 describe("montarDocumento", () => {
   it("traz as dez seções, na ordem, com os textos de cada uma", () => {
     const doc = montarDocumento(respostaFicticia());
-    expect(doc.secoes.map((s) => s.id)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "progresso", "agenda", "conteudos", "notificacoes", "preferencias_notificacoes", "aparelhos_notificacoes", "atividades"]);
+    expect(doc.secoes.map((s) => s.id)).toEqual(["conta", "ministerios", "escalas", "disponibilidade", "quiz", "progresso", "agenda", "conteudos", "notificacoes", "preferencias_notificacoes", "aparelhos_notificacoes", "atividades", "biblia"]);
     for (const s of doc.secoes) {
       const def = SECOES.find((d) => d.id === s.id)!;
       expect(s.paraQueServe).toBe(def.paraQueServe);
@@ -59,5 +59,19 @@ describe("montarDocumento", () => {
     const vaga = montarDocumento(respostaFicticia()).secoes[2].blocos[0].itens[0];
     expect(vaga.find((c) => c.chave === "data")?.valor).toBe("20/12/2026");
     expect(vaga.find((c) => c.chave === "horario")?.valor).toBe("19:00");
+  });
+
+  it("seção Bíblia traz decisão, versão padrão, posição e marcações (com a desmarcação retida), sem campos técnicos", () => {
+    const sec = montarDocumento(respostaFicticia()).secoes.find((x) => x.id === "biblia")!;
+    expect(sec.blocos.map((b) => b.chave)).toEqual(["consentimento", "padrao", "posicao", "marcacoes"]);
+    expect(sec.blocos[1].itens).toHaveLength(1);
+    expect(sec.blocos[2].itens).toHaveLength(1);
+    expect(sec.blocos[3].itens).toHaveLength(2);
+    const rotulos = sec.blocos.flatMap((b) => b.itens.flatMap((i) => i.map((c) => c.rotulo)));
+    expect(rotulos.join("|")).not.toMatch(/geração|revisão|sequência|operação/i);
+  });
+  it("sem nada guardado, os blocos pessoais da Bíblia ficam vazios", () => {
+    const sec = montarDocumento(respostaVazia()).secoes.find((x) => x.id === "biblia")!;
+    expect(sec.blocos.map((b) => b.itens.length)).toEqual([0, 0, 0, 0]);
   });
 });

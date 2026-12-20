@@ -65,6 +65,15 @@ export function respostaFicticia(sobrescrever: Partial<RespostaMeusDados["conta"
       total: 1,
       registros: [{ criado_em: "2026-12-02T15:00:00+00:00", area: "estudos", acao: "alterou", tipo_item: "estudo", nome_item: "Estudo fictício", ministerio: null, campos: ["titulo"] }],
     },
+    biblia: {
+      consentimento: { decisao: "aceito", versao_do_aviso: 1, decidido_em: "2026-12-19T12:00:00+00:00" },
+      versao_padrao: "versao-ficticia",
+      posicao: { versao: "versao-ficticia", livro: "livro-a", capitulo: 2 },
+      marcacoes: [
+        { versao: "versao-ficticia", livro: "livro-a", capitulo: 1, versiculo: 1, marcada: true, momento: "2026-12-19T12:05:00+00:00" },
+        { versao: "versao-ficticia", livro: "livro-a", capitulo: 1, versiculo: 2, marcada: false, momento: "2026-12-19T12:06:00+00:00" },
+      ],
+    },
   };
 }
 
@@ -84,5 +93,6 @@ export function respostaVazia(): RespostaMeusDados {
     preferencias_notificacoes: { lembrete_escala: null, convite_recusado: null, convite_dispensado_em: null, preferencias: [] },
     aparelhos_notificacoes: { aparelhos: [] },
     atividades: { total: 0, registros: [] },
+    biblia: { consentimento: null, versao_padrao: null, posicao: null, marcacoes: [] },
   };
 }

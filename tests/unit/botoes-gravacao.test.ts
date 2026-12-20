@@ -14,6 +14,7 @@ const SEM_GRAVACAO = [
   "components/BotaoBaixar.tsx", // baixar uma cópia (tem o próprio aria-busy)
   "components/resultado/VisoesDoResultado.tsx", // "Ver o mês" (GET)
   "app/(app)/estudos/trilhas/gerenciar/novo/page.tsx", // "Continuar": escolhe o escopo e segue para o formulário (GET)
+  "components/biblia/LeitorBiblia.tsx", // "Ir para o livro": escolhe o livro e navega (GET, só lê)
 ];
 const COMPONENTES_DO_PADRAO = ["components/Botao.tsx", "components/BotaoDeAcao.tsx"];
 
