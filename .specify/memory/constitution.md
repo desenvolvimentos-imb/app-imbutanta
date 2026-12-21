@@ -1,20 +1,21 @@
 <!--
 Sync Impact Report
-- Versão 1.5.0 → 2.0.0 (MAJOR). Muda a forma de aceitar o escopo aprovado e reduz a
-  exigência de explicar novamente conceitos já documentados.
-- Princípios modificados, sem mudança de título
-  III. Robustez Onde Importa — cobertura do histórico.
-  IV. Testes Automatizados para Regras Críticas — acesso, evidências e documentação por risco.
-  V. Privacidade e Dados Necessários — proteção nos assistentes e índices.
-  VII. Documentação Completa em pt-BR — fontes duráveis e documentação proporcional.
-- Fluxo de Desenvolvimento atualizado. Nenhuma seção adicionada ou removida.
-- Impacto nas próximas entregas — documentar o escopo aprovado na especificação, planejar
-  testes por risco e incluir nas tarefas a validação de acesso e histórico quando cabível.
-  As entregas anteriores continuam como histórico. Os modelos leem a constituição em execução.
-- O princípio VI permanece vigente. Reavaliar em nova emenda se houver orçamento de operação.
-- Pendências anteriores mantidas — consentimento para mensagens automáticas por WhatsApp,
-  tratamento de menores, revisão jurídica da base para dados sensíveis e dos itens excluídos
-  da cópia (classificações do Louvor, funções e autoria de atos de gestão).
+- Version change: 1.4.0 → 1.5.0 (MINOR: expansão material do princípio V)
+- Modified principles:
+  - V. "Privacidade e Dados Necessários (LGPD)": o titular passa a poder **baixar uma cópia** dos próprios dados (não só ver e corrigir), e toda
+    funcionalidade que guardar dados de pessoas MUST classificá-los no registro de dados pessoais e, se entram na cópia, na tela "Meus dados", no mesmo PR
+- Added sections: nenhuma
+- Modified sections: nenhuma
+- Removed sections: nenhuma
+- Motivo: a funcionalidade 014 (Baixar meus dados) entrega o direito de acesso e de portabilidade da LGPD; sem uma regra de governança, as próximas
+  funcionalidades poderiam guardar dados de pessoas fora da cópia sem ninguém decidir isso
+- Por que MINOR e não MAJOR: nenhum princípio foi removido nem redefinido de forma incompatível; o princípio V ganha uma obrigação a mais
+- Impacto em especificações, planos e tarefas: toda funcionalidade futura que guarde dados de pessoas MUST incluir, no plano e nas tarefas, a atualização
+  de `src/lib/meus-dados/registro.ts` (verificada por teste automático), de `meus_dados()` e da tela "Meus dados" quando entrarem na cópia, e da página
+  de privacidade; as funcionalidades 001 a 013 já estão entregues e foram classificadas no registro pela 014
+- Follow-up TODOs: os pendentes da versão 1.4.0 continuam (consentimento específico do WhatsApp quando houver mensagens automáticas; revisão jurídica da
+  base legal para dados sensíveis; decidir o tratamento de menores de 18 anos); revisão jurídica também da classificação do que não entra na cópia
+  (classificações operacionais do Louvor, funções e autoria de atos de gestão)
 -->
 # IM Butantã Constitution
 
@@ -58,10 +59,6 @@ Racional: o projeto é mantido por uma única pessoa; complexidade vira dívida 
 - Falhas MUST exibir mensagens compreensíveis em português, nunca erros técnicos crus.
 - Dados de escalas e conteúdo MUST ser consistentes: nenhuma ação parcial pode deixar uma
   escala em estado inválido.
-- Toda nova tabela ou ação que altere o estado do sistema MUST ter tratamento explícito
-  no histórico de atividades. A cobertura MUST ser verificada por teste automatizado.
-  Quando o registro for inadequado, a exclusão e seu motivo MUST constar no catálogo
-  de cobertura (ADR 0039).
 
 Racional: robusto não significa grande; significa confiável nos pontos em que um erro
 prejudica a rotina da igreja.
@@ -74,14 +71,8 @@ prejudica a rotina da igreja.
 - Correção de bug MUST incluir um teste que reproduza o bug.
 - Telas puramente visuais ou de conteúdo estático MAY ficar sem testes automatizados; nesse
   caso, a verificação manual MUST ser descrita no PR.
-- Cada regra MUST ser testada na camada que a aplica. Mudanças de acesso MUST demonstrar
-  no banco e pela API pelo menos um cenário permitido e as negações relevantes para os
-  papéis, ministérios e recursos afetados. Uma operação proibida a todos MUST ter testes
-  de negação para todos os perfis aplicáveis.
-- Cada entrega MUST registrar os cenários verificados, resultados, verificações omitidas,
-  motivos e riscos residuais. Registrar uma omissão não dispensa testes obrigatórios.
-- O plano ou a descrição da mudança MUST explicar conceitos de teste novos no projeto,
-  decisões incomuns e riscos relevantes. Para conceitos já explicados, basta indicar a fonte.
+- Todo conceito de teste usado MUST ser explicado de forma didática no plano ou no PR,
+  porque o mantenedor está aprendendo a prática.
 
 Racional: são as áreas em que um erro silencioso afeta pessoas reais (voluntários não
 avisados, acesso indevido, nota errada).
@@ -108,8 +99,6 @@ avisados, acesso indevido, nota errada).
   servidor/banco, não só na interface.
 - Segredos (chaves, tokens, senhas) MUST NOT ser versionados no repositório. Dados reais de
   pessoas MUST NOT ser versionados (repositório público).
-- Segredos, dados reais de pessoas e cópias do ambiente de produção MUST NOT ser enviados
-  a assistentes ou incluídos em índices de desenvolvimento. Exemplos MUST usar dados fictícios.
 - Senhas MUST NOT ser armazenadas em texto puro nem implementadas manualmente; usar o
   serviço de autenticação da plataforma.
 - Titulares MUST poder ver e corrigir seus próprios dados no app, **baixar uma cópia deles** e pedir sua exclusão.
@@ -133,12 +122,8 @@ que é necessário, com transparência, é o que a LGPD pede.
 Racional: a igreja não tem orçamento previsto para tecnologia.
 
 ### VII. Documentação Completa em pt-BR
-- Requisitos, critérios de aceite e decisões necessárias à manutenção MUST ser recuperáveis
-  pelos arquivos versionados, sem depender do histórico de conversas ou de ferramentas pessoais.
-- A documentação MUST detalhar o que mudou e por quê, com profundidade proporcional ao
-  risco. Para decisões e procedimentos já documentados, basta referenciar a fonte vigente.
-- Resumos automáticos usados para orientar mudanças MUST indicar as fontes. Em caso de
-  divergência, conferir o requisito aprovado, a implementação e os testes antes de decidir.
+- Tudo MUST estar documentado de forma que qualquer pessoa, no futuro, entenda **o que**
+  foi feito, **como** e **por quê**.
 - Idioma: código (nomes, comentários), commits, PRs, issues e documentação MUST ser em
   português do Brasil. Palavras-chave de linguagens, bibliotecas e prefixos do Conventional
   Commits (feat:, fix:) permanecem como são.
@@ -189,17 +174,8 @@ Racional: o projeto sobreviverá a quem o criou; a memória deve estar no reposi
 - Quality gates: um PR só MUST ser mergeado com testes passando, lint sem erros e checklist
   de acessibilidade, celular e computador verificado para telas novas. Telas novas ou
   alteradas MUST ser verificadas ao menos em largura de celular e de computador.
-- Funcionalidades novas MUST seguir specify → plan → tasks → implement. Antes de implementar,
-  a especificação MUST registrar a origem da aprovação explícita do mantenedor e o escopo
-  aprovado, incluindo critérios de aceite e restrições.
-- A autorização explícita para implementar um briefing aprovado vale como aprovação da
-  especificação se ela preservar esse escopo. O registro MUST ser compreensível sem acesso
-  à conversa original. Um rascunho ou discussão de ideias não constitui aprovação.
-- Se faltar aprovação ou surgir mudança material de escopo, permissões, tratamento de dados,
-  custos ou efeitos irreversíveis, o mantenedor MUST decidir antes de implementar a parte
-  afetada. As partes independentes já aprovadas podem prosseguir.
-- A autorização para implementar não inclui publicação, merge, envio de dados a terceiros
-  nem alteração do orçamento.
+- Fluxo Spec Kit: funcionalidades novas MUST seguir specify → plan → tasks → implement,
+  com a especificação aprovada antes de implementar.
 - Pequenos passos: preferir PRs pequenos e focados em uma única funcionalidade.
 
 ## Governance
@@ -215,4 +191,4 @@ Racional: o projeto sobreviverá a quem o criou; a memória deve estar no reposi
 - Revisão periódica: a constitution MUST ser revisada a cada novo marco do projeto ou ao
   menos a cada seis meses.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-12-18
+**Version**: 1.5.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-12-08
