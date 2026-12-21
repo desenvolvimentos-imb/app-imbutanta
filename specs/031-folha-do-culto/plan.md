@@ -60,7 +60,7 @@ compatíveis com o código anterior: só acrescentam); dados de exemplo fictíci
 | II. Simplicidade e YAGNI | Atende, com 3 escolhas deliberadas: coluna em vez de tabela de ligação; **uma** lista de momentos com indicador de situação em vez de versões rascunho/publicada; impressão pelo navegador em vez de gerar PDF. Sem aviso automático, sem montador de músicas (fora do escopo) |
 | III. Robustez | Atende. Salvar a ordem é **uma** chamada atômica com conferência de versão (`conflito_versao`); mensagens em português; limites no banco e na tela; toda tabela e ação nova no histórico |
 | IV. Testes (NON-NEGOTIABLE para permissões) | Atende no plano: acesso é permissão, então os testes vêm **antes ou junto**, no banco **e** pela API, com negações para cada perfil e sabotagens (ver "Estratégia de testes") |
-| V. Privacidade e dados necessários | **Atende, com um ponto a registrar**: a folha **amplia quem vê nomes** (a pessoa escalada passa a ver as pessoas de *outros* ministérios no mesmo culto) e o administrador digita nomes livres. Finalidade: saber quem serve antes/depois; só nome (FR-005). Exige atualizar a página de privacidade e classificar as tabelas em `registro.ts` **no mesmo PR**. Decisão pendente: Q3 |
+| V. Privacidade e dados necessários | **Atende, com um ponto a registrar**: a folha **amplia quem vê nomes** (a pessoa escalada passa a ver as pessoas de *outros* ministérios no mesmo culto) e o administrador digita nomes livres. Finalidade: saber quem serve antes/depois; só nome (FR-005). Exige atualizar a página de privacidade e classificar as tabelas em `registro.ts` **no mesmo PR**. Decisão registrada: Q3 decidido — responsável do momento não entra em 'Meus dados' |
 | VI. Custo zero | Atende: sem serviço nem dependência; < 1 MB/ano |
 | VII. Documentação | ADR 0044 (decisões da folha); `docs/estrutura.md` (linha da área); mapa de áreas; matriz de permissões em `contracts/`; privacidade |
 | Fluxo: autorização de escopo | **PENDENTE.** O spec diz "autorização para implementar: ainda não registrada". Este plano **não a registra**; Arthur decide depois de ler o plano (ver relatório e "Perguntas pendentes") |
@@ -77,7 +77,7 @@ transição (publicar, cancelar, remover vaga, desativar ministério).
 | 003 (FR-007 somente leitura; `data_passada`) | Escala do passado é só leitura; `editar_escala` recusa data passada | `ligar_escala_culto` recusa escala cancelada ou já encerrada (`escala_somente_leitura`); escala **antiga** do spec = criada antes da 031, ainda futura |
 | 003 (`criar_escala`, `editar_escala`) | O formulário passa a ter o campo "Culto" | **Assinaturas intactas**; a ação do servidor chama `ligar_escala_culto` depois (não atômico; falha só deixa a escala sem ligação, que é estado válido). Ver research D3 |
 | 024 Agenda | `editar_evento` pode **mudar o tipo** (culto → outro), **encurtar a série** (apaga ocorrências futuras) e `excluir_evento` apaga em cascata | Culto que deixa de ser culto: ordem e ligação ficam **dormentes** (a folha some, nada se apaga; voltando a ser culto, volta). Ocorrência apagada: ordem cai em cascata e a ligação vira nula (`set null`); aparece só no histórico do evento. Risco R3 |
-| 024 (`so_lideranca`) | Culto "só liderança" não é visível a membros na Agenda | A folha tem regra própria (FR-006) e **não** depende de `pode_ver_evento`. Decisão pendente Q2 |
+| 024 (`so_lideranca`) | Culto "só liderança" não é visível a membros na Agenda | A folha tem regra própria (FR-006) e **não** depende de `pode_ver_evento`. Decisão registrada: Q2 decidido — pessoa escalada em culto 'só liderança' abre a folha |
 | 024 (cancelamento) | `cancelada` por ocorrência | Folha mantém tudo e mostra "Cancelado" (FR-017); não se liga escala nova a culto cancelado |
 | 029 Histórico | `area` e `acao` têm `check` fechado; `escalas` já é coberta por gatilho | Reutilizar a área `agenda` e as ações existentes (**sem** alterar os `check`); cópia = `criou` com resumo; ligação = registro explícito e coluna em `ignorar` do gatilho de `escalas` (senão sairia duplicada). Tipo novo em `rotulos.ts` e linhas em `cobertura.ts` |
 | 030 Bíblia | Reutiliza `TextoComReferencias` e `catalogoPublicado()`; `/biblia` fica em `(titular)` | Sem mudança na 030. O gate de licença só esvazia o catálogo: referência vira texto comum (já é o comportamento) |
@@ -194,21 +194,20 @@ Camada que aplica a regra → camada que testa (princípio IV):
 | R9 | Next.js 16 com mudanças (rotas em grupos aninhados, `not-found`) | Comportamento diferente do esperado | Ler `node_modules/next/dist/docs/` antes de codar (primeira tarefa); copiar padrões existentes |
 | R10 | Histórico: `historico_cobrir` `via` só sobe um nível e o nome do item da ordem seria só a data | Registro com nome pouco claro | Aceitar "Culto de {data}" ou, se necessário, `nome` pelo detalhe; ver research D9; validar no pgTAP 195 |
 
-## Perguntas pendentes (decisões que o spec não resolve)
+## Perguntas pendentes e decisões registradas
 
-Cada uma tem recomendação e está detalhada em [research.md](research.md) (seção "Decisões em aberto"). O plano segue com a **recomendação**; se Arthur escolher outra, só os itens
-indicados mudam.
+Q2 a Q8 estão decididas (2026-12-20, aceitação das recomendações do plano); Q1 continua pendente. Detalhe em [research.md](research.md) (seção "Decisões em aberto e decisões registradas").
 
-| # | Pergunta | Opções | Recomendação | Muda se escolher outra |
+| # | Pergunta | Opções | Decisão | Muda se escolher outra |
 |---|---|---|---|---|
-| Q1 | Registrar a autorização de escopo para implementar | — | **Arthur decide** (o plano não registra) | portão da Constituição |
-| Q2 | Culto marcado "só liderança" na Agenda: a pessoa escalada abre a folha? | A) abre (regra própria da folha) · B) exige também ver o evento | **A** | `pode_ver_folha` e o teste 192 |
-| Q3 | O vínculo "responsável do momento" entra em "Meus dados"? | A) não (atribuição operacional, como aptidões) · B) sim | **A** | `registro.ts`, `meus_dados()` (migração), `documento.ts`, `secoes.ts` |
-| Q4 | O administrador pode editar a ordem de culto já passado? | A) sim, sempre · B) só até o dia do culto | **A** | `salvar_ordem_culto` |
-| Q5 | Culto que deixou de ser "culto": ligação e ordem | A) dormentes, reversíveis · B) apagar a ligação | **A** | `culto_da_escala`, `ler_folha_culto` |
-| Q6 | Ligar escala a culto de **outra data** | A) permitir com aviso de divergência · B) só mesma data | **A** (ao escolher o culto, a tela sugere data e horário) | `ligar_escala_culto` |
-| Q7 | Líder do ministério que ligou a escala, mas não está escalado, **não vê a folha** (regra do spec) | A) manter como está · B) liberar ao líder de ministério com escala ligada | **A** (reavaliar depois do uso) | `pode_ver_folha` e a matriz |
-| Q8 | "Salvar em PDF" = diálogo de impressão do navegador (sem biblioteca, sem custo) | A) sim · B) gerar PDF no servidor (dependência nova + ADR) | **A** | `imprimir` e `BotaoImprimir` |
+| Q1 | Registrar a autorização de escopo para implementar | — | **Pendente — Arthur decide** (o plano não registra) | portão da Constituição |
+| Q2 | Culto marcado "só liderança" na Agenda: a pessoa escalada abre a folha? | A) abre (regra própria da folha) · B) exige também ver o evento | **A decidido** | `pode_ver_folha` e o teste 192 |
+| Q3 | O vínculo "responsável do momento" entra em "Meus dados"? | A) não (atribuição operacional, como aptidões) · B) sim | **A decidido** | `registro.ts`, `meus_dados()` (migração), `documento.ts`, `secoes.ts` |
+| Q4 | O administrador pode editar a ordem de culto já passado? | A) sim, sempre · B) só até o dia do culto | **A decidido** | `salvar_ordem_culto` |
+| Q5 | Culto que deixou de ser "culto": ligação e ordem | A) dormentes, reversíveis · B) apagar a ligação | **A decidido** | `culto_da_escala`, `ler_folha_culto` |
+| Q6 | Ligar escala a culto de **outra data** | A) permitir com aviso de divergência · B) só mesma data | **A decidido** (ao escolher o culto, a tela sugere data e horário) | `ligar_escala_culto` |
+| Q7 | Líder do ministério que ligou a escala, mas não está escalado, **não vê a folha** (regra do spec) | A) manter como está · B) liberar ao líder de ministério com escala ligada | **A decidido** (reavaliar depois do uso) | `pode_ver_folha` e a matriz |
+| Q8 | "Salvar em PDF" = diálogo de impressão do navegador (sem biblioteca, sem custo) | A) sim · B) gerar PDF no servidor (dependência nova + ADR) | **A decidido** | `imprimir` e `BotaoImprimir` |
 
 ## Acompanhamento de Complexidade
 

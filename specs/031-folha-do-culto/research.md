@@ -116,7 +116,7 @@ Contexto Técnico; o que depende de decisão do mantenedor está em **Decisões 
 - **Novo quanto à visibilidade**: a pessoa escalada vê nome e função de gente de **outros** ministérios do mesmo culto. É o que o spec pede; fica registrado em ADR e na página de privacidade.
 - **Classificação em `registro.ts`** (todas as colunas):
   - `ordens_culto`: `ocorrencia_id`, `situacao`, `versao`, carimbos → técnicas; `criado_por` → `nao(AUTORIA)`.
-  - `momentos_culto`: `id`, `ocorrencia_id`, `posicao`, `titulo`, `duracao_minutos`, `observacao` → conteúdo (técnicas); `responsavel_perfil_id` → **Q3** (recomendado `nao`:
+  - `momentos_culto`: `id`, `ocorrencia_id`, `posicao`, `titulo`, `duracao_minutos`, `observacao` → conteúdo (técnicas); `responsavel_perfil_id` → **Q3 decidido** (`nao`:
     "atribuição operacional feita pelo administrador para montar a ordem do culto; não é informada nem de uso da pessoa", como `aptidoes`); `responsavel_texto` → `nao(TEXTO_DE_GESTAO)`
     (texto livre do administrador, não ligado a conta).
   - `escalas.culto_ocorrencia_id` → `tec`.
@@ -151,29 +151,29 @@ Contexto Técnico; o que depende de decisão do mantenedor está em **Decisões 
   "global", ela roda tudo (comportamento atual do mapa). Rodar `node scripts/ci/verificar-mapa.mjs`. Prefira banco/integração a e2e (regra do projeto): e2e só para o que depende do navegador
   (impressão, apresentação, layout, acessibilidade).
 
-## Decisões em aberto (precisam de Arthur; plano segue com a recomendação)
+## Decisões em aberto e decisões registradas
 
 **Q1. Autorização de escopo.** Constituição, "Fluxo de Desenvolvimento": a especificação deve registrar a origem da aprovação e o escopo antes de implementar. O `spec.md` diz "ainda
-não registrada". Este plano **não** a registra. Arthur decide (depois de ler o plano, as perguntas abaixo e o `tasks`).
+não registrada". Este plano **não** a registra. Arthur decide (depois de ler o plano, as perguntas abaixo e o `tasks`). **Pendente.**
 
-**Q2. Culto "só liderança" na Agenda × folha.** `eventos.so_lideranca` esconde o evento de quem não lidera. O spec dá à pessoa escalada acesso à folha (FR-006) sem citar isso.
-- A) **A folha ignora `so_lideranca`** (recomendado): quem foi escalado precisa saber do culto; esconder a folha contradiz o objetivo. Efeito: a pessoa vê a folha mas não o evento na Agenda
+**Q2. Culto "só liderança" na Agenda × folha.** **Decidido:** pessoa escalada em culto 'só liderança' abre a folha. `eventos.so_lideranca` esconde o evento de quem não lidera. O spec dá à pessoa escalada acesso à folha (FR-006) sem citar isso.
+- A) **A folha ignora `so_lideranca`**: quem foi escalado precisa saber do culto; esconder a folha contradiz o objetivo. Efeito: a pessoa vê a folha mas não o evento na Agenda
   (o botão "Ver folha" continua em "Minhas escalas" e na escala).
 - B) Exigir `pode_ver_evento` também: a escalada de um culto restrito não abre a folha.
 
-**Q3. "Meus dados" e o responsável do momento.**
-- A) **Não entra** (recomendado): atribuição operacional do administrador; sem `meus_dados()` novo.
+**Q3. "Meus dados" e o responsável do momento.** **Decidido:** responsável do momento NÃO entra em 'Meus dados'.
+- A) **Não entra**: atribuição operacional do administrador; sem `meus_dados()` novo.
 - B) Entra ("momentos de que você é responsável: título e data"): exige migração de `meus_dados()`, `documento.ts`, `secoes.ts` e teste de cópia.
 
-**Q4. Ordem de culto passado.** A) **o administrador edita sempre** (recomendado; corrige registro histórico, impressão posterior) · B) trava no dia seguinte (como a escala, 003/FR-007).
+**Q4. Ordem de culto passado.** **Decidido:** administrador edita ordem de culto já passado. A) **o administrador edita sempre** (corrige registro histórico, impressão posterior) · B) trava no dia seguinte (como a escala, 003/FR-007).
 
-**Q5. Culto que deixa de ser do tipo culto.** A) **ordem e ligação ficam dormentes** (recomendado; o spec diz "voltam a funcionar como escalas sem culto, sem perder dados", e voltar ao tipo
+**Q5. Culto que deixa de ser do tipo culto.** **Decidido:** mantém ligação e ordem dormentes e reversíveis. A) **ordem e ligação ficam dormentes** (o spec diz "voltam a funcionar como escalas sem culto, sem perder dados", e voltar ao tipo
 restaura) · B) apagar a ligação e a ordem (irreversível; mais simples de explicar).
 
-**Q6. Escala ligada a culto de outra data.** A) **permitir, com aviso de divergência** (recomendado; cobre o culto remarcado depois) · B) só mesma data (impede o caso "escala feita antes do
+**Q6. Escala ligada a culto de outra data.** **Decidido:** ligar escala a culto de outra data é permitido com aviso. A) **permitir, com aviso de divergência** (cobre o culto remarcado depois) · B) só mesma data (impede o caso "escala feita antes do
 culto ser remarcado" de existir, mas não resolve o que já foi ligado).
 
-**Q7. Líder do ministério vê a folha?** O spec diz que não (a menos que esteja escalado). O líder liga a escala a um culto e não consegue conferir o resultado. A) **manter o spec e
-reavaliar depois do uso** (recomendado) · B) liberar ao líder de ministério com escala publicada ligada ao culto (muda `pode_ver_folha`, a matriz e o spec).
+**Q7. Líder do ministério vê a folha?** **Decidido:** líder sem vaga não vê a folha. O spec diz que não (a menos que esteja escalado). O líder liga a escala a um culto e não consegue conferir o resultado. A) **manter o spec e
+reavaliar depois do uso** · B) liberar ao líder de ministério com escala publicada ligada ao culto (muda `pode_ver_folha`, a matriz e o spec).
 
-**Q8. PDF.** A) **impressão do navegador, "Salvar como PDF"** (recomendado; custo zero) · B) gerar PDF no servidor (biblioteca nova e ADR; princípio VI e II).
+**Q8. PDF.** **Decidido:** PDF pelo diálogo de imprimir do navegador, sem biblioteca nova. A) **impressão do navegador, "Salvar como PDF"** (custo zero) · B) gerar PDF no servidor (biblioteca nova e ADR; princípio VI e II).
