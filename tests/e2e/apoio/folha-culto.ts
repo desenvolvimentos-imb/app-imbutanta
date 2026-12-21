@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { criarCatalogo, type EstruturaVersao } from "../../../src/lib/biblia/catalogo";
 
 export const senhaFolha = "FolhaTeste1234";
 export const emailFolha = (pessoa: number) => `folha-${pessoa}@teste.local`;
@@ -32,23 +31,9 @@ export function limparMatrizFolha() {
   sqlFolhaLocal(`begin; ${removerMassa} commit;`);
 }
 
-const versaoFicticia: EstruturaVersao = {
-  versao: "folha-ficticia",
-  livros: [{ livro: "joao", capitulos: [{ capitulo: 3, numeros: [16] }] }],
-};
-
-export function catalogoFolhaTeste(estado: "publicado" | "vazio") {
-  return criarCatalogo(estado === "publicado" ? [versaoFicticia] : []);
-}
-
-export function prepararFolhasE2e(estado: "publicado" | "vazio") {
+export function prepararFolhasE2e() {
   prepararMatrizFolha();
-  const publicadas: { versao: string; revisao: string }[] = JSON.parse(sqlFolhaLocal(`
-    select coalesce(jsonb_agg(jsonb_build_object('versao', versao, 'revisao', revisao)), '[]')
-    from public.biblia_catalogos where publicada and versao <> 'folha-ficticia';
-  `));
-  try {
-    sqlFolhaLocal(`
+  sqlFolhaLocal(`
     begin;
     insert into public.escalas (id, ministerio_id, evento, data, horario, situacao, culto_ocorrencia_id)
     select format('03100000-0000-0000-0000-%s', lpad((n + 90)::text, 12, '0'))::uuid,
@@ -64,34 +49,13 @@ export function prepararFolhasE2e(estado: "publicado" | "vazio") {
     from public.ordens_culto
     cross join lateral generate_series(1, case when ocorrencia_id = '${idFolha(52)}' then 25 else 10 end) n
     where ocorrencia_id in ('${idFolha(51)}', '${idFolha(52)}', '${idFolha(53)}');
+    insert into public.ordens_culto (ocorrencia_id, versao)
+    values ('${idFolha(54)}', 1);
 
-    update public.biblia_catalogos set publicada = false where publicada and versao <> 'folha-ficticia';
-    insert into public.biblia_catalogos (versao, revisao, nome, edicao, variante, licenca, fonte, verificado_em, atribuicao, estrutura, publicada)
-    values ('folha-ficticia', '1', 'Versão fictícia', 'Teste', 'Sintética', 'Fixture', 'Fixture', current_date, 'Fixture',
-            '${JSON.stringify({ esquema: 1, livros: versaoFicticia.livros })}', ${estado === "publicado"})
-    on conflict (versao, revisao) do update set publicada = excluded.publicada;
+    insert into public.momentos_culto (ocorrencia_id, posicao, titulo)
+    select '${idFolha(54)}', n, 'Momento anterior ' || n
+    from generate_series(1, 8) n;
     commit;
-    `);
-  } catch (erro) {
-    limparMatrizFolha();
-    throw erro;
-  }
-  return {
-    tipico: idFolha(51), longo: idFolha(52), restrito: idFolha(53),
-    catalogo: catalogoFolhaTeste(estado),
-    limpar() {
-      limparMatrizFolha();
-      // A revisão publicada é imutável. Despublicar antes de remover só a revisão fictícia.
-      const revisoes = JSON.stringify(publicadas).replaceAll("'", "''");
-      sqlFolhaLocal(`
-        begin;
-        update public.biblia_catalogos set publicada = false where versao = 'folha-ficticia';
-        delete from public.biblia_catalogos where versao = 'folha-ficticia';
-        update public.biblia_catalogos c set publicada = true
-        from jsonb_to_recordset('${revisoes}'::jsonb) as anterior(versao text, revisao text)
-        where c.versao = anterior.versao and c.revisao = anterior.revisao;
-        commit;
-      `);
-    },
-  };
+  `);
+  return { tipico: idFolha(51), longo: idFolha(52), restrito: idFolha(53), limpar: limparMatrizFolha };
 }

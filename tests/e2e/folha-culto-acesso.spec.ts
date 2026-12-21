@@ -3,7 +3,7 @@ import { entrarCom } from "./ajuda/login";
 import { emailFolha, idFolha, prepararFolhasE2e, senhaFolha } from "./apoio/folha-culto";
 
 let massa: ReturnType<typeof prepararFolhasE2e> | undefined;
-test.beforeAll(() => { massa = prepararFolhasE2e("vazio"); });
+test.beforeAll(() => { massa = prepararFolhasE2e(); });
 test.afterAll(() => { massa?.limpar(); });
 
 const folha = (id: string) => `/agenda/${id}/folha`;

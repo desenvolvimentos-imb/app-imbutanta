@@ -3,7 +3,7 @@ import { entrarCom } from "./ajuda/login";
 import { emailFolha, idFolha, prepararFolhasE2e, senhaFolha } from "./apoio/folha-culto";
 
 test("ordem e escalas ficam lado a lado no computador", async ({ page }) => {
-  const massa = prepararFolhasE2e("vazio");
+  const massa = prepararFolhasE2e();
   try {
     await entrarCom(page, emailFolha(1), senhaFolha);
     await page.goto(`/agenda/${idFolha(51)}/folha`);

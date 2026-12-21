@@ -220,6 +220,10 @@ jobs:
           ARQUIVOS: ${{ matrix.arquivos }} # só caminhos de `tests/e2e/`, gerados por decidir-escopo.mjs
         run: npx playwright test $ARQUIVOS
 
+      - name: Catálogos bíblicos no build de teste da folha
+        if: contains(matrix.arquivos, 'tests/e2e/folha-culto-ordem.spec.ts')
+        run: node scripts/e2e-catalogo-folha.mjs
+
       - name: Resumo do fragmento (tempos, 20 mais lentos, instáveis)
         if: always()
         run: |

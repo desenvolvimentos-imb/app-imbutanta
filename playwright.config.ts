@@ -12,7 +12,8 @@ import { URL_YOUTUBE_FALSO } from "./tests/e2e/ajuda/youtube";
 // O jeito normal de rodar é `npm run test:e2e` (faz o build e escolhe as áreas; ver scripts/e2e-local.mjs e o README).
 // O teste `tests/unit/e2e-padrao-producao.test.ts` impede que este padrão seja desfeito sem querer.
 const producao = !process.env.E2E_DEV;
-if (producao && !process.env.CI && !existsSync(".next/BUILD_ID")) {
+const pastaDoBuild = process.env.FOLHA_CATALOGO_E2E ? ".next/folha-e2e" : ".next";
+if (producao && !process.env.CI && !existsSync(`${pastaDoBuild}/BUILD_ID`)) {
   throw new Error("Não há build de produção. Rode `npm run test:e2e` (faz o build sozinho) ou `npm run build` antes do `playwright test`.");
 }
 
@@ -22,7 +23,7 @@ export default defineConfig({
   workers: 1,
   retries: process.env.CI ? 1 : 0,
   // Em CI: anotações no PR (github) + JSON para o resumo de tempos, dos 20 mais lentos e dos testes instáveis (scripts/ci).
-  reporter: process.env.CI ? [["github"], ["json", { outputFile: "resultados-ci/resultado.json" }]] : "list",
+  reporter: process.env.CI ? [["github"], ["json", { outputFile: process.env.FOLHA_CATALOGO_E2E ? `resultados-ci/catalogo-${process.env.FOLHA_CATALOGO_E2E}.json` : "resultados-ci/resultado.json" }]] : "list",
   use: {
     baseURL: "http://localhost:3000",
     trace: "on-first-retry",

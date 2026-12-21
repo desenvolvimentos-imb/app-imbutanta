@@ -1,7 +1,13 @@
 import type { NextConfig } from "next";
 
+const catalogoE2e = process.env.FOLHA_CATALOGO_E2E;
+const buildDaFolha = catalogoE2e === "publicado" || catalogoE2e === "vazio";
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  ...(buildDaFolha && {
+    distDir: ".next/folha-e2e",
+    env: { FOLHA_CATALOGO_E2E: catalogoE2e },
+  }),
   // Todas as telas dependem de quem está logado, então são renderizadas a cada requisição.
   // (Os recursos de cache/prerender do Next não ajudam aqui e só adicionam complexidade.)
   // As páginas PÚBLICAS de avisos (/avisos-publicos) também são dinâmicas, de propósito: não ligar
@@ -27,6 +33,9 @@ const nextConfig: NextConfig = {
     ];
   },
   turbopack: {
+    ...(buildDaFolha && {
+      resolveAlias: { "@/lib/biblia/publicado": "./tests/e2e/apoio/catalogo-folha.ts" },
+    }),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

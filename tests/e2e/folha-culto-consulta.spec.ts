@@ -3,7 +3,7 @@ import { entrarCom } from "./ajuda/login";
 import { emailFolha, idFolha, prepararFolhasE2e, senhaFolha, sqlFolhaLocal } from "./apoio/folha-culto";
 
 let massa: ReturnType<typeof prepararFolhasE2e> | undefined;
-test.beforeEach(() => { massa = prepararFolhasE2e("vazio"); });
+test.beforeEach(() => { massa = prepararFolhasE2e(); });
 test.afterEach(() => { massa?.limpar(); massa = undefined; });
 
 test("abre a folha do próximo culto em até três toques pelas escalas e pela Agenda", async ({ page }) => {

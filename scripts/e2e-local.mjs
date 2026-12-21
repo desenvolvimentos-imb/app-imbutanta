@@ -68,4 +68,8 @@ if (!tem("sem-build")) {
   if (status !== 0) process.exit(status);
 }
 // `playwright.config.ts` já sobe `npm run start` (build de produção) por padrão.
-process.exit(executar("npx", ["playwright", "test", ...decisao.e2e], { E2E_DEV: "" }));
+const statusE2e = executar("npx", ["playwright", "test", ...decisao.e2e], { E2E_DEV: "" });
+const statusCatalogo = decisao.e2e.includes("tests/e2e/folha-culto-ordem.spec.ts")
+  ? executar("node", ["scripts/e2e-catalogo-folha.mjs"])
+  : 0;
+process.exit(statusE2e || statusCatalogo);

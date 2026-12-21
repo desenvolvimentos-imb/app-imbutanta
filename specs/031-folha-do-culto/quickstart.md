@@ -25,7 +25,7 @@ Culto X: culto semanal da Agenda, ocorrência de domingo, com escala publicada d
 | `npm run test:integracao` | acesso pela API com cada perfil, tentativa direta nas tabelas, concorrência de `salvar_ordem_culto`, cobertura do histórico, registro de dados pessoais |
 | `npm test` | validação de momentos, divergência, modelo de visão (mesmas informações em tela, papel e telão), navegação da apresentação |
 | `npm run lint` e `npm run typecheck` | — |
-| `npm run test:e2e` | consulta (celular e computador), edição da ordem, impressão (contagem de páginas), apresentação, acesso, acessibilidade |
+| `npm run test:e2e` | consulta (celular e computador), edição da ordem, dois builds de teste para catálogo sintético publicado e catálogo vazio, impressão (contagem de páginas), apresentação, acesso, acessibilidade |
 | `node scripts/ci/verificar-mapa.mjs` | a área `folha-culto` está no mapa de áreas |
 
 ## Cenários manuais (`npm run build && npm start`)
@@ -35,7 +35,7 @@ Culto X: culto semanal da Agenda, ocorrência de domingo, com escala publicada d
 2. **Sem acesso.** Entre como Pessoa 03 e como Pessoa 04 e abra o endereço `/agenda/<id do culto X>/folha`, `/folha/imprimir` e `/folha/apresentar`: a mesma página "Folha do culto
    indisponível", com status 404 e sem revelar nada. Faça o mesmo com um id inventado e com um id malformado: **a mesma resposta** nas três rotas. Pessoa 05 (só rascunho): sem acesso; publique a escala e ela passa a abrir. Pessoa 06 (recusou): abre.
 3. **Ordem em edição (História 2).** Como administrador, abra a folha de X, **Copiar de outro culto**, edite dois momentos, adicione "Leitura: João 3:16" (vira link para a Bíblia; "João 99:1" fica
-   texto comum), escolha um responsável entre os escalados e digite outro nome (o editor mostra o aviso do que escrever e do que não escrever). Com o catálogo vazio, "João 3:16" fica texto comum, sem erro. Retire a vaga de um responsável escolhido (cancele a escala dele) e edite **outro** momento: o vínculo continua, o editor marca "não está mais escalada" e nada vira texto; escolher essa mesma pessoa de novo em outro momento é recusado. **Salvar** sem publicar: Pessoa 01 vê as escalas e o aviso "A ordem do culto ainda não foi publicada".
+   texto comum), escolha um responsável entre os escalados e digite outro nome (o editor mostra o aviso do que escrever e do que não escrever). Os cenários automatizados usam dois builds de teste, com versão sintética publicada e com catálogo vazio, sem gravar no catálogo do Supabase. Com o catálogo vazio, "João 3:16" fica texto comum, sem erro. Retire a vaga de um responsável escolhido (cancele a escala dele) e edite **outro** momento: o vínculo continua, o editor marca "não está mais escalada" e nada vira texto; escolher essa mesma pessoa de novo em outro momento é recusado. **Salvar** sem publicar: Pessoa 01 vê as escalas e o aviso "A ordem do culto ainda não foi publicada".
    **Publicar**: Pessoa 01 vê a ordem. **Salvar** outra edição: Pessoa 01 recarrega e vê a versão nova **sem nova publicação**. **Despublicar**: a ordem some para Pessoa 01.
 4. **Conflito.** Abra a ordem em duas abas; salve na primeira; salve na segunda: mensagem de conflito, dados da segunda aba preservados.
 5. **Ligar escalas (História 3).** Crie uma escala do ministério A escolhendo o culto no campo "Culto" (a data e o horário são sugeridos); publique; ela aparece na folha. Edite uma escala antiga
