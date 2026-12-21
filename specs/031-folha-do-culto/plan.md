@@ -156,7 +156,7 @@ ver o teste falhar (`specs/013…/contracts/matriz-permissoes.md` §5). **Concei
 
 Camada que aplica a regra → camadas que testam (princípio IV). Três camadas, cada uma com **escopo e momento próprios**: **banco** (pgTAP, Fase 2), **API** (integração com perfis reais, Fase 2: chama as funções e as tabelas como o app, sem abrir página) e **rota** (e2e no build de produção, Fases 3 e 6: status HTTP e página). As entradas dos catálogos de histórico e de dados pessoais são entregues junto às migrações da Fundação, pois a integração compara os dois catálogos com o banco. Rótulos, frases e a revisão final seguem no Polishing. O ponto de controle da Fase 2 cobra banco e API; as provas de rota ficam nas fases das telas.
 
-| Regra | Aplicada em | Banco (pgTAP) | API (integração, T010/T011) | Rota (e2e) |
+| Regra | Aplicada em | Banco (pgTAP) | API (integração, T011/T012) | Rota (e2e) |
 |---|---|---|---|---|
 | Só administrador ou escalado em escala **publicada** ligada ao culto lê a folha (FR-006, SC-002); **controle positivo**: administrador sem vaga abre | `pode_ver_folha`, `ler_folha_culto` | 192 (F1–F9, matriz completa) | `ler_folha_culto` por cada perfil (F1–F9) | `folha-culto-acesso`: perfis e URL digitada |
 | Negações: líder sem vaga, membro, rascunho, cancelada, vaga removida, ministério desativado (só escalas futuras), conta pendente/recusada/removida, anônimo, **outro culto** | banco | 192 | idem | `folha-culto-acesso` |

@@ -153,4 +153,30 @@ describe("Folha do culto pela API local", () => {
     }
     expect((await c.rpc("eh_culto", { p_ocorrencia: X })).error?.code).toBe("42501");
   });
+  it("o acesso acompanha publicação, cancelamento e a última vaga, inclusive no passado", async () => {
+    const liderA = cliente(10);
+    const liderB = cliente(11);
+    const cultoPassado = idFolha(54);
+    const ler = (pessoa: number, ocorrencia: string) => cliente(pessoa).rpc("ler_folha_culto", { p_ocorrencia: ocorrencia });
+    const tirarVaga = async (lider: typeof liderA, vaga: number) => {
+      expect((await lider.rpc("remover_vaga", { p_vaga: idFolha(vaga) })).error).toBeNull();
+    };
+
+    expect(await ler(5, X)).toMatchObject({ error: null, data: null });
+    expect((await liderA.rpc("publicar_escala", { p_escala: idFolha(63) })).error).toBeNull();
+    expect(await ler(5, X)).toMatchObject({ error: null, data: { papel: "escalada" } });
+    expect((await liderA.rpc("cancelar_escala", { p_escala: idFolha(63) })).error).toBeNull();
+    expect(await ler(5, X)).toMatchObject({ error: null, data: null });
+
+    await tirarVaga(liderA, 77);
+    expect(await ler(7, X)).toMatchObject({ error: null, data: { papel: "escalada" } });
+    await tirarVaga(liderB, 78);
+    expect(await ler(7, X)).toMatchObject({ error: null, data: null });
+
+    expect(await ler(2, cultoPassado)).toMatchObject({ error: null, data: { papel: "escalada" } });
+    expect((await cliente(9).rpc("desativar_ministerio", { p_id: ministerioB })).error).toBeNull();
+    expect(await ler(2, X)).toMatchObject({ error: null, data: null });
+    expect(await ler(2, cultoPassado)).toMatchObject({ error: null, data: { papel: "escalada" } });
+  });
+
 });

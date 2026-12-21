@@ -114,7 +114,7 @@ Contexto Técnico; o que depende de decisão do mantenedor está em **Decisões 
   `ignorar` na configuração de `escalas` para não duplicar.
 - **Cópia sobre destino com ordem**: `criou` quando o destino não tinha ordem; `alterou` (resumo `substituiu: true`) quando substitui momentos existentes.
 - **Cascata**: excluir evento ou encurtar a série apaga ordem/momentos e zera `culto_ocorrencia_id`; pela regra da 029 (`historico_e_cascata`) isso **não gera registro próprio**: vale o registro do evento. O pgTAP 195 afirma exatamente isso.
-- **Assinatura**: `historico_lote_resumir(p_area, p_acao, p_tipo_item, p_item_id text, p_nome_item, p_ministerio_id uuid, p_resumo jsonb)` (conferida em `20261216130002_historico_gravar.sql`); a T016 usa as 7 posições.
+- **Assinatura**: `historico_lote_resumir(p_area, p_acao, p_tipo_item, p_item_id text, p_nome_item, p_ministerio_id uuid, p_resumo jsonb)` (conferida em `20261216130002_historico_gravar.sql`); a T017 usa as 7 posições.
 - **`area`/`acao`**: reutilizar as existentes. Novas áreas/ações exigiriam alterar `check` de `historico_atividades` (migração delicada); o rótulo "Agenda" serve.
 - **Cobertura**: `ordens_culto: reg("agenda")`, `momentos_culto: filho("ordens_culto")` em `cobertura.ts`, no mesmo PR (o teste `historico-cobertura` falha se faltar).
 - **A conferir na implementação (pgTAP 195)**: como `frase.ts` exibe `resumo` com as chaves novas (acrescentar a frase se necessário) e se o nome do item pela data basta (R10).

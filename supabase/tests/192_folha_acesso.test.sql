@@ -14,10 +14,13 @@ from unnest(array[51,55,57]) n;
 select is(pg_temp.ler_folha(9,56), null, 'Administrador não lê reunião');
 select is(pg_temp.ler_folha_json(1,53) ->> 'papel', 'escalada', 'Culto restrito acessível pela vaga');
 select is(jsonb_array_length(pg_temp.ler_folha_json(6,51) -> 'escalas'), 2, 'Só escalas publicadas dos dois ministérios');
-select unlike(pg_temp.ler_folha(n,51),
-  '%"resposta"%', 'Sem chave de resposta para pessoa ' || n) from unnest(array[6,9]) n;
-select ok(not (pg_temp.ler_folha_json(n,51) @? '$.**.keyvalue() ? (@.key == "motivo" || @.key == "telefone" || @.key == "sexo" || @.key == "email" || @.key == "criado_por" || @.key == "descricao" || @.key == "link")'),
-  'Nenhuma chave proibida em toda a árvore para pessoa ' || n) from unnest(array[6,9]) n;
+select is((
+  select count(*)
+  from jsonb_path_query(pg_temp.ler_folha_json(n,51), '$.** ? (@.type() == "object")') objeto
+  cross join lateral jsonb_object_keys(objeto) chave
+  where chave in ('resposta','motivo','telefone','sexo','email','criado_por','descricao','link')
+), 0::bigint, 'Nenhuma chave proibida em toda a árvore para pessoa ' || n)
+from unnest(array[6,9]) n;
 select ok(not (pg_temp.ler_folha_json(6,51) @? '$.escalas[*].observacao'), 'Sem observação da escala');
 select is(pg_temp.ler_folha_json(6,51) #> '{edicao}', 'null'::jsonb, 'Pessoa escalada não recebe área de edição');
 

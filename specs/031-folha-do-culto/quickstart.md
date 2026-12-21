@@ -54,7 +54,7 @@ Culto X: culto semanal da Agenda, ocorrência de domingo, com escala publicada d
 
 Só depois do merge e da migração em produção, **com autorização separada de Arthur**, e **somente leitura**: nenhum cenário acima (publicar, cancelar, trocar tipo, excluir, ligar, copiar) é executado em produção. Identidade: a conta real do próprio Arthur, como administrador; nenhum dado novo é criado.
 
-1. A migração aparece aplicada e a simulação listou só as `2026122012000[1-5]` (T076/T077).
+1. A migração aparece aplicada e a simulação listou só as `2026122012000[1-5]` (T084/T085).
 2. Como administrador, abrir `/agenda/<id>/folha` de **um culto que já existe**: a página carrega, sem editar nada (ordem pode estar vazia).
 3. Abrir um id inventado em `/agenda/<id inventado>/folha`: página de indisponível, status 404.
 4. A página de privacidade já descreve a folha. Qualquer problema: registrar e corrigir com migração **nova** (nunca editar migração aplicada).
