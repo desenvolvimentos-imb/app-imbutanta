@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { emailFolha, idFolha, prepararFolhasE2e, senhaFolha, sqlFolhaLocal } from "./apoio/folha-culto";
@@ -105,6 +106,11 @@ test("preserva o digitado e invalida a confirmação de cópia se o destino muda
   await page.setViewportSize({ width: 1280, height: 800 });
   await abrirComo(page, 9);
   await editar(page);
+  const acessibilidade = await new AxeBuilder({ page })
+    .include('section[aria-label="Administração da ordem"]')
+    .withRules(["label-content-name-mismatch"])
+    .analyze();
+  expect(acessibilidade.violations).toEqual([]);
   await titulo(page, 1).fill("Texto que quero conservar");
   await page.getByRole("button", { name: "Copiar de outro culto" }).click();
   await page.getByLabel("Culto de origem").selectOption(idFolha(54));

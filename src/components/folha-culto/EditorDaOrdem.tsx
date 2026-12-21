@@ -147,9 +147,9 @@ function RascunhoDaOrdem({ ocorrencia, versao, publicada, gravados, pessoas, vin
             </label>
             <div className="flex flex-wrap gap-3">
               <button type="button" className={classesBotao("link")} aria-label={`Mover para cima: momento ${indice + 1}`}
-                disabled={indice === 0} onClick={() => mover(indice, -1)}>↑ Subir</button>
+                disabled={indice === 0} onClick={() => mover(indice, -1)}>Mover para cima</button>
               <button type="button" className={classesBotao("link")} aria-label={`Mover para baixo: momento ${indice + 1}`}
-                disabled={indice === linhas.length - 1} onClick={() => mover(indice, 1)}>↓ Descer</button>
+                disabled={indice === linhas.length - 1} onClick={() => mover(indice, 1)}>Mover para baixo</button>
               <button type="button" className={classesBotao("link")} onClick={() => definirRemovendo(chave)}>Remover</button>
             </div>
             {removendo === chave && (
