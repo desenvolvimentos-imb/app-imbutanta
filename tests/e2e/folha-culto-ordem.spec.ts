@@ -63,7 +63,9 @@ test("copia, monta e publica a ordem para quem está escalado", async ({ page, b
     await expect(page.getByText(aviso)).toBeVisible();
     await leitor.reload();
     await expect(ordem(leitor).getByRole("link", { name: "Abrir João 3.16" })).toBeVisible();
-    await expect(ordem(leitor).getByText("Meditação sobre João 99:1", { exact: true })).toBeVisible();
+    const meditacao = ordem(leitor).getByRole("heading", { name: "Meditação sobre João 99:1", exact: true });
+    await expect(meditacao).toBeVisible();
+    await expect(meditacao.getByRole("link")).toHaveCount(0);
     await expect(ordem(leitor).getByText("Pessoa convidada")).toBeVisible();
 
     // A vaga muda depois de abrir a edição. O servidor deve recusar a nova seleção.
