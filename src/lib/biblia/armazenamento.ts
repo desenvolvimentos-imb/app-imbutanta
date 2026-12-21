@@ -45,11 +45,11 @@ const aguardar = <T>(r: IDBRequest<T>): Promise<T> =>
   });
 
 /** Implementação real. Falha com `FalhaDeArmazenamento` se IndexedDB não existir ou não abrir. */
-export async function abrirBancoIndexedDB(nome: string, lojas: readonly string[]): Promise<Banco> {
+export async function abrirBancoIndexedDB(nome: string, lojas: readonly string[], versao = 1): Promise<Banco> {
   if (typeof indexedDB === "undefined") throw new FalhaDeArmazenamento("indisponivel");
   const abrir = () =>
     new Promise<IDBDatabase>((ok, erro) => {
-      const req = indexedDB.open(nome, 1);
+      const req = indexedDB.open(nome, versao);
       req.onupgradeneeded = () => {
         for (const l of lojas) if (!req.result.objectStoreNames.contains(l)) req.result.createObjectStore(l);
       };
@@ -266,8 +266,10 @@ export const BANCO_PESSOAL = "imbutanta-biblia-pessoal";
 const L_DONO = "dono";
 const L_ESTADO = "estado";
 const L_FILA = "fila";
-const LOJAS_PESSOAL = [L_DONO, L_ESTADO, L_FILA] as const;
-export const abrirPessoal = () => abrirBancoIndexedDB(BANCO_PESSOAL, LOJAS_PESSOAL);
+const L_CAPITULOS = "capitulos";
+const LOJAS_PESSOAL = [L_DONO, L_ESTADO, L_FILA, L_CAPITULOS] as const;
+/** Versão 2: acrescenta a loja `capitulos` (offline privado, T044). Quem já tinha a versão 1 ganha a loja nova no `onupgradeneeded`. */
+export const abrirPessoal = () => abrirBancoIndexedDB(BANCO_PESSOAL, LOJAS_PESSOAL, 2);
 
 type Dono = { pessoa: string; geracao: string };
 type EstadoSerial = Omit<EstadoPessoal, "marcacoes"> & { marcacoes: [string, { marcada: boolean; relogio: { momento: number; sequencia: number; operacao: string } }][] };
@@ -287,6 +289,7 @@ const semDono = (pessoa: string | null | undefined): pessoa is null | undefined 
 async function zerar(tx: Tx, pessoa: string, geracao: string, estado?: EstadoPessoal) {
   await tx.limpar(L_ESTADO);
   await tx.limpar(L_FILA);
+  await tx.limpar(L_CAPITULOS); // outra pessoa ou geração nova: o histórico de capítulos lidos também não vale
   await tx.gravar(L_DONO, "atual", { pessoa, geracao } satisfies Dono);
   await tx.gravar(L_ESTADO, "estado", serializar(estado ?? { geracao, revisao: 0, marcacoes: new Map() }));
   await tx.gravar(L_ESTADO, "meta", { proximaSequencia: filaVazia(pessoa, geracao).proximaSequencia } satisfies MetaFila);
@@ -307,7 +310,7 @@ async function pessoalSeguro<T>(fn: () => Promise<T>): Promise<T | { ok: false; 
 export async function entrarPessoal(banco: Banco, pessoa: string | null, geracao: string): Promise<{ ok: true; dados: Pessoal; reiniciado: boolean } | { ok: false; erro: ErroPessoal }> {
   if (semDono(pessoa)) return { ok: false, erro: "visitante" };
   return pessoalSeguro(() =>
-    banco.transacao([L_DONO, L_ESTADO, L_FILA], "escrita", async (tx) => {
+    banco.transacao([L_DONO, L_ESTADO, L_FILA, L_CAPITULOS], "escrita", async (tx) => {
       const reiniciado = !mesmoDono(await donoDe(tx), pessoa, geracao);
       if (reiniciado) await zerar(tx, pessoa, geracao);
       return { ok: true as const, dados: await lerTudo(tx), reiniciado };
@@ -410,7 +413,7 @@ export async function removerDaFila(banco: Banco, pessoa: string | null, geracao
 export async function trocarGeracao(banco: Banco, pessoa: string | null, novaGeracao: string, snapshot?: EstadoPessoal): Promise<{ ok: true } | { ok: false; erro: ErroPessoal }> {
   if (semDono(pessoa)) return { ok: false, erro: "visitante" };
   return pessoalSeguro(() =>
-    banco.transacao([L_DONO, L_ESTADO, L_FILA], "escrita", async (tx) => {
+    banco.transacao([L_DONO, L_ESTADO, L_FILA, L_CAPITULOS], "escrita", async (tx) => {
       await zerar(tx, pessoa, novaGeracao, snapshot && snapshot.geracao === novaGeracao ? snapshot : undefined);
       return { ok: true as const };
     }),
@@ -420,14 +423,69 @@ export async function trocarGeracao(banco: Banco, pessoa: string | null, novaGer
 /** Saída da conta, troca de conta ou limpeza: apaga o banco pessoal inteiro (estado, fila, dono), com ou sem pendência. */
 export async function limparPessoal(banco: Banco): Promise<{ ok: true } | { ok: false; erro: ErroPessoal }> {
   try {
-    await banco.transacao([L_DONO, L_ESTADO, L_FILA], "escrita", async (tx) => {
+    await banco.transacao([L_DONO, L_ESTADO, L_FILA, L_CAPITULOS], "escrita", async (tx) => {
       await tx.limpar(L_DONO);
       await tx.limpar(L_ESTADO);
       await tx.limpar(L_FILA);
+      await tx.limpar(L_CAPITULOS);
     });
     await banco.apagarTudo();
     return { ok: true };
   } catch (e) {
     return { ok: false, erro: e instanceof FalhaDeArmazenamento ? e.motivo : motivoDaFalha(e) };
   }
+}
+
+// ─── Camada 2c: capítulos lidos, para ler sem internet (offline PRIVADO, T044) ─────────────────────────────────────────────
+// Só capítulos que a pessoa já leu, com aceite, neste aparelho; no máximo MAX_CAPITULOS_GUARDADOS (o mais antigo sai primeiro). Mora no
+// banco PESSOAL: sai junto na saída da conta, na troca de conta/geração e na retirada do aceite. Nunca há download de versão inteira.
+
+export const MAX_CAPITULOS_GUARDADOS = 60;
+export type UnidadeGuardada = { numero: number; segmento?: string; texto: string };
+export type CapituloGuardado = { versao: string; livro: string; capitulo: number; unidades: UnidadeGuardada[]; lidoEm: number };
+const chaveDoCapitulo = (versao: string, livro: string, capitulo: number) => `${versao}|${livro}|${capitulo}`;
+
+/** Guarda (ou renova) um capítulo lido. Exige que o aparelho seja desta pessoa e geração. Falha de espaço devolve `quota`. */
+export async function guardarCapitulo(
+  banco: Banco,
+  pessoa: string | null,
+  geracao: string,
+  cap: Omit<CapituloGuardado, "lidoEm">,
+  agora: number,
+): Promise<{ ok: true } | { ok: false; erro: ErroPessoal }> {
+  if (semDono(pessoa)) return { ok: false, erro: "visitante" };
+  return pessoalSeguro(() =>
+    banco.transacao([L_DONO, L_CAPITULOS], "escrita", async (tx) => {
+      if (!mesmoDono(await donoDe(tx), pessoa, geracao)) return { ok: false as const, erro: "dono_divergente" as const };
+      await tx.gravar(L_CAPITULOS, chaveDoCapitulo(cap.versao, cap.livro, cap.capitulo), { ...cap, lidoEm: agora } satisfies CapituloGuardado);
+      const chaves = await tx.chaves(L_CAPITULOS);
+      if (chaves.length > MAX_CAPITULOS_GUARDADOS) {
+        const todos = await Promise.all(chaves.map(async (c) => ({ c, em: (await tx.obter<CapituloGuardado>(L_CAPITULOS, c))?.lidoEm ?? 0 })));
+        todos.sort((a, b) => a.em - b.em);
+        for (const velho of todos.slice(0, chaves.length - MAX_CAPITULOS_GUARDADOS)) await tx.apagar(L_CAPITULOS, velho.c);
+      }
+      return { ok: true as const };
+    }),
+  );
+}
+
+/** Capítulos guardados neste aparelho (sem o texto), do lido mais recentemente ao mais antigo. Sem dono (nada guardado ou já limpo): lista vazia. */
+export async function listarCapitulosGuardados(banco: Banco): Promise<Omit<CapituloGuardado, "unidades">[]> {
+  const r = await pessoalSeguro(() =>
+    banco.transacao([L_DONO, L_CAPITULOS], "leitura", async (tx) => {
+      if (!(await donoDe(tx))) return [] as Omit<CapituloGuardado, "unidades">[];
+      const chaves = await tx.chaves(L_CAPITULOS);
+      const lista = await Promise.all(chaves.map((c) => tx.obter<CapituloGuardado>(L_CAPITULOS, c)));
+      return lista.filter((c): c is CapituloGuardado => !!c).map(({ versao, livro, capitulo, lidoEm }) => ({ versao, livro, capitulo, lidoEm }));
+    }),
+  );
+  return Array.isArray(r) ? r.sort((a, b) => b.lidoEm - a.lidoEm) : [];
+}
+
+/** O texto de um capítulo já lido neste aparelho; `null` se não foi guardado. */
+export async function lerCapituloGuardado(banco: Banco, versao: string, livro: string, capitulo: number): Promise<CapituloGuardado | null> {
+  const r = await pessoalSeguro(() =>
+    banco.transacao([L_DONO, L_CAPITULOS], "leitura", async (tx) => ((await donoDe(tx)) ? ((await tx.obter<CapituloGuardado>(L_CAPITULOS, chaveDoCapitulo(versao, livro, capitulo))) ?? null) : null)),
+  );
+  return r && typeof r === "object" && "unidades" in r ? r : null;
 }

@@ -25,6 +25,16 @@ Arthur (mantenedor) aprovou, em 2026-12-19, o briefing da feature 030 e, à part
 
 O texto vive em `src/lib/biblia/aviso.ts` (`AVISO_DE_FINALIDADE`). Mudou o texto, sobe `VERSAO_ATUAL_DO_AVISO` em `src/lib/biblia/configuracao.ts` e o aceite anterior deixa de valer.
 
+### Capítulos lidos, só no aparelho (offline privado, PR 5)
+
+Com aceite ativo, o capítulo que a pessoa lê também fica guardado **no banco do aparelho** (nunca no servidor), no máximo 60 capítulos (o mais antigo sai primeiro), para reabri-lo sem internet. Regras:
+
+- Não há download de versão inteira, pacote nem cache público: só o que a pessoa já abriu, depois de aceitar.
+- Mora no banco **pessoal** do aparelho: sai junto na saída da conta, na troca de conta ou de geração e na retirada do aceite (`limparBibliaDoAparelho`).
+- A tela sem internet (`/biblia-offline`) é pública e neutra (não traz dado de ninguém); o service worker só guarda essa tela e os arquivos dela. A página autenticada nunca é guardada.
+- **Limite conhecido:** sem internet não dá para conferir a sessão. Se a pessoa **não** saiu da conta e outra pessoa usa o mesmo aparelho sem rede, a tela sem internet mostra os capítulos guardados. Ao entrar com internet na conta de outra pessoa, o banco é apagado. A saída da conta apaga tudo.
+- O texto do aviso de finalidade (versão 1) ainda não cita os capítulos guardados no aparelho; mudar o texto exige novo aceite de todos (decisão de Arthur).
+
 ## Situação da implementação
 
 - **Pronto e verificado:** texto do aviso, guarda de aceite fail-closed (`configuracao.ts`, trava `PERSISTENCIA_PESSOAL_LIBERADA = true`, com o aceite ativo sempre obrigatório) e testes. A página pública de privacidade ([privacidade](../src/app/(legal)/privacidade/page.tsx)) tem a seção "Bíblia no app" com o aviso, o aceite antes da primeira persistência, a retirada e a exclusão.

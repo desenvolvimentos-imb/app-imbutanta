@@ -120,9 +120,9 @@ Histórias (sem prioridade na spec; ordem por dependência): US1 leitura · US2 
 
 **Teste independente**: carregar com internet, desligar a rede, ler outro capítulo e abrir uma referência.
 
-- [ ] T044 [US6] **Reescrita por T073 (T070):** offline **privado** só de capítulos **já lidos por pessoa autenticada**, em armazenamento do aparelho (`armazenamento.ts`), limpo na saída da conta (limpeza já existe: `limpeza-local.ts`, T015 parcial), sem download de versão inteira, sem pacote nem cache públicos; aviso de primeira abertura sem internet (FR-024) e estados de erro/quota em `LeitorBiblia.tsx`/`JanelaReferencia.tsx`. **Não implementada** (hoje não há guarda local de capítulos lidos nem pré-cache do shell).
+- [x] T044 [US6] **Reescrita por T073 (T070):** offline **privado** só de capítulos **já lidos por pessoa autenticada**, em armazenamento do aparelho (`armazenamento.ts`), limpo na saída da conta (limpeza já existe: `limpeza-local.ts`, T015 parcial), sem download de versão inteira, sem pacote nem cache públicos; aviso de primeira abertura sem internet (FR-024) e estados de erro/quota em `LeitorBiblia.tsx`/`JanelaReferencia.tsx`. **Não implementada** (hoje não há guarda local de capítulos lidos nem pré-cache do shell). **[Feito no PR 5 (2026-12-21): loja `capitulos` no banco pessoal (versão 2), `guardarCapituloLido` só com aceite, máx. 60, apagada com a conta; tela neutra pública `/biblia-offline` (`BibliaSemInternet`) e service worker que só guarda essa tela. Aviso de primeira abertura sem internet e quota cobertos. Janela de referência offline: fora (a janela segue online).]**
   - _Impacto da decisão de 2026-12-19:_ Revisar pela decisão T070: sem pacote/cache público; offline só de capítulos já lidos por pessoa autenticada, em armazenamento privado limpo na saída.
-- [ ] T045 [US6] e2e `tests/e2e/biblia-offline.spec.ts` (produção): reabertura fria offline de um capítulo **já lido** na mesma conta; capítulo não lido offline avisa; saída da conta limpa o armazenamento. Depende de T044.
+- [x] T045 [US6] e2e `tests/e2e/biblia-offline.spec.ts` (produção): reabertura fria offline de um capítulo **já lido** na mesma conta; capítulo não lido offline avisa; saída da conta limpa o armazenamento. Depende de T044. **[Feito no PR 5 (`biblia-offline.spec.ts`): reabertura offline de capítulo lido, não lido avisa, saída da conta apaga, sem aceite nada é guardado (pulado sem corpus).]**
 
 ## Fase 10 — US7 Visitante consulta sem marcar
 
@@ -130,7 +130,7 @@ Histórias (sem prioridade na spec; ordem por dependência): US1 leitura · US2 
 
 - [X] T046 [US7] **Reconciliada com T070 por T073 (2026-12-19): não há janela nem texto para visitante.** Em páginas públicas (avisos públicos) a referência é **texto comum, sem link** (`LeituraAvisoPublico` usa catálogo vazio; teste em `tests/unit/biblia-acao-capitulo.test.ts`); sem preferência local de versão para visitante. O convite para entrar fica na própria `/biblia` (exige login). Nenhum acesso anônimo, cache ou pacote público.
   - _Impacto da decisão de 2026-12-19:_ Revisar pela decisão T070: anônimo **não** acessa texto; a janela pública deixa de existir (referência como texto comum e convite para entrar).
-- [ ] T047 [US7] e2e `tests/e2e/biblia-visitante.spec.ts` (produção): aviso público mostra a referência sem link e `/biblia` sem login leva à entrada (a segunda parte já está em `biblia-leitura.spec.ts`); falta o cenário do aviso público.
+- [x] T047 [US7] e2e `tests/e2e/biblia-visitante.spec.ts` (produção): aviso público mostra a referência sem link e `/biblia` sem login leva à entrada (a segunda parte já está em `biblia-leitura.spec.ts`); falta o cenário do aviso público. **[Feito no PR 5 (`biblia-visitante.spec.ts`).]**
 
 ## Fase 11 — US8 Versão padrão
 

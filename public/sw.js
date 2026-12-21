@@ -6,7 +6,37 @@ const CACHE_BIBLIA = "biblia-publico-v1";
 const CACHE_ASSETS = "biblia-assets-v1";
 const CACHES_ATUAIS = [CACHE_BIBLIA, CACHE_ASSETS];
 
-self.addEventListener("install", () => self.skipWaiting());
+// Bíblia sem internet (feature 030, T044): a tela NEUTRA `/biblia-offline` (pública, sem dado de ninguém) e os arquivos dela ficam guardados para
+// serem mostrados quando `/biblia` é aberta sem rede. O TEXTO bíblico NÃO passa por aqui: vem do banco do aparelho (capítulos já lidos por quem
+// aceitou o aviso), lido no navegador. Esta cópia não é limpa na saída da conta porque não contém nada pessoal.
+const CACHE_TELA_OFFLINE = "tela-offline-v1";
+const TELA_OFFLINE = "/biblia-offline";
+
+async function prepararTelaOffline() {
+  try {
+    const resposta = await fetch(TELA_OFFLINE, { credentials: "same-origin" });
+    if (!resposta.ok || resposta.redirected) return;
+    const html = await resposta.clone().text();
+    const assets = await caches.open(CACHE_ASSETS);
+    const caminhos = Array.from(new Set(html.match(/\/_next\/static\/[^"'\\\s)<>]+/g) || []));
+    await Promise.all(
+      caminhos.map(async (caminho) => {
+        if (await assets.match(caminho)) return;
+        const r = await fetch(caminho);
+        if (r.status === 200 && r.type === "basic") await assets.put(caminho, r);
+      }),
+    );
+    // A tela só entra no cache DEPOIS dos arquivos dela: ter a tela guardada significa que ela abre inteira sem rede.
+    await (await caches.open(CACHE_TELA_OFFLINE)).put(TELA_OFFLINE, resposta);
+  } catch {
+    /* sem rede agora: tenta de novo na próxima visita */
+  }
+}
+
+self.addEventListener("install", (evento) => {
+  self.skipWaiting();
+  evento.waitUntil(prepararTelaOffline());
+});
 self.addEventListener("activate", (evento) =>
   evento.waitUntil(
     caches
@@ -24,6 +54,18 @@ function cacheParaOCaminho(url) {
 
 self.addEventListener("fetch", (evento) => {
   const req = evento.request;
+  if (req.method === "GET" && req.mode === "navigate") {
+    // Só a Bíblia e a tela offline: sem rede, `/biblia` vira a tela neutra (com o pedido na URL); com rede nada muda (nunca se guarda página autenticada).
+    const alvo = new URL(req.url);
+    if (alvo.origin === self.location.origin && alvo.pathname === "/biblia") {
+      evento.respondWith(
+        fetch(req).catch(async () => ((await caches.match(TELA_OFFLINE, { cacheName: CACHE_TELA_OFFLINE })) ? Response.redirect(new URL(TELA_OFFLINE + alvo.search, self.location.origin).href, 302) : Response.error())),
+      );
+    } else if (alvo.origin === self.location.origin && alvo.pathname === TELA_OFFLINE) {
+      evento.respondWith(fetch(req).catch(async () => (await caches.match(TELA_OFFLINE, { cacheName: CACHE_TELA_OFFLINE })) || Response.error()));
+    }
+    return;
+  }
   if (req.method !== "GET" || req.mode === "navigate" || req.headers.has("authorization") || req.headers.has("range")) return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
@@ -42,6 +84,7 @@ self.addEventListener("fetch", (evento) => {
 
 // Limpeza pedida pelo app (saída da conta, retirada do aceite): apaga os caches da Bíblia deste aparelho.
 self.addEventListener("message", (evento) => {
+  if (evento.data && evento.data.tipo === "preparar-offline") evento.waitUntil(prepararTelaOffline());
   if (evento.data && evento.data.tipo === "limpar-biblia") {
     evento.waitUntil(caches.keys().then((nomes) => Promise.all(nomes.filter((n) => n.startsWith("biblia-")).map((n) => caches.delete(n)))));
   }

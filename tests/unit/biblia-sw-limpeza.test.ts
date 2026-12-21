@@ -17,7 +17,14 @@ describe("service worker (T015)", () => {
     expect(sw).toMatch(/url\.origin !== self\.location\.origin/);
     const caminhos = [...sw.matchAll(/pathname\.startsWith\("([^"]+)"\)/g)].map((m) => m[1]).sort();
     expect(caminhos).toEqual(["/_next/static/", "/biblia/", "/icons/"]);
-    expect(sw).not.toMatch(/\/biblia["']\)|\/meus-dados|\/api\//);
+    expect(sw).not.toMatch(/\/meus-dados|\/api\//);
+  });
+  it("offline (T044): só a tela NEUTRA é guardada; a navegação para /biblia nunca entra no cache, só é redirecionada a ela quando a rede falha", () => {
+    expect(sw).toContain('const TELA_OFFLINE = "/biblia-offline"');
+    // os únicos `put` de cache: a tela neutra e seus arquivos (prepararTelaOffline) e a regra antiga de arquivos públicos (resposta de req não-navegação)
+    const puts = [...sw.matchAll(/\.put\(([^,]+),/g)].map((m) => m[1].trim());
+    expect(puts.sort()).toEqual(["TELA_OFFLINE", "caminho", "req"].sort());
+    expect(sw).toMatch(/pathname === "\/biblia"[\s\S]*fetch\(req\)\.catch[\s\S]*Response\.redirect/);
   });
   it("aceita pedido de limpeza dos caches da Bíblia", () => {
     expect(sw).toContain('"limpar-biblia"');
