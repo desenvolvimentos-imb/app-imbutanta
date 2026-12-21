@@ -12,6 +12,9 @@ import { lerParaGestao, listarFixados } from "@/lib/avisos/consultas";
 import type { EstadoAviso } from "@/lib/avisos/estado";
 import { traduzirErroAviso } from "@/lib/avisos/erros";
 import { conferirAssinaturaJpeg, conferirTamanhos } from "@/lib/avisos/imagem";
+import { filtrarAnotacoes, lerAnotacoes, removerAnotacoesEm, suprimirOcorrencia } from "@/lib/biblia/anotacoes";
+import { catalogoPublicado } from "@/lib/biblia/publicado";
+import { detectarReferencias } from "@/lib/biblia/referencias";
 import {
   lerMarcacao,
   validarDescricaoImagem,
@@ -107,6 +110,44 @@ function valoresDigitados(formData: FormData): Record<string, string> {
 }
 
 /** Grava (ou apaga) a imagem. Devolve o código do erro do banco, ou `null` se deu certo. */
+/**
+ * Guarda as anotações das referências bíblicas do texto (feature 030, T029). O texto já foi gravado (e limpo) pela função do banco;
+ * aqui as anotações são conferidas contra esse MESMO texto: o que não confere (por exemplo, depois da limpeza) cai. Falha ao gravar
+ * não derruba o salvamento do aviso: o link volta à detecção automática, que é o comportamento de sempre.
+ */
+async function gravarAnotacoes(id: string, texto: string, bruto: FormDataEntryValue | null): Promise<void> {
+  const anotacoes = filtrarAnotacoes(texto, lerAnotacoes(typeof bruto === "string" ? bruto : null), catalogoPublicado());
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("salvar_referencias_aviso", { p_id: id, p_referencias: anotacoes });
+  if (error) console.error("[avisos] falha ao guardar as anotações das referências", error.message);
+}
+
+/**
+ * "Manter como texto" / "Voltar a ligar" na visualização do autor (T058): o link bíblico automático de UM trecho some (ou volta)
+ * para todos os leitores. O trecho é conferido no servidor contra o texto gravado; quem não gere o aviso é recusado pelo banco.
+ */
+export async function alterarReferenciaDoAviso(idBruto: string, inicio: number, fim: number, acao: "manter_como_texto" | "voltar_a_ligar"): Promise<{ ok: boolean }> {
+  const id = validarId(idBruto);
+  if (!id.ok || !Number.isInteger(inicio) || !Number.isInteger(fim) || inicio < 0 || fim <= inicio) return { ok: false };
+  const aviso = await lerParaGestao(id.valor);
+  if (!aviso) return { ok: false };
+  const atuais = filtrarAnotacoes(aviso.texto, lerAnotacoes(aviso.referencias_biblicas));
+  let novas;
+  if (acao === "manter_como_texto") {
+    const ocorrencia = detectarReferencias(aviso.texto, catalogoPublicado()).find((o) => o.inicio === inicio && o.fim === fim);
+    if (!ocorrencia) return { ok: false };
+    novas = suprimirOcorrencia(aviso.texto, atuais, ocorrencia);
+  } else {
+    novas = removerAnotacoesEm(atuais, inicio, fim);
+  }
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("salvar_referencias_aviso", { p_id: id.valor, p_referencias: filtrarAnotacoes(aviso.texto, novas) });
+  if (error) return { ok: false };
+  atualizarTelas(id.valor);
+  revalidatePath(`/avisos/gerenciar/${id.valor}/visualizar`);
+  return { ok: true };
+}
+
 async function gravarImagem(id: string, pedido: PedidoDeImagem): Promise<string | null> {
   if (pedido.acao === "manter") return null;
   const supabase = await criarClienteServidor();
@@ -176,6 +217,7 @@ export async function criarAviso(_anterior: EstadoAviso, formData: FormData): Pr
   const criado = (Array.isArray(data) ? data[0] : data) as { id?: string } | null;
   if (!criado?.id) return { erro: "Não foi possível criar o aviso. Tente de novo.", valores };
 
+  await gravarAnotacoes(criado.id, texto.valor, formData.get("texto-anotacoes"));
   const falhaDaImagem = await gravarImagem(criado.id, imagem.valor);
   return concluir(criado.id, lerAcaoDoBotao(formData), falhaDaImagem);
 }
@@ -210,6 +252,7 @@ export async function salvarAviso(_anterior: EstadoAviso, formData: FormData): P
   });
   if (error) return estadoDoErro(error, atual.ministerio_id, valores);
 
+  await gravarAnotacoes(id.valor, texto.valor, formData.get("texto-anotacoes"));
   const falhaDaImagem = await gravarImagem(id.valor, imagem.valor);
   return concluir(id.valor, lerAcaoDoBotao(formData), falhaDaImagem, atual.situacao_efetiva === "publicado");
 }

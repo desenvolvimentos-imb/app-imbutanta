@@ -91,8 +91,8 @@ select is((select string_agg(a.attname, ', ' order by a.attname collate "C")
              from pg_attribute a
             where a.attrelid = 'public.avisos'::regclass and a.attnum > 0 and not a.attisdropped
               and has_column_privilege('authenticated', a.attrelid, a.attnum, 'select')),
-          'atualizado_em, criado_em, editado_em, fixado, id, imagem_alt, imagem_versao, ministerio_id, publicado_em, situacao, texto, titulo, validade',
-          'f: o membro logado continua lendo as mesmas 13 colunas de avisos (sem publico e sem criado_por)');
+          'atualizado_em, criado_em, editado_em, fixado, id, imagem_alt, imagem_versao, ministerio_id, publicado_em, referencias_biblicas, situacao, texto, titulo, validade',
+          'f: o membro logado lê as 14 colunas de avisos (as 13 de sempre e, desde a 030, referencias_biblicas; sem publico e sem criado_por)');
 select is(has_column_privilege('authenticated', 'public.avisos', 'publico', 'select')
           or has_column_privilege('authenticated', 'public.avisos', 'criado_por', 'select'),
           false, 'f: publico e criado_por seguem fora da permissão do membro logado');

@@ -4,7 +4,8 @@
 // Contrato: specs/030-biblia-no-app/contracts/referencias-e-interface.md ("Edição, inserção garantida e desfazer").
 import { detectarReferencias, type OcorrenciaDeReferencia } from "./referencias";
 import type { Catalogo } from "./catalogo";
-import { LIMITES, referenciaSchema, type Anotacao, type ReferenciaPedida } from "./validacao";
+import { z } from "zod";
+import { anotacaoSchema, LIMITES, referenciaSchema, type Anotacao, type ReferenciaPedida } from "./validacao";
 
 export type SegmentoDeLink = {
   inicio: number;
@@ -107,4 +108,37 @@ export function fixarReferencia(
 ): Anotacao[] {
   const resto = itens.filter((a) => !sobrepoe(a, { inicio, fim }));
   return [...resto, { id: novoId(), tipo: "referencia", inicio, fim, texto_esperado: texto.slice(inicio, fim), referencia }];
+}
+
+/**
+ * Lê as anotações guardadas (JSON vindo do banco ou de um campo do formulário). Qualquer coisa fora da forma esperada vale como
+ * "sem anotações": a detecção automática continua e nunca quebra a tela.
+ */
+export function lerAnotacoes(valor: unknown): Anotacao[] {
+  let bruto = valor;
+  if (typeof bruto === "string") {
+    if (bruto.trim() === "") return [];
+    try {
+      bruto = JSON.parse(bruto);
+    } catch {
+      return [];
+    }
+  }
+  const lido = z.array(anotacaoSchema).max(LIMITES.anotacoesPorCampo).safeParse(bruto ?? []);
+  return lido.success ? lido.data : [];
+}
+
+/**
+ * Fica só com as anotações que ainda conferem com o texto e não se sobrepõem (a mais antiga na ordem do texto vence).
+ * Usada ao salvar: o servidor limpa o texto antes de gravar, e uma anotação que deixou de bater simplesmente cai.
+ */
+export function filtrarAnotacoes(texto: string, itens: readonly Anotacao[], catalogo?: Catalogo): Anotacao[] {
+  const saida: Anotacao[] = [];
+  for (const a of [...itens].sort((x, y) => x.inicio - y.inicio)) {
+    if (saida.length >= LIMITES.anotacoesPorCampo) break;
+    if (!anotacaoValida(texto, a, catalogo)) continue;
+    if (saida.some((o) => sobrepoe(o, a))) continue;
+    saida.push(a);
+  }
+  return saida;
 }

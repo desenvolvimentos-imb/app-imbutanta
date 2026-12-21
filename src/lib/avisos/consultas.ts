@@ -37,11 +37,13 @@ export type AvisoLeitura = {
   novo: boolean;
   imagem_alt: string | null;
   imagem_versao: string | null;
+  /** Anotações das referências bíblicas do texto (só na leitura completa; JSON do banco, lido com `lerAnotacoes`). */
+  referencias_biblicas?: unknown;
 };
 
 const COLUNAS_LISTA =
   "id, ministerio_id, ministerio_nome, titulo, trecho, situacao, situacao_efetiva, fixado, validade, publicado_em, editado_em, novo, imagem_alt, imagem_versao";
-const COLUNAS_LEITURA = `${COLUNAS_LISTA}, texto`;
+const COLUNAS_LEITURA = `${COLUNAS_LISTA}, texto, referencias_biblicas`;
 
 export type ItemDaLista = Omit<AvisoLeitura, "texto">;
 

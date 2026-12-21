@@ -23,6 +23,7 @@ export function EditorTexto({
   obrigatorio = true,
   aoMudar,
   referencias = false,
+  anotacoesIniciais,
   aoMudarAnotacoes,
 }: {
   nome?: string;
@@ -40,6 +41,8 @@ export function EditorTexto({
   aoMudar?: (texto: string) => void;
   /** Opt-in (feature 030): mostra "Incluir referência" abaixo do campo. Só para texto de prosa; some sozinho se não há versão publicada. */
   referencias?: boolean;
+  /** Anotações já guardadas do texto ("Manter como texto" etc.), para viajarem de volta no formulário ao salvar. */
+  anotacoesIniciais?: readonly Anotacao[];
   /** Recebe as anotações das referências incluídas (offsets do texto atual). Também seguem no campo oculto `<nome>-anotacoes`. */
   aoMudarAnotacoes?: (anotacoes: Anotacao[]) => void;
 }) {
@@ -47,7 +50,7 @@ export function EditorTexto({
   const [tamanho, setTamanho] = useState(defaultValue.length);
   const idErro = `${nome}-erro`;
   const idAjuda = `${nome}-ajuda`;
-  const referencia = useReferenciaNoCampo({ campoRef: ref, ativo: referencias, textoInicial: defaultValue, aoMudarAnotacoes });
+  const referencia = useReferenciaNoCampo({ campoRef: ref, ativo: referencias, textoInicial: defaultValue, anotacoesIniciais, aoMudarAnotacoes });
 
   /** Troca o trecho [inicio, fim) e deixa [selIni, selFim) selecionado; avisa o React (contador). */
   function substituir(inicio: number, fim: number, novo: string, selIni: number, selFim: number) {
