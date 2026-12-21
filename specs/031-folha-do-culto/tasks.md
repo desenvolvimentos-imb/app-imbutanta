@@ -43,7 +43,7 @@
 
 ## Fase 3: História 1 — Consultar a folha do culto (P1) 🎯 MVP
 
-**Meta**: pessoa escalada (e administrador) abre a folha pelos caminhos de entrada e vê horário, escalas publicadas de todos os ministérios e ordem publicada; sem acesso, inexistente e id malformado recebem a mesma página de indisponível, com status 404, nas três rotas.
+**Meta**: pessoa escalada (e administrador) abre a folha pelos caminhos de entrada e vê horário, escalas publicadas de todos os ministérios e ordem publicada; sem acesso, inexistente e id malformado recebem a mesma página de indisponível, com status 404, na rota `/folha`.
 **Teste independente**: culto X com escalas publicadas de dois ministérios e ordem publicada; Pessoa 01 abre a folha a partir da própria escala, da Agenda e de "Minhas escalas"; no culto restrito Z ela abre pela escala e por "Minhas escalas" (a Agenda continua 404 para o evento); Pessoa 03/04 e id inventado recebem "Folha do culto indisponível".
 
 ### Testes de US1 (antes das telas)
@@ -52,7 +52,7 @@
 - [ ] T020 [P] [US1] Criar `tests/unit/folha-culto/divergencia.test.ts`: textos de divergência (condição **atual**, "Data/horário diferente do culto") e de culto cancelado, comparação de data e de horário (dia inteiro só compara data), aviso que some quando coincidem (simples)
 - [ ] T021 [P] [US1] Criar `tests/e2e/folha-culto-consulta.spec.ts` (build de produção, projeto `celular`, helpers de `tests/e2e/apoio/` e da T005): **SC-001**: a partir do **Início**, para o próximo culto, ≤ 3 toques por "Minhas escalas" e ≤ 3 pela Agenda (evento visível); o atalho do detalhe da escala conferido à parte, fora da contagem; coluna única em 360 px; aviso "ordem ainda não publicada"; versão nova ao reabrir (simples)
 - [ ] T022 [P] [US1] Criar `tests/e2e/folha-culto-consulta.computador.spec.ts` (build de produção; o sufixo `.computador.spec.ts` o liga ao projeto `computador`, 1280 px definido em `playwright.config.ts`): ordem do culto e escalas lado a lado (simples)
-- [ ] T023 [P] [US1] Criar `tests/e2e/folha-culto-acesso.spec.ts`: nas **três rotas** (`/folha`, `/folha/imprimir`, `/folha/apresentar`), membro, líder sem vaga (Q7), escalada só em rascunho, só em outro culto, **id inventado e id malformado** recebem **status 404 e a mesma página**, comparados nas três; controle positivo: escalada que recusou e **administrador sem vaga** abrem; **culto restrito Z**: a Pessoa 01 chega à folha pela escala e por "Minhas escalas" (percurso real) enquanto o evento segue 404 na Agenda (simples)
+- [ ] T023 [P] [US1] Criar `tests/e2e/folha-culto-acesso.spec.ts`: na rota `/folha`, membro, líder sem vaga (Q7), escalada só em rascunho, só em outro culto, **id inventado e id malformado** recebem **status 404 e a mesma página** entre os casos; controle positivo: escalada que recusou e **administrador sem vaga** abrem; **culto restrito Z**: a Pessoa 01 chega à folha pela escala e por "Minhas escalas" (percurso real) enquanto o evento segue 404 na Agenda (simples)
 
 ### Implementação de US1
 
@@ -76,7 +76,7 @@
 - [ ] T041 [US1] Ligar o botão no cartão em `src/app/(app)/minhas-escalas/page.tsx` (via `BotaoFolhaDoCulto` e `cultos_das_minhas_escalas`; entrada garantida inclusive em culto restrito) (simples)
 - [ ] T042 [US1] Ligar "Ver folha do culto" no detalhe da escala em `src/app/(app)/ministerios/[id]/escalas/[escalaId]/page.tsx` (via `culto_da_escala`; entrada garantida inclusive em culto restrito; o aviso de divergência entra na T059, mesma página, fase posterior) (simples)
 
-**Ponto de controle**: US1 testável sozinha — T019–T023, `npm run test:integracao` (folha) e `npm run test:e2e` (consulta/acesso) verdes.
+**Ponto de controle**: US1 testável sozinha — T019–T023, `npm run test:integracao` (folha) e `npm run test:e2e` (consulta e matriz de acesso em `/folha`) verdes. A extensão da matriz para papel e telão é da Fase 6.
 
 ## Fase 4: História 2 — Montar e publicar a ordem do culto (P2)
 
@@ -132,7 +132,7 @@
 
 - [ ] T062 [P] [US4] Criar `tests/unit/folha-culto/apresentacao.test.ts` (navegação pura de `apresentacao.ts`: anterior/próximo, limites, "3 de 9", posição `?m=N`) (simples)
 - [ ] T063 [P] [US4] Criar `tests/e2e/folha-culto-impressao.spec.ts` (build de produção; **fixture típica**: 10 momentos e 4 escalas da T005): `page.pdf({ format: "A4" })` conta 1 página no culto típico e 2 na ordem longa (25 momentos) sem cortar momento; **mesmas informações**: o texto de momentos, funções e pessoas da tela e de `/imprimir` coincide; **tema efetivo do app**: com `data-tema="escuro"` no `<html>` (preferência de Conta, como em `tests/e2e/tema-escuro.spec.ts`) a tela está escura e `/imprimir` tem fundo branco — `emulateMedia` sozinho não prova isso (simples)
-- [ ] T064 [P] [US4] Criar `tests/e2e/folha-culto-apresentacao.spec.ts`: tela 0, um momento por tela, ←/→/espaço/toque, texto longo rolável, "Sair" volta, ordem em edição do administrador vinda da fixture com a etiqueta "Em edição"; sem acesso, id inventado e malformado recebem a mesma página de indisponível com status 404 (simples)
+- [ ] T064 [P] [US4] Criar `tests/e2e/folha-culto-apresentacao.spec.ts`: tela 0, um momento por tela, ←/→/espaço/toque, texto longo rolável, "Sair" volta, ordem em edição do administrador vinda da fixture com a etiqueta "Em edição"; ampliar a matriz da T023 em `tests/e2e/folha-culto-acesso.spec.ts` para `/folha/imprimir` e `/folha/apresentar`, com os mesmos perfis negados, UUID inexistente, id malformado e controles positivos, comparando status 404 e conteúdo de indisponível nas três rotas (simples)
 
 ### Implementação de US4
 
@@ -146,7 +146,7 @@
 - [ ] T072 [US4] Criar `src/app/(apresentacao)/agenda/[ocorrenciaId]/folha/apresentar/page.tsx` (depois da T069, T070, T028 e T071; **mesma `lerFolha` e `notFound()` quando `null`** da folha; botão "Atualizar" mantém a posição) (complexa)
 - [ ] T073 [US4] Ligar "Imprimir / salvar em PDF" e "Apresentar" em `src/components/folha-culto/CabecalhoDoCulto.tsx` (depois da T032, mesmo arquivo; em sequência com ela) (simples)
 
-**Ponto de controle**: US4 independente — Vitest de apresentação e e2e de impressão/apresentação verdes; SC-004/SC-005 conferidos.
+**Ponto de controle**: US4 independente — Vitest de apresentação e e2e de impressão/apresentação e matriz de acesso nas três rotas verdes; SC-004/SC-005 conferidos.
 
 ## Fase 7: Polishing e cuidados transversais
 
