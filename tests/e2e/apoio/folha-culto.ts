@@ -24,7 +24,7 @@ const removerMassa = `
 `;
 
 export function prepararMatrizFolha() {
-  const fixture = readFileSync(new URL("../../../supabase/tests/fixtures/folha_culto.inc", import.meta.url), "utf8");
+  const fixture = readFileSync("supabase/tests/fixtures/folha_culto.inc", "utf8");
   sqlFolhaLocal(`begin; ${removerMassa} ${fixture} commit;`);
 }
 
