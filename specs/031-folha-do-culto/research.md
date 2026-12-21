@@ -163,8 +163,7 @@ Contexto Técnico; o que depende de decisão do mantenedor está em **Decisões 
 
 ## Decisões em aberto e decisões registradas
 
-**Q1. Autorização de escopo.** Constituição, "Fluxo de Desenvolvimento": a especificação deve registrar a origem da aprovação e o escopo antes de implementar. O `spec.md` diz "ainda
-não registrada". Este plano **não** a registra. Arthur decide (depois de ler o plano, as perguntas abaixo e o `tasks`). **Pendente.**
+**Q1. Autorização de escopo.** **Decidida em 2026-12-20.** Constituição, "Fluxo de Desenvolvimento": a especificação deve registrar a origem da aprovação e o escopo antes de implementar. O usuário (mantenedor, Arthur) autorizou o escopo no Conductor depois de revisar as decisões Q1–Q10; o registro está em "Aprovação do escopo" no `spec.md`.
 
 **Q2. Culto "só liderança" na Agenda × folha.** **Decidido:** pessoa escalada em culto 'só liderança' abre a folha. `eventos.so_lideranca` esconde o evento de quem não lidera. O spec dá à pessoa escalada acesso à folha (FR-006) sem citar isso.
 - A) **A folha ignora `so_lideranca`**: quem foi escalado precisa saber do culto; esconder a folha contradiz o objetivo. Efeito: a pessoa vê a folha mas não o evento na Agenda

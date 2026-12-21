@@ -4,12 +4,14 @@
 
 **Criada em**: 2026-12-20
 
-**Status**: Rascunho
+**Status**: Escopo aprovado para implementação (2026-12-20); ver "Aprovação do escopo"
 
 ## Aprovação do escopo
 
 - **Origem**: briefing da funcionalidade "Folha do culto", repassado pelo Conductor a pedido de Arthur (mantenedor) em 2026-12-20 para a fase `specify`. O escopo abaixo (quatro frentes, critérios de sucesso e restrições) reproduz esse briefing.
-- **Autorização para implementar**: ainda não registrada. Este rascunho não a constitui; Arthur decide depois do `clarify` e do `plan`.
+- **Autorização para implementar**: **concedida em 2026-12-20** pelo usuário do Conductor (o mantenedor, Arthur), no próprio Conductor, depois de revisar as decisões Q1–Q10 (Q1 é esta autorização; Q2–Q10 estão em [research.md](research.md) e [plan.md](plan.md)). Ela vale para o escopo aprovado abaixo e tem de ser compreensível sem a conversa original.
+- **Escopo aprovado**: as quatro frentes (consultar a folha, montar e publicar a ordem, ligar escalas ao culto, imprimir/salvar em PDF e apresentar), os requisitos FR-001 a FR-025 e os critérios de sucesso SC-001 a SC-006 desta especificação, com as decisões Q2–Q10 do plano e da pesquisa e as restrições do projeto (custo zero, sem biblioteca nova, só dados fictícios no repositório, privacidade e acesso decididos no banco).
+- **Fora da autorização** (a constituição exige decisão própria): publicação em produção e merge em `main`, envio de dados a terceiros e alteração do orçamento. Qualquer mudança material de escopo, permissões, tratamento de dados, custos ou efeitos irreversíveis volta ao mantenedor antes de implementar a parte afetada.
 
 **Entrada**: Descrição do usuário: "Folha do culto: uma página por culto que reúne, num só lugar, o horário, as escalas de todos os ministérios e a ordem do culto. Quem serve sabe o que acontece antes e depois da sua parte, e quem coordena confere o culto inteiro de relance."
 

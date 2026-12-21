@@ -33,6 +33,6 @@
 
 ## Notas
 
-- Aprovação para implementar ainda não registrada (ver "Aprovação do escopo" no spec). Portão de implementação **fechado** (Q1 pendente).
+- Aprovação para implementar registrada em 2026-12-20 (ver "Aprovação do escopo" no spec): concedida pelo usuário no Conductor depois de revisar Q1–Q10. Não inclui publicação, merge em `main`, dados a terceiros nem orçamento.
 - Decididas pelo mantenedor: Q9 = A (vínculo do responsável conservado ao salvar de novo) e Q10 = A (base legal: execução da finalidade declarada; administrador corrige ou apaga a pedido). Ver `research.md`.
 - Análise de consistência (2026-12-20): achados críticos e altos aplicados aos artefatos; ver o histórico de commits desta branch.

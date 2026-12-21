@@ -6,7 +6,7 @@
 
 **Decisões registradas (Q2–Q8)**: Q2 pessoa escalada em culto 'só liderança' abre a folha (a visibilidade do evento na Agenda não muda; a entrada dela é a escala e "Minhas escalas"); Q3 responsável do momento NÃO entra em 'Meus dados'; Q4 administrador edita ordem de culto já passado; Q5 culto que deixa de ser 'culto' mantém ligação e ordem dormentes e reversíveis; Q6 ligar escala a culto de outra data é permitido com aviso; Q7 líder sem vaga não vê a folha; Q8 PDF pelo diálogo de imprimir do navegador, sem biblioteca nova.
 
-**Portão (não registrar aqui)**: **Q1** — autorização de escopo para implementar: pendente, portão de implementação **fechado** até registrar a autorização.
+**Autorização (Q1)**: o escopo foi autorizado para implementação em 2026-12-20 pelo usuário, no Conductor, depois de revisar Q1–Q10; o registro está em "Aprovação do escopo" no [spec.md](spec.md). Ela **não** inclui publicação, merge em `main`, envio de dados a terceiros nem mudança de orçamento (Fase 8 exige autorização própria).
 
 **Decididas depois do analyze**: **Q9 = A** (o vínculo do responsável que perdeu a vaga é **conservado** ao salvar a ordem de novo; só nova seleção exige vaga) e **Q10 = A** (base legal: execução da finalidade declarada, como a 013; o administrador corrige ou apaga a pedido). Ver [research.md](research.md).
 
@@ -218,7 +218,7 @@ Recomendação de roteamento (AGENTS.md): tarefas `simples` com modelo barato (E
 ## Pontos de atenção
 
 - **Acesso é decisão do banco, não da tela**: `pode_ver_folha`/`ler_folha_culto` na Fase 2; `permissoes.ts` não muda. Toda negação (F1–F22) provada **no banco (pgTAP), na API (integração) e na rota (e2e)**, cada regra na camada que a aplica, com as 14 sabotagens S1–S14 executadas (T080).
-- **Q1 pendente, portão de implementação fechado até registrar a autorização**: nenhuma tarefa registra autorização de escopo, e nada neste arquivo a substitui.
+- **Autorização de escopo registrada (Q1, 2026-12-20)** no spec; a implementação pode começar pela Fase 1. Ela não cobre publicação em produção nem merge em `main`.
 - **R4 (ligação não atômica)**: T057 — falha só na ligação não desfaz a escala nem troca o vínculo anterior; mensagem com o estado persistido e campo editável.
 - **R1 (acesso depende de `escalas.situacao`)**: nada de cache/coluna de acesso; pgTAP 192 percorre publicar/cancelar/remover vaga/desativar/excluir conta, inclusive culto passado.
 - **Sem `loading.tsx`** (ADR 0032), só tokens de cor, sem largura de contêiner fora de `padroes/`/`casco/`; e2e só no build de produção.

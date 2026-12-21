@@ -63,7 +63,7 @@ compatíveis com o código anterior: só acrescentam); dados de exemplo fictíci
 | V. Privacidade e dados necessários | **Atende (Q10 = A)**. Finalidade, quem vê, tratamento e **base legal** (execução da finalidade declarada, como a 013; o administrador corrige ou apaga a pedido) estão no spec (seção "Dados pessoais e privacidade"). A folha **amplia quem vê nomes** (a pessoa escalada passa a ver as pessoas de *outros* ministérios no mesmo culto) e o administrador digita nomes livres. Finalidade: saber quem serve antes/depois; só nome (FR-005). Exige atualizar a página de privacidade e classificar as tabelas em `registro.ts` **no mesmo PR** (título e observação, texto livre, como `TEXTO_DE_GESTAO`). Decisão registrada: Q3 decidido — responsável do momento não entra em 'Meus dados' (atribuição operacional, como as aptidões) |
 | VI. Custo zero | Atende: sem serviço nem dependência; < 1 MB/ano |
 | VII. Documentação | ADR 0044 (decisões da folha); `docs/estrutura.md` (linha da área); mapa de áreas; matriz de permissões em `contracts/`; privacidade |
-| Fluxo: autorização de escopo | **PENDENTE.** O spec diz "autorização para implementar: ainda não registrada". Este plano **não a registra**; Arthur decide depois de ler o plano (ver relatório e "Perguntas pendentes") |
+| Fluxo: autorização de escopo | **Atende (Q1).** O usuário (mantenedor, Arthur) autorizou o escopo para implementação em 2026-12-20, no Conductor, depois de revisar Q1–Q10; o registro está em "Aprovação do escopo" no spec. A autorização não inclui publicação, merge em `main`, envio de dados a terceiros nem mudança de orçamento |
 
 **Reavaliação depois do desenho**: sem violações. Dois itens de **atenção** (não são violações): (1) a ampliação de visibilidade de nomes entre ministérios (princípio V e ADR 0006) pede
 ADR e atualização da matriz; (2) a folha de acesso por escala *publicada* torna a regra de acesso dependente de `escalas.situacao`, então o teste de acesso precisa cobrir cada
@@ -208,11 +208,11 @@ Camada que aplica a regra → camadas que testam (princípio IV). Três camadas,
 
 ## Perguntas pendentes e decisões registradas
 
-Q2 a Q8 estão decididas (2026-12-20, aceitação das recomendações do plano); **Q9 e Q10 foram decididas** (opção A de cada uma, a pedido do mantenedor, depois da análise de consistência). **Q1 continua pendente.** Detalhe em [research.md](research.md) (seção "Decisões em aberto e decisões registradas").
+Q2 a Q8 estão decididas (2026-12-20, aceitação das recomendações do plano); **Q9 e Q10 foram decididas** (opção A de cada uma, a pedido do mantenedor, depois da análise de consistência). **Q1 foi decidida em 2026-12-20**: escopo autorizado para implementação. Detalhe em [research.md](research.md) (seção "Decisões em aberto e decisões registradas").
 
 | # | Pergunta | Opções | Decisão | Muda se escolher outra |
 |---|---|---|---|---|
-| Q1 | Registrar a autorização de escopo para implementar | — | **Pendente — Arthur decide** (o plano não registra) | portão da Constituição |
+| Q1 | Registrar a autorização de escopo para implementar | — | **Decidida em 2026-12-20**: autorizada pelo usuário no Conductor depois de revisar Q1–Q10; registrada no spec | — |
 | Q2 | Culto marcado "só liderança" na Agenda: a pessoa escalada abre a folha? | A) abre (regra própria da folha) · B) exige também ver o evento | **A decidido** | `pode_ver_folha` e o teste 192 |
 | Q3 | O vínculo "responsável do momento" entra em "Meus dados"? | A) não (atribuição operacional, como aptidões) · B) sim | **A decidido** | `registro.ts`, `meus_dados()` (migração), `documento.ts`, `secoes.ts` |
 | Q4 | O administrador pode editar a ordem de culto já passado? | A) sim, sempre · B) só até o dia do culto | **A decidido** | `salvar_ordem_culto` |
