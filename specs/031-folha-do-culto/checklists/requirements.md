@@ -13,8 +13,8 @@
 
 ## Completude dos Requisitos
 
-- [ ] Nenhum marcador [NEEDS CLARIFICATION] restante (2 restantes: FR-024 e FR-025, para a fase `clarify`)
-- [x] Requisitos testáveis e sem ambiguidade (exceto os dois marcados)
+- [x] Nenhum marcador [NEEDS CLARIFICATION] restante
+- [x] Requisitos testáveis e sem ambiguidade
 - [x] Critérios de sucesso mensuráveis
 - [x] Critérios de sucesso sem detalhes de tecnologia
 - [x] Todos os cenários de aceitação definidos
@@ -24,14 +24,11 @@
 
 ## Prontidão da Funcionalidade
 
-- [ ] Todos os requisitos funcionais têm critério de aceite claro (cenários das histórias 1 a 4)
+- [x] Todos os requisitos funcionais têm critério de aceite claro (cenários das histórias 1 a 4)
 - [x] Os cenários de usuário cobrem os fluxos principais
 - [x] A funcionalidade atende aos resultados mensuráveis dos Critérios de Sucesso
 - [x] Nenhum detalhe de implementação vaza para a especificação
 
 ## Notas
 
-- Os dois marcadores [NEEDS CLARIFICATION] são decisões de escopo e privacidade e ficam para `/speckit-clarify`:
-  1. FR-024: a escala ligada acompanha a mudança de data/horário do culto ou só mostra aviso de divergência?
-  2. FR-025: quem recusou a escala continua acessando a folha?
 - Aprovação para implementar ainda não registrada (ver "Aprovação do escopo" no spec).

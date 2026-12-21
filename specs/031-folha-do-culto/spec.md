@@ -23,6 +23,8 @@ Hoje, para saber como será um culto, é preciso juntar informações espalhadas
 
 - Pergunta: O que acontece com a escala ligada quando o culto muda de data ou horário na Agenda? → Resposta: A escala mantém sua data, seu horário e as respostas de confirmação. O líder vê um aviso de divergência para ajustar a escala.
 - Pergunta: Quem recusou a escala continua acessando a folha? → Resposta: Sim, enquanto a pessoa ainda tiver vaga na escala publicada e ligada ao culto.
+- Pergunta: Quando uma edição da ordem já publicada fica visível? → Resposta: Ao salvar, sem republicar.
+- Pergunta: Quem mantém acesso à folha de um culto passado? → Resposta: Além do administrador, apenas quem ainda ocupa uma vaga em escala publicada ligada ao culto.
 
 ## Definições
 
@@ -62,7 +64,6 @@ Quem está escalado em um culto abre a folha a partir da própria escala, da Age
 6. **Dado** o celular, **Quando** a folha abre, **Então** é uma coluna única e rolável; no computador, a ordem do culto e as escalas ficam lado a lado.
 7. **Dado** um culto sem ordem publicada, **Quando** a pessoa escalada abre a folha, **Então** vê as escalas e um aviso de que a ordem ainda não foi publicada.
 8. **Dado** uma escala publicada ou a ordem publicada alterada, **Quando** a pessoa reabre ou atualiza a folha, **Então** vê a versão nova, sem ação extra de ninguém.
-
 9. **Dado** que uma pessoa recusou a escala, **Quando** abre a folha enquanto ainda tem vaga nessa escala publicada e ligada ao culto, **Então** continua com acesso.
 
 ---
@@ -85,7 +86,7 @@ O administrador abre a folha de qualquer culto da Agenda, monta a ordem (adicion
 6. **Dado** a ordem em edição, **Quando** o administrador não a publicou, **Então** as pessoas escaladas veem as escalas, mas não a ordem em edição.
 7. **Dado** a ordem em edição, **Quando** o administrador publica, **Então** as pessoas escaladas passam a ver a ordem.
 8. **Dado** uma ordem publicada, **Quando** o administrador a despublica, **Então** as pessoas escaladas deixam de vê-la e o administrador pode corrigi-la e publicar de novo.
-9. **Dado** uma ordem publicada, **Quando** o administrador a altera, **Então** as pessoas escaladas passam a ver a versão nova.
+9. **Dado** uma ordem publicada, **Quando** o administrador salva uma edição, **Então** as pessoas escaladas veem a versão nova ao abrir ou atualizar a folha, sem nova publicação.
 
 ---
 
@@ -137,7 +138,7 @@ Qualquer pessoa que acesse uma folha pode imprimi-la ou salvá-la em PDF, e abri
 - Momento de leitura com referência inexistente (ex.: "João 99:1"): o texto fica como texto comum, sem erro.
 - Ordem muito longa: a folha impressa continua legível, passando para a segunda página só quando não couber.
 - Modo de apresentação com um momento de texto muito longo: o texto continua legível e rolável sem sair da tela.
-- Culto já passado: a folha continua disponível para consulta. [NEEDS CLARIFICATION: o acesso após o culto segue as vagas e escalas publicadas atuais ou é preservado para quem tinha vaga publicada na data do culto, mesmo após remoção ou cancelamento da escala?]
+- Culto já passado: vale a mesma regra de acesso. Se a pessoa for removida e ficar sem vaga em escala publicada ligada ao culto, perde o acesso ao reabrir a folha.
 - Tema escuro: a folha na tela fica legível; a impressão usa sempre o layout claro próprio para papel.
 
 ## Requisitos *(obrigatório)*
@@ -163,7 +164,7 @@ Qualquer pessoa que acesse uma folha pode imprimi-la ou salvá-la em PDF, e abri
 - **FR-011**: Cada momento MUST ter título; MUST aceitar duração opcional, responsável opcional (pessoa escalada naquele culto ou nome digitado) e observação em texto livre.
 - **FR-012**: Um momento MUST poder citar referências bíblicas, que abrem o texto na Bíblia do app. Músicas e textos de liturgia MUST ser texto livre.
 - **FR-013**: O administrador MUST poder copiar a ordem de um culto anterior como ponto de partida editável, sem alterar a ordem do culto de origem.
-- **FR-014**: O administrador MUST poder publicar a ordem, despublicá-la e corrigi-la; uma alteração na ordem já publicada MUST passar a valer para as pessoas escaladas. [NEEDS CLARIFICATION: ao editar uma ordem já publicada, a alteração fica visível ao salvar ou exige uma nova publicação explícita, mantendo a versão anterior até lá?]
+- **FR-014**: O administrador MUST poder publicar a ordem, despublicá-la e corrigi-la. Ao salvar uma edição de uma ordem já publicada, a versão nova MUST ficar disponível imediatamente para as pessoas escaladas, sem nova publicação.
 
 **Ligação entre escala e culto**
 
@@ -200,7 +201,7 @@ Qualquer pessoa que acesse uma folha pode imprimi-la ou salvá-la em PDF, e abri
 - **SC-003**: O administrador monta a ordem de um culto novo, copiando a do anterior, em poucos minutos (até 5 minutos para uma ordem típica de 8 a 10 momentos).
 - **SC-004**: A folha impressa e a versão em PDF mostram as mesmas informações da tela e cabem numa folha A4 num culto típico (até 10 momentos e 4 escalas).
 - **SC-005**: O modo de apresentação é legível a alguns metros de distância, numa televisão comum.
-- **SC-006**: Mudar uma escala publicada ou a ordem publicada reflete na folha sem ação extra (nenhuma ação além de abrir ou atualizar a folha).
+- **SC-006**: Uma mudança em escala publicada ou uma edição salva na ordem publicada aparece na próxima abertura ou atualização da folha. A edição salva dispensa nova publicação.
 
 ## Premissas
 
@@ -208,7 +209,7 @@ Qualquer pessoa que acesse uma folha pode imprimi-la ou salvá-la em PDF, e abri
 - "Pessoa escalada" vale para escala publicada ligada ao culto, e o acesso dura enquanto a pessoa tiver vaga nessa escala. A escala cancelada ou em rascunho não dá acesso.
 - O administrador é o único que monta e publica a ordem. Não há aviso automático às pessoas escaladas ao publicar ou alterar a ordem (fora do escopo, podendo ser avaliado depois junto ao 026).
 - Ao copiar a ordem de um culto anterior, os momentos e suas observações são trazidos; responsáveis escolhidos entre pessoas escaladas viram nome em texto, já que as escalas do outro culto são outras.
-- Cultos passados continuam com folha disponível para consulta, conforme a regra de acesso histórico a definir nos Casos de Borda.
+- A consulta a cultos passados segue as vagas atuais nas escalas publicadas e ligadas ao culto.
 - O culto cancelado mantém a folha e as escalas, com a marca de cancelado, como a Agenda já faz com eventos cancelados.
 - Identidade visual, tema escuro e acessibilidade seguem a constituição e o guia visual; a impressão usa sempre o layout claro.
 - A Bíblia do app (030) é a base dos links de referência; sem o texto publicado (gate de licença da 030), a referência continua como texto comum nos momentos.
