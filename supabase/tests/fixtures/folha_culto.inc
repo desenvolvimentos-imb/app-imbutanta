@@ -9,13 +9,20 @@ create function pg_temp.folha_data(p_semanas integer) returns date language sql 
   select date_trunc('week', public.hoje_sp())::date + 6 + 7 * p_semanas
 $$;
 
-insert into auth.users (instance_id, id, email, encrypted_password, email_confirmed_at, raw_user_meta_data, aud, role,
+insert into auth.users (instance_id, id, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, aud, role, created_at, updated_at,
                         confirmation_token, recovery_token, email_change, email_change_token_new)
 select '00000000-0000-0000-0000-000000000000', pg_temp.folha_id(n),
        'folha-' || n || '@teste.local', extensions.crypt('FolhaTeste1234', extensions.gen_salt('bf')),
-       now(), jsonb_build_object('nome', 'Pessoa ' || lpad(n::text, 2, '0')),
-       'authenticated', 'authenticated', '', '', '', ''
+       now(), '{"provider":"email","providers":["email"]}', jsonb_build_object(
+         'nome', 'Pessoa ' || lpad(n::text, 2, '0'), 'email_verified', true,
+         'sexo', 'masculino', 'telefone', '+5511956730002', 'telefone_pais', 'BR', 'maioridade', true
+       ), 'authenticated', 'authenticated', now(), now(), '', '', '', ''
 from generate_series(1, 14) n;
+
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select gen_random_uuid(), id, id::text, jsonb_build_object('sub', id, 'email', email, 'email_verified', true),
+       'email', now(), now(), now()
+from auth.users where id::text like '03100000-%';
 
 update public.perfis p
 set situacao = case n when 12 then 'pendente' when 13 then 'recusado' when 14 then 'acesso_removido' else 'aprovado' end::public.situacao_conta,
@@ -103,4 +110,9 @@ end $$;
 
 create function pg_temp.ler_folha(p_pessoa integer, p_culto integer) returns text language sql as $$
   select pg_temp.folha_como(p_pessoa, format('select public.ler_folha_culto(%L)', pg_temp.folha_id(p_culto)))
+$$;
+
+create function pg_temp.ler_folha_json(p_pessoa integer, p_culto integer) returns jsonb language sql as $$
+  select case when left(valor, 1) = '{' then valor::jsonb end
+  from (select pg_temp.ler_folha(p_pessoa, p_culto) valor) resposta
 $$;
