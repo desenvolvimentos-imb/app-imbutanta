@@ -45,6 +45,13 @@ Fases em ordem: constitution, specify, clarify, plan, tasks, analyze, implement.
 (constitution.md, spec.md, plan.md, tasks.md) e a próxima fase lê o artefato, não o histórico da conversa. Cada fase roda
 em sessão própria. Faça só a fase pedida na mensagem inicial.
 
+Como invocar cada fase (as skills têm o mesmo nome, `speckit-<fase>`):
+
+- Claude Code: `/speckit-<fase>`, skills em `.claude/skills/`.
+- Codex CLI: `$speckit-<fase>`, skills em `.agents/skills/` (integração `codex` instalada).
+- Muse Code: `/speckit-<fase>`; descobre as skills em `.agents/skills/`, as mesmas do Codex (conforme o código da
+  integração `muse` do Spec Kit; não há integração `muse` instalada, não é necessária).
+
 ## Roteamento de modelos (decidido pelo Conductor ao abrir cada worker)
 
 - constitution: GPT-6.2 Sol, esforço medium
