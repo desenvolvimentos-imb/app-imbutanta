@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EstadoVazio } from "@/components/base/EstadoVazio";
 import { Pagina } from "@/components/padroes/Pagina";
 import { exigirAcesso } from "@/lib/auth/sessao";
-import { escolherAbertura } from "@/lib/biblia/abertura";
+import { escolherAbertura, VERSAO_PADRAO_DO_APP } from "@/lib/biblia/abertura";
 import { lerAceiteDoServidor } from "@/lib/biblia/aceite-servidor";
 import { PERSISTENCIA_PESSOAL_LIBERADA, podePersistir } from "@/lib/biblia/configuracao";
 import { lerEndereco } from "@/lib/biblia/enderecos";
@@ -70,6 +70,7 @@ export default async function PaginaBiblia({ searchParams }: { searchParams: Pro
             unidades={unidades}
             versiculoEmFoco={abertura.versiculo}
             versiculoFimEmFoco={abertura.versiculoFim}
+            pessoal={PERSISTENCIA_PESSOAL_LIBERADA && decisao === "aceito" ? { pessoaId: perfil.id, versaoPadrao: preferencia ?? VERSAO_PADRAO_DO_APP } : undefined}
           />
         </>
       ) : (
