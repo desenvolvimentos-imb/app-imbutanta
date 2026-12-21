@@ -187,7 +187,7 @@ export const LOCAIS: Record<string, LocalPessoal> = {
   },
   escalas: {
     colunas: {
-      ...tec("id", "ministerio_id", "evento", "data", "horario", "situacao", "criada_em", "atualizada_em", "cancelada_em"),
+      ...tec("id", "ministerio_id", "evento", "data", "horario", "situacao", "criada_em", "atualizada_em", "cancelada_em", "culto_ocorrencia_id"),
       observacao: nao(TEXTO_DE_GESTAO),
       criada_por: nao(AUTORIA),
     },
@@ -195,6 +195,21 @@ export const LOCAIS: Record<string, LocalPessoal> = {
   funcoes_ministerio: { colunas: { ...tec("id", "ministerio_id", "nome", "ativa", "criada_em", "desativada_em") } },
   aptidoes: {
     colunas: { ...tec("funcao_id"), perfil_id: nao(OPERACIONAL_MINISTERIO), tipo: nao(OPERACIONAL_MINISTERIO) },
+  },
+
+  // ---- Folha do culto ----
+  ordens_culto: {
+    colunas: {
+      ...tec("ocorrencia_id", "situacao", "publicada_em", "versao", "criado_em", "atualizado_em"),
+      criado_por: nao(AUTORIA),
+    },
+  },
+  momentos_culto: {
+    colunas: {
+      ...tec("id", "ocorrencia_id", "posicao", "duracao_minutos"),
+      ...naoEntram(TEXTO_DE_GESTAO, "titulo", "observacao", "responsavel_texto"),
+      responsavel_perfil_id: nao("atribuição operacional de um momento do culto feita pelo administrador"),
+    },
   },
 
   // ---- Disponibilidade ----

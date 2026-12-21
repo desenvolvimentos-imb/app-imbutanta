@@ -88,6 +88,8 @@ export const COBERTURA: Record<string, Tratamento> = {
   // Agenda
   eventos: reg("agenda"),
   ocorrencias_evento: filho("eventos"),
+  ordens_culto: reg("agenda"),
+  momentos_culto: filho("ordens_culto"),
   reacoes_evento: nao(PRIVADO),
   presencas_evento: nao(PRIVADO),
   // Notificações e preferências
