@@ -206,7 +206,7 @@ Camada que aplica a regra → camadas que testam (princípio IV). Três camadas,
 | R10 | Histórico: `historico_cobrir` `via` só sobe um nível e o nome do item da ordem seria só a data | Registro com nome pouco claro | Aceitar "Culto de {data}" ou, se necessário, `nome` pelo detalhe; ver research D9; validar no pgTAP 195 |
 | R11 | Vínculo de responsável conservado depois de a pessoa perder a vaga (Q9 = A): o nome continua visível a quem vê a ordem | Exibir o nome de quem já não serve naquele culto | Decisão consciente; o editor marca "não está mais escalada" e só o administrador troca; texto da privacidade e do aviso do editor |
 
-## Perguntas pendentes e decisões registradas
+## Perguntas e decisões registradas
 
 Q2 a Q8 estão decididas (2026-12-20, aceitação das recomendações do plano); **Q9 e Q10 foram decididas** (opção A de cada uma, a pedido do mantenedor, depois da análise de consistência). **Q1 foi decidida em 2026-12-20**: escopo autorizado para implementação. Detalhe em [research.md](research.md) (seção "Decisões em aberto e decisões registradas").
 
