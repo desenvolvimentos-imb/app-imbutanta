@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { Icone } from "@/components/base/Icone";
 import { abrirPessoal } from "@/lib/biblia/armazenamento";
-import { lerMarcadas, marcarVersiculo, type Ambiente } from "@/lib/biblia/acoes-pessoais";
+import { guardarCapituloLido, lerMarcadas, marcarVersiculo, type Ambiente } from "@/lib/biblia/acoes-pessoais";
 import { rpcPorAcoes } from "@/lib/biblia/rpc-por-acoes";
 import { sincronizar } from "@/lib/biblia/sincronizacao";
 import { nomeDoLivro } from "@/lib/biblia/catalogo";
@@ -39,6 +39,10 @@ export function VersiculosDoCapitulo({ unidades, versao, livro, capitulo, versic
         setMarcadas(new Set(await lerMarcadas(a, { versao, livro, capitulo }))); // o que já está no aparelho aparece na hora
         await sincronizar({ banco: a.banco, rpc: a.rpc, pessoa, aceite: { aceito: true, motivo: "aceito" } });
         if (!cancelado) setMarcadas(new Set(await lerMarcadas(a, { versao, livro, capitulo })));
+        // Offline privado (T044): o capítulo lido fica neste aparelho para reabrir sem internet; a tela só avisa se faltar espaço.
+        const guardado = await guardarCapituloLido(a, { versao, livro, capitulo }, unidades);
+        if (!cancelado && !guardado.ok && guardado.motivo === "quota") setAviso("Não há espaço neste aparelho para guardar este capítulo para ler sem internet.");
+        if (guardado.ok) navigator.serviceWorker?.controller?.postMessage({ tipo: "preparar-offline" });
       } catch {
         /* sem armazenamento no aparelho: a leitura segue sem marcas */
       }
@@ -46,6 +50,7 @@ export function VersiculosDoCapitulo({ unidades, versao, livro, capitulo, versic
     return () => {
       cancelado = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `unidades` é do servidor e só muda junto com versão/livro/capítulo
   }, [pessoa, versao, livro, capitulo]);
 
   async function alternar(numero: number) {

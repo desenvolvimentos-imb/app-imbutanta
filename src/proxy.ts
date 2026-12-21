@@ -16,6 +16,7 @@ const ROTAS_PUBLICAS = [
   "/termos",
   "/auth",
   "/avisos-publicos",
+  "/biblia-offline", // tela neutra da Bíblia sem internet (030, T044): sem dado de ninguém; o conteúdo vem do aparelho
 ];
 
 const ehPublica = (caminho: string) =>
