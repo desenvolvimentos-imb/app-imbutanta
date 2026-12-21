@@ -13,6 +13,20 @@ async function porta(): Promise<boolean> {
   return podePersistir(await lerAceiteDoServidor());
 }
 
+/**
+ * Contexto pessoal para a janela de referência (T049): quem é a pessoa e qual a versão padrão dela, SÓ com aceite ativo; sem aceite, `null` (a janela
+ * então não oferece "Usar como padrão" e a escolha de versão vale só enquanto ela está aberta). Só lê; não grava nada.
+ */
+export async function lerContextoPessoalDaBiblia(): Promise<{ pessoaId: string; versaoPadrao: string | null } | null> {
+  if (!(await porta())) return null;
+  const supabase = await criarClienteServidor();
+  const { data: sessao } = await supabase.auth.getUser();
+  if (!sessao.user) return null;
+  const { data } = await supabase.rpc("biblia_ler_estado", { p_geracao: null, p_desde: 0, p_cursor: null });
+  const estado = (data as { estado?: { versao_padrao?: string | null } | null } | null)?.estado;
+  return { pessoaId: sessao.user.id, versaoPadrao: typeof estado?.versao_padrao === "string" ? estado.versao_padrao : null };
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function lerEstadoDaBiblia(geracao: string | null, desde: number, cursor: unknown): Promise<RespostaRpc> {

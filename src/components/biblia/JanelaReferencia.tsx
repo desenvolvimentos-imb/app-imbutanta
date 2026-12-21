@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FolhaDeAcoes } from "@/components/base/FolhaDeAcoes";
 import { classesBotao } from "@/components/estilos-botao";
 import { CreditoBiblia } from "@/components/biblia/CreditoBiblia";
+import { UsarComoPadrao } from "@/components/biblia/UsarComoPadrao";
 import type { Catalogo } from "@/lib/biblia/catalogo";
 import { enderecoDaReferencia } from "@/lib/biblia/enderecos";
 import { formatarReferencia } from "@/lib/biblia/referencias";
@@ -33,10 +34,12 @@ type ConteudoProps = {
   /** Capítulos já carregados (ou em andamento/erro), indexados por `versao|livro|capitulo`. */
   capitulos: Readonly<Record<string, CapituloCarregado>>;
   aoTentarNovamente?: (capitulo: number) => void;
+  /** Só com aceite ativo: habilita "Usar como padrão" (grava a versão padrão da conta). Sem isso a troca de versão vale só enquanto a janela está aberta. */
+  pessoal?: { pessoaId: string; versaoPadrao: string };
 };
 
 /** Miolo da janela, sem estado e sem <dialog>: renderizável em servidor e testável sem navegador. */
-export function ConteudoDaJanela({ referencia, catalogo, versoes, versao, aoTrocarVersao, capitulos, aoTentarNovamente }: ConteudoProps) {
+export function ConteudoDaJanela({ referencia, catalogo, versoes, versao, aoTrocarVersao, capitulos, aoTentarNovamente, pessoal }: ConteudoProps) {
   if (!catalogo || versoes.length === 0 || catalogo.versoes.length === 0) {
     return (
       <p role="status" className="text-tinta-suave">
@@ -67,6 +70,10 @@ export function ConteudoDaJanela({ referencia, catalogo, versoes, versao, aoTroc
             </button>
           ))}
         </nav>
+      )}
+
+      {pessoal && atual && disponiveis.length > 1 && (
+        <UsarComoPadrao pessoaId={pessoal.pessoaId} versao={versao} nomeDaVersao={atual.nome} versaoPadrao={pessoal.versaoPadrao} />
       )}
 
       {!resolvida.temAlgum ? (
@@ -142,9 +149,11 @@ export type PropsJanelaReferencia = {
   versaoPadrao?: string;
   carregarCapitulo: CarregarCapitulo;
   aoFechar: () => void;
+  /** Contexto pessoal (só com aceite); ver `ConteudoDaJanela`. */
+  pessoal?: { pessoaId: string; versaoPadrao: string };
 };
 
-export function JanelaReferencia({ referencia, catalogo, versoes, versaoPadrao, carregarCapitulo, aoFechar }: PropsJanelaReferencia) {
+export function JanelaReferencia({ referencia, catalogo, versoes, versaoPadrao, carregarCapitulo, aoFechar, pessoal }: PropsJanelaReferencia) {
   // A escolha vale só para a referência aberta: ao abrir outra (ou reabrir), volta à versão padrão e nada persiste.
   const [troca, setTroca] = useState<{ para: ReferenciaPedida; versao: string } | null>(null);
   const escolhida = troca && troca.para === referencia ? troca.versao : null;
@@ -199,7 +208,7 @@ export function JanelaReferencia({ referencia, catalogo, versoes, versaoPadrao, 
   return (
     <FolhaDeAcoes aberta={referencia !== null} titulo={referencia ? formatarReferencia(referencia) : "Referência"} aoFechar={aoFechar}>
       {referencia && (
-        <ConteudoDaJanela referencia={referencia} catalogo={catalogo} versoes={versoes} versao={versao} aoTrocarVersao={(v) => setTroca({ para: referencia, versao: v })} capitulos={capitulos} aoTentarNovamente={(capitulo) => tentarNovamente(referencia.livro, capitulo)} />
+        <ConteudoDaJanela referencia={referencia} catalogo={catalogo} versoes={versoes} versao={versao} aoTrocarVersao={(v) => setTroca({ para: referencia, versao: v })} pessoal={pessoal} capitulos={capitulos} aoTentarNovamente={(capitulo) => tentarNovamente(referencia.livro, capitulo)} />
       )}
     </FolhaDeAcoes>
   );

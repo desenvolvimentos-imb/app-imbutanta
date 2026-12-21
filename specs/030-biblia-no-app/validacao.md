@@ -7,6 +7,26 @@
 > **Decisão de leitura (Arthur, 2026-12-19; fecha T070), de menor exposição:** (1) versão padrão **NVI** (a primeira listada); (2) o texto só chega a **pessoa autenticada**, por **leitura de capítulo no servidor** (uma função/rota que devolve um capítulo por vez, sem listagem em massa); (3) `biblia_versiculos` **permanece sem SELECT direto** para `anon` e `authenticated`; (4) **sem pacote estático público e sem cache público** do texto; (5) **anônimo não acessa texto**, coerente com o uso interno: em páginas públicas a referência aparece como texto comum e a leitura convida a entrar. **Consequências** (revisar T044–T047): sem pacote público não há download de versão para leitura offline sem login nem janela para visitante; o offline, se mantido, só pode guardar capítulos já lidos por pessoa autenticada, em armazenamento privado do aparelho e limpo na saída da conta (a definir em T044). **Formato de origem confirmado** no código do upstream (commit `154a2fd`, `src/exporters/json.py`, verificado por Arthur): lista de livros `{abbrev, chapters: [[texto por versículo]], name}`, que é o formato aceito por `scripts/biblia/importar-corpus.ts`. A execução real segue **bloqueada** só pelo gate de licença escrita de Biblica e SBB.
 
 
+## Atualização de 2026-12-21 (fechamento da série de PRs #54 a #59)
+
+Substitui, onde divergir, os números das seções abaixo (que são de 2026-12-19). Resultados em banco local limpo (`supabase db reset` + texto da BLIVRE importado), na branch do PR 6:
+
+| Verificação | Resultado |
+|---|---|
+| `npm run lint`, `tsc --noEmit` | **PASS** |
+| `npm test` | **PASS**: 215 arquivos, **2217** testes |
+| `npm run test:db` (pgTAP) | **PASS**: 192 arquivos, **4613** testes (inclui 187 conflitos, 191 avisos, 192 estudos) |
+| `npm run test:integracao` | 39 de 40 arquivos **PASS** (501 testes), incluindo os novos `biblia-posicao`, `biblia-marcacoes`, `biblia-preferencia`. `notificacoes-envio` (4 testes) falha **localmente, também sem as mudanças deste PR** (conferido com `git stash`); o CI é a referência |
+| e2e de produção da Bíblia | leitura, referência, avisos, estudos, marcação, offline, visitante e privacidade **PASS** (os que dependem do texto importado são pulados onde ele não existe, como no CI) |
+
+**Cenários desta série verificados:** leitor (escolher o livro já abre; versículos; crédito; axe em 360/1280/1920 px nos dois temas); referências em avisos e estudos (incluir, manter como texto, desfazer para todos); marcação de versículo e versão padrão (leitor e janela); posição retomada; offline privado (só capítulos já lidos, aviso de capítulo não lido, apagado na saída da conta, nada sem aceite); privacidade de ponta a ponta (recusa, aceite, retirada, apagar); visitante sem link no aviso público.
+
+**Verificações omitidas e riscos residuais**
+- Botão "Usar como padrão" na janela só aparece com 2 ou mais versões publicadas; hoje há só a BLIVRE, então a cobertura é unitária (não há e2e possível ainda).
+- T035 (botão "Incluir referência" nos demais formulários), T056 (desempenho e tamanho com texto real) e T074 (BLIVRE em Preview/produção, a cargo do operador) seguem abertos; por isso T057/T061 também.
+- Limite conhecido do offline: sem internet não se confere a sessão; ver `docs/privacidade-biblia.md`.
+- Aviso de finalidade (versão 1) não menciona os capítulos guardados no aparelho; mudar o texto exige novo aceite (decisão do mantenedor).
+
 **Constituição IV (v2.0.0).** Estado em **2026-12-19**. **A feature NÃO está completa e este relatório de validação NÃO está completo**: T057 (validação completa) e T061 seguem abertas porque o e2e de produção completo terminou com falhas e não há e2e da Bíblia; nenhuma tarefa foi marcada completa por esses testes (**17 das 66 tarefas `[X]`, 49 `[ ]`** — não se infere conclusão de tarefa parcial por teste dela ter passado). Os resultados finais abaixo **substituem** as execuções anteriores (e2e sem reset e primeiras integrações, com os erros então registrados).
 
 ## O que foi verificado

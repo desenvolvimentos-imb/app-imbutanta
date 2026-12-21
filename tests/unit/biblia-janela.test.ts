@@ -1,6 +1,9 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
+
 import { ConteudoDaJanela, JanelaReferencia, type CapituloCarregado } from "@/components/biblia/JanelaReferencia";
 import { criarCatalogo } from "@/lib/biblia/catalogo";
 import { CATALOGO_TESTE, ESTRUTURA_TESTE_A, ESTRUTURA_TESTE_B, capituloFicticio } from "../fixtures/biblia";
@@ -73,5 +76,28 @@ describe("JanelaReferencia — conteúdo", () => {
     expect(fechada).not.toContain("Abrir na Bíblia");
     const aberta = renderToStaticMarkup(createElement(JanelaReferencia, { ...props, referencia: ref("joao", { capitulo: 3, inicio: 16 }) }));
     expect(aberta).toContain('aria-label="João 3.16"');
+  });
+});
+
+describe("JanelaReferencia — usar como padrão (T049)", () => {
+  const comPessoal = (versao: string, pessoal?: { pessoaId: string; versaoPadrao: string }, r = ref("joao", { capitulo: 3, inicio: 1 })) =>
+    renderToStaticMarkup(createElement(ConteudoDaJanela, { referencia: r, catalogo: CATALOGO_TESTE, versoes, versao, aoTrocarVersao: () => {}, capitulos: {}, pessoal }));
+
+  it("com aceite e duas versões, oferece 'Usar como padrão' na versão que não é a padrão", () => {
+    const saida = comPessoal("teste-b", { pessoaId: "p1", versaoPadrao: "teste-a" });
+    expect(saida).toContain('data-testid="versao-padrao"');
+    expect(saida).toContain("Usar como padrão");
+  });
+
+  it("na versão que já é a padrão, só informa", () => {
+    const saida = comPessoal("teste-a", { pessoaId: "p1", versaoPadrao: "teste-a" });
+    expect(saida).toContain("Teste A é a sua versão padrão.");
+    expect(saida).not.toContain("Usar como padrão");
+  });
+
+  it("sem aceite (sem contexto pessoal) ou com uma só versão, não oferece nada", () => {
+    expect(comPessoal("teste-b")).not.toContain("versao-padrao");
+    // Salmos 23 só existe em teste-a: sem troca, sem ação.
+    expect(comPessoal("teste-a", { pessoaId: "p1", versaoPadrao: "teste-b" }, ref("salmos", { capitulo: 23, inicio: 1 }))).not.toContain("versao-padrao");
   });
 });
