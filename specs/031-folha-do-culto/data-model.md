@@ -52,7 +52,7 @@ Transições: `em_edicao → publicada` (publicar, exige ≥ 1 momento; grava `p
 | `posicao` | `integer not null check (posicao >= 1)` | Sequência 1..n. `unique (ocorrencia_id, posicao) deferrable initially deferred` (permite reordenar numa transação) |
 | `titulo` | `text not null check (char_length(btrim(titulo)) between 1 and 80)` | Referências bíblicas aqui e na observação viram link (FR-012) |
 | `duracao_minutos` | `smallint check (duracao_minutos is null or duracao_minutos between 1 and 600)` | Opcional |
-| `responsavel_perfil_id` | `uuid references perfis (id) on delete set null` | Pessoa **escalada naquele culto** quando foi escolhida (conferido ao salvar). Exibe o nome **atual** da conta. **Lacuna conhecida (Q9, pendente)**: o que acontece com este vínculo quando a pessoa perde a vaga e a lista é salva de novo ainda não está decidido; não implementar esse caminho antes da decisão |
+| `responsavel_perfil_id` | `uuid references perfis (id) on delete set null` | Pessoa **escalada naquele culto** quando foi escolhida (conferido ao salvar). Exibe o nome **atual** da conta. **Q9 = A**: o vínculo é **conservado** quando a pessoa perde a vaga; salvar a lista de novo o mantém (a conferência da vaga vale só para **nova seleção**, ver `salvar_ordem_culto`). Nada converte em texto automaticamente |
 | `responsavel_texto` | `text check (responsavel_texto is null or char_length(btrim(responsavel_texto)) between 1 and 80)` | Nome digitado. Só texto: **não** vincula a nenhuma conta. Também recebe o nome de quem era responsável por pessoa quando a ordem é copiada |
 | `observacao` | `text not null default '' check (char_length(observacao) <= 600)` | Texto livre (músicas e liturgia entram aqui, provisoriamente) |
 | | | `check (num_nonnulls(responsavel_perfil_id, responsavel_texto) <= 1)` |
@@ -72,7 +72,7 @@ Limite de 40 momentos por ordem: conferido em `salvar_ordem_culto` (não dá par
 | Culto = ocorrência de evento com `tipo = 'culto'` | `eh_culto`, chamada por toda função da folha |
 | Acesso à folha = aprovado e (administrador ou vaga em escala **publicada** ligada ao culto) | `pode_ver_folha` |
 | Só administrador grava ordem | `exigir_administrador()` nas três funções de escrita |
-| Responsável pessoa precisa estar escalada naquele culto ao salvar | `salvar_ordem_culto` (`responsavel_invalido`) |
+| Responsável pessoa **novo** precisa estar escalada naquele culto ao salvar; o já gravado (mesmo `id` de momento) é conservado mesmo sem vaga (Q9-A) | `salvar_ordem_culto` (`responsavel_invalido` só em nova seleção) |
 | ≤ 40 momentos, textos nos limites, duração 1–600, responsável pessoa **ou** texto | `salvar_ordem_culto` e `check`s |
 | Edição simultânea (salvar, publicar, despublicar e copiar) | `versao` + travas na ordem descrita acima (ocorrência, depois ordem) |
 | Uma escala, um culto; só culto não cancelado; só gestor; só escala editável | `ligar_escala_culto` |

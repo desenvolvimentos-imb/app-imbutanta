@@ -22,7 +22,7 @@
 - [x] Escopo claramente delimitado
 - [x] Dependências e premissas identificadas (Agenda 024, escalas 003, Bíblia 030, histórico 029)
 - [x] Finalidade, quem vê e tratamento dos dados de pessoas declarados (seção "Dados pessoais e privacidade" do spec)
-- [ ] **Base legal** dos dados de atribuição (nome digitado, vínculo pessoa–momento) e ampliação de visibilidade: **pendente de decisão do mantenedor (Q10)**
+- [x] **Base legal** dos dados de atribuição (nome digitado, vínculo pessoa–momento) e ampliação de visibilidade: execução da finalidade declarada (Q10 = A)
 
 ## Prontidão da Funcionalidade
 
@@ -34,5 +34,5 @@
 ## Notas
 
 - Aprovação para implementar ainda não registrada (ver "Aprovação do escopo" no spec). Portão de implementação **fechado** (Q1 pendente).
-- Decisões de produto pendentes, fora do spec até Arthur decidir: Q9 (responsável que perdeu a vaga ao salvar de novo) e Q10 (base legal e retirada de texto livre). Ver `research.md`.
+- Decididas pelo mantenedor: Q9 = A (vínculo do responsável conservado ao salvar de novo) e Q10 = A (base legal: execução da finalidade declarada; administrador corrige ou apaga a pedido). Ver `research.md`.
 - Análise de consistência (2026-12-20): achados críticos e altos aplicados aos artefatos; ver o histórico de commits desta branch.

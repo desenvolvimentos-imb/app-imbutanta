@@ -59,7 +59,7 @@ Não olha `respostas_escala` (quem recusou mantém a vaga e o acesso), nem `even
   "ordem_publicada": true|false,   // para a pessoa escalada saber se mostra o aviso "ainda não publicada" (ordem nula + false)
   "edicao": null | {               // SÓ administrador
     "versao": 3, "momentos_ids": [ ... ], "pessoas": [ { "id", "nome" } ],
-    "responsaveis": [ { "posicao", "perfil_id" } ]
+    "responsaveis": [ { "posicao", "perfil_id", "escalada": true|false } ]   // escalada = false: a pessoa gravada perdeu a vaga (Q9-A); o editor mostra "não está mais escalada" e a conserva
   }
 }
 ```
@@ -98,9 +98,9 @@ escala mesmo a culto "só liderança").
 Só administrador. Devolve a **nova versão**. Em uma transação:
 1. `exigir_administrador()`; `eh_culto` (senão `culto_invalido`); trava a **ocorrência** e depois a **ordem** (`for update`, nessa ordem; ver data-model, "Ordem de travas").
 2. Ordem inexistente: `p_versao` tem de ser `0` (cria `em_edicao` com `versao = 1`); existente: `p_versao` tem de ser igual à atual (senão `conflito_versao`, nada gravado).
-3. Valida `p_momentos` (array de `{titulo, duracao_minutos?, responsavel_perfil_id?, responsavel_texto?, observacao?}`, na ordem desejada): 0 a 40 itens (`limite_momentos`), textos e
-   duração nos limites, no máximo um responsável (`momento_invalido`); `responsavel_perfil_id` precisa ocupar vaga em escala **publicada** ligada ao culto (`responsavel_invalido`). **Lacuna conhecida (Q9, pendente de decisão)**: esta regra vale para pessoa recém-escolhida; o que fazer quando a pessoa **já gravada** no momento perdeu a vaga e a lista é salva de novo (edição de outro momento) não está decidido, e esse caminho não deve ser implementado antes.
-4. Substitui os momentos (`posicao` 1..n pela ordem recebida) e soma 1 em `versao` (devolve o novo valor); `atualizado_em = now()`. **Não** altera `situacao` nem `publicada_em`: se estava publicada, a nova versão já vale (FR-014).
+3. Valida `p_momentos` (array de `{id?, titulo, duracao_minutos?, responsavel_perfil_id?, responsavel_texto?, observacao?}`, na ordem desejada; `id` é o do momento existente, devolvido em `edicao.momentos_ids`): 0 a 40 itens (`limite_momentos`), textos e
+   duração nos limites, no máximo um responsável (`momento_invalido`); `responsavel_perfil_id` precisa ocupar vaga em escala **publicada** ligada ao culto (`responsavel_invalido`). **Q9 = A (atribuição mantida × nova seleção)**: a conferência da vaga vale só para **nova seleção**. É **atribuição mantida** o item que traz o `id` de um momento já gravado nesta ordem cujo `responsavel_perfil_id` gravado é **o mesmo** enviado: o vínculo é conservado sem conferir a vaga (a pessoa pode ter perdido a vaga) e o momento mantém o `id`. É **nova seleção** qualquer outro caso (item sem `id`, `id` de outro momento, outra pessoa no mesmo momento, mesma pessoa copiada para outro momento): exige vaga em escala publicada ligada, senão `responsavel_invalido`. Assim salvar outro momento depois da perda da vaga **não falha** e **não converte** nada em texto; trocar ou limpar o responsável é decisão do administrador. Renomear a conta muda o nome exibido; excluir a conta deixa o momento sem responsável (`set null`).
+4. Substitui os momentos (`posicao` 1..n pela ordem recebida; momentos com `id` reaproveitam o `id`) e soma 1 em `versao` (devolve o novo valor); `atualizado_em = now()`. **Não** altera `situacao` nem `publicada_em`: se estava publicada, a nova versão já vale (FR-014).
 
 Salvar `[]` numa ordem **em edição** é permitido (esvazia); numa ordem **publicada** com `[]` é recusado (`ordem_sem_momentos`: despublique antes).
 

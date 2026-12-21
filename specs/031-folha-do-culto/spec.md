@@ -138,6 +138,7 @@ Qualquer pessoa que acesse uma folha pode imprimi-la ou salvá-la em PDF, e abri
 - Culto excluído, ou data retirada ao encurtar a repetição do culto: a ordem daquela data é apagada junto, e as escalas ligadas ficam sem culto, sem perder os dados da escala. O histórico registra a exclusão ou a edição do evento, e a ordem apagada junto não tem registro próprio. As telas de excluir o evento e de editar a repetição avisam isso antes.
 - Dois cultos no mesmo dia: cada um tem a própria folha, e uma escala se liga a um único culto.
 - Responsável digitado com o mesmo nome de uma pessoa do app: é só texto; não cria vínculo com a pessoa.
+- Responsável escolhido que perde a vaga depois: o momento continua mostrando o nome dela, o editor avisa que ela não está mais escalada, e salvar a ordem de novo (por exemplo, ao editar outro momento) conserva o vínculo. Só o administrador o troca ou remove.
 - Momento de leitura com referência inexistente (ex.: "João 99:1"): o texto fica como texto comum, sem erro.
 - Ordem muito longa: a folha impressa continua legível, passando para a segunda página só quando não couber.
 - Modo de apresentação com um momento de texto muito longo: o texto continua legível e rolável sem sair da tela.
@@ -187,7 +188,7 @@ Qualquer pessoa que acesse uma folha pode imprimi-la ou salvá-la em PDF, e abri
 
 - **FR-021**: Toda criação, edição, remoção, cópia, publicação e despublicação de ordem, e a ligação de uma escala a um culto, MUST constar no histórico de atividades (029).
 - **FR-022**: A funcionalidade MUST NOT guardar novos dados pessoais além do que a seção "Dados pessoais e privacidade" descreve: os nomes já existentes nas escalas, os nomes que o administrador digita como responsáveis (texto livre) e a escolha de uma pessoa escalada como responsável de um momento. Cada um MUST ter finalidade, quem vê e tratamento declarados ali; o editor MUST dizer para que serve o responsável e o que não digitar; qualquer mudança nisso MUST atualizar a página de privacidade e o registro de dados pessoais no mesmo PR.
-- **FR-023**: Quando a pessoa escalada é a responsável de um momento, o app MUST mostrar o nome dela; se ela deixar de estar escalada, o momento MUST continuar exibindo o nome como texto, sem quebrar a folha.
+- **FR-023**: Quando a pessoa escalada é a responsável de um momento, o app MUST mostrar o nome dela. Se ela deixar de estar escalada, o momento MUST continuar exibindo o nome dela, sem quebrar a folha, e o vínculo MUST ser conservado ao salvar a ordem de novo, por exemplo ao editar outro momento; nada converte o vínculo em texto automaticamente. Só o administrador pode trocá-lo ou removê-lo, e só pode escolher como responsável novo quem está escalado naquele culto.
 
 ### Entidades-Chave *(inclua se a funcionalidade envolver dados)*
 
@@ -204,12 +205,12 @@ A funcionalidade toca dados de pessoas em quatro pontos. Finalidade, quem vê e 
 |---|---|---|
 | Nome e função de quem está escalado, inclusive de outros ministérios do mesmo culto | O administrador e as pessoas escaladas naquele culto (folha, papel, PDF e telão). Nunca telefone, sexo ou outro contato | Só enquanto a pessoa tiver vaga em escala publicada daquele culto. É uma **ampliação** do que a escala já mostrava, que era só o próprio ministério |
 | Nome digitado pelo administrador como responsável de um momento | Os mesmos | Texto livre, sem vínculo com conta nenhuma. Não entra em "Meus dados". Permanece quando uma conta é excluída, porque não é ligado a conta |
-| Escolha de uma pessoa escalada como responsável de um momento (vínculo entre pessoa e momento) | Os mesmos (aparece o nome atual da conta) | Atribuição operacional do administrador, como as aptidões: não é informada nem usada pela pessoa, e por isso não entra em "Meus dados". Ao copiar a ordem para outro culto, vira nome em texto. Se a conta for excluída, o momento fica sem responsável |
+| Escolha de uma pessoa escalada como responsável de um momento (vínculo entre pessoa e momento) | Os mesmos (aparece o nome atual da conta) | Atribuição operacional do administrador, como as aptidões: não é informada nem usada pela pessoa, e por isso não entra em "Meus dados". O vínculo é **conservado** se a pessoa perder a vaga: nada o converte em texto automaticamente, e salvar a ordem de novo não o desfaz; só o administrador o troca ou remove. Ao copiar a ordem para outro culto, vira nome em texto. Se a conta for excluída, o momento fica sem responsável |
 | Título e observação de cada momento (texto livre do administrador) | Os mesmos | Conteúdo do culto, não dado de cadastro. O editor orienta a não digitar telefone, e-mail nem dado sensível. O histórico nunca guarda esse conteúdo |
 
 - **Aviso na tela**: o editor diz que o responsável aparece para as pessoas escaladas naquele culto e pede que se escreva só o nome, sem telefone, e-mail nem dado sensível. A página de privacidade descreve os quatro itens, no mesmo PR.
-- **Base legal**: **pendente de decisão do mantenedor** (pergunta Q10 em [research.md](research.md)). Enquanto não for decidida, a parte de responsável por nome digitado ou por pessoa escalada não é implementada; o restante da folha não depende disso.
-- **Correção e retirada**: só o administrador edita ou apaga o texto de um momento; o texto livre não é localizável por pessoa. A política para pedidos de correção ou retirada de um nome em texto livre depende da mesma decisão (Q10).
+- **Base legal**: execução da finalidade declarada (composição e organização do culto: saber quem serve antes e depois), com a explicação mostrada no ponto de coleta (o editor) e na página de privacidade, como a especificação 013 fez para sexo e telefone. Decidido pelo mantenedor (Q10). A revisão jurídica do detalhe fica como pendência registrada, como na 013.
+- **Correção e retirada**: o administrador corrige ou apaga o nome ou o texto, a pedido da pessoa. O texto livre não é localizável por pessoa, então o pedido indica o culto e o momento; o histórico nunca guarda esse conteúdo, e por isso nada mais precisa ser limpo.
 
 ## Critérios de Sucesso *(obrigatório)*
 
