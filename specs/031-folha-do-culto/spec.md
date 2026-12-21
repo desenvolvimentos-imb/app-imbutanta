@@ -25,6 +25,7 @@ Hoje, para saber como será um culto, é preciso juntar informações espalhadas
 - Pergunta: Quem recusou a escala continua acessando a folha? → Resposta: Sim, enquanto a pessoa ainda tiver vaga na escala publicada e ligada ao culto.
 - Pergunta: Quando uma edição da ordem já publicada fica visível? → Resposta: Ao salvar, sem republicar.
 - Pergunta: Quem mantém acesso à folha de um culto passado? → Resposta: Além do administrador, apenas quem ainda ocupa uma vaga em escala publicada ligada ao culto.
+- Pergunta: Culto que a Agenda mostra só à liderança: a pessoa escalada nele abre a folha? → Resposta: Sim. A folha tem regra própria de acesso. A pessoa escalada vê a folha, mas continua sem ver o evento restrito na Agenda; entra pela própria escala ou por "Minhas escalas".
 
 ## Definições
 
@@ -48,15 +49,15 @@ Hoje, para saber como será um culto, é preciso juntar informações espalhadas
 
 ### História 1 - Consultar a folha do culto
 
-Quem está escalado em um culto abre a folha a partir da própria escala, da Agenda ou de "Minhas escalas" e vê, num só lugar, o horário, a ordem do culto e as escalas de todos os ministérios.
+Quem está escalado em um culto abre a folha a partir da própria escala, de "Minhas escalas" ou, quando vê o evento na Agenda, da Agenda, e vê, num só lugar, o horário, a ordem do culto e as escalas de todos os ministérios.
 
 **Por que esta história**: é o valor central: saber o que acontece antes e depois da própria parte, sem juntar informações de vários lugares.
 
-**Teste Independente**: Com um culto que tenha escalas publicadas de dois ministérios e ordem publicada, entrar como pessoa escalada num deles e abrir a folha pelos três caminhos.
+**Teste Independente**: Com um culto que tenha escalas publicadas de dois ministérios e ordem publicada, entrar como pessoa escalada num deles e abrir a folha pelos três caminhos. Repetir com um culto que a Agenda mostra só à liderança: a pessoa escalada nele abre a folha pela escala e por "Minhas escalas".
 
 **Cenários de Aceitação**:
 
-1. **Dado** uma pessoa escalada num culto, **Quando** abre a própria escala, a Agenda ou "Minhas escalas", **Então** encontra um caminho para a folha daquele culto.
+1. **Dado** uma pessoa escalada num culto, **Quando** abre a própria escala, "Minhas escalas" ou o evento na Agenda (se ela o vê), **Então** encontra um caminho para a folha daquele culto.
 2. **Dado** a folha aberta, **Quando** ela é exibida, **Então** mostra data, horário e nome do culto, a ordem do culto e as escalas dos ministérios, cada uma com as funções e as pessoas.
 3. **Dado** escalas ligadas ao culto em rascunho ou canceladas, **Quando** a folha é exibida, **Então** elas não aparecem; só as publicadas.
 4. **Dado** as escalas na folha, **Quando** são exibidas, **Então** não mostram respostas de confirmação nem motivos de recusa de outras pessoas, como já é nas escalas.
@@ -65,6 +66,7 @@ Quem está escalado em um culto abre a folha a partir da própria escala, da Age
 7. **Dado** um culto sem ordem publicada, **Quando** a pessoa escalada abre a folha, **Então** vê as escalas e um aviso de que a ordem ainda não foi publicada.
 8. **Dado** uma escala publicada ou a ordem publicada alterada, **Quando** a pessoa reabre ou atualiza a folha, **Então** vê a versão nova, sem ação extra de ninguém.
 9. **Dado** que uma pessoa recusou a escala, **Quando** abre a folha enquanto ainda tem vaga nessa escala publicada e ligada ao culto, **Então** continua com acesso.
+10. **Dado** um culto que a Agenda mostra só à liderança, **Quando** a pessoa escalada nele abre a própria escala ou "Minhas escalas", **Então** encontra o caminho para a folha, mesmo sem ver o evento na Agenda; a visibilidade do evento na Agenda não muda.
 
 ---
 
@@ -104,7 +106,7 @@ Ao criar ou editar uma escala, a pessoa escolhe o culto da Agenda a que ela pert
 2. **Dado** uma escala publicada ligada a um culto, **Quando** a folha daquele culto é exibida, **Então** a escala aparece nela.
 3. **Dado** uma escala existente sem culto escolhido, **Quando** o app é usado, **Então** ela continua funcionando como hoje e não aparece em nenhuma folha até ser ligada.
 4. **Dado** um culto cancelado na Agenda, **Quando** a folha e as escalas ligadas a ele são exibidas, **Então** mostram essa situação de forma visível.
-5. **Dado** um culto que mudou de data ou de horário na Agenda, **Quando** a folha e as escalas ligadas a ele são exibidas, **Então** mostram essa mudança de forma visível. A escala mantém a data, o horário e as respostas de confirmação, e o líder vê um aviso de divergência para ajustar a escala.
+5. **Dado** uma escala ligada cuja data ou horário é diferente da data ou do horário atuais do culto na Agenda (por exemplo, porque o culto foi remarcado, ou porque a escala foi ligada a um culto de outra data), **Quando** a folha e as escalas ligadas a ele são exibidas, **Então** mostram essa divergência de forma visível. A escala mantém a data, o horário e as respostas de confirmação, e o líder vê um aviso de divergência para ajustar a escala. Se a data e o horário voltarem a coincidir, o aviso some.
 
 ---
 
@@ -132,13 +134,15 @@ Qualquer pessoa que acesse uma folha pode imprimi-la ou salvá-la em PDF, e abri
 - Culto sem ordem (nunca criada) ou com ordem em edição: o administrador vê o estado de edição; a pessoa escalada vê o aviso de "ordem ainda não publicada".
 - Pessoa escalada que é removida da escala, ou escala que é cancelada, depois de ter aberto a folha: ao reabrir, perde o acesso se não estiver mais escalada em escala publicada daquele culto.
 - Culto repetido toda semana: a folha e a ligação valem para **uma ocorrência**; a ordem e as escalas de uma semana não aparecem na seguinte.
-- Culto da Agenda excluído ou que deixa de ser do tipo "culto": a folha deixa de existir como folha de culto; as escalas ligadas voltam a funcionar como escalas sem culto, sem perder dados.
+- Evento que deixa de ser do tipo "culto" (por exemplo, vira reunião): a folha deixa de existir enquanto o tipo for outro. A ordem e a ligação ficam guardadas, e voltam se o evento voltar a ser culto. Nesse período as escalas ligadas funcionam como escalas sem culto, sem perder dados.
+- Culto excluído, ou data retirada ao encurtar a repetição do culto: a ordem daquela data é apagada junto, e as escalas ligadas ficam sem culto, sem perder os dados da escala. O histórico registra a exclusão ou a edição do evento, e a ordem apagada junto não tem registro próprio. As telas de excluir o evento e de editar a repetição avisam isso antes.
 - Dois cultos no mesmo dia: cada um tem a própria folha, e uma escala se liga a um único culto.
 - Responsável digitado com o mesmo nome de uma pessoa do app: é só texto; não cria vínculo com a pessoa.
 - Momento de leitura com referência inexistente (ex.: "João 99:1"): o texto fica como texto comum, sem erro.
 - Ordem muito longa: a folha impressa continua legível, passando para a segunda página só quando não couber.
 - Modo de apresentação com um momento de texto muito longo: o texto continua legível e rolável sem sair da tela.
-- Culto já passado: vale a mesma regra de acesso. Se a pessoa for removida e ficar sem vaga em escala publicada ligada ao culto, perde o acesso ao reabrir a folha.
+- Culto já passado: vale a mesma regra de acesso, pelas vagas atuais. Se a pessoa for removida e ficar sem vaga em escala publicada ligada ao culto, perde o acesso ao reabrir a folha; se ainda tiver outra vaga publicada ligada ao culto, mantém. O administrador pode corrigir a ordem de um culto já passado.
+- Culto que a Agenda mostra só à liderança: a pessoa escalada nele abre a folha, mas não vê o evento na Agenda; o caminho é a própria escala ou "Minhas escalas".
 - Tema escuro: a folha na tela fica legível; a impressão usa sempre o layout claro próprio para papel.
 
 ## Requisitos *(obrigatório)*
@@ -148,7 +152,7 @@ Qualquer pessoa que acesse uma folha pode imprimi-la ou salvá-la em PDF, e abri
 **Consulta**
 
 - **FR-001**: Cada culto da Agenda MUST ter uma folha própria, que reúne data, horário e nome do culto, a ordem do culto e as escalas dos ministérios ligadas a ele.
-- **FR-002**: A pessoa escalada MUST encontrar o caminho para a folha a partir da própria escala, da Agenda e de "Minhas escalas".
+- **FR-002**: A pessoa escalada MUST encontrar o caminho para a folha a partir da própria escala e de "Minhas escalas" e, quando vê o evento na Agenda, também a partir da Agenda. Num culto que a Agenda mostra só à liderança, a pessoa escalada entra pela escala ou por "Minhas escalas"; a visibilidade do evento na Agenda não muda.
 - **FR-003**: A folha MUST mostrar apenas escalas publicadas; rascunhos e canceladas MUST NOT aparecer.
 - **FR-004**: Cada escala na folha MUST mostrar as funções e as pessoas, e MUST NOT mostrar respostas de confirmação nem motivos de recusa de outras pessoas.
 - **FR-005**: A folha MUST mostrar só o nome das pessoas escaladas, sem telefone, sexo ou outros dados de contato ou perfil.
@@ -170,8 +174,8 @@ Qualquer pessoa que acesse uma folha pode imprimi-la ou salvá-la em PDF, e abri
 
 - **FR-015**: Ao criar ou editar uma escala, a pessoa MUST poder escolher o culto da Agenda a que ela pertence; uma escala se liga a no máximo um culto.
 - **FR-016**: Escalas existentes sem culto MUST continuar funcionando como hoje e MUST NOT aparecer em nenhuma folha até serem ligadas.
-- **FR-017**: A folha e as escalas ligadas MUST mostrar de forma visível quando o culto da Agenda foi cancelado ou mudou de data ou de horário.
-- **FR-024**: Quando o culto da Agenda muda de data ou de horário, a escala ligada MUST preservar sua data, seu horário e as respostas de confirmação. A escala MUST exibir um aviso de divergência visível para o líder do ministério ajustar a escala.
+- **FR-017**: A folha e as escalas ligadas MUST mostrar de forma visível quando o culto da Agenda está cancelado e quando a data ou o horário da escala é diferente da data ou do horário atuais do culto. O aviso descreve a situação de agora (escala e culto em datas ou horários diferentes), seja por remarcação do culto, seja por ligação a um culto de outra data, e some quando os dois voltam a coincidir.
+- **FR-024**: Quando o culto da Agenda muda de data ou de horário, a escala ligada MUST preservar sua data, seu horário e as respostas de confirmação. Enquanto a data ou o horário da escala for diferente dos do culto, a escala MUST exibir um aviso de divergência visível para o líder do ministério ajustar a escala.
 
 **Impressão e apresentação**
 
@@ -182,7 +186,7 @@ Qualquer pessoa que acesse uma folha pode imprimi-la ou salvá-la em PDF, e abri
 **Dados e histórico**
 
 - **FR-021**: Toda criação, edição, remoção, cópia, publicação e despublicação de ordem, e a ligação de uma escala a um culto, MUST constar no histórico de atividades (029).
-- **FR-022**: A funcionalidade MUST NOT guardar novos dados pessoais além dos nomes já existentes nas escalas e dos nomes que o administrador digita como responsáveis (texto livre); qualquer mudança nisso MUST atualizar a página de privacidade e o registro de dados pessoais no mesmo PR.
+- **FR-022**: A funcionalidade MUST NOT guardar novos dados pessoais além do que a seção "Dados pessoais e privacidade" descreve: os nomes já existentes nas escalas, os nomes que o administrador digita como responsáveis (texto livre) e a escolha de uma pessoa escalada como responsável de um momento. Cada um MUST ter finalidade, quem vê e tratamento declarados ali; o editor MUST dizer para que serve o responsável e o que não digitar; qualquer mudança nisso MUST atualizar a página de privacidade e o registro de dados pessoais no mesmo PR.
 - **FR-023**: Quando a pessoa escalada é a responsável de um momento, o app MUST mostrar o nome dela; se ela deixar de estar escalada, o momento MUST continuar exibindo o nome como texto, sem quebrar a folha.
 
 ### Entidades-Chave *(inclua se a funcionalidade envolver dados)*
@@ -192,14 +196,29 @@ Qualquer pessoa que acesse uma folha pode imprimi-la ou salvá-la em PDF, e abri
 - **Momento**: item da ordem; título, duração opcional, responsável opcional (pessoa escalada ou nome digitado), observação e posição na sequência.
 - **Ligação escala-culto**: relação opcional entre uma escala e o culto da Agenda a que ela pertence; no máximo um culto por escala.
 
+## Dados pessoais e privacidade
+
+A funcionalidade toca dados de pessoas em quatro pontos. Finalidade, quem vê e tratamento ficam registrados aqui, antes de qualquer coleta (constituição, princípio V). Finalidade comum: saber quem serve antes e depois da própria parte.
+
+| Dado | Quem vê | Tratamento |
+|---|---|---|
+| Nome e função de quem está escalado, inclusive de outros ministérios do mesmo culto | O administrador e as pessoas escaladas naquele culto (folha, papel, PDF e telão). Nunca telefone, sexo ou outro contato | Só enquanto a pessoa tiver vaga em escala publicada daquele culto. É uma **ampliação** do que a escala já mostrava, que era só o próprio ministério |
+| Nome digitado pelo administrador como responsável de um momento | Os mesmos | Texto livre, sem vínculo com conta nenhuma. Não entra em "Meus dados". Permanece quando uma conta é excluída, porque não é ligado a conta |
+| Escolha de uma pessoa escalada como responsável de um momento (vínculo entre pessoa e momento) | Os mesmos (aparece o nome atual da conta) | Atribuição operacional do administrador, como as aptidões: não é informada nem usada pela pessoa, e por isso não entra em "Meus dados". Ao copiar a ordem para outro culto, vira nome em texto. Se a conta for excluída, o momento fica sem responsável |
+| Título e observação de cada momento (texto livre do administrador) | Os mesmos | Conteúdo do culto, não dado de cadastro. O editor orienta a não digitar telefone, e-mail nem dado sensível. O histórico nunca guarda esse conteúdo |
+
+- **Aviso na tela**: o editor diz que o responsável aparece para as pessoas escaladas naquele culto e pede que se escreva só o nome, sem telefone, e-mail nem dado sensível. A página de privacidade descreve os quatro itens, no mesmo PR.
+- **Base legal**: **pendente de decisão do mantenedor** (pergunta Q10 em [research.md](research.md)). Enquanto não for decidida, a parte de responsável por nome digitado ou por pessoa escalada não é implementada; o restante da folha não depende disso.
+- **Correção e retirada**: só o administrador edita ou apaga o texto de um momento; o texto livre não é localizável por pessoa. A política para pedidos de correção ou retirada de um nome em texto livre depende da mesma decisão (Q10).
+
 ## Critérios de Sucesso *(obrigatório)*
 
 ### Resultados Mensuráveis
 
-- **SC-001**: Uma pessoa escalada encontra a folha do próximo culto em até 3 toques a partir do Início.
-- **SC-002**: Uma pessoa sem escala naquele culto não consegue abrir a folha, nem acertando o endereço (em testes, nenhuma pessoa sem escala consegue acessá-la).
-- **SC-003**: O administrador monta a ordem de um culto novo, copiando a do anterior, em poucos minutos (até 5 minutos para uma ordem típica de 8 a 10 momentos).
-- **SC-004**: A folha impressa e a versão em PDF mostram as mesmas informações da tela e cabem numa folha A4 num culto típico (até 10 momentos e 4 escalas).
+- **SC-001**: Uma pessoa escalada encontra a folha do próximo culto em até 3 toques a partir do Início, por "Minhas escalas" ou, quando vê o evento, pela Agenda.
+- **SC-002**: Uma conta que não é de administrador e não tem vaga em escala publicada naquele culto não consegue abrir a folha, nem acertando o endereço (em testes, nenhuma conta nessa situação a acessa). O administrador a abre com ou sem vaga.
+- **SC-003**: O administrador monta a ordem de um culto novo, copiando a do anterior, em até 5 minutos para uma ordem típica de 8 a 10 momentos. O tempo conta desde abrir a folha do culto novo, ainda sem ordem, até a ordem copiada, com dois momentos editados e publicada; é medido por cronometragem manual, registrada no PR.
+- **SC-004**: A folha impressa e a versão em PDF mostram as mesmas informações da tela e cabem numa folha A4 num culto típico (até 10 momentos e 4 escalas, com títulos de até 40 caracteres e observações de até 120).
 - **SC-005**: O modo de apresentação é legível a alguns metros de distância, numa televisão comum.
 - **SC-006**: Uma mudança em escala publicada ou uma edição salva na ordem publicada aparece na próxima abertura ou atualização da folha. A edição salva dispensa nova publicação.
 

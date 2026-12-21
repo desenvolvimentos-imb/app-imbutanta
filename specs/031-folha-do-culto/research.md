@@ -41,6 +41,7 @@ Contexto Técnico; o que depende de decisão do mantenedor está em **Decisões 
 - **Por quê**: as duas funções têm testes, assinaturas e regras (`data_passada`) que não queremos tocar; trocar a assinatura exigiria `drop` e recriação (migração perigosa) e
   `editar_escala` não tem como distinguir "não mexer" de "desligar". A ligação tem regra própria (gestor, escala editável, culto válido e não cancelado).
 - **Consequência**: não é atômico com a criação (R4); a escala sem ligação é estado válido e o erro é mostrado.
+- **Edição não desliga por engano**: a ação do servidor distingue campo omitido/igual ao gravado (não chama a função), troca, desligamento deliberado (`null`) e criação. O formulário carrega o vínculo real (inclusive cancelado/passado, como opção extra) e só sugere data e horário quando a pessoa escolhe o culto de propósito, porque `editar_escala` apaga as respostas de escala publicada quando data ou horário mudam. Falha na segunda chamada conserva o vínculo anterior e a tela informa o estado persistido. Detalhe em [contracts/rotas-e-telas.md](contracts/rotas-e-telas.md) §7.
 - **Alternativa rejeitada**: adicionar `p_culto default null` às duas funções (ambiguidade de sobrecarga se a antiga não for removida; risco nos testes 020–039).
 - **Quem pode ligar**: o gestor do ministério da escala (administrador ou líder) — é "quem criou" no spec, e o mesmo que edita a escala. Escala cancelada ou encerrada (passada)
   recusa (`escala_cancelada`, `escala_somente_leitura`), igual à edição.
@@ -58,6 +59,8 @@ Contexto Técnico; o que depende de decisão do mantenedor está em **Decisões 
 - **Responsável pessoa**: o banco confere, **na hora de salvar**, que a pessoa ocupa vaga em escala publicada ligada ao culto (`responsavel_invalido` senão). Depois, se ela sair da escala, o
   momento continua mostrando o **nome atual da conta** (FR-023); se a conta for excluída, `set null` deixa o momento sem responsável (exclusão LGPD, sem cópia de nome).
 - **Publicar** exige pelo menos um momento (`ordem_sem_momentos`). Despublicar volta a `em_edicao`.
+- **Versão e travas**: `versao` começa em 1 no primeiro salvamento/primeira cópia e soma 1 em toda mudança efetiva (salvar, publicar, despublicar, copiar sobre o destino); repetir o estado é no-op. Todas as funções de escrita travam a ocorrência e depois a ordem, nessa ordem, e conferem a versão lida. **Cópia** recebe a versão esperada do destino (`p_versao_destino`) para a confirmação de "substituir" não valer sobre ordem que mudou; copiar sobre destino publicado o devolve a `em_edicao`. Contrato em [contracts/banco-rpc.md](contracts/banco-rpc.md) §3.
+- **Lacuna conhecida (Q9, pendente)**: a conferência `responsavel_invalido` vale para pessoa recém-escolhida. O que acontece com a pessoa já gravada que perdeu a vaga quando a lista é salva de novo **não está decidido** (ver Q9).
 - **Alternativas rejeitadas**: duas cópias de momentos (D4 acima); `jsonb` único na ordem (perderia a coluna `responsavel_perfil_id` com chave estrangeira e o `set null`).
 
 ### D5. Acesso: uma regra única no banco, leitura única por função
@@ -65,6 +68,7 @@ Contexto Técnico; o que depende de decisão do mantenedor está em **Decisões 
   conta aprovada **e** culto válido (`tipo = 'culto'`) **e** (administrador **ou** existe `vagas_escala.perfil_id = auth.uid()` em escala `publicada` com `culto_ocorrencia_id = p_ocorrencia`).
   `ler_folha_culto` e **toda** função de escrita/leitura da folha chamam essa regra. As tabelas novas não têm permissão para ninguém (RLS ligada + `revoke all`), como as escalas.
 - **Recusa de escala**: `respostas_escala` não entra na regra; recusar não remove a vaga, então o acesso continua (FR-025) sem código especial.
+- **Privilégios**: tabelas sem nada para `public`, `anon`, `authenticated` e `service_role` (como o histórico 029); funções com `revoke execute` de todos e `grant` só a `authenticated` onde o contrato diz; `eh_culto` é interna e sem `grant`. Tabela por objeto em [contracts/banco-rpc.md](contracts/banco-rpc.md).
 - **Resposta única**: `ler_folha_culto` devolve `null` tanto para "não existe" quanto para "sem acesso"; a página usa o mesmo `not-found.tsx` com mensagem clara ("Esta folha não está
   disponível para você…"). Atende "mensagem clara" sem revelar a existência (padrão da Agenda).
 - **Sem cache de acesso**: nada se guarda (nenhuma coluna "pode ver"); a regra é calculada a cada leitura. Perder a vaga ou a publicação revoga ao reabrir (spec, Casos de Borda).
@@ -106,8 +110,11 @@ Contexto Técnico; o que depende de decisão do mantenedor está em **Decisões 
   mudança de conteúdo), então **nenhum nome digitado** entra no histórico.
 - **Cópia**: `copiar_ordem_culto` liga `historico_lote_iniciar('copia_ordem')` e fecha com `historico_lote_resumir('agenda','criou','ordem_culto',…, {copiada_de: <data do culto de origem>, momentos: n})`:
   um registro, não 10.
-- **Ligação**: `ligar_escala_culto` grava `historico_gravar('escalas','alterou','escala', …, resumo {culto: "<título> <data>"})` (ou `desligou`/`ligou` no resumo). A coluna entra em
+- **Ligação**: área **`escalas`**, item = **a escala** (o histórico fica no item certo e a coluna sai do gatilho cru). `ligar_escala_culto` grava `historico_gravar('escalas','alterou','escala', …, resumo {culto: "<título> <data>", ligacao: "ligou" | "trocou" | "desligou"})`. A coluna entra em
   `ignorar` na configuração de `escalas` para não duplicar.
+- **Cópia sobre destino com ordem**: `criou` quando o destino não tinha ordem; `alterou` (resumo `substituiu: true`) quando substitui momentos existentes.
+- **Cascata**: excluir evento ou encurtar a série apaga ordem/momentos e zera `culto_ocorrencia_id`; pela regra da 029 (`historico_e_cascata`) isso **não gera registro próprio**: vale o registro do evento. O pgTAP 195 afirma exatamente isso.
+- **Assinatura**: `historico_lote_resumir(p_area, p_acao, p_tipo_item, p_item_id text, p_nome_item, p_ministerio_id uuid, p_resumo jsonb)` (conferida em `20261216130002_historico_gravar.sql`); a T016 usa as 7 posições.
 - **`area`/`acao`**: reutilizar as existentes. Novas áreas/ações exigiriam alterar `check` de `historico_atividades` (migração delicada); o rótulo "Agenda" serve.
 - **Cobertura**: `ordens_culto: reg("agenda")`, `momentos_culto: filho("ordens_culto")` em `cobertura.ts`, no mesmo PR (o teste `historico-cobertura` falha se faltar).
 - **A conferir na implementação (pgTAP 195)**: como `frase.ts` exibe `resumo` com as chaves novas (acrescentar a frase se necessário) e se o nome do item pela data basta (R10).
@@ -116,16 +123,19 @@ Contexto Técnico; o que depende de decisão do mantenedor está em **Decisões 
 - **Novo quanto à visibilidade**: a pessoa escalada vê nome e função de gente de **outros** ministérios do mesmo culto. É o que o spec pede; fica registrado em ADR e na página de privacidade.
 - **Classificação em `registro.ts`** (todas as colunas):
   - `ordens_culto`: `ocorrencia_id`, `situacao`, `versao`, carimbos → técnicas; `criado_por` → `nao(AUTORIA)`.
-  - `momentos_culto`: `id`, `ocorrencia_id`, `posicao`, `titulo`, `duracao_minutos`, `observacao` → conteúdo (técnicas); `responsavel_perfil_id` → **Q3 decidido** (`nao`:
+  - `momentos_culto`: `id`, `ocorrencia_id`, `posicao`, `duracao_minutos` → técnicas; `titulo` e `observacao` → `nao(TEXTO_DE_GESTAO)` (texto **livre** do administrador: pode conter nome ou outro dado sem o sistema saber; "técnica" não descreveria esse risco); `responsavel_perfil_id` → **Q3 decidido** (`nao`:
     "atribuição operacional feita pelo administrador para montar a ordem do culto; não é informada nem de uso da pessoa", como `aptidoes`); `responsavel_texto` → `nao(TEXTO_DE_GESTAO)`
     (texto livre do administrador, não ligado a conta).
   - `escalas.culto_ocorrencia_id` → `tec`.
-- **Página de privacidade**: parágrafo curto sobre (a) quem vê os nomes na folha e (b) nomes digitados pelo administrador. FR-022.
-- **Exclusão de conta**: `responsavel_perfil_id` e `criado_por` caem em `set null`. Nome digitado é texto do administrador (não some com a conta, mas não é vínculo; o spec aceita).
+- **Página de privacidade**: parágrafo curto sobre (a) quem vê os nomes na folha, (b) nomes digitados pelo administrador, (c) a escolha de pessoa como responsável e (d) texto livre de título e observação. FR-022 e a seção "Dados pessoais e privacidade" do spec.
+- **Tela do editor**: texto fixo dizendo para que serve o responsável e pedindo só o nome (sem telefone, e-mail nem dado sensível); contador de caracteres já limita o tamanho.
+- **Exclusão de conta**: `responsavel_perfil_id` e `criado_por` caem em `set null`. Nome digitado e nome copiado como texto são texto do administrador (não somem com a conta, mas não são vínculo; o spec aceita). Quando um nome vira texto na cópia da ordem, o vínculo se perde e o texto permanece.
+- **Fundamento da exclusão de "Meus dados" (Q3)**: o vínculo é atribuição operacional do administrador, como `aptidoes`; a pessoa não o informa nem o usa.
+- **Base legal e política de correção/retirada de texto livre**: **pendentes de decisão do mantenedor (Q10)**; ver abaixo.
 
 ### D11. Divergência de data e horário
-- **Definição** (calculada **no banco**, não duplicada na tela): a escala diverge do culto quando `escala.data <> ocorrencia.data` **ou** (`ocorrencia.dia_inteiro` é falso e
-  `escala.horario <> ocorrencia.hora_inicio`). Culto `dia_inteiro` compara só a data.
+- **Definição** (condição **atual**, calculada **no banco**, não duplicada na tela; não é um registro de "mudou"): a escala diverge do culto quando `escala.data <> ocorrencia.data` **ou** (`ocorrencia.dia_inteiro` é falso e
+  `escala.horario <> ocorrencia.hora_inicio`). Culto `dia_inteiro` compara só a data. Como mede a situação de agora, o aviso aparece também quando a escala foi ligada a culto de outra data (Q6) e some quando uma remarcação ou ajuste faz os dois coincidirem. Texto: "Data/horário diferente do culto".
 - **Onde aparece**: `culto_da_escala(p_escala)` (tela da escala, para o líder e para quem a lê), `divergencias_do_ministerio(p_ministerio)` (lista de escalas do ministério: o líder vê o
   aviso sem abrir cada uma) e, na folha, o selo `divergente` por escala e "Cultos cancelado/alterado" no cabeçalho (FR-017). A escala **nunca é alterada** pelo sistema (FR-024).
 - **Por quê funções novas e não mexer em `ler_escala`/`listar_escalas_ministerio`**: seus retornos são tipados e testados; recriar 100+ linhas de função para acrescentar um campo é
@@ -136,7 +146,7 @@ Contexto Técnico; o que depende de decisão do mantenedor está em **Decisões 
 - **Minhas escalas**: `cultos_das_minhas_escalas()` devolve `(escala_id, ocorrencia_id, culto_cancelado, divergente)` para as escalas da pessoa; o cartão ganha "Ver folha do culto".
   Início → Escalas → cartão = 3 toques.
 - **Escala**: a tela de detalhe mostra "Ver folha do culto" quando a pessoa tem acesso (via `culto_da_escala`, que devolve `pode_ver_folha`).
-- **Agenda**: o detalhe da ocorrência mostra "Folha do culto" quando `pode_ver_folha` (todo administrador em qualquer culto; escalados no seu). Início → cartão da Agenda → evento → folha = 3 toques.
+- **Agenda**: o detalhe da ocorrência mostra "Folha do culto" quando `pode_ver_folha` **e** a pessoa vê o evento (todo administrador em qualquer culto; escalados no seu). Início → cartão da Agenda → evento → folha = 3 toques. O detalhe da Agenda responde 404 a quem não vê o evento (Q2: culto "só liderança" para a pessoa escalada); nesse caso o botão não existe e a entrada é a escala ou "Minhas escalas". Não mudamos a visibilidade do evento.
 - **Formulário de escala**: `listar_cultos_para_escala(p_ministerio)` devolve os cultos **não cancelados, de hoje em diante** (até 90 dias, no máximo 30 linhas) com título, data e hora para um
   `select`; ao escolher, o formulário sugere data e horário (o líder pode manter outros: Q6).
 - **Ordens para copiar**: `listar_ordens_para_copiar()` (administrador) lista as últimas 20 ordens com momentos, mais recentes primeiro, com título e data do culto.
@@ -158,7 +168,7 @@ não registrada". Este plano **não** a registra. Arthur decide (depois de ler o
 
 **Q2. Culto "só liderança" na Agenda × folha.** **Decidido:** pessoa escalada em culto 'só liderança' abre a folha. `eventos.so_lideranca` esconde o evento de quem não lidera. O spec dá à pessoa escalada acesso à folha (FR-006) sem citar isso.
 - A) **A folha ignora `so_lideranca`**: quem foi escalado precisa saber do culto; esconder a folha contradiz o objetivo. Efeito: a pessoa vê a folha mas não o evento na Agenda
-  (o botão "Ver folha" continua em "Minhas escalas" e na escala).
+  (a entrada é "Minhas escalas" e a escala; o botão do detalhe da Agenda só existe para quem vê o evento, e a visibilidade do evento não muda).
 - B) Exigir `pode_ver_evento` também: a escalada de um culto restrito não abre a folha.
 
 **Q3. "Meus dados" e o responsável do momento.** **Decidido:** responsável do momento NÃO entra em 'Meus dados'.
@@ -177,3 +187,15 @@ culto ser remarcado" de existir, mas não resolve o que já foi ligado).
 reavaliar depois do uso** · B) liberar ao líder de ministério com escala publicada ligada ao culto (muda `pode_ver_folha`, a matriz e o spec).
 
 **Q8. PDF.** **Decidido:** PDF pelo diálogo de imprimir do navegador, sem biblioteca nova. A) **impressão do navegador, "Salvar como PDF"** (custo zero) · B) gerar PDF no servidor (biblioteca nova e ADR; princípio VI e II).
+
+**Q9. Responsável por pessoa que perdeu a vaga, quando a lista é salva de novo.** **PENDENTE — decisão de produto do mantenedor; não adivinhada.** Hoje o banco confere a vaga ao salvar e a leitura mostra o nome atual da conta (FR-023). Se a pessoa perde a vaga e o administrador edita **outro** momento, a lista inteira é regravada e a conferência a recusaria.
+- A) **Conservar o vínculo já gravado**: só pessoa recém-escolhida (ou trocada) é conferida; a que já estava no momento continua, com o nome atual da conta, até o administrador trocá-la. Renomear a conta muda o nome exibido; excluir a conta deixa o momento sem responsável. Mínimo de efeitos novos; exige o banco distinguir "mantida" de "nova seleção" comparando com a lista gravada.
+- B) **Converter em texto no momento da perda da vaga**: congela o nome na época. Renomear ou excluir a conta deixa de afetar o momento; o nome da pessoa passa a persistir como texto mesmo depois da exclusão (pior para a privacidade e precisa de gatilho nas escalas).
+- C) **Converter em texto só ao salvar a lista**: o vínculo vira texto na primeira regravação depois da perda. Mistura A e B e deixa o resultado depender de quando o administrador salva.
+- **Recomendação: A** (simples, coerente com FR-023 e com a exclusão de conta). Depois da decisão: ajustar FR-023 se for B ou C, `salvar_ordem_culto`, e acrescentar o teste de "salvar outro momento depois da perda da vaga" no pgTAP 193 (F13).
+
+**Q10. Base legal e política de retirada dos dados de atribuição.** **PENDENTE — decisão de produto/jurídica do mantenedor; não adivinhada.** A constituição (princípio V) pede finalidade, quem vê e **base legal** na especificação antes de coletar o nome digitado como responsável, o vínculo pessoa–momento e a ampliação da visibilidade de nomes entre ministérios. Finalidade e visibilidade já estão no spec; falta a base legal e a política de correção/retirada de texto livre (um nome digitado permanece quando a conta com o mesmo nome é excluída).
+- A) **Execução da finalidade declarada** (composição e organização do culto, como a 013 fez para sexo e telefone), com aviso na tela e na privacidade; pedidos de correção ou retirada atendidos pelo administrador, que edita o texto. Revisão jurídica do detalhe fica como pendência registrada, como na 013.
+- B) **Legítimo interesse** (LGPD, art. 7º, IX) da igreja na organização do culto, com o mesmo aviso e a mesma política. Exige registrar o teste de necessidade/balanceamento.
+- C) **Consentimento específico** de cada pessoa escalada (como na 030): o mais protetor, mas inviável para voluntários que só foram escalados e que travaria a folha.
+- **Recomendação: A** (consistente com 013 e 024; sem fricção para quem serve), mais a política "o administrador corrige ou apaga o texto a pedido da pessoa". Até a decisão, a escolha de responsável por pessoa e por nome digitado não é implementada (a folha, a ordem sem responsável e as escalas não dependem disso). Depois da decisão: registrar no spec, na página de privacidade, no ADR 0044 e em `registro.ts`.

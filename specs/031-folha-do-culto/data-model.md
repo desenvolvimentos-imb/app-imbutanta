@@ -1,6 +1,6 @@
 # Modelo de dados: Folha do culto
 
-Convenções do projeto: datas e horas **locais de Brasília, sem fuso** (como a Agenda, ADR 0033); tabelas fechadas (RLS ligada, `revoke all` de `anon` e `authenticated`); escrita só por
+Convenções do projeto: datas e horas **locais de Brasília, sem fuso** (como a Agenda, ADR 0033); tabelas fechadas (RLS ligada, `revoke all` de `public`, `anon`, `authenticated` e `service_role`, como o histórico 029); escrita só por
 funções `security definer` (`set search_path = public`); migração nova, nunca editar a antiga. Decisões em [research.md](research.md).
 
 ## Visão geral
@@ -33,13 +33,15 @@ Uma por culto; criada no primeiro salvamento.
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `ocorrencia_id` | `uuid primary key references ocorrencias_evento (id) on delete cascade` | A ordem pertence a **uma** ocorrência. Apagar a ocorrência (excluir evento ou encurtar a série) apaga a ordem |
-| `situacao` | `situacao_ordem_culto not null default 'em_edicao'` | `publicada` = visível à pessoa escalada |
+| `situacao` | `situacao_ordem_culto not null default 'em_edicao'` | `publicada` = visível à pessoa escalada. A ordem nasce `em_edicao` |
 | `publicada_em` | `timestamptz` | Preenchida ao publicar; nula em edição. `check ((situacao = 'publicada') = (publicada_em is not null))` |
-| `versao` | `integer not null default 1` | Cada salvamento confere e soma 1 (`conflito_versao`) |
+| `versao` | `integer not null` | Ordem inexistente = versão 0 para quem confere. O primeiro salvamento (ou a primeira cópia) cria a linha com `versao = 1`. Daí em diante, **toda mudança efetiva soma 1**: salvar, publicar, despublicar e copiar sobre o destino. Repetir o estado já existente (publicar o que já está publicado) não soma. Quem escreve confere a versão que leu (`conflito_versao`) |
 | `criado_por` | `uuid references perfis (id) on delete set null` | Autoria de ato de gestão; ninguém lê direto |
 | `criado_em`, `atualizado_em` | `timestamptz not null default now()` | |
 
-Transições: `em_edicao → publicada` (publicar, exige ≥ 1 momento); `publicada → em_edicao` (despublicar); salvar não muda a situação.
+Transições: `em_edicao → publicada` (publicar, exige ≥ 1 momento; grava `publicada_em`); `publicada → em_edicao` (despublicar; zera `publicada_em`); salvar não muda a situação; **copiar** sobre um destino publicado o devolve a `em_edicao` (a cópia nunca fica publicada). Cada transição efetiva soma 1 em `versao`.
+
+**Ordem de travas** (nenhuma função trava na ordem inversa, para não haver impasse): `salvar`, `publicar` e `copiar` travam primeiro a **ocorrência** de destino (`ocorrencias_evento`, `for update`) e depois a linha de `ordens_culto` (`for update`); a ocorrência de origem da cópia é só lida. `ligar_escala_culto` trava a **escala** (`exigir_gestor_escala`) e depois lê a ocorrência com `for share`. A trava da ocorrência é o que serializa a **primeira** criação da ordem.
 
 ## `momentos_culto`
 
@@ -50,8 +52,8 @@ Transições: `em_edicao → publicada` (publicar, exige ≥ 1 momento); `public
 | `posicao` | `integer not null check (posicao >= 1)` | Sequência 1..n. `unique (ocorrencia_id, posicao) deferrable initially deferred` (permite reordenar numa transação) |
 | `titulo` | `text not null check (char_length(btrim(titulo)) between 1 and 80)` | Referências bíblicas aqui e na observação viram link (FR-012) |
 | `duracao_minutos` | `smallint check (duracao_minutos is null or duracao_minutos between 1 and 600)` | Opcional |
-| `responsavel_perfil_id` | `uuid references perfis (id) on delete set null` | Pessoa **escalada naquele culto** quando foi escolhida (conferido ao salvar). Exibe o nome **atual** da conta |
-| `responsavel_texto` | `text check (responsavel_texto is null or char_length(btrim(responsavel_texto)) between 1 and 80)` | Nome digitado. Só texto: **não** vincula a nenhuma conta |
+| `responsavel_perfil_id` | `uuid references perfis (id) on delete set null` | Pessoa **escalada naquele culto** quando foi escolhida (conferido ao salvar). Exibe o nome **atual** da conta. **Lacuna conhecida (Q9, pendente)**: o que acontece com este vínculo quando a pessoa perde a vaga e a lista é salva de novo ainda não está decidido; não implementar esse caminho antes da decisão |
+| `responsavel_texto` | `text check (responsavel_texto is null or char_length(btrim(responsavel_texto)) between 1 and 80)` | Nome digitado. Só texto: **não** vincula a nenhuma conta. Também recebe o nome de quem era responsável por pessoa quando a ordem é copiada |
 | `observacao` | `text not null default '' check (char_length(observacao) <= 600)` | Texto livre (músicas e liturgia entram aqui, provisoriamente) |
 | | | `check (num_nonnulls(responsavel_perfil_id, responsavel_texto) <= 1)` |
 
@@ -60,7 +62,7 @@ Limite de 40 momentos por ordem: conferido em `salvar_ordem_culto` (não dá par
 
 ## Acesso (ambas as tabelas novas)
 
-`enable row level security`; `revoke all … from anon, authenticated`; **nenhuma política**. Leitura só por `ler_folha_culto`; escrita só por `salvar_ordem_culto`,
+`enable row level security`; `revoke all … from public, anon, authenticated, service_role`; **nenhuma política**. Leitura só por `ler_folha_culto`; escrita só por `salvar_ordem_culto`,
 `publicar_ordem_culto` e `copiar_ordem_culto` (administrador). Ver [contracts/banco-rpc.md](contracts/banco-rpc.md) e [contracts/matriz-permissoes.md](contracts/matriz-permissoes.md).
 
 ## Regras que o banco impõe (não só a tela)
@@ -72,7 +74,7 @@ Limite de 40 momentos por ordem: conferido em `salvar_ordem_culto` (não dá par
 | Só administrador grava ordem | `exigir_administrador()` nas três funções de escrita |
 | Responsável pessoa precisa estar escalada naquele culto ao salvar | `salvar_ordem_culto` (`responsavel_invalido`) |
 | ≤ 40 momentos, textos nos limites, duração 1–600, responsável pessoa **ou** texto | `salvar_ordem_culto` e `check`s |
-| Edição simultânea | `versao` + `for update` na ordem (e na ocorrência, ao criar a primeira vez) |
+| Edição simultânea (salvar, publicar, despublicar e copiar) | `versao` + travas na ordem descrita acima (ocorrência, depois ordem) |
 | Uma escala, um culto; só culto não cancelado; só gestor; só escala editável | `ligar_escala_culto` |
 | Escala segue funcionando se o culto some | `on delete set null` |
 
@@ -82,8 +84,9 @@ Limite de 40 momentos por ordem: conferido em `salvar_ordem_culto` (não dá par
 |---|---|---|
 | `ordens_culto` (todas exceto abaixo) | técnica | controle e carimbos |
 | `ordens_culto.criado_por` | `nao(AUTORIA)` | autoria de ato de gestão |
-| `momentos_culto.id, ocorrencia_id, posicao, titulo, duracao_minutos, observacao` | técnica | conteúdo da igreja |
-| `momentos_culto.responsavel_perfil_id` | `nao(...)` (Q3 decidido) | atribuição operacional do administrador; sem `meus_dados()` novo |
+| `momentos_culto.id, ocorrencia_id, posicao, duracao_minutos` | técnica | controle e conteúdo da igreja |
+| `momentos_culto.titulo, observacao` | `nao(TEXTO_DE_GESTAO)` | texto **livre** do administrador: pode conter nomes ou outros dados sem que o sistema saiba; não localizável por pessoa; ver spec, "Dados pessoais e privacidade" |
+| `momentos_culto.responsavel_perfil_id` | `nao(...)` (Q3 decidido) | atribuição operacional do administrador, como as aptidões: a pessoa não a informa nem a usa; sem `meus_dados()` novo |
 | `momentos_culto.responsavel_texto` | `nao(TEXTO_DE_GESTAO)` | texto livre do administrador, sem vínculo com conta |
 | `escalas.culto_ocorrencia_id` | técnica | referência a conteúdo da Agenda |
 
@@ -93,8 +96,9 @@ Limite de 40 momentos por ordem: conferido em `salvar_ordem_culto` (não dá par
 |---|---|---|
 | `ordens_culto` | `registrada`, área `agenda`, tipo `ordem_culto` | `transicoes: situacao → publicada = "publicou"`; despublicar = "alterou" |
 | `momentos_culto` | `no_pai` (`ordens_culto`) | "alterou o conteúdo"; **nunca** grava título, responsável ou texto digitado |
-| `escalas` | já `registrada` | `culto_ocorrencia_id` em `ignorar`; a ligação é registrada por `ligar_escala_culto` (resumo com título e data do culto) |
-| cópia da ordem | lote | um registro "criou a ordem do culto" com `copiada_de` e a quantidade |
+| `escalas` | já `registrada` (área `escalas`) | `culto_ocorrencia_id` em `ignorar`; a ligação é registrada por `ligar_escala_culto` **na área `escalas`, item = a escala** (assim o histórico fica no item certo), com resumo (título e data do culto) |
+| cópia da ordem | lote, área `agenda` | um registro com `copiada_de` e a quantidade: ação `criou` se o destino não tinha ordem; `alterou` (com `substituiu: true`) se tinha momentos e a tela confirmou a substituição |
+| exclusão por cascata (excluir evento, encurtar série) | **sem registro próprio** | segue a regra da 029 (`historico_e_cascata`): vale o registro do evento (exclusão ou edição da série); a ordem apagada e a ligação zerada em cascata não geram registro novo |
 
 ## Migração e dados existentes
 

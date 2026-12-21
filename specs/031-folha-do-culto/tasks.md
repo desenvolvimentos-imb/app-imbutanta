@@ -2,73 +2,77 @@
 
 **Entrada**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/banco-rpc.md](contracts/banco-rpc.md), [contracts/matriz-permissoes.md](contracts/matriz-permissoes.md), [contracts/rotas-e-telas.md](contracts/rotas-e-telas.md), [quickstart.md](quickstart.md).
 
-**Formato**: `- [ ] T### [P?] [USn?] Descrição com caminho`. `[P]` = pode rodar em paralelo com as outras `[P]` do mesmo bloco (arquivos distintos, sem depender delas), **depois** das dependências da fase indicadas em "Dependências e ordem de execução". `[USn]` = história da spec (US1 consultar, US2 montar/publicar a ordem, US3 ligar escalas ao culto, US4 imprimir/apresentar). Ao fim de cada descrição: `simples` (candidata a modelo barato) ou `complexa` (banco/RLS/acesso — modelo mais capaz, ver "Sugestão de modelos").
+**Formato**: `- [ ] T### [P?] [USn?] Descrição com caminho`. `[P]` = pode rodar em paralelo com as outras `[P]` do mesmo bloco (arquivos distintos, sem depender delas), **depois** das tarefas de que depende, que a descrição indica em "(depois da T###)" e a seção "Dependências e ordem de execução" detalha. `[USn]` = história da spec (US1 consultar, US2 montar/publicar a ordem, US3 ligar escalas ao culto, US4 imprimir/apresentar). Ao fim de cada descrição: `simples` (candidata a modelo barato) ou `complexa` (banco/RLS/acesso — modelo mais capaz, ver "Sugestão de modelos").
 
-**Decisões registradas (Q2–Q8)**: Q2 pessoa escalada em culto 'só liderança' abre a folha; Q3 responsável do momento NÃO entra em 'Meus dados'; Q4 administrador edita ordem de culto já passado; Q5 culto que deixa de ser 'culto' mantém ligação e ordem dormentes e reversíveis; Q6 ligar escala a culto de outra data é permitido com aviso; Q7 líder sem vaga não vê a folha; Q8 PDF pelo diálogo de imprimir do navegador, sem biblioteca nova. Q1 (autorização de escopo para implementar) continua **pendente** — não registrar.
+**Decisões registradas (Q2–Q8)**: Q2 pessoa escalada em culto 'só liderança' abre a folha (a visibilidade do evento na Agenda não muda; a entrada dela é a escala e "Minhas escalas"); Q3 responsável do momento NÃO entra em 'Meus dados'; Q4 administrador edita ordem de culto já passado; Q5 culto que deixa de ser 'culto' mantém ligação e ordem dormentes e reversíveis; Q6 ligar escala a culto de outra data é permitido com aviso; Q7 líder sem vaga não vê a folha; Q8 PDF pelo diálogo de imprimir do navegador, sem biblioteca nova.
 
-**Ordem**: Preparação → Fundação (fixture + pgTAP 191–195 + integração escritos **antes** das migrações que testam) → US1 (consulta) → US2 (ordem) → US3 (ligação) → US4 (imprimir/apresentar) → Polishing → Publicação. Em cada história, os testes vêm antes das telas/funções que testam (vermelhos até a implementação). Migrações novas só (nunca editar as aplicadas). E2e sempre no build de produção (`npm run test:e2e`), nunca no servidor de desenvolvimento.
+**Pendências (não registrar nem decidir aqui)**: **Q1** — autorização de escopo para implementar: pendente, portão de implementação **fechado** até registrar a autorização. **Q9** — responsável por pessoa que perdeu a vaga, quando a lista é salva de novo. **Q10** — base legal e política de retirada dos dados de atribuição. Q9 e Q10 são decisões de produto de Arthur; ver "Bloqueios por decisão pendente" e [research.md](research.md).
+
+**Ordem**: Preparação → Fundação (fixtures + pgTAP 191–195 + integração escritos **antes** das migrações que testam) → US1 (consulta) → US2 (ordem) → US3 (ligação) → US4 (imprimir/apresentar) → Polishing → Publicação. Em cada história, os testes vêm antes das telas/funções que testam (vermelhos até a implementação). Migrações novas só (nunca editar as aplicadas). E2e sempre no build de produção (`npm run test:e2e`), nunca no servidor de desenvolvimento.
 
 ## Fase 1: Preparação
 
-- [ ] T001 Ler, antes de qualquer código, os docs do Next.js 16 em `node_modules/next/dist/docs/` indicados pelo AGENTS.md (grupos de rotas aninhados `(app)`/`(impressao)`/`(apresentacao)`, `not-found.tsx` por segmento, `params`/`searchParams` como Promises) e os padrões existentes `src/app/(app)/notificacoes/[id]/not-found.tsx` e `src/app/(impressao)/relatorios/imprimir/page.tsx` (simples)
+- [ ] T001 Ler, antes de qualquer código, os docs do Next.js 16 em `node_modules/next/dist/docs/` indicados pelo AGENTS.md (grupos de rotas aninhados `(app)`/`(impressao)`/`(apresentacao)`, `not-found.tsx` por segmento e **não herdado entre grupos irmãos**, `params`/`searchParams` como Promises, status HTTP de `notFound()`) e os padrões existentes `src/app/(app)/notificacoes/[id]/not-found.tsx` e `src/app/(impressao)/relatorios/imprimir/page.tsx` (simples)
 - [ ] T002 [P] Registrar a área `folha-culto` em `.github/mapa-de-areas.json` (`codigo`: pastas das Fases 2–6 do plan; `banco`: `supabase/tests/191` a `195`; `e2e`: `tests/e2e/folha-culto-*`) e rodar `node scripts/ci/verificar-mapa.mjs` (simples)
-- [ ] T003 [P] Criar `docs/decisions/0044-folha-do-culto.md` (ADR 0044: chave por ocorrência, coluna de ligação, tabelas fechadas, acesso `pode_ver_folha`, ampliação de visibilidade de nomes entre ministérios e decisões Q2–Q8) (simples)
+- [ ] T003 [P] Criar `docs/decisions/0044-folha-do-culto.md` (ADR 0044: chave por ocorrência, coluna de ligação, tabelas fechadas e privilégios por objeto, acesso `pode_ver_folha`, ampliação de visibilidade de nomes entre ministérios, versão e ordem de travas, decisões Q2–Q8; a base legal entra **quando Q10 for decidida**) (simples)
 
 ## Fase 2: Fundação — banco, acesso e testes antes das funções
 
-**Meta**: tipo, tabelas fechadas, regra única de acesso, leitura, escrita, ligação e histórico no banco, provados por pgTAP 191–195 e integração escritos **antes** das 5 migrações.
+**Meta**: tipo, tabelas fechadas, privilégios por objeto, regra única de acesso, leitura, escrita, ligação e histórico no banco, provados por pgTAP 191–195 e integração pela API escritos **antes** das 5 migrações. A prova **de rota** (status e página) fica nas fases das telas; o ponto de controle desta fase cobra só banco e API.
 
-- [ ] T004 Criar a fixture `supabase/tests/fixtures/folha_culto.inc` (culto X do tipo `culto` + culto Y de outro domingo; ministérios A e B; escalas publicadas de A e B ligadas a X com vagas de Pessoa 01/02/06, escala de Pessoa 05 só em rascunho; cálculo de `quem eh quem` da matriz, tudo fictício `@teste.local`) reutilizada pelos pgTAP 191–195 (complexa)
-- [ ] T005 [P] Escrever `supabase/tests/191_folha_tabelas_e_rls.test.sql` (**antes** da migração `20261220120001`): `situacao_ordem_culto`, `ordens_culto`, `momentos_culto` e `escalas.culto_ocorrencia_id` de [data-model.md](data-model.md) existem; RLS ligada, `revoke all` de `anon`/`authenticated`, nenhuma política; `has_table_privilege` falso para leitura/escrita direta (F11) (complexa)
-- [ ] T006 [P] Escrever `supabase/tests/192_folha_acesso.test.sql` (**antes** das funções de leitura): matriz completa F1–F9 de [contracts/matriz-permissoes.md](contracts/matriz-permissoes.md) — visitante/pendente/recusada/removido, membro e líder sem vaga (Q7), escala em rascunho/cancelada e transições publicar/cancelar/remover vaga/desativar ministério/excluir conta, outro culto (F4), quem recusou mantém acesso (F5/FR-025), culto só liderança abre a escalada (Q2), varredura de chaves proibidas no jsonb (F7) (complexa)
-- [ ] T007 [P] Escrever `supabase/tests/193_folha_ordem_escrita.test.sql` (**antes** das funções de escrita): só administrador grava (F10), ordem em edição invisível e edição salva de publicada visível sem republicar (F8), conflito de versão e limites (F12), responsável pessoa `responsavel_invalido` e nome após sair da escala/conta excluída (F13), cópia vira texto e nasce em edição sem mexer na origem (F14), editar culto já passado é permitido (Q4) (complexa)
-- [ ] T008 [P] Escrever `supabase/tests/194_folha_ligacao_escala.test.sql` (**antes** de `ligar_escala_culto`): gestor do ministério liga, líder de outro ministério não, escala cancelada/encerrada e culto cancelado/outro tipo recusam, uma escala um culto, desligar, respostas e data intactas (F15), culto muda data/horário ou cancela sem tocar a escala (F16), culto deixa de ser 'culto' fica dormente e volta (Q5/F17), culto excluído zera a ligação (complexa)
-- [ ] T009 [P] Escrever `supabase/tests/195_folha_historico_privacidade.test.sql` (**antes** da cobertura): criar/salvar/remover/publicar/despublicar/copiar ordem e ligar/desligar escala geram registro na área `agenda` (F18), nenhum nome digitado, título de momento ou nome de pessoa no registro; classificação de dados pessoais conferida (complexa)
-- [ ] T010 [P] Escrever `tests/integration/folha-culto-acesso-api.test.ts` (**antes** de `ler_folha_culto`): cada perfil da matriz pela API (F1–F9), tentativa de `select`/`insert`/`update` direto em `ordens_culto`/`momentos_culto` (F11) e URL digitada sem acesso (complexa)
-- [ ] T011 [P] Escrever `tests/integration/folha-culto-concorrencia.test.ts` (**antes** de `salvar_ordem_culto`): duas gravações em paralelo com a mesma `ordens_culto.versao` — uma vence, a outra recebe `conflito_versao` sem gravar (complexa)
-- [ ] T012 Criar `supabase/migrations/20261220120001_folha_tabelas.sql` com o tipo `situacao_ordem_culto`, `ordens_culto` (`ordens_culto.ocorrencia_id`, `ordens_culto.situacao`, `ordens_culto.publicada_em`, `ordens_culto.versao`, `ordens_culto.criado_por`, `ordens_culto.criado_em` e `ordens_culto.atualizado_em`), `momentos_culto` (`momentos_culto.id`, `momentos_culto.ocorrencia_id`, `momentos_culto.posicao`, `momentos_culto.titulo`, `momentos_culto.duracao_minutos`, `momentos_culto.responsavel_perfil_id`, `momentos_culto.responsavel_texto`, `momentos_culto.observacao`, check de no máximo um responsável), `escalas.culto_ocorrencia_id` (uuid `on delete set null`, índice parcial) e RLS fechada nas duas tabelas novas conforme [data-model.md](data-model.md) (complexa)
-- [ ] T013 Criar `supabase/migrations/20261220120002_folha_acesso.sql`: `eh_culto` e `pode_ver_folha` (regra única de [contracts/banco-rpc.md](contracts/banco-rpc.md) §1) — conta aprovada, culto válido, administrador ou vaga em escala publicada com `escalas.culto_ocorrencia_id` igual à ocorrência; ignora `so_lideranca` (Q2) e não concede ao líder sem vaga (Q7); `grant execute` só a `authenticated` (complexa)
-- [ ] T014 Criar `supabase/migrations/20261220120003_folha_leitura.sql`: `ler_folha_culto` (jsonb, `null` para sem acesso e para inexistente; só escalas publicadas; nunca resposta/motivo/telefone/sexo/e-mail), `culto_da_escala` (inválido/dormente em Q5 devolve `null`), `divergencias_do_ministerio`, `cultos_das_minhas_escalas`, `listar_cultos_para_escala` e `listar_ordens_para_copiar` conforme [contracts/banco-rpc.md](contracts/banco-rpc.md) §2 (complexa)
-- [ ] T015 Criar `supabase/migrations/20261220120004_folha_escrita.sql`: `salvar_ordem_culto` (`for update`, conferência de `ordens_culto.versao`, limites de `momentos_culto.titulo`/`duracao_minutos`/`responsavel_texto`/`observacao` e ≤ 40 momentos; salvar publicada vale na hora; Q4 sem trava de data), `publicar_ordem_culto` (idempotente), `copiar_ordem_culto` (pessoa vira texto, destino nasce `em_edicao`) e `ligar_escala_culto` (só coluna `escalas.culto_ocorrencia_id`, sem tocar data/horário/respostas; outra data permitida com divergência em Q6) (complexa)
-- [ ] T016 Criar `supabase/migrations/20261220120005_folha_historico.sql`: `historico_cobrir` de `ordens_culto` (área `agenda`, tipo `ordem_culto`, transição `publicada`), `historico_cobrir_filho` de `momentos_culto`, lote da cópia e registro explícito da ligação; acrescentar `escalas.culto_ocorrencia_id` a `ignorar` na configuração de `escalas` (029) (complexa)
+- [ ] T004 Criar a fixture `supabase/tests/fixtures/folha_culto.inc` (culto X do tipo `culto` + culto Y de outro domingo; culto Z marcado "só liderança" com escala publicada de Pessoa 01 ligada; culto P **já passado** com escala publicada de Pessoa 02; ministérios A e B; escalas publicadas de A e B ligadas a X com vagas de Pessoa 01/02/06, Pessoa 07 com **duas** vagas publicadas ligadas a X em escalas diferentes, escala de Pessoa 05 só em rascunho; administrador **sem vaga**; cálculo de `quem eh quem` da matriz, tudo fictício `@teste.local`) reutilizada pelos pgTAP 191–195 (complexa)
+- [ ] T005 [P] Criar `tests/e2e/apoio/folha-culto.ts` (depois da T004, mesmos personagens): semeia pelo banco o **culto típico** (10 momentos com títulos de até 40 caracteres e observações de até 120, 4 escalas), a **ordem longa** (25 momentos), a ordem em edição e a publicada, o culto restrito Z, e o catálogo da Bíblia: uma **fixture sintética publicada** (versão fictícia) e o estado de catálogo **vazio** (simples)
+- [ ] T006 [P] Escrever `supabase/tests/191_folha_tabelas_e_rls.test.sql` (**antes** da migração `20261220120001`; depois da T004): `situacao_ordem_culto`, `ordens_culto`, `momentos_culto` e `escalas.culto_ocorrencia_id` de [data-model.md](data-model.md) existem; RLS ligada e nenhuma política; **privilégios por objeto**: `has_table_privilege` falso para `public`, `anon`, `authenticated` **e `service_role`** nas duas tabelas (F11), e `has_function_privilege` conforme a tabela de [contracts/banco-rpc.md](contracts/banco-rpc.md) para os quatro papéis, com `eh_culto` sem execute para ninguém do app (F22) (complexa)
+- [ ] T007 [P] Escrever `supabase/tests/192_folha_acesso.test.sql` (**antes** das funções de leitura; depois da T004): matriz completa F1–F9 de [contracts/matriz-permissoes.md](contracts/matriz-permissoes.md) — visitante/pendente/recusada/removido, membro e líder sem vaga (Q7), **controle positivo**: administrador sem vaga abre; escala em rascunho/cancelada e transições publicar/cancelar/remover vaga/excluir conta; outro culto (F4); quem recusou mantém acesso (F5/FR-025); culto "só liderança" abre a escalada (Q2); varredura de chaves proibidas no jsonb (F7); **F6 em culto passado**: culto P com vaga atual abre, perda efetiva da última vaga fecha, outra vaga publicada ligada (Pessoa 07) mantém, e desativar ministério só cancela escalas de hoje em diante (a regra de acesso não olha a data); funções auxiliares `cultos_das_minhas_escalas` e `culto_da_escala` por papel e recurso (F21). Teste separado do da edição pelo administrador (Q4) (complexa)
+- [ ] T008 [P] Escrever `supabase/tests/193_folha_ordem_escrita.test.sql` (**antes** das funções de escrita; depois da T004): **F10 com todas as operações** (`salvar`, `publicar`/despublicar, `copiar`) recusadas a cada papel não administrador, com controle positivo do administrador; ordem em edição invisível e edição salva de publicada visível sem republicar (F8); conflito de versão em salvar, publicar e copiar, e **cada transição efetiva soma 1** (F12); limites (F12); responsável pessoa `responsavel_invalido` para quem nunca foi escalada no culto e nome atual após sair da escala/conta excluída na **leitura** (F13; ⛔Q10; o caso "salvar outra vez depois da perda da vaga" fica **fora** até Q9); cópia vira texto, nasce em edição sem mexer na origem, **destino já publicado volta a edição** com `p_versao_destino` e `p_substituir` (F14); `listar_ordens_para_copiar` só do administrador (F21); editar culto já passado é permitido (Q4) (complexa)
+- [ ] T009 [P] Escrever `supabase/tests/194_folha_ligacao_escala.test.sql` (**antes** de `ligar_escala_culto`; depois da T004): gestor do ministério liga, líder de outro ministério/membro/anônimo não, escala cancelada/encerrada e culto cancelado/outro tipo recusam, uma escala um culto, trocar, desligar e ligar ao mesmo culto (no-op), respostas e data intactas (F15); `listar_cultos_para_escala` e `divergencias_do_ministerio` só do gestor **daquele** ministério (F21); divergência é condição **atual**: culto muda data/horário ou cancela sem tocar a escala, ligar a culto de outra data diverge e coincidir de novo apaga o aviso (F16); culto deixa de ser 'culto' fica dormente e volta (Q5/F17); **cascata**: excluir evento e encurtar a série apagam a ordem e zeram `escalas.culto_ocorrencia_id`, a escala segue (F17) (complexa)
+- [ ] T010 [P] Escrever `supabase/tests/195_folha_historico_privacidade.test.sql` (**antes** da cobertura; depois da T004): criar/salvar/remover/publicar/despublicar da ordem na área `agenda`; cópia com `criou` (destino sem ordem) e `alterou` com `substituiu` (destino com momentos); **ligar/trocar/desligar na área `escalas`, item a escala**; excluir evento e encurtar série registram **só o evento** (a ordem apagada e a ligação zerada não geram registro, regra de cascata da 029) (F18); nenhum nome digitado, título de momento ou nome de pessoa no registro; classificação de dados pessoais conferida (complexa)
+- [ ] T011 [P] Escrever `tests/integration/folha-culto-acesso-api.test.ts` (**antes** de `ler_folha_culto`): cada perfil da matriz pela API (F1–F9); **cada operação de escrita × cada papel** (`salvar_ordem_culto`, `publicar_ordem_culto`, `copiar_ordem_culto`, `ligar_escala_culto`: F10/F15) com controle positivo; `listar_cultos_para_escala`, `divergencias_do_ministerio`, `listar_ordens_para_copiar`, `cultos_das_minhas_escalas`, `culto_da_escala` por papel, ministério e recurso, positivo e negativo (F21); `select`/`insert`/`update`/`delete` direto em `ordens_culto`/`momentos_culto` e chamada direta de `eh_culto` por `anon` e `authenticated` (F11/F22); varredura de chaves proibidas na resposta (F7) (complexa)
+- [ ] T012 [P] Escrever `tests/integration/folha-culto-concorrencia.test.ts` (**antes** de `salvar_ordem_culto`): duas gravações em paralelo com a mesma `ordens_culto.versao` — uma vence, a outra recebe `conflito_versao` sem gravar; **salvar×publicar**, **salvar×copiar** e **copiar×copiar** no mesmo destino (uma vence, a outra recebe `conflito_versao`); copiar sobre destino que mudou depois da leitura recusa (complexa)
+- [ ] T013 Criar `supabase/migrations/20261220120001_folha_tabelas.sql` com o tipo `situacao_ordem_culto`, `ordens_culto` (`ordens_culto.ocorrencia_id`, `ordens_culto.situacao`, `ordens_culto.publicada_em`, `ordens_culto.versao`, `ordens_culto.criado_por`, `ordens_culto.criado_em` e `ordens_culto.atualizado_em`), `momentos_culto` (`momentos_culto.id`, `momentos_culto.ocorrencia_id`, `momentos_culto.posicao`, `momentos_culto.titulo`, `momentos_culto.duracao_minutos`, `momentos_culto.responsavel_perfil_id`, `momentos_culto.responsavel_texto`, `momentos_culto.observacao`, check de no máximo um responsável; as colunas de responsável dependem de Q10, ver "Bloqueios"), `escalas.culto_ocorrencia_id` (uuid `on delete set null`, índice parcial) e RLS fechada nas duas tabelas novas com `revoke all … from public, anon, authenticated, service_role`, conforme [data-model.md](data-model.md) (complexa)
+- [ ] T014 Criar `supabase/migrations/20261220120002_folha_acesso.sql`: `eh_culto` e `pode_ver_folha` (regra única de [contracts/banco-rpc.md](contracts/banco-rpc.md) §1) — conta aprovada, culto válido, administrador ou vaga em escala publicada com `escalas.culto_ocorrencia_id` igual à ocorrência; ignora `so_lideranca` (Q2) e não concede ao líder sem vaga (Q7); **privilégios por objeto** da tabela do contrato: `eh_culto` sem `grant` para ninguém, `pode_ver_folha` só a `authenticated`, `revoke` de `public`, `anon` e `service_role` (complexa)
+- [ ] T015 Criar `supabase/migrations/20261220120003_folha_leitura.sql`: `ler_folha_culto` (jsonb, `null` para sem acesso e para inexistente; só escalas publicadas; nunca resposta/motivo/telefone/sexo/e-mail), `culto_da_escala` (inválido/dormente em Q5 devolve `null`; divergência como condição atual), `divergencias_do_ministerio`, `cultos_das_minhas_escalas`, `listar_cultos_para_escala` e `listar_ordens_para_copiar` conforme [contracts/banco-rpc.md](contracts/banco-rpc.md) §2, com os privilégios da tabela do contrato (complexa)
+- [ ] T016 Criar `supabase/migrations/20261220120004_folha_escrita.sql`: `salvar_ordem_culto` (trava a ocorrência e depois a ordem com `for update`, versão inicial 1 e soma 1, conferência de `ordens_culto.versao`, limites de `momentos_culto.titulo`/`duracao_minutos`/`responsavel_texto`/`observacao` e ≤ 40 momentos; salvar publicada vale na hora; Q4 sem trava de data; **sem** decidir o caminho de Q9), `publicar_ordem_culto` (mesmas travas, confere a versão, transição efetiva soma 1 e grava/zera `publicada_em`, idempotente), `copiar_ordem_culto(p_destino, p_origem, p_versao_destino, p_substituir)` (mesmas travas no destino, pessoa vira texto, destino nasce ou volta a `em_edicao`, versão do destino conferida) e `ligar_escala_culto` (trava a escala e lê a ocorrência com `for share`; só coluna `escalas.culto_ocorrencia_id`, sem tocar data/horário/respostas; outra data permitida com divergência em Q6; ligar ao mesmo culto é no-op) (complexa)
+- [ ] T017 Criar `supabase/migrations/20261220120005_folha_historico.sql`: `historico_cobrir` de `ordens_culto` (área `agenda`, tipo `ordem_culto`, transição `publicada`), `historico_cobrir_filho` de `momentos_culto`, lote da cópia com `historico_lote_resumir` de **7 argumentos** (`p_area, p_acao, p_tipo_item, p_item_id text, p_nome_item, p_ministerio_id uuid, p_resumo`, conferir em `20261216130002_historico_gravar.sql`; `criou` ou `alterou`), registro explícito da ligação na **área `escalas`, item a escala**; acrescentar `escalas.culto_ocorrencia_id` a `ignorar` na configuração de `escalas` (029); a cascata não ganha registro próprio (complexa)
 
-**Ponto de controle**: `npx supabase db reset && npm run test:db && npm run test:integracao` passam (191–195 e integração verdes); nenhuma tela mudou.
+**Ponto de controle**: `npx supabase db reset && npm run test:db && npm run test:integracao` passam (191–195 e integração pela API verdes: banco e API, sem rota); nenhuma tela mudou.
 
 ## Fase 3: História 1 — Consultar a folha do culto (P1) 🎯 MVP
 
-**Meta**: pessoa escalada (e administrador) abre a folha pelos três caminhos e vê horário, escalas publicadas de todos os ministérios e ordem publicada; sem acesso recebe a mesma página de indisponível.
-**Teste independente**: culto X com escalas publicadas de dois ministérios e ordem publicada; Pessoa 01 abre a folha a partir da própria escala, da Agenda e de "Minhas escalas"; Pessoa 03/04 e id inventado recebem "Folha do culto indisponível".
+**Meta**: pessoa escalada (e administrador) abre a folha pelos caminhos de entrada e vê horário, escalas publicadas de todos os ministérios e ordem publicada; sem acesso, inexistente e id malformado recebem a mesma página de indisponível, com status 404, nas três rotas.
+**Teste independente**: culto X com escalas publicadas de dois ministérios e ordem publicada; Pessoa 01 abre a folha a partir da própria escala, da Agenda e de "Minhas escalas"; no culto restrito Z ela abre pela escala e por "Minhas escalas" (a Agenda continua 404 para o evento); Pessoa 03/04 e id inventado recebem "Folha do culto indisponível".
 
 ### Testes de US1 (antes das telas)
 
-- [ ] T017 [P] [US1] Criar `tests/unit/folha-culto/visao.test.ts`: `montarFolha` monta o mesmo modelo para tela/papel/telão, estados sem ordem publicada e sem escalas, e varredura de chaves proibidas (resposta, motivo, telefone, sexo, e-mail) que falham hoje (simples)
-- [ ] T018 [P] [US1] Criar `tests/unit/folha-culto/divergencia.test.ts`: textos de divergência e de culto cancelado, comparação de data e de horário (dia inteiro só compara data) (simples)
-- [ ] T019 [P] [US1] Criar `tests/e2e/folha-culto-consulta.spec.ts` (build de produção, reutilizando os helpers de `tests/e2e/apoio/`): três caminhos de entrada em ≤ 3 toques, coluna única em 360 px, aviso "ordem ainda não publicada", versão nova ao reabrir (simples)
-- [ ] T020 [P] [US1] Criar `tests/e2e/folha-culto-consulta-computador.spec.ts` (build de produção): ordem do culto e escalas lado a lado em 1280 px (simples)
-- [ ] T021 [P] [US1] Criar `tests/e2e/folha-culto-acesso.spec.ts`: membro, líder sem vaga (Q7), escalada só em rascunho, só em outro culto e id inventado recebem a mesma página; escalada que recusou abre (simples)
+- [ ] T018 [P] [US1] Criar `tests/unit/folha-culto/visao.test.ts`: `montarFolha` monta o mesmo modelo para tela/papel/telão, estados sem ordem publicada e sem escalas, e varredura de chaves proibidas (resposta, motivo, telefone, sexo, e-mail) que falham hoje (simples)
+- [ ] T019 [P] [US1] Criar `tests/unit/folha-culto/divergencia.test.ts`: textos de divergência (condição **atual**, "Data/horário diferente do culto") e de culto cancelado, comparação de data e de horário (dia inteiro só compara data), aviso que some quando coincidem (simples)
+- [ ] T020 [P] [US1] Criar `tests/e2e/folha-culto-consulta.spec.ts` (build de produção, projeto `celular`, helpers de `tests/e2e/apoio/` e da T005): **SC-001**: a partir do **Início**, para o próximo culto, ≤ 3 toques por "Minhas escalas" e ≤ 3 pela Agenda (evento visível); o atalho do detalhe da escala conferido à parte, fora da contagem; coluna única em 360 px; aviso "ordem ainda não publicada"; versão nova ao reabrir (simples)
+- [ ] T021 [P] [US1] Criar `tests/e2e/folha-culto-consulta.computador.spec.ts` (build de produção; o sufixo `.computador.spec.ts` o liga ao projeto `computador`, 1280 px definido em `playwright.config.ts`): ordem do culto e escalas lado a lado (simples)
+- [ ] T022 [P] [US1] Criar `tests/e2e/folha-culto-acesso.spec.ts`: nas **três rotas** (`/folha`, `/folha/imprimir`, `/folha/apresentar`), membro, líder sem vaga (Q7), escalada só em rascunho, só em outro culto, **id inventado e id malformado** recebem **status 404 e a mesma página**, comparados nas três; controle positivo: escalada que recusou e **administrador sem vaga** abrem; **culto restrito Z**: a Pessoa 01 chega à folha pela escala e por "Minhas escalas" (percurso real) enquanto o evento segue 404 na Agenda (simples)
 
 ### Implementação de US1
 
-- [ ] T022 [P] [US1] Criar `src/lib/folha-culto/tipos.ts` (formas do jsonb de `ler_folha_culto` e dos momentos, conforme [contracts/banco-rpc.md](contracts/banco-rpc.md) §2) (simples)
-- [ ] T023 [P] [US1] Criar `src/lib/folha-culto/visao.ts` com `montarFolha()` — modelo único de tela, papel e telão, sem banco (simples)
-- [ ] T024 [P] [US1] Criar `src/lib/folha-culto/divergencia.ts` (rótulos e textos de divergência/cancelado sobre `escalas.culto_ocorrencia_id` resolvido por `culto_da_escala`) (simples)
-- [ ] T025 [P] [US1] Criar `src/lib/folha-culto/erros.ts` (código do banco → mensagem em português, nunca o código cru) (simples)
-- [ ] T026 [P] [US1] Criar `src/lib/folha-culto/consultas.ts` (chama `ler_folha_culto`, `culto_da_escala`, `cultos_das_minhas_escalas` e `pode_ver_folha`; sem regra de acesso própria) (complexa)
-- [ ] T027 [P] [US1] Acrescentar a rota "Folha do culto" (área `igreja`, pai o detalhe da Agenda) em `src/lib/navegacao/definicao.ts`; **sem** regra em `src/lib/auth/permissoes.ts` (simples)
-- [ ] T028 [P] [US1] Acrescentar a forma do esqueleto em `src/lib/navegacao/forma-esqueleto.ts`; **sem** `loading.tsx` em rota nenhuma (ADR 0032) (simples)
-- [ ] T029 [P] [US1] Criar `src/components/folha-culto/CabecalhoDoCulto.tsx` (nome, data/horário, local, etiquetas "Cancelado" e "Data/horário alterados") (simples)
-- [ ] T030 [P] [US1] Criar `src/components/folha-culto/OrdemDoCulto.tsx` (referências via `TextoComReferencias` de `src/components/biblia/TextoComReferencias.tsx`; etiqueta "Sua parte") (simples)
-- [ ] T031 [P] [US1] Criar `src/components/folha-culto/EscalasDoCulto.tsx` (só escalas publicadas; nenhum dado de contato) (simples)
-- [ ] T032 [P] [US1] Criar `src/components/folha-culto/AvisoDeDivergencia.tsx` (selo de divergência e de culto cancelado) (simples)
-- [ ] T033 [US1] Criar `src/components/folha-culto/FolhaDoCulto.tsx` compondo cabeçalho, ordem e escalas (coluna única no celular, lado a lado no computador) (simples)
-- [ ] T034 [P] [US1] Criar `src/app/(app)/agenda/[ocorrenciaId]/folha/not-found.tsx` ("Esta folha aparece só para quem está escalado neste culto…", sem revelar a existência do culto) (simples)
-- [ ] T035 [US1] Criar `src/app/(app)/agenda/[ocorrenciaId]/folha/page.tsx` (lê `ler_folha_culto` via `consultas.ts`; `notFound()` para sem acesso, inexistente e id inválido) (complexa)
-- [ ] T036 [P] [US1] Criar `src/components/folha-culto/BotaoFolhaDoCulto.tsx` ("Ver folha do culto", só renderiza com `pode_ver_folha`) (simples)
-- [ ] T037 [US1] Ligar o botão no detalhe em `src/app/(app)/agenda/[ocorrenciaId]/page.tsx` (via `BotaoFolhaDoCulto` da T036) (simples)
-- [ ] T038 [US1] Ligar o botão no cartão em `src/app/(app)/minhas-escalas/page.tsx` (via `BotaoFolhaDoCulto` da T036 e `cultos_das_minhas_escalas`) (simples)
-- [ ] T039 [US1] Ligar "Ver folha do culto" no detalhe da escala em `src/app/(app)/ministerios/[id]/escalas/[escalaId]/page.tsx` (via `culto_da_escala`; o aviso de divergência entra na T054, mesma página, fase posterior) (simples)
+- [ ] T023 [US1] Criar `src/lib/folha-culto/tipos.ts` (formas do jsonb de `ler_folha_culto` e dos momentos, conforme [contracts/banco-rpc.md](contracts/banco-rpc.md) §2; **interface compartilhada**: as libs e componentes abaixo a importam, por isso vem antes deles) (simples)
+- [ ] T024 [P] [US1] Criar `src/lib/folha-culto/visao.ts` com `montarFolha()` — modelo único de tela, papel e telão, sem banco (depois da T023) (simples)
+- [ ] T025 [P] [US1] Criar `src/lib/folha-culto/divergencia.ts` (rótulos e textos de divergência atual/cancelado sobre `escalas.culto_ocorrencia_id` resolvido por `culto_da_escala`; depois da T023) (simples)
+- [ ] T026 [P] [US1] Criar `src/lib/folha-culto/erros.ts` (código do banco → mensagem em português, nunca o código cru) (simples)
+- [ ] T027 [P] [US1] Criar `src/lib/folha-culto/consultas.ts` (depois da T023): `lerFolha` **valida o formato do id (UUID) antes do banco** e devolve `null` para id malformado, inexistente e sem acesso (a mesma função serve às três rotas); chama `ler_folha_culto`, `culto_da_escala`, `cultos_das_minhas_escalas` e `pode_ver_folha`; sem regra de acesso própria (complexa)
+- [ ] T028 [P] [US1] Acrescentar a rota "Folha do culto" (área `igreja`, pai o detalhe da Agenda) em `src/lib/navegacao/definicao.ts`; **sem** regra em `src/lib/auth/permissoes.ts` (simples)
+- [ ] T029 [P] [US1] Acrescentar a forma do esqueleto em `src/lib/navegacao/forma-esqueleto.ts`; **sem** `loading.tsx` em rota nenhuma (ADR 0032) (simples)
+- [ ] T030 [P] [US1] Criar `src/components/folha-culto/FolhaIndisponivel.tsx` (**componente compartilhado** pelos três `not-found.tsx`: "Folha do culto indisponível", "Esta folha aparece só para quem está escalado neste culto…", botão "Voltar para Minhas escalas"; sem revelar a existência do culto e sem depender do casco do app) (simples)
+- [ ] T031 [P] [US1] Criar `src/components/folha-culto/CabecalhoDoCulto.tsx` (depois da T025: nome, data/horário, local, etiquetas "Cancelado" e "Data/horário diferente do culto") (simples)
+- [ ] T032 [P] [US1] Criar `src/components/folha-culto/OrdemDoCulto.tsx` (depois da T023: referências via `TextoComReferencias` de `src/components/biblia/TextoComReferencias.tsx`, texto comum com catálogo vazio; etiqueta "Sua parte") (simples)
+- [ ] T033 [P] [US1] Criar `src/components/folha-culto/EscalasDoCulto.tsx` (depois da T023: só escalas publicadas; nenhum dado de contato) (simples)
+- [ ] T034 [P] [US1] Criar `src/components/folha-culto/AvisoDeDivergencia.tsx` (depois da T025: selo de divergência atual e de culto cancelado) (simples)
+- [ ] T035 [US1] Criar `src/components/folha-culto/FolhaDoCulto.tsx` compondo cabeçalho, ordem e escalas (depois da T031, T032, T033 e T034; coluna única no celular, lado a lado no computador) (simples)
+- [ ] T036 [P] [US1] Criar `src/app/(app)/agenda/[ocorrenciaId]/folha/not-found.tsx` (só renderiza a T030; depois da T030) (simples)
+- [ ] T037 [US1] Criar `src/app/(app)/agenda/[ocorrenciaId]/folha/page.tsx` (depois da T027, T035 e T036: lê `lerFolha` de `consultas.ts`; `notFound()` quando `null`: sem acesso, inexistente e id malformado) (complexa)
+- [ ] T038 [P] [US1] Criar `src/components/folha-culto/BotaoFolhaDoCulto.tsx` ("Ver folha do culto", só renderiza com `pode_ver_folha`) (simples)
+- [ ] T039 [US1] Ligar o botão no detalhe em `src/app/(app)/agenda/[ocorrenciaId]/page.tsx` (via `BotaoFolhaDoCulto`; **só aparece a quem vê o evento**: a página já responde 404 a quem não vê, e a regra de visibilidade do evento não muda) (simples)
+- [ ] T040 [US1] Ligar o botão no cartão em `src/app/(app)/minhas-escalas/page.tsx` (via `BotaoFolhaDoCulto` e `cultos_das_minhas_escalas`; entrada garantida inclusive em culto restrito) (simples)
+- [ ] T041 [US1] Ligar "Ver folha do culto" no detalhe da escala em `src/app/(app)/ministerios/[id]/escalas/[escalaId]/page.tsx` (via `culto_da_escala`; entrada garantida inclusive em culto restrito; o aviso de divergência entra na T057, mesma página, fase posterior) (simples)
 
-**Ponto de controle**: US1 testável sozinha — T017–T021, `npm run test:integracao` (folha) e `npm run test:e2e` (consulta/acesso) verdes.
+**Ponto de controle**: US1 testável sozinha — T018–T022, `npm run test:integracao` (folha) e `npm run test:e2e` (consulta/acesso) verdes.
 
 ## Fase 4: História 2 — Montar e publicar a ordem do culto (P2)
 
@@ -77,132 +81,151 @@
 
 ### Testes de US2 (antes do editor)
 
-- [ ] T040 [P] [US2] Criar `tests/unit/folha-culto/limites.test.ts`: espelho de `limites.ts` conferido contra o banco (40 momentos; faixas de `momentos_culto.titulo`, `momentos_culto.duracao_minutos`, `momentos_culto.responsavel_texto`, `momentos_culto.observacao`) (simples)
-- [ ] T041 [P] [US2] Criar `tests/unit/folha-culto/validacao.test.ts`: rascunho do editor nos mesmos limites, responsável pessoa **ou** texto, nunca os dois (simples)
-- [ ] T042 [P] [US2] Criar `tests/e2e/folha-culto-ordem.spec.ts` (build de produção): copiar, editar, publicar, salvar publicada sem republicar, despublicar, conflito preserva o digitado e aviso fixo "salvar já vale para todos" (simples)
+- [ ] T042 [P] [US2] Criar `tests/unit/folha-culto/limites.test.ts`: espelho de `limites.ts` conferido contra o banco (40 momentos; faixas de `momentos_culto.titulo`, `momentos_culto.duracao_minutos`, `momentos_culto.responsavel_texto`, `momentos_culto.observacao`) (simples)
+- [ ] T043 [P] [US2] Criar `tests/unit/folha-culto/validacao.test.ts`: rascunho do editor nos mesmos limites, responsável pessoa **ou** texto, nunca os dois (⛔Q10 na parte de responsável) (simples)
+- [ ] T044 [P] [US2] Criar `tests/e2e/folha-culto-ordem.spec.ts` (build de produção; fixtures da T005): copiar (com confirmação e versão do destino), editar, publicar, salvar publicada sem republicar, despublicar, conflito preserva o digitado e aviso fixo "salvar já vale para todos"; **referência bíblica**: link válido com a fixture sintética publicada, "João 99:1" como texto comum e **catálogo vazio** como texto comum, sem erro (FR-012); aviso do editor sobre o que não digitar (⛔Q10) (simples)
 
 ### Implementação de US2
 
-- [ ] T043 [P] [US2] Criar `src/lib/folha-culto/limites.ts` (40 momentos, 80/600/80 caracteres, duração 1–600 min, espelhando `momentos_culto` de [data-model.md](data-model.md)) (simples)
-- [ ] T044 [P] [US2] Criar `src/lib/folha-culto/validacao.ts` (valida o rascunho do editor; o banco decide) (simples)
-- [ ] T045 [US2] Criar `src/app/(app)/agenda/[ocorrenciaId]/folha/acoes.ts` (ações de servidor para `salvar_ordem_culto`, `publicar_ordem_culto` e `copiar_ordem_culto`, com mensagens de `erros.ts` e sem vazar código cru) (complexa)
-- [ ] T046 [P] [US2] Criar `src/components/folha-culto/EditorDaOrdem.tsx` (cliente: adicionar/editar/remover/mover para cima/baixo acessível por teclado, responsável pessoa escalada ou texto, contador de caracteres) (complexa)
-- [ ] T047 [P] [US2] Criar `src/components/folha-culto/CopiarOrdem.tsx` (lista de `listar_ordens_para_copiar`, confirmação se já houver momentos) (simples)
-- [ ] T048 [P] [US2] Criar `src/components/folha-culto/PublicarOrdem.tsx` (publicar/despublicar com a versão lida) (simples)
-- [ ] T049 [US2] Integrar o editor em `src/app/(app)/agenda/[ocorrenciaId]/folha/page.tsx` só para administrador (pessoa escalada nunca recebe o componente nem o bloco `edicao`), incluindo o botão "Editar ordem" no cabeçalho (complexa)
+- [ ] T045 [P] [US2] Criar `src/lib/folha-culto/limites.ts` (40 momentos, 80/600/80 caracteres, duração 1–600 min, espelhando `momentos_culto` de [data-model.md](data-model.md); **interface compartilhada** que a T046 importa) (simples)
+- [ ] T046 [US2] Criar `src/lib/folha-culto/validacao.ts` (depois da T045; valida o rascunho do editor; o banco decide) (simples)
+- [ ] T047 [US2] Criar `src/app/(app)/agenda/[ocorrenciaId]/folha/acoes.ts` (depois da T026 e da T027; ações de servidor para `salvar_ordem_culto`, `publicar_ordem_culto` e `copiar_ordem_culto` com `p_versao_destino`, com mensagens de `erros.ts` e sem vazar código cru; **porta única que os três componentes abaixo consomem**) (complexa)
+- [ ] T048 [P] [US2] Criar `src/components/folha-culto/EditorDaOrdem.tsx` (depois da T045, T046 e T047; cliente: adicionar/editar/remover/mover para cima/baixo acessível por teclado, contador de caracteres; **aviso fixo** do que o responsável faz e do que não digitar — só o nome, sem telefone, e-mail nem dado sensível; seletor de responsável pessoa escalada ou texto: ⛔Q10) (complexa)
+- [ ] T049 [P] [US2] Criar `src/components/folha-culto/CopiarOrdem.tsx` (depois da T047: lista de `listar_ordens_para_copiar`, confirmação se já houver momentos, reenvio com `p_substituir` e a mesma versão do destino) (simples)
+- [ ] T050 [P] [US2] Criar `src/components/folha-culto/PublicarOrdem.tsx` (depois da T047: publicar/despublicar com a versão lida) (simples)
+- [ ] T051 [US2] Integrar o editor em `src/app/(app)/agenda/[ocorrenciaId]/folha/page.tsx` só para administrador (depois da T048, T049, T050 e da T037; pessoa escalada nunca recebe o componente nem o bloco `edicao`); o botão "Editar ordem" fica **no bloco do administrador da própria página**, sem editar `CabecalhoDoCulto.tsx` (que a T071 também toca) (complexa)
 
-**Ponto de controle**: US1 + US2 independentes — pgTAP 193, concorrência (T011) e e2e de ordem verdes.
+**Ponto de controle**: US1 + US2 independentes — pgTAP 193, concorrência (T012) e e2e de ordem verdes.
 
 ## Fase 5: História 3 — Ligar as escalas ao culto (P3)
 
-**Meta**: ao criar/editar escala, escolher o culto da Agenda; escala publicada ligada aparece na folha; divergência e cancelamento visíveis sem tocar a escala.
-**Teste independente**: criar escala escolhendo culto (data/horário sugeridos, Q6), publicar e vê-la na folha; editar escala antiga sem culto e ligá-la; mudar o culto na Agenda e conferir escala e respostas intactas com aviso ao líder.
+**Meta**: ao criar/editar escala, escolher o culto da Agenda; escala publicada ligada aparece na folha; divergência e cancelamento visíveis sem tocar a escala; **editar outro campo nunca desliga o culto por engano**.
+**Teste independente**: criar escala escolhendo culto (data/horário sugeridos, Q6), publicar e vê-la na folha; editar escala antiga sem culto e ligá-la; editar só a observação de escala ligada a culto já passado/cancelado e ver o vínculo mantido; mudar o culto na Agenda e conferir escala e respostas intactas com aviso ao líder.
 
 ### Testes de US3 (antes do formulário)
 
-- [ ] T050 [US3] Criar `tests/e2e/folha-culto-ligacao.spec.ts` (build de produção): campo "Culto" sugere data/horário, escala aparece na folha ao publicar, escala sem culto não aparece, falha só na ligação mostra "Escala salva, mas não foi possível ligar ao culto" (simples)
+- [ ] T052 [US3] Criar `tests/e2e/folha-culto-ligacao.spec.ts` (build de produção): campo "Culto" sugere data/horário **só ao escolher de propósito** (nunca ao abrir a edição) e, em escala publicada, mantém o aviso de que mudar data/horário apaga as respostas; escala aparece na folha ao publicar; escala sem culto não aparece; **reedição**: editar só a observação mantém o vínculo, inclusive de culto cancelado, passado ou fora da janela do seletor (aparece como opção atual); **troca malsucedida** conserva o vínculo anterior e a mensagem informa o estado persistido; **desligamento** só ao escolher "Sem culto" de propósito; falha só na criação mostra "Escala salva, mas não foi possível ligar ao culto" (simples)
 
 ### Implementação de US3
 
-- [ ] T051 [US3] Estender `src/lib/folha-culto/consultas.ts` com `listarCultosParaEscala` e `divergenciasDoMinisterio` (wrappers de `listar_cultos_para_escala` e `divergencias_do_ministerio`; sem mudar `ler_escala`/`listar_escalas_ministerio`) (complexa)
-- [ ] T052 [US3] Acrescentar o campo "Culto da Agenda (opcional)" em `src/components/FormularioEscala.tsx` (select "Sem culto" + próximos cultos; ao escolher sugere data e horário, permitindo outra data com aviso em Q6) (simples)
-- [ ] T053 [US3] Em `src/app/(app)/ministerios/[id]/escalas/acoes.ts`, chamar `ligar_escala_culto` depois de `criar_escala`/`editar_escala` quando o culto existe/muda (assinaturas intactas; falha na 2ª chamada deixa a escala salva sem ligação, com mensagem clara) (complexa)
-- [ ] T054 [US3] Em `src/app/(app)/ministerios/[id]/escalas/[escalaId]/page.tsx`, mostrar aviso de divergência/cancelamento vindo de `culto_da_escala` (sem alterar data, horário nem respostas da escala) (simples)
-- [ ] T055 [US3] Em `src/app/(app)/ministerios/[id]/page.tsx` (lista de escalas do ministério), mostrar etiquetas "Culto mudou"/"Culto cancelado" via `divergencias_do_ministerio`, só para o gestor (simples)
+- [ ] T053 [US3] Estender `src/lib/folha-culto/consultas.ts` com `listarCultosParaEscala` e `divergenciasDoMinisterio` (depois da T027; wrappers de `listar_cultos_para_escala` e `divergencias_do_ministerio`; sem mudar `ler_escala`/`listar_escalas_ministerio`) (complexa)
+- [ ] T054 [US3] Acrescentar o campo "Culto da Agenda (opcional)" em `src/components/FormularioEscala.tsx` (depois da T053; select "Sem culto" + próximos cultos **+ vínculo atual como opção extra** rotulada se cancelado/passado; envia se o campo foi **alterado** de propósito; sugere data e horário apenas no `onChange`, com o aviso existente de respostas em escala publicada; outra data com aviso em Q6) (simples)
+- [ ] T055 [US3] Alimentar o formulário na criação em `src/app/(app)/ministerios/[id]/escalas/nova/page.tsx` (depois da T054 e da T053: carrega as opções de `listar_cultos_para_escala` e as passa ao formulário) (simples)
+- [ ] T056 [US3] Em `src/app/(app)/ministerios/[id]/escalas/acoes.ts`, chamar `ligar_escala_culto` depois de `criar_escala`/`editar_escala` **só quando o campo foi trocado ou desligado de propósito** (campo omitido ou igual ao vínculo gravado não chama; assinaturas intactas); falha na 2ª chamada deixa a escala salva **com o vínculo anterior** (na criação, sem ligação) e a mensagem informa o estado persistido; campo continua editável (complexa)
+- [ ] T057 [US3] Em `src/app/(app)/ministerios/[id]/escalas/[escalaId]/page.tsx`, mostrar aviso de divergência/cancelamento vindo de `culto_da_escala` (depois da T041, mesma página; sem alterar data, horário nem respostas da escala) (simples)
+- [ ] T058 [US3] No mesmo `src/app/(app)/ministerios/[id]/escalas/[escalaId]/page.tsx`, carregar para o formulário de edição o **vínculo real** (`culto_da_escala`) e as opções (`listar_cultos_para_escala`), para o editor mostrar o estado persistido (depois da T057: mesmo arquivo, em sequência) (simples)
+- [ ] T059 [US3] Em `src/app/(app)/ministerios/[id]/page.tsx` (lista de escalas do ministério), mostrar etiquetas "Data/horário diferente do culto"/"Culto cancelado" via `divergencias_do_ministerio`, só para o gestor (simples)
 
 **Ponto de controle**: US3 independente — pgTAP 194 e e2e de ligação verdes; escalas sem culto seguem como antes.
 
 ## Fase 6: História 4 — Imprimir, salvar em PDF e projetar (P4)
 
 **Meta**: quem acessa a folha imprime/PDF (layout próprio A4) e apresenta momento a momento em tela limpa; quem não acessa é impedido igual (F20).
-**Teste independente**: folha típica (≤ 10 momentos, 4 escalas) imprime em uma página A4 com as mesmas informações da tela; apresentação avança/volta por todos os momentos com teclado e toque.
+**Teste independente**: o **culto típico** da T005 (10 momentos, 4 escalas) imprime em uma página A4 com as mesmas informações da tela; apresentação avança/volta por todos os momentos com teclado e toque.
 
 ### Testes de US4 (antes das telas)
 
-- [ ] T056 [P] [US4] Criar `tests/unit/folha-culto/apresentacao.test.ts` (navegação pura de `apresentacao.ts`: anterior/próximo, limites, "3 de 9", posição `?m=N`) (simples)
-- [ ] T057 [P] [US4] Criar `tests/e2e/folha-culto-impressao.spec.ts` (build de produção): `page.pdf({ format: "A4" })` conta 1 página no culto típico e 2 sem cortar momento na ordem longa; fundo branco mesmo com tema escuro (`emulateMedia({ colorScheme: "dark" })`) (simples)
-- [ ] T058 [P] [US4] Criar `tests/e2e/folha-culto-apresentacao.spec.ts`: tela 0, um momento por tela, ←/→/espaço/toque, texto longo rolável, "Sair" volta; sem acesso recebe a mesma indisponível (simples)
+- [ ] T060 [P] [US4] Criar `tests/unit/folha-culto/apresentacao.test.ts` (navegação pura de `apresentacao.ts`: anterior/próximo, limites, "3 de 9", posição `?m=N`) (simples)
+- [ ] T061 [P] [US4] Criar `tests/e2e/folha-culto-impressao.spec.ts` (build de produção; **fixture típica**: 10 momentos e 4 escalas da T005): `page.pdf({ format: "A4" })` conta 1 página no culto típico e 2 na ordem longa (25 momentos) sem cortar momento; **mesmas informações**: o texto de momentos, funções e pessoas da tela e de `/imprimir` coincide; **tema efetivo do app**: com `data-tema="escuro"` no `<html>` (preferência de Conta, como em `tests/e2e/tema-escuro.spec.ts`) a tela está escura e `/imprimir` tem fundo branco — `emulateMedia` sozinho não prova isso (simples)
+- [ ] T062 [P] [US4] Criar `tests/e2e/folha-culto-apresentacao.spec.ts`: tela 0, um momento por tela, ←/→/espaço/toque, texto longo rolável, "Sair" volta, ordem em edição do administrador vinda da fixture com a etiqueta "Em edição"; sem acesso, id inventado e malformado recebem a mesma página de indisponível com status 404 (simples)
 
 ### Implementação de US4
 
-- [ ] T059 [P] [US4] Criar `src/lib/folha-culto/apresentacao.ts` (navegação pura: posição, limites e indicador textual) (simples)
-- [ ] T060 [P] [US4] Criar `src/components/folha-culto/ImpressaoDaFolha.tsx` (mesmo `montarFolha` da tela; referências como texto no papel) (simples)
-- [ ] T061 [US4] Criar `src/app/(impressao)/agenda/[ocorrenciaId]/folha/imprimir/page.tsx` e o CSS de papel em `src/app/globals.css` (`@page` A4, `break-inside: avoid`, duas colunas; PDF pelo diálogo de imprimir do navegador em Q8, sem biblioteca nova) (complexa)
-- [ ] T062 [P] [US4] Criar `src/components/folha-culto/ApresentacaoDoCulto.tsx` (cliente: um momento por tela, texto grande com `clamp()`, observação rolável, teclado/toque, `aria-live`, tela cheia se houver, sem links nas referências) (complexa)
-- [ ] T063 [P] [US4] Criar `src/app/(apresentacao)/layout.tsx` (sem casco para não vazar menu/foco) (simples)
-- [ ] T064 [US4] Criar `src/app/(apresentacao)/agenda/[ocorrenciaId]/folha/apresentar/page.tsx` (mesma regra de acesso/`notFound()` da folha; botão "Atualizar" mantém a posição) (complexa)
-- [ ] T065 [US4] Ligar "Imprimir / salvar em PDF" e "Apresentar" em `src/components/folha-culto/CabecalhoDoCulto.tsx` (simples)
+- [ ] T063 [P] [US4] Criar `src/lib/folha-culto/apresentacao.ts` (navegação pura: posição, limites e indicador textual; **interface compartilhada** que a T067 importa) (simples)
+- [ ] T064 [P] [US4] Criar `src/components/folha-culto/ImpressaoDaFolha.tsx` (depois da T024: mesmo `montarFolha` da tela; referências como texto no papel) (simples)
+- [ ] T065 [P] [US4] Criar `src/app/(impressao)/agenda/[ocorrenciaId]/folha/imprimir/not-found.tsx` (só renderiza a T030; o `not-found.tsx` de `(app)` **não** vale aqui) (simples)
+- [ ] T066 [US4] Criar `src/app/(impressao)/agenda/[ocorrenciaId]/folha/imprimir/page.tsx` e o CSS de papel em `src/app/globals.css` (depois da T064, T027 e T065; **mesma `lerFolha` e `notFound()` quando `null`**, igual à folha; `@page` A4, `break-inside: avoid`, duas colunas; PDF pelo diálogo de imprimir do navegador em Q8, sem biblioteca nova) (complexa)
+- [ ] T067 [US4] Criar `src/components/folha-culto/ApresentacaoDoCulto.tsx` (depois da T063; cliente: um momento por tela, texto grande com `clamp()`, observação rolável, teclado/toque, `aria-live`, tela cheia se houver, sem links nas referências) (complexa)
+- [ ] T068 [P] [US4] Criar `src/app/(apresentacao)/layout.tsx` (sem casco para não vazar menu/foco) (simples)
+- [ ] T069 [P] [US4] Criar `src/app/(apresentacao)/agenda/[ocorrenciaId]/folha/apresentar/not-found.tsx` (só renderiza a T030, sem casco) (simples)
+- [ ] T070 [US4] Criar `src/app/(apresentacao)/agenda/[ocorrenciaId]/folha/apresentar/page.tsx` (depois da T067, T068, T027 e T069; **mesma `lerFolha` e `notFound()` quando `null`** da folha; botão "Atualizar" mantém a posição) (complexa)
+- [ ] T071 [US4] Ligar "Imprimir / salvar em PDF" e "Apresentar" em `src/components/folha-culto/CabecalhoDoCulto.tsx` (depois da T031, mesmo arquivo; em sequência com ela) (simples)
 
 **Ponto de controle**: US4 independente — Vitest de apresentação e e2e de impressão/apresentação verdes; SC-004/SC-005 conferidos.
 
 ## Fase 7: Polishing e cuidados transversais
 
-- [ ] T066 [P] Em `src/lib/historico/cobertura.ts` registrar `ordens_culto` como registrada (área `agenda`) e `momentos_culto` como filha, em `src/lib/historico/rotulos.ts` o tipo `ordem_culto`, e conferir a frase de `copiada_de`/`culto` em `src/lib/historico/frase.ts` (sem nome de pessoa) — histórico (029) no mesmo PR (complexa)
-- [ ] T067 [P] Em `src/lib/meus-dados/registro.ts`, classificar todas as colunas novas (`ordens_culto.criado_por` como autoria; `momentos_culto.responsavel_perfil_id` como `nao` por Q3 decidido — **não** entra em "Meus dados", sem `meus_dados()` novo; `momentos_culto.responsavel_texto` como texto de gestão; `escalas.culto_ocorrencia_id` como técnica) e rodar o teste `registro-dados-pessoais` existente (complexa)
-- [ ] T068 [P] Atualizar a página de privacidade em `src/app/(legal)/privacidade/page.tsx`: quem vê nome e função de outros ministérios na folha, nomes digitados pelo administrador como responsável e limite desses dados (simples)
-- [ ] T069 [P] Avisar na confirmação de exclusão de evento do tipo culto em `src/components/AcoesDoEvento.tsx` que a ordem do culto será apagada e as escalas ligadas voltarão a ficar sem culto (risco R3 do plan) (simples)
-- [ ] T070 [P] Conferir `specs/031-folha-do-culto/contracts/matriz-permissoes.md` contra o implementado (F1–F20, incluindo Q2/Q7) e corrigir divergências só no contrato, sem afrouxar a regra (simples)
-- [ ] T071 [P] Acrescentar a linha da área "Folha do culto" em `docs/estrutura.md` (§2 e, se aplicável, §3), conferir a menção às áreas em `CONTRIBUTING.md` e reconferir `.github/mapa-de-areas.json` da T002 com `node scripts/ci/verificar-mapa.mjs` (simples)
-- [ ] T072 [P] Criar `tests/e2e/folha-culto-acessibilidade.spec.ts` (axe nas três telas; 360 e 1280 px; foco visível; alvos ≥ 44 px; sem informação só por cor) (simples)
-- [ ] T073 Executar as **11 sabotagens** S1–S11 de [contracts/matriz-permissoes.md](contracts/matriz-permissoes.md) §3 (dobrar cada regra de propósito, confirmar o teste correspondente vermelho — F2/F3/F4/F7/F8/F10/F11/F12/F14/F15/F16 — restaurar e confirmar verde); registrar cada uma com data em `specs/031-folha-do-culto/validacao-sabotagens.md` (complexa)
-- [ ] T074 Rodar os portões nesta ordem: `npx supabase db reset`, `npm run test:db`, `npm run test:integracao` (inteiros), `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e` (build de produção, áreas tocadas) e `node scripts/ci/verificar-mapa.mjs`; corrigir o que falhar (complexa)
-- [ ] T075 Validar manualmente os 10 cenários de [quickstart.md](quickstart.md) (`npm run build && npm start`, dados fictícios "Pessoa NN"/`@teste.local`) e registrar no PR cenários verificados, omitidos (ex.: legibilidade a distância só manual), riscos residuais (R3/R5/R6) e capturas em 360/1280 px (simples)
+- [ ] T072 [P] Em `src/lib/historico/cobertura.ts` registrar `ordens_culto` como registrada (área `agenda`) e `momentos_culto` como filha, em `src/lib/historico/rotulos.ts` o tipo `ordem_culto`, e conferir a frase de `copiada_de`/`culto` e da ligação (área `escalas`) em `src/lib/historico/frase.ts` (sem nome de pessoa) — histórico (029) no mesmo PR (complexa)
+- [ ] T073 [P] Em `src/lib/meus-dados/registro.ts`, classificar todas as colunas novas (`ordens_culto.criado_por` como autoria; `momentos_culto.responsavel_perfil_id` como `nao` por Q3 decidido — **não** entra em "Meus dados", sem `meus_dados()` novo; `momentos_culto.responsavel_texto`, `momentos_culto.titulo` e `momentos_culto.observacao` como **texto livre de gestão** (`TEXTO_DE_GESTAO`), não "técnica"; `escalas.culto_ocorrencia_id` como técnica) e rodar o teste `registro-dados-pessoais` existente (complexa)
+- [ ] T074 [P] Atualizar a página de privacidade em `src/app/(legal)/privacidade/page.tsx` com os **quatro itens** da seção "Dados pessoais e privacidade" do spec: quem vê nome e função de outros ministérios na folha, nomes digitados pelo administrador, a escolha de pessoa como responsável (e a conversão em texto na cópia) e o texto livre de título e observação, com o limite de cada um; o trecho da **base legal** só entra quando Q10 for decidida (simples)
+- [ ] T075 [P] Avisar na confirmação de exclusão de evento do tipo culto em `src/components/AcoesDoEvento.tsx` que a ordem do culto será apagada e as escalas ligadas voltarão a ficar sem culto, **e** avisar no formulário de edição da repetição (`src/components/FormularioEvento.tsx` e `src/components/CampoRepeticao.tsx`), quando o evento é um culto, que **encurtar a série apaga a ordem e a ligação das datas retiradas** (risco R3 do plan; texto fixo, sem contar ocorrências) (simples)
+- [ ] T076 [P] Conferir `specs/031-folha-do-culto/contracts/matriz-permissoes.md` contra o implementado (F1–F22, incluindo Q2/Q7): se a **implementação** divergir de uma regra aprovada (spec, decisões Q2–Q8, Constituição), corrigir a implementação e os testes; ajustar o contrato **só quando ele for a fonte da divergência**, nunca para afrouxar a regra (simples)
+- [ ] T077 [P] Acrescentar a linha da área "Folha do culto" em `docs/estrutura.md` (§2 e, se aplicável, §3), conferir a menção às áreas em `CONTRIBUTING.md` e reconferir `.github/mapa-de-areas.json` da T002 com `node scripts/ci/verificar-mapa.mjs` (simples)
+- [ ] T078 [P] Criar `tests/e2e/folha-culto-acessibilidade.spec.ts` (projeto `celular`, 360 px) **e** `tests/e2e/folha-culto-acessibilidade.computador.spec.ts` (projeto `computador`, 1280 px; o sufixo liga o arquivo ao projeto): axe nas três telas; foco visível; alvos ≥ 44 px; sem informação só por cor (simples)
+- [ ] T079 Executar as **13 sabotagens** S1–S13 de [contracts/matriz-permissoes.md](contracts/matriz-permissoes.md) §3 (dobrar cada regra de propósito, confirmar o teste correspondente vermelho — F2/F3/F4/F7/F8/F10/F11/F12/F14/F15/F16/F21/F22 — restaurar e confirmar verde); registrar cada uma com data em `specs/031-folha-do-culto/validacao-sabotagens.md` (complexa)
+- [ ] T080 Rodar os portões nesta ordem: `npx supabase db reset`, `npm run test:db`, `npm run test:integracao` (inteiros), `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e` (build de produção, áreas tocadas) e `node scripts/ci/verificar-mapa.mjs`; corrigir o que falhar (complexa)
+- [ ] T081 Validar manualmente em **ambiente de teste**, não em produção, os 13 cenários de [quickstart.md](quickstart.md) (`npm run build && npm start`, dados fictícios "Pessoa NN"/`@teste.local`): inclui o cenário 11 (**SC-003 cronometrado**: da folha do culto novo sem ordem até a ordem copiada, com dois momentos editados e publicada, ≤ 5 min numa ordem de 8 a 10 momentos; registrar o tempo, a contagem e quem executou), o 7 (fixture típica; telas lado a lado; tema do app em escuro) e o 8 (legibilidade a ~3 m, SC-005); registrar no PR cenários verificados, omitidos, riscos residuais (R3/R5/R6) e capturas em 360/1280 px (simples)
 
 ## Fase 8: Publicação em produção (release)
 
-- [ ] T076 (release) Conferir que o histórico de migrações do projeto de produção está registrado e bate com o repositório (5 migrações `2026122012000[1-5]`) (simples)
-- [ ] T077 (release) Depois do merge em `main`: aprovar o workflow `Migracoes` (ambiente `producao`) e conferir que a simulação lista só as migrações novas (simples)
-- [ ] T078 (release) Validar em produção os cenários de `specs/031-folha-do-culto/quickstart.md` (simples)
+Cada tarefa desta fase exige **autorização separada de Arthur** para publicar/mesclar; a autorização para implementar não a inclui (Constituição).
+
+- [ ] T082 (release) Conferir que o histórico de migrações do projeto de produção está registrado e bate com o repositório (5 migrações `2026122012000[1-5]`) (simples)
+- [ ] T083 (release) Depois do merge em `main`: aprovar o workflow `Migracoes` (ambiente `producao`) e conferir que a simulação lista só as migrações novas (simples)
+- [ ] T084 (release) **Smoke test somente de leitura** em produção, conforme a seção "Produção: verificação de leitura (release)" de `specs/031-folha-do-culto/quickstart.md`: como administrador (conta real do próprio Arthur), abrir a folha de **um culto que já existe** sem editar nada e conferir 404 com id inventado; **nenhum cenário mutável** (publicar, cancelar, trocar tipo, excluir, ligar, copiar) em produção, esses ficam em ambiente de teste (T081) (simples)
 
 ## Dependências e ordem de execução
 
-- **Fase 1** sem dependências. **Fase 2** depende da T001–T003 e bloqueia todas as histórias: T004 (fixture) → bloco `[P]` de testes T005–T011 (vermelhos) → migrações T012–T016 em ordem.
-- **US1** depende da Fase 2; é o MVP. Dentro de US1: testes T017–T021 → libs T022–T026 → navegação T027/T028 → componentes T029–T033 → `not-found` T034 → página T035 → botão T036 → entradas T037–T039.
-- **US2** depende de US1 (mesma página/consultas), mas é testável sozinha pela folha do administrador. **US3** depende de US1 (`culto_da_escala`, entradas) — `ligar_escala_culto` já nasce na T015. **US4** depende de US1/US2 (`montarFolha`, ordem visível).
-- Dentro de cada história: testes primeiro (vermelhos), depois libs puras, consultas/ações, componentes e, por último, a rota que integra. Arquivos tocados em duas fases (`page.tsx` da folha em US1/US2; detalhe da escala em US1/US3; `CabecalhoDoCulto.tsx` em US1/US4) são editados em sequência, nunca em paralelo.
-- US2, US3 e US4 podem andar em paralelo **depois** de US1, em branches/worktrees separados (arquivos distintos), respeitando o limite de paralelismo do AGENTS.md.
+- **Fase 1** sem dependências. **Fase 2** depende da T001–T003 e bloqueia todas as histórias: fixture T004 → bloco `[P]` de testes e helper (T005–T012, vermelhos; só os pgTAP dependem da fixture `.inc`) → migrações T013–T017 em ordem. Ponto de controle da fase: banco e API.
+- **US1** depende da Fase 2; é o MVP. Dentro de US1: testes T018–T022 → **interface compartilhada T023** → libs `[P]` T024, T025, T026, T027 (as que importam tipos esperam a T023) → navegação T028/T029 e T030 → componentes `[P]` (T031 e T034 esperam a T025; T032 e T033 esperam a T023) → T035 (compõe os quatro) → T036 → T037 → T038 → entradas T039, T040, T041.
+- **US2** depende de US1 (mesma página e consultas), mas é testável sozinha pela folha do administrador. Dentro de US2: testes → T045 → T046 → T047 (porta única) → componentes `[P]` T048, T049, T050 (esperam a T047; o editor também a T045 e T046) → T051.
+- **US3** depende da Fase 2 (banco) e, de US1, só de T023, T025, T027 e da página da escala (T041). Dentro de US3: teste T052 → T053 → T054 → T055 → T056 → T057 → T058 → T059.
+- **US4** depende de US1 (modelo `montarFolha`, `lerFolha`, regra de acesso e T030). Suas partes **puras** (T060, T063) só esperam a Fase 2. **US4 não depende de US2**: os cenários com ordem em edição ou publicada vêm da fixture do banco (T005), não do editor; a integração "editar no editor e depois imprimir/apresentar" é provada na validação manual (T081), depois de US2. Dentro de US4: testes → T063 e T064 → T065 → T066; T063 → T067 → T068/T069 → T070 → T071.
+- **Interfaces antes dos consumidores** (regra para os blocos `[P]`): tipos (T023), limites (T045), navegação da apresentação (T063) e ações (T047) são escritos antes de qualquer lib, componente ou página que os importe; a composição de componentes (T035, T051, T070) só começa com os blocos que ela compõe prontos.
+- **Arquivos tocados em mais de uma fase** são editados em sequência, nunca em paralelo, e entre branches depois que a anterior estiver mesclada: `folha/page.tsx` (T037 em US1, T051 em US2); `[escalaId]/page.tsx` (T041 em US1, depois T057 e T058 em US3); `CabecalhoDoCulto.tsx` (T031 em US1, T071 em US4; a US2 **não** o toca); `consultas.ts` (T027 em US1, T053 em US3).
+- US2, US3 e US4 podem andar em paralelo **depois** de US1, em branches/worktrees separados (arquivos distintos pelas regras acima), respeitando o limite de paralelismo do AGENTS.md.
 
 ### Exemplos de paralelismo ([P] reais)
 
 ```text
-Fase 2 (depois da fixture T004, antes das migrações): T005 + T006 + T007 + T008 + T009 + T010 + T011 — arquivos distintos, nenhum depende do outro.
-US1: T017 + T018 + T019 + T020 + T021 (testes); depois T022 + T023 + T024 + T025 + T026 (libs); depois T029 + T030 + T031 + T032 + T034 + T036 (componentes/página de erro distintos).
-US2: T040 + T041 + T042 (testes); depois T043 + T044 (libs) e T046 + T047 + T048 (componentes distintos).
-US4: T056 + T057 + T058 (testes); depois T059 + T060 + T062 + T063 (arquivos distintos).
-Polishing: T066 + T067 + T068 + T069 + T070 + T071 + T072 — histórico, registro, privacidade, exclusão da Agenda, matriz, estrutura e acessibilidade em arquivos distintos.
+Fase 2 (depois da fixture T004, antes das migrações): T005 + T006 + T007 + T008 + T009 + T010 + T011 + T012 — arquivos distintos, nenhum depende do outro.
+US1: T018 + T019 + T020 + T021 + T022 (testes); T023; depois T024 + T025 + T026 + T027; depois T030 + T031 + T032 + T033 + T034 + T038; depois T036.
+US2: T042 + T043 + T044 (testes); T045; T046; T047; depois T048 + T049 + T050.
+US3: sem tarefas `[P]` — as tarefas compartilham `consultas.ts`, o formulário e a página da escala, então andam em sequência.
+US4: T060 + T061 + T062 (testes); depois T063 + T064 + T065 + T068 + T069; T067 só depois da T063.
+Polishing: T072 + T073 + T074 + T075 + T076 + T077 + T078 — histórico, registro, privacidade, avisos da Agenda, matriz, estrutura e acessibilidade em arquivos distintos.
 ```
+
+## Bloqueios por decisão pendente
+
+Decisões de produto que **não** foram tomadas e **não** devem ser adivinhadas na implementação (ver [research.md](research.md), Q9 e Q10):
+
+- **Q10 (base legal e retirada de texto livre)** — a constituição (V) pede base legal antes de coletar. Ficam **bloqueadas** até a decisão as partes de **responsável por pessoa escalada e por nome digitado**: as colunas `momentos_culto.responsavel_perfil_id`/`momentos_culto.responsavel_texto` na T013, a validação `responsavel_invalido` e a cópia "pessoa vira texto" na T016, os testes correspondentes (T008, T043), o seletor e o aviso de responsável do editor (T048) e o trecho de base legal da página de privacidade (T074). Tudo o mais da folha, da ordem (momentos sem responsável) e das escalas **não depende** da Q10. A marca ⛔Q10 em uma tarefa indica a parte bloqueada por esta decisão.
+- **Q9 (responsável que perdeu a vaga, lista salva de novo)** — a T016 e a T008 **não** implementam nem testam o caminho "salvar outro momento depois da perda da vaga"; a leitura (nome atual da conta) segue como está. Decidida a Q9, acrescentar o teste em F13 e ajustar FR-023 se a decisão for converter em texto.
+- **Q1 (autorização de escopo)** — pendente; nenhuma tarefa a registra. O portão de implementação está **fechado**: nada aqui autoriza começar.
 
 ## Estratégia de implementação
 
 ### MVP primeiro (US1)
 
-1. Fase 1 + Fase 2 (banco provado por pgTAP 191–195 e integração, escritos antes das migrações).
-2. Fase 3 (US1) → validar T017–T021 e os pontos de controle. Parar e validar antes de US2+
+1. Fase 1 + Fase 2 (banco provado por pgTAP 191–195 e integração pela API, escritos antes das migrações).
+2. Fase 3 (US1) → validar T018–T022 e os pontos de controle. Parar e validar antes de US2+
 3. US2 → US3 → US4 incrementalmente, cada uma com seu ponto de controle.
-4. Fase 7 (histórico 029, privacidade, sabotagens S1–S11, portões) antes do PR; Fase 8 só no release.
+4. Fase 7 (histórico 029, privacidade, sabotagens S1–S13, portões) antes do PR; Fase 8 só no release e com autorização separada.
 
 ## Sugestão de modelos (simples × complexa)
 
-Marcadas nas tarefas como `(simples)` e `(complexa)`. Resumo por fase:
+Marcadas nas tarefas como `(simples)` e `(complexa)`. Resumo por fase (gerado a partir das marcações):
 
 | Fase | Simples — modelo barato | Complexa — banco/RLS/acesso |
 |---|---|---|
-| 1 Preparação (T001–T003) | T001, T002, T003 | — |
-| 2 Fundação (T004–T016) | — | T004–T016 (todas) |
-| 3 US1 (T017–T039) | T017–T021, T022–T025, T027–T034, T036–T039 | T026, T035 |
-| 4 US2 (T040–T049) | T040–T044, T047, T048 | T045, T046, T049 |
-| 5 US3 (T050–T055) | T050, T052, T054, T055 | T051, T053 |
-| 6 US4 (T056–T065) | T056–T060, T063, T065 | T061, T062, T064 |
-| 7 Polishing (T066–T075) | T068–T072, T075 | T066, T067, T073, T074 |
-| 8 Release (T076–T078) | T076–T078 | — |
+| 1 Preparação (T001–T003) | T001–T003 | — |
+| 2 Fundação (T004–T017) | T005 | T004, T006–T017 |
+| 3 US1 (T018–T041) | T018–T026, T028–T036, T038–T041 | T027, T037 |
+| 4 US2 (T042–T051) | T042–T046, T049–T050 | T047–T048, T051 |
+| 5 US3 (T052–T059) | T052, T054–T055, T057–T059 | T053, T056 |
+| 6 US4 (T060–T071) | T060–T065, T068–T069, T071 | T066–T067, T070 |
+| 7 Polishing (T072–T081) | T074–T078, T081 | T072–T073, T079–T080 |
+| 8 Release (T082–T084) | T082–T084 | — |
 
 Recomendação de roteamento (AGENTS.md): tarefas `simples` com modelo barato (Ember/low–medium, conforme a fase); tarefas `complexa` — fixture, pgTAP de acesso, integração, migrações, `pode_ver_folha`/`ler_folha_culto`, escrita da ordem, ligação, histórico/privacidade e as sabotagens — com o modelo do `implement` (Sonnet/medium). Nunca paralelizar duas tarefas `complexa` que toquem o mesmo arquivo.
 
 ## Pontos de atenção
 
-- **Acesso é decisão do banco, não da tela**: `pode_ver_folha`/`ler_folha_culto` na Fase 2; `permissoes.ts` não muda. Toda negação (F1–F20) provada em pgTAP **e** integração, com as 11 sabotagens S1–S11 executadas (T073).
-- **Q1 continua pendente**: nenhuma tarefa registra autorização de escopo; o portão da Constituição segue aberto até Arthur decidir.
-- **R4 (ligação não atômica)**: T053 — falha só na ligação não desfaz a escala; mensagem clara e campo continua editável.
-- **R1 (acesso depende de `escalas.situacao`)**: nada de cache/coluna de acesso; pgTAP 192 percorre publicar/cancelar/remover vaga/desativar/excluir conta.
+- **Acesso é decisão do banco, não da tela**: `pode_ver_folha`/`ler_folha_culto` na Fase 2; `permissoes.ts` não muda. Toda negação (F1–F22) provada **no banco (pgTAP), na API (integração) e na rota (e2e)**, cada regra na camada que a aplica, com as 13 sabotagens S1–S13 executadas (T079).
+- **Q1 pendente, portão de implementação fechado até registrar a autorização**: nenhuma tarefa registra autorização de escopo, e nada neste arquivo a substitui. Q9 e Q10 também pendentes (seção "Bloqueios por decisão pendente").
+- **R4 (ligação não atômica)**: T056 — falha só na ligação não desfaz a escala nem troca o vínculo anterior; mensagem com o estado persistido e campo editável.
+- **R1 (acesso depende de `escalas.situacao`)**: nada de cache/coluna de acesso; pgTAP 192 percorre publicar/cancelar/remover vaga/desativar/excluir conta, inclusive culto passado.
 - **Sem `loading.tsx`** (ADR 0032), só tokens de cor, sem largura de contêiner fora de `padroes/`/`casco/`; e2e só no build de produção.
-- **Ordem publicada salva na hora** (FR-014): um indicador, não duas cópias — o editor avisa (R8) e `conflito_versao` preserva o digitado (T045/T046).
+- **Ordem publicada salva na hora** (FR-014): um indicador, não duas cópias — o editor avisa (R8) e `conflito_versao` preserva o digitado (T047/T048).
+- **Produção é só leitura**: cenários mutáveis ficam em ambiente de teste; a publicação tem autorização própria.
