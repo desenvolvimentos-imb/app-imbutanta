@@ -24,7 +24,7 @@
 
 ## Prontidão da Funcionalidade
 
-- [x] Todos os requisitos funcionais têm critério de aceite claro (cenários das histórias 1 a 4)
+- [ ] Todos os requisitos funcionais têm critério de aceite claro (cenários das histórias 1 a 4)
 - [x] Os cenários de usuário cobrem os fluxos principais
 - [x] A funcionalidade atende aos resultados mensuráveis dos Critérios de Sucesso
 - [x] Nenhum detalhe de implementação vaza para a especificação
