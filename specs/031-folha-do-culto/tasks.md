@@ -14,7 +14,7 @@
 
 ## Fase 1: Preparação
 
-- [ ] T001 Ler, antes de qualquer código, os docs do Next.js 16 em `node_modules/next/dist/docs/` indicados pelo AGENTS.md (grupos de rotas aninhados `(app)`/`(impressao)`/`(apresentacao)`, `not-found.tsx` por segmento e **não herdado entre grupos irmãos**, `params`/`searchParams` como Promises, status HTTP de `notFound()`) e os padrões existentes `src/app/(app)/notificacoes/[id]/not-found.tsx` e `src/app/(impressao)/relatorios/imprimir/page.tsx` (simples)
+- [X] T001 Ler, antes de qualquer código, os docs do Next.js 16 em `node_modules/next/dist/docs/` indicados pelo AGENTS.md (grupos de rotas aninhados `(app)`/`(impressao)`/`(apresentacao)`, `not-found.tsx` por segmento e **não herdado entre grupos irmãos**, `params`/`searchParams` como Promises, status HTTP de `notFound()`) e os padrões existentes `src/app/(app)/notificacoes/[id]/not-found.tsx` e `src/app/(impressao)/relatorios/imprimir/page.tsx` (simples)
 - [ ] T002 [P] Registrar a área `folha-culto` em `.github/mapa-de-areas.json` (`codigo`: pastas das Fases 2–6 do plan; `banco`: `supabase/tests/191` a `195`; `e2e`: `tests/e2e/folha-culto-*`) e rodar `node scripts/ci/verificar-mapa.mjs` (simples)
 - [ ] T003 [P] Criar `docs/decisions/0044-folha-do-culto.md` (ADR 0044: chave por ocorrência, coluna de ligação, tabelas fechadas e privilégios por objeto, acesso `pode_ver_folha`, ampliação de visibilidade de nomes entre ministérios, versão e ordem de travas, decisões Q2–Q10, incluindo a **base legal** (execução da finalidade declarada, como a 013) e a política "o administrador corrige ou apaga a pedido") (simples)
 
