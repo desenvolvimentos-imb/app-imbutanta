@@ -1,8 +1,10 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { LeitorBiblia } from "@/components/biblia/LeitorBiblia";
 import { criarCatalogo } from "@/lib/biblia/catalogo";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, replace: () => {} }) }));
 
 // Fixtures fictícias e originais: identidade `teste-*`, nunca texto bíblico real.
 const catalogo = criarCatalogo([
@@ -88,5 +90,16 @@ describe("LeitorBiblia (T020)", () => {
   });
   it("capítulo sem texto avisa em vez de ficar em branco", () => {
     expect(html({ unidades: null })).toContain("Não foi possível carregar este capítulo");
+  });
+});
+
+describe("escolha do livro (PR 1 da Bíblia)", () => {
+  it("o seletor de livro navega ao escolher (cada opção leva ao capítulo 1) e não há botão 'Ir para o livro'", () => {
+    const html = renderToStaticMarkup(
+      createElement(LeitorBiblia, { versoes, catalogo, versao: "teste-a", livro: "joao", capitulo: 2, unidades }),
+    );
+    expect(html).toContain('value="/biblia?versao=teste-a&amp;livro=rute&amp;capitulo=1"');
+    expect(html).toContain('value="/biblia?versao=teste-a&amp;livro=joao&amp;capitulo=1"');
+    expect(html).not.toContain("Ir para o livro");
   });
 });

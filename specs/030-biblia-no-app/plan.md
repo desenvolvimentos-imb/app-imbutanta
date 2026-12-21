@@ -40,7 +40,7 @@ A licença **BLIVRE de fevereiro de 2018, variante TR, CC BY 3.0 Brasil** foi co
 
 ## Verificação da constituição
 
-Avaliação inicial antes do desenho e reavaliação após fase 1. A constituição vigente é 2.0.0 (2026-12-18). Aprovação documental do desenho não autoriza coletar dados ou publicar conteúdo bloqueado.
+Avaliação inicial antes do desenho e reavaliação após fase 1. A constituição vigente é 1.5.0 (a 2.0.0 de 2026-12-18 foi desfeita no #53). Aprovação documental do desenho não autoriza coletar dados ou publicar conteúdo bloqueado.
 
 | Princípio/gate | Antes da pesquisa | Após o desenho |
 |---|---|---|

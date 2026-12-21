@@ -1,10 +1,11 @@
 // LEITOR DA BÍBLIA (feature 030, T020): escolha de versão, livro e capítulo, versículos numerados e atribuição (FR-004).
 // Só apresentação: recebe do domínio as versões publicadas (com a atribuição), o catálogo e as unidades do capítulo; não
-// carrega nem contém texto bíblico. Funciona sem JavaScript (links e um formulário GET) e NÃO grava nada pessoal: posição e
+// carrega nem contém texto bíblico. Funciona sem JavaScript (links de capítulo e, no <noscript>, um formulário GET para o livro) e NÃO grava nada pessoal: posição e
 // versão padrão dependem do aceite (T022, T064–T066).
 import Link from "next/link";
 import { LeituraComLateral } from "@/components/padroes/LeituraComLateral";
 import { CLASSES_CAMPO, CLASSES_ROTULO } from "@/components/estilos-campo";
+import { SeletorDeFiltro } from "@/components/base/SeletorDeFiltro";
 import { classesBotao } from "@/components/estilos-botao";
 import { RolarParaTrecho } from "@/components/biblia/RolarParaTrecho";
 import { CreditoBiblia } from "@/components/biblia/CreditoBiblia";
@@ -69,23 +70,31 @@ export function LeitorBiblia({ versoes, catalogo, versao, livro, capitulo, unida
         </div>
       </nav>
 
-      <form method="get" action="/biblia" className="flex flex-col gap-2">
-        <input type="hidden" name="versao" value={versao} />
-        <input type="hidden" name="capitulo" value="1" />
-        <label htmlFor="biblia-livro" className={CLASSES_ROTULO}>
-          Livro
-        </label>
-        <select id="biblia-livro" name="livro" defaultValue={livro} className={CLASSES_CAMPO}>
-          {livrosDaVersao.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.nome}
-            </option>
-          ))}
-        </select>
-        <button type="submit" className={classesBotao("secundario")}>
-          Ir para o livro
-        </button>
-      </form>
+      {/* Escolher o livro já o abre no capítulo 1 (sem botão "Ir para o livro"). */}
+      <SeletorDeFiltro
+        rotulo="Livro"
+        opcoes={livrosDaVersao.map((l) => ({ rotulo: l.nome, href: enderecoDoLeitor(versao, l.id, 1), atual: l.id === livro }))}
+      />
+      {/* Sem JavaScript o <select> não navega sozinho: o formulário GET abaixo só aparece nesse caso. */}
+      <noscript>
+        <form method="get" action="/biblia" className="flex flex-col gap-2">
+          <input type="hidden" name="versao" value={versao} />
+          <input type="hidden" name="capitulo" value="1" />
+          <label htmlFor="biblia-livro-sem-js" className={CLASSES_ROTULO}>
+            Livro
+          </label>
+          <select id="biblia-livro-sem-js" name="livro" defaultValue={livro} className={CLASSES_CAMPO}>
+            {livrosDaVersao.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.nome}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className={classesBotao("secundario")}>
+            Abrir o livro
+          </button>
+        </form>
+      </noscript>
 
       <nav aria-label="Capítulos" className="flex flex-col gap-2">
         <p className={CLASSES_ROTULO}>Capítulo</p>
