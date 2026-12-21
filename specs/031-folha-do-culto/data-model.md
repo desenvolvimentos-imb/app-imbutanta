@@ -83,7 +83,7 @@ Limite de 40 momentos por ordem: conferido em `salvar_ordem_culto` (não dá par
 | `ordens_culto` (todas exceto abaixo) | técnica | controle e carimbos |
 | `ordens_culto.criado_por` | `nao(AUTORIA)` | autoria de ato de gestão |
 | `momentos_culto.id, ocorrencia_id, posicao, titulo, duracao_minutos, observacao` | técnica | conteúdo da igreja |
-| `momentos_culto.responsavel_perfil_id` | `nao(...)` (Q3, recomendado) | atribuição operacional do administrador; sem `meus_dados()` novo |
+| `momentos_culto.responsavel_perfil_id` | `nao(...)` (Q3 decidido) | atribuição operacional do administrador; sem `meus_dados()` novo |
 | `momentos_culto.responsavel_texto` | `nao(TEXTO_DE_GESTAO)` | texto livre do administrador, sem vínculo com conta |
 | `escalas.culto_ocorrencia_id` | técnica | referência a conteúdo da Agenda |
 

@@ -96,7 +96,7 @@ specs/031-folha-do-culto/
 ├── contracts/matriz-permissoes.md     # quem lê e quem grava cada coisa; sabotagens
 ├── contracts/rotas-e-telas.md         # rotas, estados, celular/computador, papel, apresentação
 ├── checklists/requirements.md         # (já existe)
-└── tasks.md                           # /speckit-tasks (NÃO criado aqui)
+└── tasks.md                           # /speckit-tasks
 ```
 
 ### Código-fonte (o que muda)
