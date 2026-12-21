@@ -17,6 +17,7 @@ import { BarraDeAcao } from "@/components/padroes/BarraDeAcao";
 import { LeituraComLateral } from "@/components/padroes/LeituraComLateral";
 import { SelosEstudo } from "@/components/SelosEstudo";
 import { TextoEstudo } from "@/components/TextoEstudo";
+import { lerAnotacoes } from "@/lib/biblia/anotacoes";
 import type {
   BlocoDoEstudo,
   EstudoLeitura,
@@ -91,7 +92,7 @@ export function LeituraEstudo({
         )}
         <p className="break-words font-medium text-tinta"><TextoCampo texto={estudo.resumo} /></p>
         {blocos.map((bloco) => {
-          if (bloco.tipo === "texto") return <TextoEstudo key={bloco.id} texto={bloco.texto} />;
+          if (bloco.tipo === "texto") return <TextoEstudo key={bloco.id} texto={bloco.texto} anotacoes={lerAnotacoes(bloco.referencias)} />;
           if (bloco.tipo === "video") {
             const previa = imagens.find((i) => i.papel === "previa_video" && i.bloco_id === bloco.id);
             return (

@@ -3,6 +3,7 @@
 // e Link), o contador de 10.000 e o erro ligado ao campo. O texto vive no estado do editor (não no formulário), por isso
 // o campo avisa cada mudança.
 import { EditorTexto } from "@/components/EditorTexto";
+import type { Anotacao } from "@/lib/biblia/validacao";
 import { MAX_TEXTO_BLOCO } from "@/lib/estudos/validacao";
 
 export function BlocoTextoEditor({
@@ -11,6 +12,8 @@ export function BlocoTextoEditor({
   texto,
   erro,
   aoMudar,
+  anotacoes,
+  aoMudarAnotacoes,
 }: {
   id: string;
   /** Ex.: "Texto do bloco 2": o nome que o leitor de tela anuncia. */
@@ -18,6 +21,9 @@ export function BlocoTextoEditor({
   texto: string;
   erro?: string;
   aoMudar: (texto: string) => void;
+  /** Anotações das referências bíblicas já salvas neste bloco (030). */
+  anotacoes?: readonly Anotacao[];
+  aoMudarAnotacoes?: (anotacoes: Anotacao[]) => void;
 }) {
   return (
     <EditorTexto
@@ -31,6 +37,8 @@ export function BlocoTextoEditor({
       obrigatorio={false}
       aoMudar={aoMudar}
       referencias
+      anotacoesIniciais={anotacoes}
+      aoMudarAnotacoes={aoMudarAnotacoes}
     />
   );
 }
