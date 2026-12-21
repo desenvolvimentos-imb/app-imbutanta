@@ -2,6 +2,8 @@
 // nada do navegador (por isso tem teste de unidade). O componente de cliente guarda este estado num `useReducer` e só
 // desenha. A ORDEM do array de blocos é a ordem do estudo (a tela e o banco concordam), e o `id` de cada bloco é mantido
 // de uma gravação para a outra (é a ele que imagens e pré-visualizações se ligam).
+import { lerAnotacoes } from "@/lib/biblia/anotacoes";
+import type { Anotacao } from "@/lib/biblia/validacao";
 
 export type ImagemEditor = {
   imagemId: string;
@@ -12,7 +14,8 @@ export type ImagemEditor = {
 export type FotoEditor = ImagemEditor & { legenda: string };
 
 export type BlocoEditor =
-  | { id: string; tipo: "texto"; texto: string }
+  /** `anotacoes`: referências bíblicas incluídas pelo seletor (030); ausente = nenhuma. Viaja à parte do conteúdo (`montarReferencias`). */
+  | { id: string; tipo: "texto"; texto: string; anotacoes?: Anotacao[] }
   | {
       id: string;
       tipo: "video";
@@ -129,6 +132,15 @@ export function editarTexto(estado: EstadoEditor, id: string, texto: string): Es
   return mudarBloco(estado, id, (b) => (b.tipo === "texto" && b.texto !== texto ? { ...b, texto } : b));
 }
 
+/** Guarda as anotações das referências bíblicas de um bloco de texto. Só marca "alterado" se mudaram de verdade. */
+export function editarAnotacoes(estado: EstadoEditor, id: string, anotacoes: Anotacao[]): EstadoEditor {
+  return mudarBloco(estado, id, (b) => {
+    if (b.tipo !== "texto") return b;
+    if (JSON.stringify(b.anotacoes ?? []) === JSON.stringify(anotacoes)) return b;
+    return { ...b, anotacoes };
+  });
+}
+
 /** Muda campos do bloco de vídeo (link, id, título e pré-visualização). */
 export function editarVideo(
   estado: EstadoEditor,
@@ -208,6 +220,11 @@ export function montarPayload(estado: EstadoEditor): {
   };
 }
 
+/** As anotações de cada bloco de TEXTO que tem alguma, para gravar depois do conteúdo (030). Não entram em `montarPayload`. */
+export function montarReferencias(estado: EstadoEditor): { blocoId: string; anotacoes: Anotacao[] }[] {
+  return estado.blocos.flatMap((b) => (b.tipo === "texto" ? [{ blocoId: b.id, anotacoes: b.anotacoes ?? [] }] : []));
+}
+
 export type ConteudoPayloadBloco =
   | { id: string; tipo: "texto"; texto: string }
   | { id: string; tipo: "video"; videoId: string; titulo: string; previaId: string | null }
@@ -217,7 +234,7 @@ export type ConteudoPayloadBloco =
 
 type EstudoDoBanco = { id: string; titulo: string; resumo: string; capa_id: string | null; capa_alt: string | null };
 type BlocoDoBanco =
-  | { id: string; tipo: "texto"; texto: string }
+  | { id: string; tipo: "texto"; texto: string; referencias?: unknown }
   | { id: string; tipo: "video"; videoId: string; videoTitulo: string }
   | { id: string; tipo: "fotos" };
 type ImagemDoBanco = {
@@ -244,7 +261,10 @@ export function estadoDeEstudo(estudo: EstudoDoBanco, blocos: BlocoDoBanco[], im
         ? { imagemId: estudo.capa_id, descricao: estudo.capa_alt, previaUrl: enderecoDaImagem(estudo.id, estudo.capa_id, "miniatura") }
         : null,
     blocos: blocos.map((b): BlocoEditor => {
-      if (b.tipo === "texto") return { id: b.id, tipo: "texto", texto: b.texto };
+      if (b.tipo === "texto") {
+        const anotacoes = lerAnotacoes(b.referencias);
+        return anotacoes.length ? { id: b.id, tipo: "texto", texto: b.texto, anotacoes } : { id: b.id, tipo: "texto", texto: b.texto };
+      }
       if (b.tipo === "video") {
         const previa = previaDe(b.id);
         return {

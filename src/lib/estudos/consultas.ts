@@ -103,7 +103,7 @@ export async function lerEstudo(id: string): Promise<EstudoLeitura | null> {
 }
 
 export type BlocoDoEstudo =
-  | { id: string; posicao: number; tipo: "texto"; texto: string }
+  | { id: string; posicao: number; tipo: "texto"; texto: string; /** Anotações das referências bíblicas (JSON do banco; `lerAnotacoes` interpreta). */ referencias?: unknown }
   | { id: string; posicao: number; tipo: "video"; videoId: string; videoTitulo: string }
   | { id: string; posicao: number; tipo: "fotos" };
 
@@ -112,7 +112,7 @@ export async function listarBlocos(estudoId: string): Promise<BlocoDoEstudo[]> {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase
     .from("blocos_estudo")
-    .select("id, posicao, tipo, texto, video_id, video_titulo")
+    .select("id, posicao, tipo, texto, video_id, video_titulo, referencias_biblicas")
     .eq("estudo_id", estudoId)
     .order("posicao", { ascending: true });
   if (error) {
@@ -121,7 +121,7 @@ export async function listarBlocos(estudoId: string): Promise<BlocoDoEstudo[]> {
     throw new ErroConsultaEstudo();
   }
   return (data ?? []).map((b): BlocoDoEstudo => {
-    if (b.tipo === "texto") return { id: b.id, posicao: b.posicao, tipo: "texto", texto: b.texto ?? "" };
+    if (b.tipo === "texto") return { id: b.id, posicao: b.posicao, tipo: "texto", texto: b.texto ?? "", referencias: b.referencias_biblicas };
     if (b.tipo === "video")
       return { id: b.id, posicao: b.posicao, tipo: "video", videoId: b.video_id ?? "", videoTitulo: b.video_titulo ?? "" };
     return { id: b.id, posicao: b.posicao, tipo: "fotos" };

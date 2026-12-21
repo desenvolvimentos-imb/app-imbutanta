@@ -3,6 +3,10 @@
 // valida a FORMA, se LIMPA o texto antes de gravar (limparTexto, dentro de `validarConteudoDoEstudo`), se repassa e se
 // traduz o erro. Devolvem `{ ok: true, ... }` ou `{ ok: false, erro }` (o editor nunca perde o que a pessoa escreveu).
 import { revalidatePath } from "next/cache";
+import { detectarReferencias } from "@/lib/biblia/referencias";
+import { filtrarAnotacoes, lerAnotacoes, removerAnotacoesEm, suprimirOcorrencia } from "@/lib/biblia/anotacoes";
+import { catalogoPublicado } from "@/lib/biblia/publicado";
+import { lerEstudoParaGestao } from "@/lib/estudos/consultas";
 import { obterSessao } from "@/lib/auth/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { baixarPrevia, consultarOembed, extrairIdYoutube } from "@/lib/estudos/youtube";
@@ -43,6 +47,8 @@ export type EntradaSalvarEstudo = {
   resumo: string;
   capa: unknown;
   blocos: unknown;
+  /** Anotações das referências bíblicas de cada bloco de texto (030); vão à parte do conteúdo. */
+  referencias?: { blocoId: string; anotacoes: unknown }[];
 };
 
 /** Cria (sem `id`) ou atualiza o conteúdo INTEIRO do estudo, de forma atômica. Devolve o id. */
@@ -84,8 +90,72 @@ export async function salvarEstudo(entrada: EntradaSalvarEstudo): Promise<Result
   if (error) return { ok: false, erro: traduzirErroEstudo(error), codigo: error.message };
   const salvo = typeof data === "string" ? data : null;
   if (!salvo) return { ok: false, erro: "Não foi possível salvar o estudo. Tente de novo." };
+  await gravarReferencias(salvo, conteudo.valor.blocos, entrada.referencias);
   atualizarTelas(salvo);
   return { ok: true, id: salvo };
+}
+
+/**
+ * Guarda as anotações das referências bíblicas dos blocos de texto, DEPOIS do conteúdo (030, T029). Cada lista é conferida aqui
+ * contra o texto já limpo que foi gravado; a que não confere cai. Falha aqui não perde o estudo (só volta ao link automático),
+ * por isso o erro é apenas registrado.
+ */
+async function gravarReferencias(
+  estudoId: string,
+  blocos: { id: string; tipo: string; texto?: string }[],
+  brutas: EntradaSalvarEstudo["referencias"],
+): Promise<void> {
+  if (!Array.isArray(brutas)) return;
+  const catalogo = catalogoPublicado();
+  const lote = blocos.flatMap((b) => {
+    if (b.tipo !== "texto" || typeof b.texto !== "string") return [];
+    const dele = brutas.find((r) => r && typeof r.blocoId === "string" && r.blocoId.toLowerCase() === b.id.toLowerCase());
+    if (!dele) return [];
+    return [{ bloco_id: b.id, referencias: filtrarAnotacoes(b.texto, lerAnotacoes(dele.anotacoes), catalogo) }];
+  });
+  if (lote.length === 0) return;
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("salvar_referencias_estudo", { p_id: estudoId, p_blocos: lote as never });
+  if (error) console.error("[estudos] falha ao guardar as anotações das referências", error.message);
+}
+
+/**
+ * "Manter como texto" / "Voltar a ligar" na prévia do autor (T058, FR-014): o link bíblico automático de UM trecho de UM bloco
+ * de texto some (ou volta) para todos os leitores. O trecho é conferido no servidor contra o texto gravado; quem não gere o
+ * estudo é recusado pelo banco.
+ */
+export async function alterarReferenciaDoEstudo(
+  estudoBruto: string,
+  blocoBruto: string,
+  inicio: number,
+  fim: number,
+  acao: "manter_como_texto" | "voltar_a_ligar",
+): Promise<{ ok: boolean }> {
+  const estudo = validarId(estudoBruto);
+  const blocoId = validarId(blocoBruto);
+  if (!estudo.ok || !blocoId.ok || !Number.isInteger(inicio) || !Number.isInteger(fim) || inicio < 0 || fim <= inicio) return { ok: false };
+  const dados = await lerEstudoParaGestao(estudo.valor);
+  const bloco = dados?.blocos.find((b) => b.id === blocoId.valor && b.tipo === "texto");
+  if (!dados || !bloco || bloco.tipo !== "texto") return { ok: false };
+  const catalogo = catalogoPublicado();
+  const atuais = filtrarAnotacoes(bloco.texto, lerAnotacoes(bloco.referencias), catalogo);
+  let novas;
+  if (acao === "manter_como_texto") {
+    const ocorrencia = detectarReferencias(bloco.texto, catalogo).find((o) => o.inicio === inicio && o.fim === fim);
+    if (!ocorrencia) return { ok: false };
+    novas = suprimirOcorrencia(bloco.texto, atuais, ocorrencia);
+  } else {
+    novas = removerAnotacoesEm(atuais, inicio, fim);
+  }
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("salvar_referencias_estudo", {
+    p_id: estudo.valor,
+    p_blocos: [{ bloco_id: bloco.id, referencias: filtrarAnotacoes(bloco.texto, novas, catalogo) }] as never,
+  });
+  if (error) return { ok: false };
+  atualizarTelas(estudo.valor);
+  revalidatePath(`/estudos/gerenciar/${estudo.valor}/visualizar`);
+  return { ok: true };
 }
 
 export type AcaoDeEstado = "publicar" | "despublicar" | "arquivar" | "desarquivar";

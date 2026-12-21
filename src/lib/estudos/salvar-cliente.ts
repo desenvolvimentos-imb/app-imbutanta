@@ -3,7 +3,7 @@
 // subiram o conteúdo é salvo, com os ids que o servidor deu. Assim nenhuma chamada carrega várias imagens (cabe no limite de
 // corpo da requisição), e uma falha no meio não perde nada: o que já subiu fica guardado em `enviadas` e a nova tentativa
 // NÃO reenvia. As ações entram por parâmetro (`acoes`), o que deixa a lógica testável sem navegador nem servidor.
-import { montarPayload, type EstadoEditor } from "@/lib/estudos/editor";
+import { montarPayload, montarReferencias, type EstadoEditor } from "@/lib/estudos/editor";
 import type { ResultadoAcao } from "@/lib/estudos/resultado-acao";
 import type { EntradaSalvarEstudo } from "@/app/(app)/estudos/gerenciar/acoes";
 
@@ -55,6 +55,7 @@ function entradaDoSalvar(
     blocos: payload.blocos.map((b) =>
       b.tipo === "fotos" ? { ...b, fotos: b.fotos.map((f) => ({ ...f, imagemId: troca(f.imagemId) })) } : b,
     ),
+    referencias: montarReferencias(estado),
   };
 }
 

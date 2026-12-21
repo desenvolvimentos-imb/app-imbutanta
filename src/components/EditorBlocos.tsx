@@ -10,6 +10,7 @@ import { classesBotao } from "@/components/estilos-botao";
 import { CLASSES_DICA } from "@/components/estilos-campo";
 import {
   adicionarBloco,
+  editarAnotacoes,
   editarTexto,
   moverBloco,
   removerBloco,
@@ -71,6 +72,8 @@ export const TIPOS_DE_BLOCO: DefinicaoDeBloco[] = [
           texto={bloco.texto}
           erro={erro}
           aoMudar={(texto) => aplicar((e) => editarTexto(e, bloco.id, texto))}
+          anotacoes={bloco.anotacoes}
+          aoMudarAnotacoes={(anotacoes) => aplicar((e) => editarAnotacoes(e, bloco.id, anotacoes))}
         />
       ) : null,
   },
