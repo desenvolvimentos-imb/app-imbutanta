@@ -20,7 +20,7 @@ test("abre a folha do próximo culto em até três toques pelas escalas e pela A
   const escalas = page.getByRole("region", { name: "Escalas do culto" });
   await expect(ordem.getByText("Momento fictício 1", { exact: true })).toBeVisible();
   await expect(ordem.getByText("Leitura: João 3:16").first()).toBeVisible();
-  await expect(ordem.getByRole("link", { name: "João 3:16" }).first()).toBeVisible();
+  await expect(ordem.getByRole("link", { name: "Abrir João 3.16" }).first()).toBeVisible();
   await expect(escalas.getByText("Ministério Folha A").first()).toBeVisible();
   await expect(escalas.getByText("Ministério Folha B")).toBeVisible();
   const caixaOrdem = (await ordem.boundingBox())!;
@@ -30,7 +30,10 @@ test("abre a folha do próximo culto em até três toques pelas escalas e pela A
 
   await page.goto("/inicio");
   const agenda = page.getByRole("region", { name: "Próximos eventos" });
-  await agenda.locator(`a[href="/agenda/${idFolha(51)}"]`).click();
+  await agenda.getByRole("link", { name: "Ver agenda" }).click();
+  await expect(page).toHaveURL("/agenda");
+  await page.locator(`a[href="/agenda/${idFolha(51)}"]`).click();
+  await expect(page).toHaveURL(`/agenda/${idFolha(51)}`);
   await page.getByRole("link", { name: "Ver folha do culto" }).click();
   await expect(page).toHaveURL(folha);
 

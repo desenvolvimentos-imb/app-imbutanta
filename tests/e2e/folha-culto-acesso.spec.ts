@@ -53,6 +53,7 @@ test("a pessoa escalada abre o culto restrito pela escala e por Minhas escalas",
 
   await page.goto("/minhas-escalas");
   await escala.getByRole("link", { name: /Escala fictícia 66/ }).click();
+  await expect(page).toHaveURL(`/ministerios/${idFolha(21)}/escalas/${idFolha(66)}`);
   await page.getByRole("link", { name: "Ver folha do culto" }).click();
   await expect(page).toHaveURL(folha(id));
   await expect(page.getByRole("heading", { name: "Culto restrito" })).toBeVisible();
