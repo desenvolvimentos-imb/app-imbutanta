@@ -266,7 +266,7 @@ export const LOCAIS: Record<string, LocalPessoal> = {
   avisos: {
     secao: "conteudos",
     colunas: {
-      ...tec("id", "ministerio_id", "texto", "situacao", "fixado", "publico", "validade", "publicado_em", "editado_em", "imagem_alt", "imagem_versao", "atualizado_em"),
+      ...tec("id", "ministerio_id", "texto", "situacao", "fixado", "publico", "validade", "publicado_em", "editado_em", "imagem_alt", "imagem_versao", "atualizado_em", "referencias_biblicas"),
       titulo: { entra: true, nota: "só o título e a data de criação; o texto é conteúdo da igreja" },
       criado_em: E,
       criado_por: { entra: true, nota: "define quais avisos aparecem como criados pela pessoa" },
