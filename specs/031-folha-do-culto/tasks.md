@@ -98,7 +98,7 @@
 - [X] T050 [P] [US2] Criar `src/components/folha-culto/EditorDaOrdem.tsx` (depois da T046, T047, T048 e T049; cliente: adicionar/editar/remover/mover para cima/baixo acessível por teclado, contador de caracteres; **aviso fixo** do que o responsável faz e do que não digitar — só o nome, sem telefone, e-mail nem dado sensível; usa o seletor de responsável; ao salvar, envia o `id` de cada momento existente) (complexa)
 - [X] T051 [P] [US2] Criar `src/components/folha-culto/CopiarOrdem.tsx` (depois da T048: lista de `listar_ordens_para_copiar`, confirmação se já houver momentos, reenvio com `p_substituir` e a mesma versão do destino) (simples)
 - [X] T052 [P] [US2] Criar `src/components/folha-culto/PublicarOrdem.tsx` (depois da T048: publicar/despublicar com a versão lida) (simples)
-- [ ] T053 [US2] Integrar o editor em `src/app/(app)/agenda/[ocorrenciaId]/folha/page.tsx` só para administrador (depois da T050, T051, T052 e da T038; pessoa escalada nunca recebe o componente nem o bloco `edicao`); o botão "Editar ordem" fica **no bloco do administrador da própria página**, sem editar `CabecalhoDoCulto.tsx` (que a T073 também toca) (complexa)
+- [X] T053 [US2] Integrar o editor em `src/app/(app)/agenda/[ocorrenciaId]/folha/page.tsx` só para administrador (depois da T050, T051, T052 e da T038; pessoa escalada nunca recebe o componente nem o bloco `edicao`); o botão "Editar ordem" fica **no bloco do administrador da própria página**, sem editar `CabecalhoDoCulto.tsx` (que a T073 também toca) (complexa)
 
 **Ponto de controle**: US1 + US2 independentes — pgTAP 193, concorrência (T012) e e2e de ordem verdes.
 

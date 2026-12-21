@@ -70,7 +70,7 @@ test("copia, monta e publica a ordem para quem está escalado", async ({ page, b
     sqlFolhaLocal(`delete from public.vagas_escala where id = '${idFolha(72)}';`);
     await momento(page, 3).getByLabel("Pessoa escalada").selectOption(idFolha(2));
     await page.getByRole("button", { name: "Salvar", exact: true }).click();
-    await expect(page.getByRole("alert")).toHaveText("Escolha uma pessoa escalada neste culto ou digite um nome.");
+    await expect(page.getByRole("region", { name: "Administração da ordem" }).getByRole("alert")).toHaveText("Escolha uma pessoa escalada neste culto ou digite um nome.");
 
     await page.reload();
     await editar(page);
@@ -87,8 +87,10 @@ test("copia, monta e publica a ordem para quem está escalado", async ({ page, b
     await expect(ordem(leitor).getByText("Meditação atualizada")).toBeVisible();
     await expect(ordem(leitor).getByText("Pessoa 02", { exact: true })).toBeVisible();
 
+    await titulo(page, 2).fill("Rascunho antes de despublicar");
     await page.getByRole("button", { name: "Despublicar", exact: true }).click();
     await expect(page.getByRole("button", { name: "Publicar", exact: true })).toBeVisible();
+    await expect(titulo(page, 2)).toHaveValue("Rascunho antes de despublicar");
     await leitor.reload();
     await expect(leitor.getByText("A ordem do culto ainda não foi publicada")).toBeVisible();
     await expect(leitor.getByText("Meditação atualizada")).toHaveCount(0);
@@ -116,17 +118,21 @@ test("preserva o digitado e invalida a confirmação de cópia se o destino muda
   await outraAba.close();
 
   await page.getByRole("button", { name: "Confirmar substituição" }).click();
-  await expect(page.getByRole("alert")).toHaveText(conflito);
+  await expect(page.getByRole("region", { name: "Administração da ordem" }).getByRole("alert")).toHaveText(conflito);
   await expect(titulo(page, 1)).toHaveValue("Texto que quero conservar");
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveText(conflito);
+  await expect(page.getByRole("region", { name: "Administração da ordem" }).getByRole("alert")).toHaveText(conflito);
   await expect(titulo(page, 1)).toHaveValue("Texto que quero conservar");
 });
 
 test("renderiza referências com o catálogo do build @catalogo-folha", async ({ page }) => {
   const estado = process.env.FOLHA_CATALOGO_E2E;
   test.skip(!estado, "Requer um build de teste com catálogo controlado.");
+  sqlFolhaLocal(`update public.momentos_culto set titulo = 'João 3:17'
+    where ocorrencia_id = '${culto}' and posicao = 1;`);
   await abrirComo(page, 1);
+  await expect(ordem(page).getByRole("heading", { name: "João 3:17" })).toBeVisible();
+  await expect(ordem(page).getByRole("link", { name: "Abrir João 3.17" })).toHaveCount(0);
   const referencia = ordem(page).getByRole("link", { name: "Abrir João 3.16" });
   if (estado === "publicado") {
     await expect(referencia.first()).toHaveAttribute("href", /\/biblia\?./);

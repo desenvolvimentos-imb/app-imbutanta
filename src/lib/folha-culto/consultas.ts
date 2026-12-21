@@ -1,7 +1,7 @@
 import { idValido } from "@/lib/escalas/consultas";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { mensagemDoErroDaFolha } from "./erros";
-import type { CultoDaMinhaEscala, CultoLigadoAEscala, LeituraDaFolha } from "./tipos";
+import type { CultoDaMinhaEscala, CultoLigadoAEscala, LeituraDaFolha, OrdemParaCopiar } from "./tipos";
 
 async function consultar<T>(nome: string, argumentos?: Record<string, string>): Promise<T | null> {
   const supabase = await criarClienteServidor();
@@ -31,4 +31,8 @@ export async function cultosDasMinhasEscalas(): Promise<CultoDaMinhaEscala[]> {
 export async function podeVerFolha(id: string): Promise<boolean> {
   if (!idValido(id)) return false;
   return (await consultar<boolean>("pode_ver_folha", { p_ocorrencia: id })) === true;
+}
+
+export async function listarOrdensParaCopiar(): Promise<OrdemParaCopiar[]> {
+  return (await consultar<OrdemParaCopiar[]>("listar_ordens_para_copiar")) ?? [];
 }
