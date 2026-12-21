@@ -112,9 +112,9 @@ Histórias (sem prioridade na spec; ordem por dependência): US1 leitura · US2 
 **Teste independente**: marcar, ver em outro aparelho; repetir offline.
 
 - [X] T040 [P] [US5] Testes unitários da fila e ordem de conflito (chegada fora de ordem, desempate, tombstone, idempotência) em `tests/unit/biblia-fila.test.ts`.
-- [ ] T041 [P] [US5] pgTAP `supabase/tests/biblia_conflitos.sql` e integração `tests/integration/biblia-marcacoes.test.ts` (concorrência, geração antiga não ressuscita).
-- [ ] T042 [US5] Marcação no `LeitorBiblia.tsx` (botão por versículo, `aria-pressed`, cor única por token, indicação além da cor) e envio/recebimento em `sincronizacao.ts` (≤60 s, falha mantém no aparelho e avisa se pendente — FR-025). Efeito real só com aceite (T013, T066); o aviso de finalidade e a forma de apagar vêm de T064 (FR-033).
-- [ ] T043 [US5] e2e `tests/e2e/biblia-marcacao.spec.ts` (produção), inclusive visitante recebendo convite para entrar (História 5.5).
+- [ ] T041 [P] [US5] pgTAP `supabase/tests/biblia_conflitos.sql` e integração `tests/integration/biblia-marcacoes.test.ts` (concorrência, geração antiga não ressuscita). **[A ordem de conflito e a geração antiga já são cobertas no banco por `187_biblia_rpcs.test.sql` e no modelo por `biblia-fila`/`biblia-sincronizacao`; falta só o arquivo de integração `biblia-marcacoes.test.ts`.]**
+- [x] T042 [US5] Marcação no `LeitorBiblia.tsx` (botão por versículo, `aria-pressed`, cor única por token, indicação além da cor) e envio/recebimento em `sincronizacao.ts` (≤60 s, falha mantém no aparelho e avisa se pendente — FR-025). Efeito real só com aceite (T013, T066); o aviso de finalidade e a forma de apagar vêm de T064 (FR-033). **[Feito no PR 4 (2026-12-21): `VersiculosDoCapitulo` (botão por versículo, `aria-pressed`, estrela preenchida + faixa lateral além da cor), camada testável `src/lib/biblia/acoes-pessoais.ts`; só com aceite; falha de rede mantém na fila e avisa. Unitários `biblia-acoes-pessoais`.]**
+- [x] T043 [US5] e2e `tests/e2e/biblia-marcacao.spec.ts` (produção), inclusive visitante recebendo convite para entrar (História 5.5). **[Feito no PR 4 (`biblia-marcacao.spec.ts`): sem aceite sem botão; com aceite marca, recarrega, aparelho novo, outra pessoa não vê, desmarcar propaga (pulado sem corpus). 'Visitante': `/biblia` exige login, então não há visitante nessa tela.]**
 
 ## Fase 9 — US6 Ler sem internet
 
@@ -136,8 +136,8 @@ Histórias (sem prioridade na spec; ordem por dependência): US1 leitura · US2 
 
 **Teste independente**: escolher a versão fictícia de teste como padrão e abrir uma referência numa nova sessão.
 
-- [ ] T048 [P] [US8] Integração `tests/integration/biblia-preferencia.test.ts` (padrão BLIVRE sem escolha, persistência entre sessões, troca temporária na janela não persiste).
-- [ ] T049 [US8] Ação "Usar como padrão" na janela e no leitor, gravando a preferência via `biblia_aplicar_operacoes` (só com aceite, T066); sem aceite, a escolha vale só na sessão/aparelho e não é gravada na conta.
+- [ ] T048 [P] [US8] Integração `tests/integration/biblia-preferencia.test.ts` (padrão BLIVRE sem escolha, persistência entre sessões, troca temporária na janela não persiste). **[Padrão BLIVRE sem escolha: `biblia-abertura.test.ts`; gravar/enviar a preferência: `biblia-acoes-pessoais.test.ts`. Falta o arquivo de integração dedicado.]**
+- [ ] T049 [US8] Ação "Usar como padrão" na janela e no leitor, gravando a preferência via `biblia_aplicar_operacoes` (só com aceite, T066); sem aceite, a escolha vale só na sessão/aparelho e não é gravada na conta. **[PARCIAL no PR 4: ação 'Usar como padrão' no LEITOR (`UsarComoPadrao`, só com aceite; sem aceite a troca vale só na tela). Falta a JANELA de referência (precisa levar a preferência da conta aos links dos textos): PR 6.]**
 
 ## Fase 12 — US9 Privacidade e "Meus dados"
 

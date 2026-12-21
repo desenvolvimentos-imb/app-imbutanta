@@ -9,6 +9,8 @@ import { SeletorDeFiltro } from "@/components/base/SeletorDeFiltro";
 import { classesBotao } from "@/components/estilos-botao";
 import { RolarParaTrecho } from "@/components/biblia/RolarParaTrecho";
 import { CreditoBiblia } from "@/components/biblia/CreditoBiblia";
+import { UsarComoPadrao } from "@/components/biblia/UsarComoPadrao";
+import { VersiculosDoCapitulo } from "@/components/biblia/VersiculosDoCapitulo";
 import { LIVROS, nomeDoLivro, type Catalogo } from "@/lib/biblia/catalogo";
 import type { CapituloJson } from "@/lib/biblia/validacao";
 
@@ -28,6 +30,8 @@ type Props = {
   versiculoEmFoco?: number;
   /** Último versículo do trecho citado, se for intervalo. */
   versiculoFimEmFoco?: number;
+  /** Só com aceite ativo (a página decide): marcar versículos e "Usar como padrão" gravam na conta. Sem isto o leitor não grava nada. */
+  pessoal?: { pessoaId: string; versaoPadrao: string };
 };
 
 export const enderecoDoLeitor = (versao: string, livro: string, capitulo: number): string =>
@@ -38,7 +42,7 @@ const classesLink = (ativo: boolean) =>
     ativo ? "border-marca bg-marca-clara text-marca" : "border-borda-controle text-tinta"
   }`;
 
-export function LeitorBiblia({ versoes, catalogo, versao, livro, capitulo, unidades, versiculoEmFoco, versiculoFimEmFoco }: Props) {
+export function LeitorBiblia({ versoes, catalogo, versao, livro, capitulo, unidades, versiculoEmFoco, versiculoFimEmFoco, pessoal }: Props) {
   const atual = versoes.find((v) => v.id === versao);
   const livrosDaVersao = LIVROS.filter((l) => catalogo.capitulos(versao, l.id).length > 0);
   const capitulos = catalogo.capitulos(versao, livro);
@@ -68,6 +72,7 @@ export function LeitorBiblia({ versoes, catalogo, versao, livro, capitulo, unida
             </Link>
           ))}
         </div>
+        {pessoal && atual && <UsarComoPadrao pessoaId={pessoal.pessoaId} versao={versao} nomeDaVersao={atual.nome} versaoPadrao={pessoal.versaoPadrao} />}
       </nav>
 
       {/* Escolher o livro já o abre no capítulo 1 (sem botão "Ir para o livro"). */}
@@ -125,25 +130,15 @@ export function LeitorBiblia({ versoes, catalogo, versao, livro, capitulo, unida
           Não foi possível carregar este capítulo. Tente de novo em instantes.
         </p>
       ) : (
-        <ol className="flex flex-col gap-2" aria-label={`${nomeDoLivro(livro)} ${capitulo}`}>
-          {unidades.map((u) => {
-            const foco = versiculoEmFoco !== undefined && u.numero >= versiculoEmFoco && u.numero <= (versiculoFimEmFoco ?? versiculoEmFoco);
-            return (
-              <li
-                key={`${u.numero}${u.segmento ?? ""}`}
-                id={`v${u.numero}${u.segmento ?? ""}`}
-                data-em-foco={foco ? "true" : undefined}
-                className={foco ? "rounded bg-marca-clara px-1" : undefined}
-              >
-                <sup className="mr-1 text-[12px] font-bold text-tinta-suave">
-                  {u.numero}
-                  {u.segmento ?? ""}
-                </sup>
-                {u.texto}
-              </li>
-            );
-          })}
-        </ol>
+        <VersiculosDoCapitulo
+          unidades={unidades}
+          versao={versao}
+          livro={livro}
+          capitulo={capitulo}
+          versiculoEmFoco={versiculoEmFoco}
+          versiculoFimEmFoco={versiculoFimEmFoco}
+          marcacao={pessoal ? { pessoaId: pessoal.pessoaId } : undefined}
+        />
       )}
       <div className="flex justify-between gap-2">
         {anterior !== undefined ? (
