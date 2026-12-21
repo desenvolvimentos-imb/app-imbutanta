@@ -1,6 +1,6 @@
 // Confere o mapa de áreas (`.github/mapa-de-areas.json`). Sai com erro (código 1) se:
 //  - o mapa tem nomes repetidos;
-//  - um padrão de área, de fumaça ou global não casa NENHUM arquivo existente (caminho velho que sobrou);
+//  - um padrão de área (exceto os previstos), de fumaça ou global não casa NENHUM arquivo existente (caminho velho que sobrou);
 //  - um arquivo `tests/e2e/**/*.spec.ts` não pertence a nenhuma área (ele nunca rodaria em PR de área);
 //  - a fumaça aponta para arquivo que não existe.
 // Uso: `node scripts/ci/verificar-mapa.mjs`. A mesma função roda no `npm test` (tests/unit/ci/mapa.test.ts).
@@ -19,8 +19,13 @@ export function verificarMapa(mapa, arquivos = listarArquivos(), e2e = listarE2e
     }
   };
   for (const area of mapa.areas) {
-    semArquivo(area.codigo, `área ${area.nome} (codigo)`);
-    semArquivo(area.e2e, `área ${area.nome} (e2e)`);
+    const previstos = new Set(area.previstos);
+    const padroes = new Set([...(area.codigo ?? []), ...(area.e2e ?? [])]);
+    for (const padrao of previstos) {
+      if (!padroes.has(padrao)) erros.push(`área ${area.nome}: padrão previsto \`${padrao}\` fora de codigo e e2e`);
+    }
+    semArquivo(area.codigo?.filter((padrao) => !previstos.has(padrao)), `área ${area.nome} (codigo)`);
+    semArquivo(area.e2e?.filter((padrao) => !previstos.has(padrao)), `área ${area.nome} (e2e)`);
   }
   semArquivo(mapa.globais, "globais");
   semArquivo(mapa.semEfeito, "semEfeito");

@@ -585,6 +585,39 @@
    ]
   },
   {
+   "nome": "folha-culto",
+   "obrigatoria": false,
+   "codigo": [
+    "src/lib/folha-culto/",
+    "src/components/folha-culto/",
+    "src/app/(app)/agenda/[ocorrenciaId]/",
+    "src/app/(impressao)/agenda/[ocorrenciaId]/folha/imprimir/",
+    "src/app/(apresentacao)/",
+    "src/components/FormularioEscala.tsx",
+    "src/app/(app)/ministerios/[id]/escalas/",
+    "src/app/(app)/minhas-escalas/page.tsx",
+    "src/lib/historico/cobertura.ts",
+    "src/lib/meus-dados/registro.ts"
+   ],
+   "banco": [
+    "supabase/tests/191",
+    "supabase/tests/192",
+    "supabase/tests/193",
+    "supabase/tests/194",
+    "supabase/tests/195"
+   ],
+   "e2e": [
+    "tests/e2e/folha-culto-*.spec.ts"
+   ],
+   "previstos": [
+    "src/lib/folha-culto/",
+    "src/components/folha-culto/",
+    "src/app/(impressao)/agenda/[ocorrenciaId]/folha/imprimir/",
+    "src/app/(apresentacao)/",
+    "tests/e2e/folha-culto-*.spec.ts"
+   ]
+  },
+  {
    "nome": "transversais",
    "obrigatoria": false,
    "codigo": [],

@@ -114,7 +114,7 @@ supabase/tests/
 
 src/lib/folha-culto/
   tipos.ts          # formas do jsonb de ler_folha_culto e dos momentos
-  limites.ts        # 40 momentos, 80/600/80 caracteres, 1 a 600 min (espelha o banco)
+  limites.ts        # 40 momentos, 80/600/100 caracteres, 1 a 600 min (espelha o banco)
   validacao.ts      # valida o rascunho do editor (espelha o banco; o banco decide)
   visao.ts          # montarFolha(): o MODELO ÚNICO de tela, papel e telão; sem banco
   divergencia.ts    # texto e rótulos da divergência de data/horário e do culto cancelado
@@ -154,7 +154,7 @@ perfis reais (`tests/integration/*-acesso-api.test.ts`, ADR 0013); e2e no build 
 ver o teste falhar (`specs/013…/contracts/matriz-permissoes.md` §5). **Conceito novo aqui**: *contagem de páginas do PDF*. O e2e usa `page.pdf({ format: "A4" })` do Playwright
 (Chromium) na rota `/imprimir` e conta as páginas do arquivo gerado; é o que prova a contagem de SC-004 sem depender de olho humano nem de biblioteca nova (só leitura do próprio PDF de teste). Contar páginas **não** prova "mesmas informações" nem o tema: para isso o e2e compara os textos visíveis de tela e papel e força o tema do app (`data-tema="escuro"`, como `tests/e2e/tema-escuro.spec.ts`), não só `emulateMedia`.
 
-Camada que aplica a regra → camadas que testam (princípio IV). Três camadas, cada uma com **escopo e momento próprios**: **banco** (pgTAP, Fase 2), **API** (integração com perfis reais, Fase 2: chama as funções e as tabelas como o app, sem abrir página) e **rota** (e2e no build de produção, Fases 3 e 6: status HTTP e página). O ponto de controle da Fase 2 só cobra banco e API; as provas de rota ficam nas fases das telas.
+Camada que aplica a regra → camadas que testam (princípio IV). Três camadas, cada uma com **escopo e momento próprios**: **banco** (pgTAP, Fase 2), **API** (integração com perfis reais, Fase 2: chama as funções e as tabelas como o app, sem abrir página) e **rota** (e2e no build de produção, Fases 3 e 6: status HTTP e página). As entradas dos catálogos de histórico e de dados pessoais são entregues junto às migrações da Fundação, pois a integração compara os dois catálogos com o banco. Rótulos, frases e a revisão final seguem no Polishing. O ponto de controle da Fase 2 cobra banco e API; as provas de rota ficam nas fases das telas.
 
 | Regra | Aplicada em | Banco (pgTAP) | API (integração, T010/T011) | Rota (e2e) |
 |---|---|---|---|---|

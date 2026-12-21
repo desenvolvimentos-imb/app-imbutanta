@@ -53,7 +53,7 @@ Transições: `em_edicao → publicada` (publicar, exige ≥ 1 momento; grava `p
 | `titulo` | `text not null check (char_length(btrim(titulo)) between 1 and 80)` | Referências bíblicas aqui e na observação viram link (FR-012) |
 | `duracao_minutos` | `smallint check (duracao_minutos is null or duracao_minutos between 1 and 600)` | Opcional |
 | `responsavel_perfil_id` | `uuid references perfis (id) on delete set null` | Pessoa **escalada naquele culto** quando foi escolhida (conferido ao salvar). Exibe o nome **atual** da conta. **Q9 = A**: o vínculo é **conservado** quando a pessoa perde a vaga; salvar a lista de novo o mantém (a conferência da vaga vale só para **nova seleção**, ver `salvar_ordem_culto`). Nada converte em texto automaticamente |
-| `responsavel_texto` | `text check (responsavel_texto is null or char_length(btrim(responsavel_texto)) between 1 and 80)` | Nome digitado. Só texto: **não** vincula a nenhuma conta. Também recebe o nome de quem era responsável por pessoa quando a ordem é copiada |
+| `responsavel_texto` | `text check (responsavel_texto is null or char_length(btrim(responsavel_texto)) between 1 and 100)` | Nome digitado. Só texto: **não** vincula a nenhuma conta. Também recebe integralmente o nome de quem era responsável por pessoa quando a ordem é copiada. O limite de 100 caracteres acompanha `perfis.nome` |
 | `observacao` | `text not null default '' check (char_length(observacao) <= 600)` | Texto livre (músicas e liturgia entram aqui, provisoriamente) |
 | | | `check (num_nonnulls(responsavel_perfil_id, responsavel_texto) <= 1)` |
 
@@ -99,6 +99,8 @@ Limite de 40 momentos por ordem: conferido em `salvar_ordem_culto` (não dá par
 | `escalas` | já `registrada` (área `escalas`) | `culto_ocorrencia_id` em `ignorar`; a ligação é registrada por `ligar_escala_culto` **na área `escalas`, item = a escala** (assim o histórico fica no item certo), com resumo (título e data do culto) |
 | cópia da ordem | lote, área `agenda` | um registro com `copiada_de` e a quantidade: ação `criou` se o destino não tinha ordem; `alterou` (com `substituiu: true`) se tinha momentos e a tela confirmou a substituição |
 | exclusão por cascata (excluir evento, encurtar série) | **sem registro próprio** | segue a regra da 029 (`historico_e_cascata`): vale o registro do evento (exclusão ou edição da série); a ordem apagada e a ligação zerada em cascata não geram registro novo |
+
+Os catálogos em `src/lib/meus-dados/registro.ts` e `src/lib/historico/cobertura.ts` entram no ponto de controle da Fundação. Os rótulos e as frases do histórico seguem no Polishing.
 
 ## Migração e dados existentes
 
