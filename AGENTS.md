@@ -50,10 +50,10 @@ em sessão própria. Faça só a fase pedida na mensagem inicial.
 - constitution: GPT-6.2 Sol, esforço medium
 - specify: Claude Sonnet 5.5, high
 - clarify: GPT-6.2 Sol, low
-- plan: Claude Sonnet 5.5, high
+- plan: GPT-6.2 Sol, medium
 - tasks: Muse Ember 1.1, medium
-- analyze: GPT-6.2 Sol, medium (somente leitura; se quiser revisão independente do implement, trocar por Sonnet)
-- implement: GPT-6.2 Sol, medium; tarefas [P] simples em low
+- analyze: GPT-6.2 Sol, medium (somente leitura; como o implement agora é Sonnet, a revisão já é independente)
+- implement: Claude Sonnet 5.5, medium; tarefas [P] simples em low
 
 Não usar Opus nem Astra por padrão. Esforço high só para bug difícil. Valores são estimativas, ainda sem benchmark.
 
