@@ -6,6 +6,7 @@ import { LeituraComLateral } from "@/components/padroes/LeituraComLateral";
 import { SelosAviso } from "@/components/SelosAviso";
 import { TextoAviso } from "@/components/TextoAviso";
 import { formatarDataAviso } from "@/lib/avisos/datas";
+import type { Anotacao } from "@/lib/biblia/validacao";
 
 export function LeituraAviso({
   id,
@@ -17,6 +18,7 @@ export function LeituraAviso({
   editadoEm,
   imagemAlt,
   imagemVersao,
+  anotacoes,
 }: {
   id: string;
   titulo: string;
@@ -27,6 +29,8 @@ export function LeituraAviso({
   editadoEm: string | null;
   imagemAlt: string | null;
   imagemVersao: string | null;
+  /** Anotações das referências bíblicas do texto ("Manter como texto" etc.). */
+  anotacoes?: readonly Anotacao[];
 }) {
   const v = imagemVersao ? `&v=${encodeURIComponent(imagemVersao)}` : "";
   return (
@@ -48,7 +52,7 @@ export function LeituraAviso({
             className="moldura-de-foto h-auto max-h-[28rem] w-full rounded-cartao border border-borda bg-superficie object-contain"
           />
         )}
-        <TextoAviso texto={texto} />
+        <TextoAviso texto={texto} anotacoes={anotacoes} />
       </LeituraComLateral>
     </article>
   );

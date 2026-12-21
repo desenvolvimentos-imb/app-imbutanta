@@ -9,6 +9,10 @@ import { exigirAcesso } from "@/lib/auth/sessao";
 import { lerParaGestao, type ItemDaLista } from "@/lib/avisos/consultas";
 import { diaEmSaoPaulo } from "@/lib/avisos/datas";
 import { validarId } from "@/lib/avisos/validacao";
+import { ReferenciasDoAviso } from "@/components/biblia/ReferenciasDoAviso";
+import { filtrarAnotacoes, lerAnotacoes } from "@/lib/biblia/anotacoes";
+import { catalogoPublicado } from "@/lib/biblia/publicado";
+import { detectarReferencias } from "@/lib/biblia/referencias";
 
 export const metadata: Metadata = { title: "Visualizar aviso" };
 
@@ -35,6 +39,14 @@ export default async function PaginaVisualizarAviso({ params }: { params: Promis
     trecho: aviso.texto.slice(0, 400),
     novo: ehNovo(aviso.publicado_em),
   };
+  // Referências que o app reconhece sozinho (e quais o autor já manteve como texto): só aqui, na visão de quem gere.
+  const anotacoes = filtrarAnotacoes(aviso.texto, lerAnotacoes(aviso.referencias_biblicas));
+  const referencias = detectarReferencias(aviso.texto, catalogoPublicado()).map((o) => ({
+    inicio: o.inicio,
+    fim: o.fim,
+    texto: aviso.texto.slice(o.inicio, o.fim),
+    mantidaComoTexto: anotacoes.some((a) => a.tipo === "ignorar" && a.inicio < o.fim && o.inicio < a.fim),
+  }));
   const naoPublicado = aviso.situacao_efetiva !== "publicado";
 
   return (
@@ -75,8 +87,10 @@ export default async function PaginaVisualizarAviso({ params }: { params: Promis
           editadoEm={aviso.editado_em}
           imagemAlt={aviso.imagem_alt}
           imagemVersao={aviso.imagem_versao}
+          anotacoes={lerAnotacoes(aviso.referencias_biblicas)}
         />
       </div>
+      <ReferenciasDoAviso avisoId={aviso.id} referencias={referencias} />
     </section>
   );
 }

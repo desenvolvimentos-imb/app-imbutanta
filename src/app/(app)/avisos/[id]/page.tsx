@@ -4,6 +4,7 @@ import { LeituraAviso } from "@/components/LeituraAviso";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { lerAviso } from "@/lib/avisos/consultas";
 import { validarId } from "@/lib/avisos/validacao";
+import { lerAnotacoes } from "@/lib/biblia/anotacoes";
 
 export const metadata: Metadata = { title: "Aviso" };
 
@@ -28,6 +29,7 @@ export default async function PaginaAviso({ params }: { params: Promise<{ id: st
       editadoEm={aviso.editado_em}
       imagemAlt={aviso.imagem_alt}
       imagemVersao={aviso.imagem_versao}
+      anotacoes={lerAnotacoes(aviso.referencias_biblicas)}
     />
   );
 }

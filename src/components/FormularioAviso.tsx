@@ -4,6 +4,7 @@
 // (RF-001: para mudar o escopo, cria-se outro aviso). Validade, fixado e público entram nas histórias
 // seguintes, no bloco "opções" (o campo oculto `opcoes` avisa o servidor de que o formulário os tem).
 // "Público" só aparece ao administrador e só em aviso geral (o banco confere de novo).
+import { lerAnotacoes } from "@/lib/biblia/anotacoes";
 import { BarraDeAcao } from "@/components/padroes/BarraDeAcao";
 import {
   FormularioEmSecoes,
@@ -266,6 +267,7 @@ export function FormularioAviso(props: Props) {
             defaultValue={estado.valores?.texto ?? aviso?.texto ?? ""}
             erro={erros.texto}
             referencias
+            anotacoesIniciais={lerAnotacoes(aviso?.referencias_biblicas)}
           />
           <CampoImagem
             atual={imagemAtual}
