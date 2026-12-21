@@ -5,6 +5,7 @@
 // (um capítulo por chamada, só autenticado). O catálogo e as versões vêm das versões publicadas, no próprio cliente (não atravessam a fronteira
 // servidor/cliente); `aoAbrir` substitui a janela própria (usado por quem já tem uma única janela para a tela).
 import { useCallback, useState, type ReactNode } from "react";
+import { lerContextoPessoalDaBiblia } from "@/app/actions/biblia-sincronizacao";
 import { createPortal } from "react-dom";
 import { carregarCapituloDaBiblia } from "@/app/actions/biblia-capitulo";
 import { JanelaReferencia, type CarregarCapitulo } from "@/components/biblia/JanelaReferencia";
@@ -31,6 +32,7 @@ type Props = {
 export function LinkReferencia({ referencia, origem, versao, aoAbrir, children }: Props) {
   const [montada, setMontada] = useState(false);
   const [aberta, setAberta] = useState(false);
+  const [pessoal, setPessoal] = useState<{ pessoaId: string; versaoPadrao: string } | undefined>();
   const fechar = useCallback(() => setAberta(false), []);
   return (
     <>
@@ -44,6 +46,10 @@ export function LinkReferencia({ referencia, origem, versao, aoAbrir, children }
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
           e.preventDefault();
           if (aoAbrir) return aoAbrir(referencia);
+          if (!montada && versoes.length > 1) {
+            // "Usar como padrão" só faz sentido com mais de uma versão; a consulta é uma vez por link e só devolve algo com aceite ativo.
+            lerContextoPessoalDaBiblia().then((c) => c && setPessoal({ pessoaId: c.pessoaId, versaoPadrao: c.versaoPadrao ?? VERSAO_PADRAO_DO_APP }), () => {});
+          }
           setMontada(true);
           setAberta(true);
         }}
@@ -58,7 +64,8 @@ export function LinkReferencia({ referencia, origem, versao, aoAbrir, children }
           referencia={aberta ? referencia : null}
           catalogo={catalogo}
           versoes={versoes}
-          versaoPadrao={versao ?? VERSAO_PADRAO_DO_APP}
+          versaoPadrao={versao ?? pessoal?.versaoPadrao ?? VERSAO_PADRAO_DO_APP}
+          pessoal={pessoal}
           carregarCapitulo={carregar}
           aoFechar={fechar}
         />,
