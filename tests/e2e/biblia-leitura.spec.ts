@@ -119,8 +119,9 @@ test("leitor: navega por capítulo e por livro; axe e rolagem horizontal em 360,
   await expect(page.getByRole("heading", { level: 2, name: "João 4" })).toBeVisible();
   await page.getByRole("link", { name: "Próximo capítulo" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "João 5" })).toBeVisible();
-  await page.getByLabel("Livro").selectOption("mateus");
-  await page.getByRole("button", { name: "Ir para o livro" }).click();
+  // Escolher o livro já o abre (capítulo 1), sem botão intermediário.
+  await expect(page.getByRole("button", { name: /Ir para o livro|Abrir o livro/ })).toHaveCount(0);
+  await page.getByLabel("Livro").selectOption({ label: "Mateus" });
   await expect(page.getByRole("heading", { level: 2, name: "Mateus 1" })).toBeVisible();
 
   for (const [largura, altura] of [[360, 800], [1280, 900], [1920, 1000]] as const) {
@@ -138,9 +139,6 @@ test("leitor: navega por capítulo e por livro; axe e rolagem horizontal em 360,
   }
 });
 
-// ---- TODO (T023 pendente; depende de corpus publicado e dos gates T004/B-01 de licença) ----
+// ---- T023: leitura, navegação, cascos e retomada estão cobertos acima e em biblia-privacidade.spec.ts (T022). Resta só o que depende do aceite liberado em produção. ----
 // Não afirmam cobertura: ficam como `fixme` para aparecerem no relatório como pendentes.
-test.fixme("TODO T023/US1: leitura de um capítulo com versículos numerados, atribuição da versão e navegação livro/capítulo (corpus e carregador existem; falta cobrir a navegação pela tela, T020)", () => {});
-test.fixme("TODO T023/US1: troca de versão mantém livro e capítulo; tema claro/escuro e larguras 360–1920 px com texto real (T020)", () => {});
 test.fixme("TODO T023/H1.3: retomada da posição de leitura, só com aceite registrado em dados sintéticos (T013, T022, T064–T066)", () => {});
-test.fixme("TODO T023/SC-001: atalho em telas logadas com casco próprio ou de impressão ainda não integradas (T021 segue parcial)", () => {});

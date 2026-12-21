@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CreditoBiblia } from "@/components/biblia/CreditoBiblia";
 import { LeitorBiblia } from "@/components/biblia/LeitorBiblia";
 import { BLIVRE_ATRIBUICAO, BLIVRE_CATALOGO, BLIVRE_LINKS, BLIVRE_VERSAO } from "@/lib/biblia/blivre";
@@ -11,6 +11,8 @@ import { LIVROS } from "@/lib/biblia/catalogo";
 import { ESTRUTURA_BLIVRE } from "@/lib/biblia/estrutura-blivre";
 import { catalogoPublicado, IDENTIDADES_PUBLICADAS, versoesPublicadas } from "@/lib/biblia/publicado";
 import { BLIVRE, CODIGOS_VPL, analisarVpl, gerarSqlDeImportacao, importarBlivreVpl, sha256De, type Gravador, type LinhaDeVersiculo } from "../../scripts/biblia/importar-corpus";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, replace: () => {} }) }));
 
 // Três "livros" de mentira, no formato VPL (BOM + CRLF), com texto fictício.
 const CODIGOS = ["GEN", "EXO", "LEV"] as const;

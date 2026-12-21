@@ -9,7 +9,7 @@ Registro da base legal e do aviso exibido antes do primeiro uso que grava dados 
 
 ## Escopo aprovado
 
-Arthur (mantenedor) aprovou, em 2026-12-19, o briefing da feature 030 e, à parte, a base legal acima (consentimento específico com aviso e aceite antes da primeira persistência, com retirada e exclusão em Meus dados/privacidade); o registro completo está em [spec.md](../specs/030-biblia-no-app/spec.md#aprovação-do-escopo), conforme a constituição 2.0.0. Nesse escopo, a única versão prevista é a **BLIVRE, bloqueada até a validação do arquivo exato**; a **Almeida 1911 fica fora da importação por falta de prova de direitos** e não é requisito de entrega nem pendência de decisão desta feature.
+Arthur (mantenedor) aprovou, em 2026-12-19, o briefing da feature 030 e, à parte, a base legal acima (consentimento específico com aviso e aceite antes da primeira persistência, com retirada e exclusão em Meus dados/privacidade); o registro completo está em [spec.md](../specs/030-biblia-no-app/spec.md#aprovação-do-escopo), conforme a constituição 1.5.0 (a 2.0.0 do Conductor foi desfeita no #53; o registro de aprovação em spec.md permanece válido). Nesse escopo, a única versão prevista é a **BLIVRE, bloqueada até a validação do arquivo exato**; a **Almeida 1911 fica fora da importação por falta de prova de direitos** e não é requisito de entrega nem pendência de decisão desta feature.
 
 ## Dados e base legal
 
