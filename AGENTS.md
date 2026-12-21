@@ -58,7 +58,7 @@ Como invocar cada fase (as skills têm o mesmo nome, `speckit-<fase>`):
 - specify: Claude Sonnet 5.5, high
 - clarify: GPT-6.2 Sol, low
 - plan: GPT-6.2 Sol, medium
-- tasks: Muse Ember 1.1, medium
+- tasks: Muse Ember 1.1, high
 - analyze: GPT-6.2 Sol, medium (somente leitura; como o implement agora é Sonnet, a revisão já é independente)
 - implement: Claude Sonnet 5.5, medium; tarefas [P] simples em low
 
