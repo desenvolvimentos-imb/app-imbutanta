@@ -13,6 +13,8 @@ import { FormularioPedidoTroca } from "@/components/FormularioPedidoTroca";
 import { ListaVagas } from "@/components/ListaVagas";
 import { SeloTroca } from "@/components/SeloTroca";
 import { PublicarEscala } from "@/components/PublicarEscala";
+import { BotaoFolhaDoCulto } from "@/components/folha-culto/BotaoFolhaDoCulto";
+import { cultoDaEscala } from "@/lib/folha-culto/consultas";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { disponibilidadeDaEscala } from "@/lib/disponibilidade/consultas";
 import {
@@ -40,9 +42,10 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
   const editavel = gestor && escala.ministerio_ativo && escala.situacao !== "cancelada" && !detalhe.somente_leitura;
 
   const minhasVagas = detalhe.vagas.filter((v) => v.minha);
-  const [pedidos, candidatasTroca] = await Promise.all([
+  const [pedidos, candidatasTroca, culto] = await Promise.all([
     listarPedidosDaEscala(escalaId),
     detalhe.pode_pedir_troca && minhasVagas.length > 0 ? listarCandidatasTroca(minhasVagas[0].id) : Promise.resolve([]),
+    cultoDaEscala(escalaId),
   ]);
 
   // Só o gestor vê a disponibilidade das pessoas na data da escala (004, RF-028 a RF-030). Fica vazio
@@ -79,6 +82,9 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
         </p>
         <p className="text-lg font-semibold text-tinta">{formatarDataHora(escala.data, escala.horario)}</p>
       </div>
+      {culto?.pode_ver_folha && (
+        <div><BotaoFolhaDoCulto ocorrenciaId={culto.ocorrencia_id} podeVer={culto.pode_ver_folha} /></div>
+      )}
       {escala.observacao && <p className="text-base">{escala.observacao}</p>}
 
       {escala.situacao === "cancelada" && <MensagemAtencao texto="Esta escala foi cancelada." />}

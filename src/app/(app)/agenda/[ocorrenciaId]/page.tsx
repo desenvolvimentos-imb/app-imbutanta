@@ -9,6 +9,8 @@ import { MensagemInfo } from "@/components/MensagemErro";
 import { BarraDeReacoes } from "@/components/BarraDeReacoes";
 import { PresencaDoEvento } from "@/components/PresencaDoEvento";
 import { buscarOcorrencia, podeGerirEvento, totaisDePresenca, totaisDeReacoes } from "@/lib/agenda/consultas";
+import { BotaoFolhaDoCulto } from "@/components/folha-culto/BotaoFolhaDoCulto";
+import { podeVerFolha } from "@/lib/folha-culto/consultas";
 import { hojeEmBrasilia } from "@/lib/agenda/formatar";
 
 const ALERTAS: Record<string, string> = { criado: "Evento criado.", editado: "Evento salvo.", cancelado: "Evento cancelado.", restaurado: "Cancelamento desfeito." };
@@ -21,10 +23,11 @@ export default async function PaginaEvento({ params, searchParams }: { params: P
   const { ocorrenciaId } = await params;
   const o = await buscarOcorrencia(ocorrenciaId);
   if (!o) notFound();
-  const [gerencia, reacoes, presencas] = await Promise.all([
+  const [gerencia, reacoes, presencas, podeVer] = await Promise.all([
     podeGerirEvento(o.ministerio_id),
     o.permite_reacoes ? totaisDeReacoes(o.ocorrencia_id) : Promise.resolve([]),
     o.pede_presenca ? totaisDePresenca(o.ocorrencia_id) : Promise.resolve([]),
+    o.tipo === "culto" ? podeVerFolha(o.ocorrencia_id) : false,
   ]);
   const { alerta } = await searchParams;
 
@@ -35,6 +38,7 @@ export default async function PaginaEvento({ params, searchParams }: { params: P
           <a href={`/agenda/${o.ocorrencia_id}/evento.ics`} className={classesBotao("secundario")} download>
             Adicionar ao meu calendário
           </a>
+          <BotaoFolhaDoCulto ocorrenciaId={o.ocorrencia_id} podeVer={podeVer} />
           {gerencia && <AcoesDoEvento o={o} />}
         </>
       }

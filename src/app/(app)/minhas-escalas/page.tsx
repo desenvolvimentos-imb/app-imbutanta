@@ -11,13 +11,17 @@ import { SeloResposta } from "@/components/SeloResposta";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { minhasEscalas, type MinhaEscala } from "@/lib/escalas/consultas";
 import { formatarDataHora } from "@/lib/escalas/datas";
+import { BotaoFolhaDoCulto } from "@/components/folha-culto/BotaoFolhaDoCulto";
+import { AvisoDeDivergencia } from "@/components/folha-culto/AvisoDeDivergencia";
+import { cultosDasMinhasEscalas } from "@/lib/folha-culto/consultas";
+import type { CultoDaMinhaEscala } from "@/lib/folha-culto/tipos";
 import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
 export const metadata: Metadata = { title: "Minhas escalas" };
 
 const ROTULO_SECAO = "text-xs font-extrabold uppercase tracking-[0.08em] text-tinta-suave";
 
-function CartaoMinhaEscala({ e }: { e: MinhaEscala }) {
+function CartaoMinhaEscala({ e, culto }: { e: MinhaEscala; culto?: CultoDaMinhaEscala }) {
   return (
     <li className={`${classesCartao("padrao")} flex flex-col gap-3`}>
       <Link href={`/ministerios/${e.ministerio_id}/escalas/${e.escala_id}`} className="flex gap-3.5 rounded-controle focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca">
@@ -41,12 +45,23 @@ function CartaoMinhaEscala({ e }: { e: MinhaEscala }) {
           {e.minha_resposta === "recusado" && e.motivo && <p className="text-[15px] text-tinta-suave">Motivo: {e.motivo}</p>}
         </div>
       )}
+      {culto && (
+        <div className="flex flex-col items-start gap-2">
+          <AvisoDeDivergencia cancelado={culto.culto_cancelado} divergente={culto.divergente} />
+          <BotaoFolhaDoCulto ocorrenciaId={culto.ocorrencia_id} podeVer />
+        </div>
+      )}
       {e.pode_responder && <BotoesResposta escalaId={e.escala_id} ministerioId={e.ministerio_id} evento={e.evento} atual={e.minha_resposta} />}
     </li>
   );
 }
 
-function Secao({ id, titulo, escalas }: { id: string; titulo: string; escalas: MinhaEscala[] }) {
+function Secao({ id, titulo, escalas, cultos }: {
+  id: string;
+  titulo: string;
+  escalas: MinhaEscala[];
+  cultos: ReadonlyMap<string, CultoDaMinhaEscala>;
+}) {
   if (escalas.length === 0) return null;
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
@@ -55,7 +70,7 @@ function Secao({ id, titulo, escalas }: { id: string; titulo: string; escalas: M
       </h2>
       <GradeDeCartoes>
         {escalas.map((e) => (
-          <CartaoMinhaEscala key={e.escala_id} e={e} />
+          <CartaoMinhaEscala key={e.escala_id} e={e} culto={cultos.get(e.escala_id)} />
         ))}
       </GradeDeCartoes>
     </section>
@@ -70,7 +85,8 @@ export default async function PaginaMinhasEscalas({ searchParams }: { searchPara
   const { passadas } = await searchParams;
   const verPassadas = passadas === "1";
   await exigirAcesso("/minhas-escalas");
-  const escalas = await minhasEscalas(verPassadas);
+  const [escalas, vinculos] = await Promise.all([minhasEscalas(verPassadas), cultosDasMinhasEscalas()]);
+  const cultos = new Map(vinculos.map((culto) => [culto.escala_id, culto]));
 
   const precisam = escalas.filter((e) => e.situacao !== "cancelada" && e.minha_resposta === "pendente" && e.pode_responder);
   const confirmadas = escalas.filter((e) => e.situacao !== "cancelada" && e.minha_resposta === "confirmado");
@@ -116,14 +132,14 @@ export default async function PaginaMinhasEscalas({ searchParams }: { searchPara
       ) : verPassadas ? (
         <GradeDeCartoes>
           {escalas.map((e) => (
-            <CartaoMinhaEscala key={e.escala_id} e={e} />
+            <CartaoMinhaEscala key={e.escala_id} e={e} culto={cultos.get(e.escala_id)} />
           ))}
         </GradeDeCartoes>
       ) : (
         <>
-          <Secao id="titulo-precisam" titulo="Precisam da sua resposta" escalas={precisam} />
-          <Secao id="titulo-confirmadas" titulo="Próximas confirmadas" escalas={confirmadas} />
-          <Secao id="titulo-outras" titulo="Outras escalas" escalas={outras} />
+          <Secao id="titulo-precisam" titulo="Precisam da sua resposta" escalas={precisam} cultos={cultos} />
+          <Secao id="titulo-confirmadas" titulo="Próximas confirmadas" escalas={confirmadas} cultos={cultos} />
+          <Secao id="titulo-outras" titulo="Outras escalas" escalas={outras} cultos={cultos} />
         </>
       )}
     </>
