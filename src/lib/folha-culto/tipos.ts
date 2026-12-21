@@ -69,3 +69,8 @@ export type CultoDaMinhaEscala = {
   culto_cancelado: boolean;
   divergente: boolean;
 };
+
+export type OrdemParaCopiar = Pick<CultoDaFolha, "ocorrencia_id" | "titulo" | "data"> & {
+  momentos: number;
+  situacao: OrdemDaFolha["situacao"];
+};
