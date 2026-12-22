@@ -187,7 +187,7 @@ export const LOCAIS: Record<string, LocalPessoal> = {
   },
   escalas: {
     colunas: {
-      ...tec("id", "ministerio_id", "evento", "data", "horario", "situacao", "criada_em", "atualizada_em", "cancelada_em"),
+      ...tec("id", "ministerio_id", "evento", "data", "horario", "situacao", "criada_em", "atualizada_em", "cancelada_em", "ocorrencia_id"),
       observacao: nao(TEXTO_DE_GESTAO),
       criada_por: nao(AUTORIA),
     },
@@ -218,7 +218,7 @@ export const LOCAIS: Record<string, LocalPessoal> = {
       criada_por: nao(AUTORIA),
     },
   },
-  datas_consulta: { colunas: { ...tec("id", "consulta_id", "ministerio_id", "data", "rotulo", "criada_em") } },
+  datas_consulta: { colunas: { ...tec("id", "consulta_id", "ministerio_id", "data", "rotulo", "criada_em", "ocorrencia_id", "de_culto") } },
 
   // ---- Louvor (classificações operacionais; não entram, spec: definições) ----
   restricoes_mes: {
@@ -378,7 +378,9 @@ export const LOCAIS: Record<string, LocalPessoal> = {
 export const SEM_DADOS_PESSOAIS: Record<string, string> = {
   biblia_catalogos: "catálogo estrutural das versões da Bíblia (metadados, licença e estrutura); conteúdo público, escrito só por migração; sem texto nem pessoas",
   biblia_versiculos: "texto das versões da Bíblia (NVI/NTLH), importado só por rotina autorizada do mantenedor; conteúdo licenciado, não dado de pessoa; fechada à API",
-  ministerios: "cadastro dos ministérios (nome e descrição); não identifica pessoas",
+  ministerios: "cadastro dos ministérios (nome, descrição e participação nos cultos); não identifica pessoas",
+  detalhes_culto: "observações para a equipe de um culto; texto de gestão, sem vínculo com pessoa (a tela avisa para não registrar dados sensíveis)",
+  equipes_fora_do_culto: "quais equipes não servem em um culto; não identifica pessoas",
   alternativas_quiz: "alternativas das perguntas dos quizzes; conteúdo da igreja",
   perguntas_quiz: "perguntas dos quizzes; conteúdo da igreja",
   gabaritos_quiz: "respostas corretas dos quizzes; conteúdo da igreja (fechada para todos)",

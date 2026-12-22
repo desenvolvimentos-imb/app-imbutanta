@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BotaoHistoricoDoItem } from "@/components/historico/BotaoHistoricoDoItem";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { classesCartao } from "@/components/base/Cartao";
 import { MensagemAtencao, MensagemInfo } from "@/components/MensagemErro";
@@ -13,6 +14,7 @@ import { FormularioPedidoTroca } from "@/components/FormularioPedidoTroca";
 import { ListaVagas } from "@/components/ListaVagas";
 import { SeloTroca } from "@/components/SeloTroca";
 import { PublicarEscala } from "@/components/PublicarEscala";
+import { cultosDasEscalas, cultosParaEscala } from "@/lib/cultos/consultas";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { disponibilidadeDaEscala } from "@/lib/disponibilidade/consultas";
 import {
@@ -68,6 +70,13 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
     ? await Promise.all([listarFuncoes(id, true), listarCandidatos(escalaId)])
     : [[], []];
 
+  // Culto da escala (031). Ao editar, a lista inclui o culto atual mesmo que ele já não possa ser escolhido (cancelado, por exemplo).
+  const culto = (await cultosDasEscalas([escalaId])).get(escalaId);
+  let cultos = editavel ? (await cultosParaEscala()).filter((c) => c.hora_inicio !== null) : [];
+  if (editavel && culto && !cultos.some((c) => c.ocorrencia_id === culto.ocorrencia_id)) {
+    cultos = [{ ocorrencia_id: culto.ocorrencia_id, titulo: culto.titulo, data: escala.data, hora_inicio: escala.horario }, ...cultos];
+  }
+
   return (
     <>
       <div className="flex flex-col gap-2">
@@ -80,6 +89,12 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
         <p className="text-lg font-semibold text-tinta">{formatarDataHora(escala.data, escala.horario)}</p>
       </div>
       {escala.observacao && <p className="text-base">{escala.observacao}</p>}
+      {culto?.cancelado && <MensagemAtencao texto="Culto cancelado." />}
+      {culto?.pode_ver && (
+        <p>
+          <Link href={`/cultos/${culto.ocorrencia_id}`} className="font-bold text-marca underline">Ver página do culto</Link>
+        </p>
+      )}
 
       {escala.situacao === "cancelada" && <MensagemAtencao texto="Esta escala foi cancelada." />}
       {escala.situacao !== "cancelada" && detalhe.somente_leitura && <MensagemInfo texto="Escala encerrada: não pode mais ser alterada." />}
@@ -94,6 +109,9 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
             acao={editarEscala}
             ministerioId={id}
             escalaId={escala.id}
+            cultos={cultos}
+            cultoAtual={culto?.ocorrencia_id ?? ""}
+            key={culto?.ocorrencia_id ?? "sem-culto"}
             inicial={{ evento: escala.evento, data: escala.data, horario: escala.horario, observacao: escala.observacao }}
             rotuloBotao="Salvar alterações"
             alertaRespostas={escala.situacao === "publicada"}

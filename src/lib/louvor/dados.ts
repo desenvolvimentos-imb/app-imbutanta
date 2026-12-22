@@ -317,7 +317,7 @@ export async function lerUltimaGeracao(ministerioId: string): Promise<UltimaGera
 // ===== Aplicar a geração =====
 
 export type RespostaSalvarGeracao =
-  | { salva: true; escalas_criadas: number; datas_puladas: string[]; escalas: string[] }
+  | { salva: true; escalas_criadas: number; datas_puladas: string[]; escalas: string[]; datas_com_varios_cultos?: string[] }
   | { salva: false; confirmacao_necessaria: true; datas_com_rascunho: string[]; datas_publicadas: string[] };
 
 /** Monta o `p_resultado` da função SQL a partir da saída do motor. */

@@ -53,9 +53,10 @@ export const validarPrazo = (v: unknown) => validar(esquemaPrazo, vazioSeAusente
 export const validarRespostaDisponibilidade = (v: unknown) => validar(esquemaResposta, v ?? null);
 export const validarId = (v: unknown) => validar(esquemaId, v);
 
-export type DataDaConsulta = { data: string; rotulo: string };
+/** Uma data da consulta: avulsa ou de um culto (031). Do culto o banco usa só `ocorrencia_id`; a data vem dele. */
+export type DataDaConsulta = { data: string; rotulo: string; ocorrencia_id?: string };
 
-/** Valida a lista de datas: ao menos uma, no máximo 31, sem repetição, cada uma real e com rótulo curto. */
+/** Valida a lista de datas: ao menos uma, no máximo 31, sem repetir data avulsa nem culto, cada uma real e com rótulo curto. */
 export function validarDatas(entrada: unknown): Resultado<DataDaConsulta[]> {
   if (!Array.isArray(entrada) || entrada.length === 0) {
     return { ok: false, mensagem: "A consulta precisa ter pelo menos uma data." };
@@ -66,11 +67,24 @@ export function validarDatas(entrada: unknown): Resultado<DataDaConsulta[]> {
   const vistas = new Set<string>();
   const datas: DataDaConsulta[] = [];
   for (const item of entrada) {
-    const bruto = (item ?? {}) as { data?: unknown; rotulo?: unknown };
+    const bruto = (item ?? {}) as { data?: unknown; rotulo?: unknown; ocorrencia_id?: unknown };
     const data = validarDataConsulta(bruto.data);
     if (!data.ok) return data;
-    if (vistas.has(data.valor)) return { ok: false, mensagem: "Há datas repetidas na lista." };
-    vistas.add(data.valor);
+    let culto: string | undefined;
+    if (bruto.ocorrencia_id !== undefined) {
+      const id = validarId(bruto.ocorrencia_id);
+      if (!id.ok) return id;
+      culto = id.valor;
+    }
+    // Dois cultos no mesmo dia são duas datas diferentes (031).
+    const chave = culto ?? data.valor;
+    if (vistas.has(chave)) return { ok: false, mensagem: "Há datas repetidas na lista." };
+    vistas.add(chave);
+    if (culto) {
+      // O rótulo do culto é montado pelo banco (horário e título): o que vem da tela é ignorado.
+      datas.push({ data: data.valor, rotulo: "", ocorrencia_id: culto });
+      continue;
+    }
     const rotulo = validarRotuloData(bruto.rotulo);
     if (!rotulo.ok) return rotulo;
     datas.push({ data: data.valor, rotulo: rotulo.valor });

@@ -224,6 +224,7 @@ export async function gerarEscalas(_anterior: EstadoGeracao, formData: FormData)
       })),
       limitacoes: resultado.limitacoes.map((l) => ({ data: l.data, vaga: l.vaga ?? l.regra, motivo: l.motivo, gravidade: l.gravidade })),
       datasPuladas: [...new Set([...resultado.resumo.datasPuladas, ...resposta.datas_puladas])].sort(),
+      datasComVariosCultos: resposta.datas_com_varios_cultos ?? [],
       flexibilizacoes: resultado.flexibilizacoes.map((f) => textoDaFlexibilizacao(f, (id) => nomes.get(id) ?? id)),
       semParticipacao: dados.pessoas.filter((p) => !comParticipacao.has(p.id)).map((p) => p.nome),
       versaoRegras: { numero: retrato.versaoRegras.numero, publicadaEm: retrato.versaoRegras.publicadaEm },

@@ -7,6 +7,7 @@ import { classesBotao } from "@/components/estilos-botao";
 import { FiltroDaAgenda } from "@/components/FiltroDaAgenda";
 import { GradeDoMes } from "@/components/GradeDoMes";
 import { ListaDaAgenda } from "@/components/ListaDaAgenda";
+import { organizoCultos } from "@/lib/cultos/consultas";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarJanela, listarMes, meusMinisterios, ministeriosDoFiltro } from "@/lib/agenda/consultas";
 import { aplicarFiltro, janelaDaLista, lerParametros } from "@/lib/agenda/filtros";
@@ -25,11 +26,12 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
   const { filtro, mes } = parametros;
   const janela = janelaDaLista(hoje, parametros.dias, parametros.anteriores);
   const faixa = faixaDaGrade(mes);
-  const [naJanela, noMes, meus, ministerios] = await Promise.all([
+  const [naJanela, noMes, meus, ministerios, organizaCultos] = await Promise.all([
     listarJanela(janela.de, janela.ate),
     listarMes(faixa.de, faixa.ate),
     meusMinisterios(),
     ministeriosDoFiltro(),
+    organizoCultos().catch(() => false),
   ]);
   const itensDaLista = aplicarFiltro(naJanela, filtro, meus);
   const itensDoMes = aplicarFiltro(noMes, filtro, meus);
@@ -83,6 +85,11 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
   return (
     <>
       <h1 className="text-[28px] leading-tight">Agenda</h1>
+      {organizaCultos && (
+        <Link href="/cultos" className={`${classesBotao("secundario")} sm:!w-auto sm:self-start sm:px-8`}>
+          Organizar cultos
+        </Link>
+      )}
       <AlternadorDeVisao controles={<FiltroDaAgenda parametros={parametros} ministerios={ministerios} />} lista={lista} mes={visaoMes} />
     </>
   );

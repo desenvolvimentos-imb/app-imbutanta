@@ -10,6 +10,7 @@ import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ROTULO } from "@/components/estilo
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { AcoesDoFormulario } from "@/components/padroes/FormularioEmSecoes";
 import { SeletorDatas } from "@/components/SeletorDatas";
+import type { CultoParaEscala } from "@/lib/cultos/tipos";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 
 type Props = {
@@ -22,9 +23,11 @@ type Props = {
   rotuloBotao: string;
   /** Ao CRIAR: para onde "Cancelar" volta; com ele os botões ficam na barra fixa (021). Ao editar (dentro da tela da consulta) fica o botão no fim do formulário. */
   cancelarHref?: string;
+  /** Cultos que podem entrar na consulta (031), ao criar. */
+  cultos?: CultoParaEscala[];
 };
 
-export function FormularioConsulta({ acao, ministerioId, hoje, consultaId, inicial, rotuloBotao, cancelarHref }: Props) {
+export function FormularioConsulta({ acao, ministerioId, hoje, consultaId, inicial, rotuloBotao, cancelarHref, cultos }: Props) {
   const [estado, executar] = useActionState<EstadoForm, FormData>(acao, {});
   const v = estado.valores ?? (inicial ? { titulo: inicial.titulo, mensagem: inicial.mensagem, prazo: inicial.prazo ?? "" } : undefined);
   const chave = consultaId ? JSON.stringify(inicial) : "nova";
@@ -47,7 +50,7 @@ export function FormularioConsulta({ acao, ministerioId, hoje, consultaId, inici
                className={CLASSES_CAMPO} />
         <p id="prazo-dica" className={CLASSES_DICA}>A consulta fecha sozinha ao fim desse dia.</p>
       </div>
-      {!consultaId && <SeletorDatas hoje={hoje} />}
+      {!consultaId && <SeletorDatas hoje={hoje} cultos={cultos} />}
       {cancelarHref ? (
         <AcoesDoFormulario>
           <BotaoEnviar tamanho="formulario">{rotuloBotao}</BotaoEnviar>

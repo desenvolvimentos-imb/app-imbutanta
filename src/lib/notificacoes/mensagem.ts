@@ -59,6 +59,8 @@ export function mensagemDoNotificacao(tipo: TipoNotificacao, dados: DadosDoNotif
     }
     case "evento_cancelado":
       return `Evento cancelado${com([titulo, dados.data ? formatarData(dados.data) : ""].filter(Boolean).join(", "))}`;
+    case "culto_cancelado":
+      return `Culto cancelado${com(escala)}`;
     case "lembrete_evento_vespera":
       return `Amanhã${com(`${titulo}${dados.horario ? ` às ${dados.horario.slice(0, 5)}` : ""}`.trim())}`;
   }

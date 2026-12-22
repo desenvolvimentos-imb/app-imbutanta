@@ -58,3 +58,17 @@ describe("observação e respostas", () => {
     expect(validarRespostas("nada").ok).toBe(false);
   });
 });
+
+describe("datas de culto (031)", () => {
+  const data = "2026-12-27";
+  it("aceita dois cultos no mesmo dia e ignora o rótulo da tela", () => {
+    const r = validarDatas([{ data, rotulo: "x", ocorrencia_id: "11111111-1111-1111-1111-111111111111" }, { data, rotulo: "", ocorrencia_id: "22222222-2222-2222-2222-222222222222" }]);
+    expect(r.ok && r.valor.length).toBe(2);
+    expect(r.ok && r.valor[0].rotulo).toBe("");
+  });
+  it("recusa o mesmo culto duas vezes e id inválido", () => {
+    const culto = { data, rotulo: "", ocorrencia_id: "11111111-1111-1111-1111-111111111111" };
+    expect(validarDatas([culto, culto]).ok).toBe(false);
+    expect(validarDatas([{ data, ocorrencia_id: "abc" }]).ok).toBe(false);
+  });
+});

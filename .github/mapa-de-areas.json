@@ -58,6 +58,18 @@
  ],
  "areas": [
   {
+   "nome": "cultos",
+   "obrigatoria": false,
+   "codigo": [
+    "src/app/(app)/cultos/",
+    "src/lib/cultos/",
+    "src/components/CartaoProximoCulto"
+   ],
+   "e2e": [
+    "tests/e2e/culto.spec.ts"
+   ]
+  },
+  {
    "nome": "login-papeis",
    "obrigatoria": true,
    "codigo": [

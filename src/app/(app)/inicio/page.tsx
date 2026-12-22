@@ -22,6 +22,8 @@ import { obterPendencias } from "@/lib/navegacao/pendencias";
 import { lerContinuar, lerResumoProgresso } from "@/lib/progresso/consultas";
 import { lerComecePorAqui } from "@/lib/trilhas/consultas";
 import { CartaoComecePorAqui } from "@/components/CartaoComecePorAqui";
+import { CartaoProximoCulto } from "@/components/CartaoProximoCulto";
+import { cultosDasEscalas, meuProximoCulto } from "@/lib/cultos/consultas";
 import { CartaoProximaEscala } from "./CartaoProximaEscala";
 
 export const metadata: Metadata = { title: "Início" };
@@ -37,7 +39,7 @@ export default async function PaginaInicio() {
   // Conta aprovada sem sexo ou telefone: a tela "Complete seu cadastro" aparece aqui, a menos que a pessoa tenha tocado "Agora não" nesta
   // sessão. Nenhuma outra tela exige isso (RF-020): ler escalas, avisos e estudos nunca é bloqueado.
   if (!perfil.cadastro_completo && !cadastroAdiado((await cookies()).get(COOKIE_ADIAR_CADASTRO)?.value)) redirect(COMPLETAR_CADASTRO);
-  const [pendencias, avisos, notificacoes, progresso, continuar, comecePorAqui, escalas, participacoes, eventos] = await Promise.all([
+  const [pendencias, avisos, notificacoes, progresso, continuar, comecePorAqui, escalas, participacoes, eventos, culto] = await Promise.all([
     obterPendencias(perfil.papel, perfil.lidera),
     listarAvisos({ limite: LIMITE_AVISOS_INICIO }),
     // Falha ao ler as preferências nunca derruba a tela inicial: o convite só não aparece.
@@ -52,12 +54,15 @@ export default async function PaginaInicio() {
     listarMinhasParticipacoes().catch(() => null),
     // Agenda (024): falha vira "sem eventos", nunca derruba o Início.
     proximosEventos(hojeEmBrasilia()).catch(() => []),
+    // Cultos (031): o cartão só aparece para quem está escalado; falha vira "sem cartão".
+    meuProximoCulto().catch(() => null),
   ]);
   // A próxima escala é a primeira que NÃO foi cancelada, por data e depois por horário (a tela de escalas já vem ordenada, mas não confiamos nisso).
   const proxima =
     [...escalas]
       .filter((e) => e.situacao !== "cancelada")
       .sort((a, b) => a.data.localeCompare(b.data) || a.horario.localeCompare(b.horario))[0] ?? null;
+  const cultoCancelado = proxima ? (await cultosDasEscalas([proxima.escala_id]).catch(() => null))?.get(proxima.escala_id)?.cancelado : false;
   // Sem conseguir ler os ministérios, não afirmamos que a pessoa não tem nenhum: o cartão só diz que não há escala próxima.
   const temMinisterio = participacoes === null || participacoes.length > 0;
   const convidar = notificacoes !== null && devoMostrarConvite({ temAparelho: notificacoes.tem_aparelho, recusado: notificacoes.convite.recusado, dispensadoEm: notificacoes.convite.dispensado_em }, new Date());
@@ -69,9 +74,10 @@ export default async function PaginaInicio() {
         <h1 className="text-[25px] leading-8 lg:text-[30px] lg:leading-[38px]">Olá, {perfil.nome}!</h1>
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
-        <CartaoProximaEscala escala={proxima} temMinisterio={temMinisterio} />
+        <CartaoProximaEscala cultoCancelado={cultoCancelado} escala={proxima} temMinisterio={temMinisterio} />
         <PainelDeAtencao pendencias={pendencias} contexto={{ papel: perfil.papel, lidera: perfil.lidera }} />
       </div>
+      {culto && <CartaoProximoCulto culto={culto} />}
       {/* Guia de instalação (025): só celular e tablet, no navegador; decide no aparelho, sem consulta. */}
       <ConviteInstalacao />
       {convidar && <ConviteNotificacoes />}

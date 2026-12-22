@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
-import { lerAlertas } from "@/lib/escalas/alertas";
+import { lerAlertas, textoDoAlerta } from "@/lib/escalas/alertas";
 import { lerEscala } from "@/lib/escalas/consultas";
 import { alertasDeEdicao, type AlertaLimiteRegra } from "@/lib/louvor/alertas-edicao";
 import { lerDadosLouvor, ministerioTemGeracao } from "@/lib/louvor/dados";
@@ -43,10 +43,30 @@ function errosEscala(formData: FormData): { erros: Record<string, string> } | nu
   return Object.keys(erros).length > 0 ? { erros } : null;
 }
 
+/** Escala de um culto (031): data, horário e, sem nome digitado, o título vêm dele. */
+async function criarDeCulto(ministerioId: string, culto: string, valores: ReturnType<typeof valoresEscala>): Promise<EstadoForm> {
+  const id = validarId(culto);
+  if (!id.ok) return { erro: "Culto não encontrado.", valores };
+  const nome = valores.evento.trim() ? validarEvento(valores.evento) : null;
+  const observacao = validarObservacao(valores.observacao);
+  if (nome && !nome.ok) return { erros: { evento: nome.mensagem }, valores };
+  if (!observacao.ok) return { erros: { observacao: observacao.mensagem }, valores };
+
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("criar_escala_de_culto", {
+    p_ministerio: ministerioId, p_ocorrencia: id.valor, p_evento: nome?.ok ? nome.valor : "", p_observacao: observacao.valor,
+  });
+  if (error || !data) return { erro: traduzirErro(error), valores };
+  atualizar(ministerioId);
+  redirect(`/ministerios/${ministerioId}/escalas/${(data as { id: string }).id}`);
+}
+
 export async function criarEscala(_anterior: EstadoForm, formData: FormData): Promise<EstadoForm> {
   const ministerio = validarId(formData.get("ministerio"));
   const valores = valoresEscala(formData);
   if (!ministerio.ok) return { erro: "Ministério não encontrado.", valores };
+  const culto = String(formData.get("culto") ?? "");
+  if (culto) return criarDeCulto(ministerio.valor, culto, valores);
   const invalido = errosEscala(formData);
   if (invalido) return { ...invalido, valores };
   const dados = validarEscala(valores);
@@ -77,6 +97,14 @@ export async function editarEscala(_anterior: EstadoForm, formData: FormData): P
   if (!dados.ok) return { erro: dados.mensagem, valores };
 
   const supabase = await criarClienteServidor();
+  // Culto escolhido ou desfeito (031): liga primeiro, para `editar_escala` já manter a data e o horário do culto.
+  const culto = String(formData.get("culto") ?? "");
+  if (formData.has("culto") && culto !== String(formData.get("culto_atual") ?? "")) {
+    const id = culto ? validarId(culto) : null;
+    if (id && !id.ok) return { erro: "Culto não encontrado.", valores };
+    const { error } = await supabase.rpc("ligar_escala_ao_culto", { p_escala: escala.valor, p_ocorrencia: id?.ok ? id.valor : null });
+    if (error) return { erro: traduzirErro(error), valores };
+  }
   const { error } = await supabase.rpc("editar_escala", {
     p_escala: escala.valor,
     p_evento: dados.valor.evento,
@@ -173,7 +201,9 @@ export async function salvarVaga(_anterior: EstadoVaga, formData: FormData): Pro
     atualizar(ministerio.valor, escala.valor);
     revalidatePath(`/ministerios/${ministerio.valor}/resultado`);
   }
-  return { info: "Vaga salva." };
+  // Informação que não pede confirmação (031): a pessoa também serve em outro culto no mesmo dia.
+  const informacoes = lerAlertas(resultado.alertas).filter((a) => a.tipo === "outro_culto_no_dia").map(textoDoAlerta);
+  return { info: ["Vaga salva.", ...informacoes].join(" ") };
 }
 
 export async function removerVaga(_anterior: EstadoForm, formData: FormData): Promise<EstadoForm> {

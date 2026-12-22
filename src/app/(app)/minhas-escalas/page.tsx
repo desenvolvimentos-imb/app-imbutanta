@@ -8,6 +8,7 @@ import { Etiqueta } from "@/components/base/Etiqueta";
 import { DataEmQuadrado } from "@/components/DataEmQuadrado";
 import { classesBotao } from "@/components/estilos-botao";
 import { SeloResposta } from "@/components/SeloResposta";
+import { cultosDasEscalas } from "@/lib/cultos/consultas";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { minhasEscalas, type MinhaEscala } from "@/lib/escalas/consultas";
 import { formatarDataHora } from "@/lib/escalas/datas";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Minhas escalas" };
 
 const ROTULO_SECAO = "text-xs font-extrabold uppercase tracking-[0.08em] text-tinta-suave";
 
-function CartaoMinhaEscala({ e }: { e: MinhaEscala }) {
+function CartaoMinhaEscala({ e, cultoCancelado }: { e: MinhaEscala; cultoCancelado?: boolean }) {
   return (
     <li className={`${classesCartao("padrao")} flex flex-col gap-3`}>
       <Link href={`/ministerios/${e.ministerio_id}/escalas/${e.escala_id}`} className="flex gap-3.5 rounded-controle focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca">
@@ -29,6 +30,11 @@ function CartaoMinhaEscala({ e }: { e: MinhaEscala }) {
           <span className="text-[15px] text-tinta-suave">Função: {e.funcoes.join(", ")}</span>
         </span>
       </Link>
+      {cultoCancelado && (
+        <p role="status">
+          <Etiqueta tom="erro" icone="fechar">Culto cancelado</Etiqueta>
+        </p>
+      )}
       {e.situacao === "cancelada" ? (
         <p role="status">
           <Etiqueta tom="erro" icone="fechar">
@@ -46,7 +52,7 @@ function CartaoMinhaEscala({ e }: { e: MinhaEscala }) {
   );
 }
 
-function Secao({ id, titulo, escalas }: { id: string; titulo: string; escalas: MinhaEscala[] }) {
+function Secao({ id, titulo, escalas, cancelados }: { id: string; titulo: string; escalas: MinhaEscala[]; cancelados: Set<string> }) {
   if (escalas.length === 0) return null;
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
@@ -55,7 +61,7 @@ function Secao({ id, titulo, escalas }: { id: string; titulo: string; escalas: M
       </h2>
       <GradeDeCartoes>
         {escalas.map((e) => (
-          <CartaoMinhaEscala key={e.escala_id} e={e} />
+          <CartaoMinhaEscala key={e.escala_id} e={e} cultoCancelado={cancelados.has(e.escala_id)} />
         ))}
       </GradeDeCartoes>
     </section>
@@ -71,6 +77,8 @@ export default async function PaginaMinhasEscalas({ searchParams }: { searchPara
   const verPassadas = passadas === "1";
   await exigirAcesso("/minhas-escalas");
   const escalas = await minhasEscalas(verPassadas);
+  const cultos = await cultosDasEscalas(escalas.map((e) => e.escala_id));
+  const cancelados = new Set([...cultos.values()].filter((c) => c.cancelado).map((c) => c.escala_id));
 
   const precisam = escalas.filter((e) => e.situacao !== "cancelada" && e.minha_resposta === "pendente" && e.pode_responder);
   const confirmadas = escalas.filter((e) => e.situacao !== "cancelada" && e.minha_resposta === "confirmado");
@@ -116,14 +124,14 @@ export default async function PaginaMinhasEscalas({ searchParams }: { searchPara
       ) : verPassadas ? (
         <GradeDeCartoes>
           {escalas.map((e) => (
-            <CartaoMinhaEscala key={e.escala_id} e={e} />
+            <CartaoMinhaEscala key={e.escala_id} e={e} cultoCancelado={cancelados.has(e.escala_id)} />
           ))}
         </GradeDeCartoes>
       ) : (
         <>
-          <Secao id="titulo-precisam" titulo="Precisam da sua resposta" escalas={precisam} />
-          <Secao id="titulo-confirmadas" titulo="Próximas confirmadas" escalas={confirmadas} />
-          <Secao id="titulo-outras" titulo="Outras escalas" escalas={outras} />
+          <Secao id="titulo-precisam" titulo="Precisam da sua resposta" escalas={precisam} cancelados={cancelados} />
+          <Secao id="titulo-confirmadas" titulo="Próximas confirmadas" escalas={confirmadas} cancelados={cancelados} />
+          <Secao id="titulo-outras" titulo="Outras escalas" escalas={outras} cancelados={cancelados} />
         </>
       )}
     </>

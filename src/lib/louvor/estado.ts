@@ -13,6 +13,8 @@ export type ResultadoParaTela = {
   escalas: EscalaDoResultado[];
   limitacoes: LimitacaoDoResultado[];
   datasPuladas: string[];
+  /** Datas com mais de um culto: a escala não foi ligada a nenhum (031, FR-020). */
+  datasComVariosCultos: string[];
   /** Preferências que cederam, já em texto (acima do limite, família separada, Áudio incompleto...). */
   flexibilizacoes: string[];
   /** Quem ficou com zero participações no mês (inclusive as escalas já existentes). */

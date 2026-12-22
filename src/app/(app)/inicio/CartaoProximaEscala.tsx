@@ -16,12 +16,12 @@ import { formatarDataPorExtenso, formatarHorario } from "@/lib/escalas/datas";
 const ROTULO = "text-xs font-bold uppercase tracking-[0.08em] text-sobre-marca-rotulo";
 const TITULO = "mt-1 font-titulo text-[26px] font-extrabold leading-8 text-na-marca";
 
-export function CartaoProximaEscala({ escala, temMinisterio }: { escala: MinhaEscala | null; temMinisterio: boolean }) {
-  if (escala) return <ComEscala escala={escala} />;
+export function CartaoProximaEscala({ escala, temMinisterio, cultoCancelado = false }: { escala: MinhaEscala | null; temMinisterio: boolean; cultoCancelado?: boolean }) {
+  if (escala) return <ComEscala escala={escala} cultoCancelado={cultoCancelado} />;
   return temMinisterio ? <SemEscala /> : <BoasVindas />;
 }
 
-function ComEscala({ escala: e }: { escala: MinhaEscala }) {
+function ComEscala({ escala: e, cultoCancelado }: { escala: MinhaEscala; cultoCancelado: boolean }) {
   const linkTroca = (
     <Link
       href={`/ministerios/${e.ministerio_id}/escalas/${e.escala_id}`}
@@ -44,6 +44,11 @@ function ComEscala({ escala: e }: { escala: MinhaEscala }) {
         <p className="text-base text-sobre-marca">
           {e.evento} · {formatarHorario(e.horario)}
         </p>
+        {cultoCancelado && (
+          <p className="mt-2">
+            <Etiqueta tom="erro" icone="fechar">Culto cancelado</Etiqueta>
+          </p>
+        )}
       </div>
       {!e.pode_responder ? (
         // O horário de início já passou: a resposta não pode mais ser mudada. Mostra só a situação, sem botões que não funcionariam.

@@ -32,6 +32,7 @@ export const TIPOS = [
   "evento_alterado",
   "evento_cancelado",
   "lembrete_evento_vespera",
+  "culto_cancelado",
 ] as const;
 export type TipoNotificacao = (typeof TIPOS)[number];
 
@@ -55,6 +56,7 @@ export const CATEGORIA_DO_TIPO: Record<TipoNotificacao, Categoria> = {
   evento_alterado: "agenda",
   evento_cancelado: "agenda",
   lembrete_evento_vespera: "agenda",
+  culto_cancelado: "escalas_trocas",
 };
 
 /** A notificação pede uma ação da pessoa? Se sim, vira "resolvido" quando ela age (RF-006). */
@@ -78,6 +80,7 @@ export const PEDE_ACAO: Record<TipoNotificacao, boolean> = {
   evento_alterado: false,
   evento_cancelado: false,
   lembrete_evento_vespera: false,
+  culto_cancelado: false,
 };
 
 export const NOME_DA_CATEGORIA: Record<Categoria, string> = {

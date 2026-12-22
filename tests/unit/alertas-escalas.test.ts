@@ -64,3 +64,18 @@ describe("aviso de limite obrigatório do Louvor (005)", () => {
       .toEqual([{ tipo: "limite_regra", regra: "limite_funcao_1", pessoaId: "p3", pessoa: "x", funcao: "Áudio", maximo: 2 }]);
   });
 });
+
+describe("avisos do culto (031)", () => {
+  const outra = { ministerio: "Recepção", evento: "Culto da noite", horario: "19:30:00" };
+  it("outra equipe no mesmo culto pede atenção e diz qual", () => {
+    expect(textoDoAlerta({ tipo: "outra_equipe_no_culto", ...outra })).toContain("outra equipe neste mesmo culto: Recepção");
+  });
+  it("outro culto no mesmo dia é só informação, com o horário", () => {
+    const t = textoDoAlerta({ tipo: "outro_culto_no_dia", ...outra });
+    expect(t).toContain("Para saber");
+    expect(t).toContain("19:30");
+  });
+  it("lê os dois tipos vindos do banco e descarta o incompleto", () => {
+    expect(lerAlertas([{ tipo: "outra_equipe_no_culto", ...outra }, { tipo: "outro_culto_no_dia", ...outra }, { tipo: "outro_culto_no_dia" }])).toHaveLength(2);
+  });
+});

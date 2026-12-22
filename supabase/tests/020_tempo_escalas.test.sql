@@ -34,7 +34,7 @@ select is(public.hoje_sp(), '2026-12-10'::date, '00:30 em São Paulo já é o di
 -- 6) A regra de "somente leitura" usa o relógio redefinido: no dia seguinte à escala, só leitura.
 select throws_ok($$ select public.exigir_escala_editavel(
                       row(gen_random_uuid(), gen_random_uuid(), 'x', '2026-12-09', '09:00', '', 'publicada',
-                          null, now(), now(), null)::public.escalas) $$,
+                          null, now(), now(), null, null)::public.escalas) $$,
                  'P0001', 'escala_somente_leitura', 'no dia seguinte à data a escala é somente leitura');
 
 select * from finish();
