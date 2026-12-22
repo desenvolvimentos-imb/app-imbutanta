@@ -5,7 +5,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { AlertasVaga } from "@/components/AlertasVaga";
 import { BotaoEnviar } from "@/components/Botao";
-import { MensagemErro } from "@/components/MensagemErro";
+import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { classesCartao } from "@/components/base/Cartao";
 import { DataEmQuadrado } from "@/components/DataEmQuadrado";
 import { SeloTroca } from "@/components/SeloTroca";
@@ -60,6 +60,7 @@ function AcoesLider({ p }: { p: PedidoTroca }) {
   return (
     <div className="flex flex-col gap-3">
       <MensagemErro texto={estado.erro} />
+      <MensagemInfo texto={estado.info} />
       <div className={alertas.length === 0 ? "grid grid-cols-2 gap-3" : "flex flex-col gap-3"}>
         <form action={acao} className="flex flex-col gap-3">
           <Escondidos p={p} extra={{ aprova: "1" }} />

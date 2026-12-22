@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Etiqueta } from "@/components/base/Etiqueta";
 import { FormularioEscala } from "@/components/FormularioEscala";
 import { exigirAcesso } from "@/lib/auth/sessao";
+import { cultosParaEscala } from "@/lib/cultos/consultas";
 import { ehGestorDoMinisterio } from "@/lib/escalas/gestao";
 import { obterMinisterio } from "@/lib/ministerios/consultas";
 import { criarEscala } from "../acoes";
@@ -16,6 +17,9 @@ export default async function PaginaNovaEscala({ params }: { params: Promise<{ i
   const ministerio = await obterMinisterio(id);
   if (!ministerio || !ministerio.ativo || !(await ehGestorDoMinisterio(perfil, ministerio.id))) notFound();
 
+  // Culto sem horário (dia inteiro) não pode ser escolhido: a escala precisa de um.
+  const cultos = (await cultosParaEscala()).filter((c) => c.hora_inicio !== null);
+
   return (
     <>
       <div className="flex flex-col items-start gap-2">
@@ -25,7 +29,7 @@ export default async function PaginaNovaEscala({ params }: { params: Promise<{ i
       <p className="text-base text-tinta-suave">
         A escala nasce como rascunho: só você e os administradores a veem até você publicá-la.
       </p>
-      <FormularioEscala acao={criarEscala} ministerioId={ministerio.id} rotuloBotao="Criar escala" cancelarHref={`/ministerios/${ministerio.id}`} />
+      <FormularioEscala acao={criarEscala} cultos={cultos} ministerioId={ministerio.id} rotuloBotao="Criar escala" cancelarHref={`/ministerios/${ministerio.id}`} />
     </>
   );
 }

@@ -13,7 +13,7 @@ import type { ResultadoParaTela } from "@/lib/louvor/estado";
 const CARTAO = `${classesCartao("padrao")} flex flex-col gap-3`;
 
 export function ResultadoGeracao({ ministerioId, resultado }: { ministerioId: string; resultado: ResultadoParaTela }) {
-  const { escalas, limitacoes, datasPuladas, semParticipacao, flexibilizacoes } = resultado;
+  const { escalas, limitacoes, datasPuladas, datasComVariosCultos, semParticipacao, flexibilizacoes } = resultado;
   const decisoes = limitacoes.filter((l) => l.gravidade === "decisao_do_lider");
   const porData = new Map<string, typeof limitacoes>();
   for (const l of limitacoes) porData.set(l.data, [...(porData.get(l.data) ?? []), l]);
@@ -26,6 +26,9 @@ export function ResultadoGeracao({ ministerioId, resultado }: { ministerioId: st
       <h2 id="titulo-resultado" className="text-xl">Escalas geradas</h2>
       <SeloVersaoRegras numero={resultado.versaoRegras.numero} publicadaEm={resultado.versaoRegras.publicadaEm} />
       <MensagemInfo texto={`${criadas} Revise e ajuste como qualquer outra escala; nada foi publicado.`} />
+      {datasComVariosCultos.length > 0 && (
+        <MensagemAtencao texto={`${datasComVariosCultos.length === 1 ? "Há mais de um culto nesta data" : "Há mais de um culto nestas datas"}: ${datasComVariosCultos.map(formatarDataConsulta).join("; ")}. Abra a escala e escolha o culto em "Dados da escala".`} />
+      )}
       {datasPuladas.length > 0 && (
         <MensagemAtencao
           texto={`${datasPuladas.length === 1 ? "Uma data já tem escala publicada e foi pulada" : "Algumas datas já têm escala publicada e foram puladas"}: ${datasPuladas.map(formatarDataConsulta).join("; ")}.`}

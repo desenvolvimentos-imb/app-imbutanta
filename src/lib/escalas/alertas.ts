@@ -32,13 +32,25 @@ export type AlertaLimiteRegra = {
   limite?: number;
 };
 
-export type Alerta = AlertaOutroMinisterio | AlertaSemAptidao | AlertaSemDisponibilidade | AlertaLimiteRegra;
+/** A pessoa já está em uma escala publicada de outra equipe neste culto (031, FR-025). */
+export type AlertaOutraEquipeNoCulto = { tipo: "outra_equipe_no_culto"; ministerio: string; evento: string; horario: string };
+
+/** Serve em outro culto no mesmo dia (031, FR-026): só informa. */
+export type AlertaOutroCultoNoDia = { tipo: "outro_culto_no_dia"; ministerio: string; evento: string; horario: string };
+
+export type Alerta = AlertaOutraEquipeNoCulto | AlertaOutroCultoNoDia | AlertaOutroMinisterio | AlertaSemAptidao | AlertaSemDisponibilidade | AlertaLimiteRegra;
 
 /** Frase exigida pela especificação para o conflito entre ministérios. */
 export const TEXTO_OUTRO_MINISTERIO = "participante já escalado em outro ministério neste mesmo dia";
 
 /** Texto completo do aviso, em uma frase que o líder entende sem explicação. */
 export function textoDoAlerta(alerta: Alerta): string {
+  if (alerta.tipo === "outra_equipe_no_culto") {
+    return `Esta pessoa já está na escala de outra equipe neste mesmo culto: ${alerta.ministerio}.`;
+  }
+  if (alerta.tipo === "outro_culto_no_dia") {
+    return `Para saber: esta pessoa também serve em outro culto no mesmo dia (${alerta.ministerio}, ${alerta.evento}, às ${alerta.horario.slice(0, 5)}).`;
+  }
   if (alerta.tipo === "outro_ministerio") {
     return `${TEXTO_OUTRO_MINISTERIO}: ${alerta.ministerio}, ${alerta.evento}, às ${alerta.horario.slice(0, 5)}.`;
   }
@@ -69,7 +81,9 @@ export function lerAlertas(bruto: unknown): Alerta[] {
   for (const item of bruto) {
     if (!item || typeof item !== "object") continue;
     const a = item as Record<string, unknown>;
-    if (a.tipo === "outro_ministerio" && typeof a.ministerio === "string" && typeof a.evento === "string" && typeof a.horario === "string") {
+    if ((a.tipo === "outra_equipe_no_culto" || a.tipo === "outro_culto_no_dia") && typeof a.ministerio === "string" && typeof a.evento === "string" && typeof a.horario === "string") {
+      alertas.push({ tipo: a.tipo, ministerio: a.ministerio, evento: a.evento, horario: a.horario });
+    } else if (a.tipo === "outro_ministerio" && typeof a.ministerio === "string" && typeof a.evento === "string" && typeof a.horario === "string") {
       alertas.push({ tipo: "outro_ministerio", ministerio: a.ministerio, evento: a.evento, horario: a.horario });
     } else if (a.tipo === "sem_aptidao" && typeof a.funcao === "string") {
       alertas.push({ tipo: "sem_aptidao", funcao: a.funcao });

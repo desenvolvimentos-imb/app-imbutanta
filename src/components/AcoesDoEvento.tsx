@@ -13,7 +13,7 @@ import { MensagemErro } from "@/components/MensagemErro";
 import type { EstadoEvento } from "@/lib/agenda/estado";
 import type { Ocorrencia } from "@/lib/agenda/tipos";
 
-export function AcoesDoEvento({ o }: { o: Ocorrencia }) {
+export function AcoesDoEvento({ o, escalas = 0 }: { o: Ocorrencia; escalas?: number }) {
   const repete = o.repeticao !== "nao_repete";
   const [confirmando, setConfirmando] = useState(false);
   const [escopo, setEscopo] = useState<"esta" | "todas">("esta");
@@ -64,7 +64,7 @@ export function AcoesDoEvento({ o }: { o: Ocorrencia }) {
       <AcaoComConfirmacao
         rotulo="Excluir evento"
         rotuloConfirmar="Confirmar exclusão"
-        alerta={`Excluir apaga o evento${repete ? " e todas as suas datas" : ""}, junto com as reações e as respostas de presença. Não dá para desfazer. Para manter o registro, prefira cancelar.`}
+        alerta={`Excluir apaga o evento${repete ? " e todas as suas datas" : ""}, junto com as reações e as respostas de presença. Não dá para desfazer. Para manter o registro, prefira cancelar.${escalas > 0 ? ` ${escalas === 1 ? "1 escala ligada a este culto não é apagada, mas fica" : `${escalas} escalas ligadas a este culto não são apagadas, mas ficam`} sem culto.` : ""}`}
         acao={excluirEvento}
         campos={{ evento: o.evento_id }}
       />

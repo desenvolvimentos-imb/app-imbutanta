@@ -17,6 +17,7 @@ function atualizarTelas() {
   revalidatePath("/agenda");
   revalidatePath("/agenda/gerenciar");
   revalidatePath("/agenda/[ocorrenciaId]", "page");
+  revalidatePath("/cultos/[ocorrenciaId]", "page");
   revalidatePath("/inicio");
 }
 
@@ -179,6 +180,7 @@ export async function reagir(ocorrenciaId: string, emoji: string | null): Promis
     return { ok: false, erro: mensagemDoErro(error.message) };
   }
   revalidatePath("/agenda/[ocorrenciaId]", "page");
+  revalidatePath("/cultos/[ocorrenciaId]", "page");
   return { ok: true, totais: ((data ?? []) as { emoji: never; total: number; minha: boolean; nomes: string[] | null }[]).map((r) => ({ ...r, nomes: r.nomes ?? [] })) };
 }
 
@@ -192,5 +194,6 @@ export async function confirmarPresenca(ocorrenciaId: string, resposta: string |
     return { ok: false, erro: mensagemDoErro(error.message) };
   }
   revalidatePath("/agenda/[ocorrenciaId]", "page");
+  revalidatePath("/cultos/[ocorrenciaId]", "page");
   return { ok: true, totais: ((data ?? []) as { resposta: never; total: number; minha: boolean; nomes: string[] | null }[]).map((r) => ({ ...r, nomes: r.nomes ?? [] })) };
 }

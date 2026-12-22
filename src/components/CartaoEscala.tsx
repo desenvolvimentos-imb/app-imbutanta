@@ -25,7 +25,7 @@ export function SeloSituacao({ situacao }: { situacao: SituacaoEscala }) {
   );
 }
 
-export function CartaoEscala({ ministerioId, escala }: { ministerioId: string; escala: EscalaResumo }) {
+export function CartaoEscala({ ministerioId, escala, cultoCancelado = false }: { ministerioId: string; escala: EscalaResumo; cultoCancelado?: boolean }) {
   const ehGestor = escala.recusadas !== null;
   return (
     <li>
@@ -44,6 +44,7 @@ export function CartaoEscala({ ministerioId, escala }: { ministerioId: string; e
             {escala.total_vagas} {escala.total_vagas === 1 ? "vaga" : "vagas"}
           </span>
           <span className="flex flex-wrap gap-2">
+            {cultoCancelado && <Etiqueta tom="erro" icone="fechar">Culto cancelado</Etiqueta>}
             {escala.vagas_abertas > 0 && <DestaqueVaga tipo="em_aberto" />}
             {ehGestor && (escala.recusadas ?? 0) > 0 && <DestaqueVaga tipo="recusada" />}
             {ehGestor && (escala.sem_resposta ?? 0) > 0 && <DestaqueVaga tipo="sem_resposta" />}

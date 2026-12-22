@@ -7,7 +7,7 @@ import { atualizarPendencias } from "@/lib/navegacao/atualizar";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
-import { lerAlertas } from "@/lib/escalas/alertas";
+import { lerAlertas, textoDoAlerta } from "@/lib/escalas/alertas";
 import type { EstadoVaga } from "@/lib/escalas/estado";
 import { validarId } from "@/lib/escalas/validacao";
 
@@ -71,7 +71,8 @@ export async function decidirTroca(_anterior: EstadoVaga, formData: FormData): P
   if (error) return { erro: traduzirErro(error) };
   const resultado = data as { decidido: boolean; alertas?: unknown };
   if (!resultado.decidido) return { alertas: lerAlertas(resultado.alertas) };
-  return {};
+  const informacoes = lerAlertas(resultado.alertas).filter((a) => a.tipo === "outro_culto_no_dia").map(textoDoAlerta);
+  return informacoes.length > 0 ? { info: informacoes.join(" ") } : {};
 }
 
 export async function cancelarPedidoTroca(_anterior: EstadoForm, formData: FormData): Promise<EstadoForm> {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Etiqueta } from "@/components/base/Etiqueta";
 import { FormularioConsulta } from "@/components/FormularioConsulta";
+import { cultosParaEscala } from "@/lib/cultos/consultas";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { hoje } from "@/lib/disponibilidade/datas";
 import { ehGestorDoMinisterio } from "@/lib/escalas/gestao";
@@ -16,6 +17,8 @@ export default async function PaginaNovaConsulta({ params }: { params: Promise<{
   const ministerio = await obterMinisterio(id);
   if (!ministerio || !ministerio.ativo || !(await ehGestorDoMinisterio(perfil, ministerio.id))) notFound();
 
+  const cultos = await cultosParaEscala();
+
   return (
     <>
       <div className="flex flex-col items-start gap-2">
@@ -25,7 +28,7 @@ export default async function PaginaNovaConsulta({ params }: { params: Promise<{
       <p className="text-base text-tinta-suave">
         Os participantes de {ministerio.nome} marcarão em quais datas podem ser escalados. A consulta nasce aberta.
       </p>
-      <FormularioConsulta acao={criarConsulta} ministerioId={ministerio.id} hoje={hoje()} rotuloBotao="Criar consulta" cancelarHref={`/ministerios/${ministerio.id}/disponibilidade`} />
+      <FormularioConsulta acao={criarConsulta} ministerioId={ministerio.id} hoje={hoje()} cultos={cultos} rotuloBotao="Criar consulta" cancelarHref={`/ministerios/${ministerio.id}/disponibilidade`} />
     </>
   );
 }

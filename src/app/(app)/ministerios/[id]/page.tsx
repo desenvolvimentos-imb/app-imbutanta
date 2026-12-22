@@ -16,6 +16,7 @@ import { Segmentado } from "@/components/base/Segmentado";
 import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarConsultasMinisterio } from "@/lib/disponibilidade/consultas";
+import { cultosDasEscalas } from "@/lib/cultos/consultas";
 import { contarEscalasComVagasAbertas, listarEscalasMinisterio } from "@/lib/escalas/consultas";
 import { ehGestorDoMinisterio } from "@/lib/escalas/gestao";
 import { ministerioTemGeracao } from "@/lib/louvor/dados";
@@ -63,6 +64,7 @@ export default async function PaginaMinisterio({
   ]);
   const situacao = podeGerir && temGeracao ? await lerSituacaoDoMes(ministerio.id) : null;
   const base = `/ministerios/${ministerio.id}`;
+  const cultos = await cultosDasEscalas(escalas.map((e) => e.id));
   const itens = itensDeAtencao({ vagasAbertas, pedidos: pedidos.length, consultasAbertas: consultas.filter((c) => c.aberta).length }, podeGerir).map((i) => ({
     ...i,
     href: i.id === "vagas" ? `${base}#escalas` : i.id === "pedidos" ? `${base}/equipe` : `${base}/disponibilidade`,
@@ -122,7 +124,7 @@ export default async function PaginaMinisterio({
             />
           ) : (
             <GradeDeCartoes>
-              {escalas.map((e) => <CartaoEscala key={e.id} ministerioId={ministerio.id} escala={e} />)}
+              {escalas.map((e) => <CartaoEscala key={e.id} ministerioId={ministerio.id} escala={e} cultoCancelado={cultos.get(e.id)?.cancelado} />)}
             </GradeDeCartoes>
           )}
 

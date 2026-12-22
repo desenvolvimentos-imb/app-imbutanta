@@ -1,11 +1,13 @@
 "use client";
 // Escolha das datas de uma consulta (RF-002, RF-003): data a data, ou o atalho "todos os <dia da
-// semana> de <mês>". As datas escolhidas ficam numa lista editável (com rótulo opcional) e seguem
+// semana> de <mês>", ou os cultos de um período (031). As datas escolhidas ficam numa lista editável (com rótulo opcional) e seguem
 // para a ação do servidor num campo escondido (JSON). Usa o campo de data do próprio navegador:
 // sem biblioteca de calendário (constitution II).
 import { useState } from "react";
 import { classesBotao } from "@/components/estilos-botao";
 import { CLASSES_CAMPO } from "@/components/estilos-campo";
+import type { CultoParaEscala } from "@/lib/cultos/tipos";
+import { formatarHorario } from "@/lib/escalas/datas";
 import { DIAS_DA_SEMANA, datasDoDiaDaSemana, formatarDataConsulta } from "@/lib/disponibilidade/datas";
 import { MAX_DATAS_POR_CONSULTA, type DataDaConsulta } from "@/lib/disponibilidade/validacao";
 
@@ -15,10 +17,18 @@ type Props = {
   inicial?: DataDaConsulta[];
   /** Quantas datas a consulta já tem (ao adicionar a uma consulta existente), para o limite de 31. */
   jaExistentes?: number;
+  /** Cultos de hoje em diante (031). */
+  cultos?: CultoParaEscala[];
 };
 
-export function SeletorDatas({ hoje, inicial = [], jaExistentes = 0 }: Props) {
-  const [lista, setLista] = useState<DataDaConsulta[]>(inicial);
+type Item = DataDaConsulta & { titulo?: string };
+const chaveDe = (d: Item) => d.ocorrencia_id ?? d.data;
+const ordem = (a: Item, b: Item) => a.data.localeCompare(b.data) || (a.titulo ?? "").localeCompare(b.titulo ?? "");
+
+export function SeletorDatas({ hoje, inicial = [], jaExistentes = 0, cultos = [] }: Props) {
+  const [lista, setLista] = useState<Item[]>(inicial);
+  const [de, setDe] = useState(hoje);
+  const [ate, setAte] = useState("");
   const [dataNova, setDataNova] = useState("");
   const [mes, setMes] = useState(hoje.slice(0, 7));
   const [diaDaSemana, setDiaDaSemana] = useState(0);
@@ -27,15 +37,32 @@ export function SeletorDatas({ hoje, inicial = [], jaExistentes = 0 }: Props) {
   const limite = MAX_DATAS_POR_CONSULTA - jaExistentes;
 
   function incluir(novas: string[]) {
-    const existentes = new Set(lista.map((d) => d.data));
+    const existentes = new Set(lista.filter((d) => !d.ocorrencia_id).map((d) => d.data));
     const aceitas = novas.filter((d) => !existentes.has(d));
     if (lista.length + aceitas.length > limite) {
       setAlerta(`Uma consulta pode ter no máximo ${MAX_DATAS_POR_CONSULTA} datas.`);
       return;
     }
     setAlerta(novas.length > 0 && aceitas.length === 0 ? "Essas datas já estão na lista." : "");
+    setLista((atual) => [...atual, ...aceitas.map((data) => ({ data, rotulo: "" }))].sort(ordem));
+  }
+
+  function adicionarCultos() {
+    if (!ate) return setAlerta("Escolha até quando vai o período.");
+    const doPeriodo = cultos.filter((c) => c.data >= de && c.data <= ate);
+    if (doPeriodo.length === 0) return setAlerta("Não há cultos marcados neste período.");
+    const existentes = new Set(lista.map(chaveDe));
+    const novos = doPeriodo.filter((c) => !existentes.has(c.ocorrencia_id));
+    if (novos.length === 0) return setAlerta("Os cultos deste período já estão na lista.");
+    if (lista.length + novos.length > limite) return setAlerta(`Uma consulta pode ter no máximo ${MAX_DATAS_POR_CONSULTA} datas. Escolha um período menor.`);
+    setAlerta("");
     setLista((atual) =>
-      [...atual, ...aceitas.map((data) => ({ data, rotulo: "" }))].sort((a, b) => a.data.localeCompare(b.data)),
+      [...atual, ...novos.map((c) => ({
+        data: c.data,
+        rotulo: "",
+        ocorrencia_id: c.ocorrencia_id,
+        titulo: `${c.hora_inicio ? `${formatarHorario(c.hora_inicio)} · ` : ""}${c.titulo}`,
+      }))].sort(ordem),
     );
   }
 
@@ -63,7 +90,26 @@ export function SeletorDatas({ hoje, inicial = [], jaExistentes = 0 }: Props) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-4 rounded-cartao border border-borda bg-superficie p-4">
       <legend className="px-1 text-base font-semibold">Datas da consulta</legend>
-      <input type="hidden" name="datas" value={JSON.stringify(lista)} />
+      <input type="hidden" name="datas" value={JSON.stringify(lista.map(({ data, rotulo, ocorrencia_id }) => ({ data, rotulo, ocorrencia_id })))} />
+
+      {cultos.length > 0 && (
+        <div className="flex flex-col gap-2 border-b border-borda pb-4">
+          <p className="text-base font-medium">Cultos de um período</p>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="flex min-w-0 flex-col gap-1">
+              <label htmlFor="cultos-de" className="text-sm text-tinta-suave">De</label>
+              <input id="cultos-de" type="date" min={hoje} value={de} onChange={(e) => setDe(e.target.value)} className={`${CLASSES_CAMPO} min-w-0`} />
+            </div>
+            <div className="flex min-w-0 flex-col gap-1">
+              <label htmlFor="cultos-ate" className="text-sm text-tinta-suave">Até</label>
+              <input id="cultos-ate" type="date" min={de || hoje} value={ate} onChange={(e) => setAte(e.target.value)} className={`${CLASSES_CAMPO} min-w-0`} />
+            </div>
+          </div>
+          <button type="button" onClick={adicionarCultos} className={classesBotao("secundario")}>
+            Adicionar os cultos do período
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-col gap-2">
         <label htmlFor="nova-data" className="text-base font-medium">Escolher uma data</label>
@@ -107,23 +153,34 @@ export function SeletorDatas({ hoje, inicial = [], jaExistentes = 0 }: Props) {
           <p className="text-base text-tinta-suave">Nenhuma data escolhida ainda.</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-2">
-            {lista.map((d, i) => (
-              <li key={d.data} className="flex flex-col gap-2 rounded-controle bg-fundo p-3">
-                <p className="text-base font-semibold">{formatarDataConsulta(d.data)}</p>
-                <div className="flex gap-2">
-                  <label htmlFor={`rotulo-${d.data}`} className="sr-only">Rótulo de {formatarDataConsulta(d.data)}</label>
-                  <input id={`rotulo-${d.data}`} type="text" maxLength={40} placeholder="Rótulo (opcional), ex.: Culto especial"
-                         value={d.rotulo}
-                         onChange={(e) => setLista((atual) => atual.map((x, j) => (j === i ? { ...x, rotulo: e.target.value } : x)))}
-                         className={`${CLASSES_CAMPO} min-w-0 flex-1`} />
-                  <button type="button" onClick={() => setLista((atual) => atual.filter((_, j) => j !== i))}
-                          aria-label={`Remover ${formatarDataConsulta(d.data)}`}
-                          className={`${classesBotao("secundario")} !w-auto`}>
-                    Remover
-                  </button>
-                </div>
-              </li>
-            ))}
+            {lista.map((d, i) => {
+              const nome = `${formatarDataConsulta(d.data)}${d.titulo ? `, ${d.titulo}` : ""}`;
+              const remover = (
+                <button type="button" onClick={() => setLista((atual) => atual.filter((_, j) => j !== i))}
+                        aria-label={`Remover ${nome}`} className={`${classesBotao("secundario")} !w-auto`}>
+                  Remover
+                </button>
+              );
+              return (
+                <li key={chaveDe(d)} className="flex flex-col gap-2 rounded-controle bg-fundo p-3">
+                  <p className="text-base font-semibold">{formatarDataConsulta(d.data)}</p>
+                  <div className="flex items-center gap-2">
+                    {d.ocorrencia_id ? (
+                      <p className="min-w-0 flex-1 break-words text-base">{d.titulo}</p>
+                    ) : (
+                      <>
+                        <label htmlFor={`rotulo-${d.data}`} className="sr-only">Rótulo de {formatarDataConsulta(d.data)}</label>
+                        <input id={`rotulo-${d.data}`} type="text" maxLength={40} placeholder="Rótulo (opcional), ex.: Culto especial"
+                               value={d.rotulo}
+                               onChange={(e) => setLista((atual) => atual.map((x, j) => (j === i ? { ...x, rotulo: e.target.value } : x)))}
+                               className={`${CLASSES_CAMPO} min-w-0 flex-1`} />
+                      </>
+                    )}
+                    {remover}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

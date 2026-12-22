@@ -25,6 +25,10 @@ const POR_CODIGO: Record<string, string> = {
   flow_state_expired: "Este link expirou ou já foi usado. Peça um novo.",
   flow_state_not_found: "Este link expirou ou já foi usado. Peça um novo.",
   sem_permissao: "Você não tem permissão para esta ação.",
+  // Cultos (031)
+  culto_invalido: "Este culto não está mais disponível. Atualize a tela e escolha outro.",
+  culto_ja_tem_escala: "Este ministério já tem uma escala para esse culto.",
+  equipe_com_escala: "Esta equipe tem escala publicada para este culto. Cancele a escala antes de marcar que ela não serve.",
   conflito_situacao: "A situação desta pessoa mudou. Atualize a lista.",
   transicao_invalida: "Esta alteração não é permitida.",
   ultimo_administrador:

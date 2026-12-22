@@ -183,6 +183,10 @@ export const ROTAS: readonly RotaDoMapa[] = [
   // Feature 024: a Agenda é a primeira aba do destino "Igreja"; detalhe e gestão ficam abaixo dela.
   { padrao: "/agenda", rotulo: "Agenda", area: "igreja", pai: "/inicio" },
   { padrao: "/agenda/[ocorrenciaId]", rotulo: "Evento", area: "igreja", pai: "/agenda" },
+  // Feature 031: o culto e a sua organização ficam abaixo da Agenda.
+  { padrao: "/cultos", rotulo: "Organizar cultos", area: "igreja", pai: "/agenda" },
+  { padrao: "/cultos/configuracao", rotulo: "Configuração dos cultos", area: "igreja", pai: "/cultos" },
+  { padrao: "/cultos/[ocorrenciaId]", rotulo: "Culto", area: "igreja", pai: "/agenda" },
   { padrao: "/agenda/gerenciar", rotulo: "Gerenciar agenda", area: "igreja", pai: "/agenda" },
   { padrao: "/agenda/gerenciar/novo", rotulo: "Novo evento", area: "igreja", pai: "/agenda/gerenciar" },
   { padrao: "/agenda/gerenciar/[eventoId]", rotulo: "Editar evento", area: "igreja", pai: "/agenda/gerenciar" },

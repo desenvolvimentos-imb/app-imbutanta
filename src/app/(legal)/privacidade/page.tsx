@@ -12,7 +12,7 @@ export default function PaginaPrivacidade() {
     <LeituraComLateral lateral={<NavegacaoLegal atual="privacidade" />}>
     <article className="flex flex-col gap-4 [&_h2]:mt-4 [&_h2]:text-[21px] [&_h2]:leading-snug [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1">
       <h1 className="text-[28px] leading-tight sm:text-[32px]">Política de Privacidade</h1>
-      <p className="text-sm text-tinta-suave">Última atualização: 19 de dezembro de 2026.</p>
+      <p className="text-sm text-tinta-suave">Última atualização: 22 de dezembro de 2026.</p>
 
       <p>
         Este app é da <strong>Igreja Metodista no Butantã</strong>, responsável pelos dados tratados
@@ -254,6 +254,16 @@ export default function PaginaPrivacidade() {
         <li>
           Quem faz parte do mesmo ministério que você vê o seu <strong>nome e o seu papel</strong>{" "}
           (participante ou líder) naquele ministério. Seu email não aparece para colegas.
+        </li>
+        <li>
+          Quando você está em uma escala publicada de um culto, o seu <strong>nome e a sua função</strong> aparecem na
+          página desse culto para quem também serve nele, para os líderes das equipes, para o ministério que organiza os
+          cultos e para os administradores. Quem recusa a escala deixa de aparecer. Recusas, motivos e pedidos de troca
+          não são mostrados ali.
+        </li>
+        <li>
+          As <strong>observações para a equipe</strong> de um culto são texto livre lido por essas mesmas pessoas. Não
+          registre nelas dados pessoais sensíveis, principalmente de crianças.
         </li>
         <li>
           Administradores veem também o seu <strong>email, o seu papel e os seus ministérios</strong>,

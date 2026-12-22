@@ -8,6 +8,7 @@ import { GradeDisponibilidade } from "@/components/GradeDisponibilidade";
 import { ListaPreencherRespostas } from "@/components/PreencherResposta";
 import { RemoverData } from "@/components/RemoverData";
 import { SeloConsulta } from "@/components/SeloDisponibilidade";
+import { cultosParaEscala } from "@/lib/cultos/consultas";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { lerConsultaGestor } from "@/lib/disponibilidade/consultas";
 import { formatarDataCompleta, formatarDataConsulta, hoje, prazoVencido } from "@/lib/disponibilidade/datas";
@@ -27,6 +28,7 @@ export default async function PaginaConsulta({ params }: { params: Promise<{ id:
   const hojeSp = hoje();
   const aberta = consulta.aberta;
   const ministerioAtivo = consulta.ministerio_ativo;
+  const cultos = ministerioAtivo && aberta ? await cultosParaEscala() : [];
 
   return (
     <>
@@ -89,7 +91,7 @@ export default async function PaginaConsulta({ params }: { params: Promise<{ id:
               ))}
             </ul>
             <FormularioAdicionarDatas acao={adicionarDatas} ministerioId={id} consultaId={consulta.id}
-                                      hoje={hojeSp} totalDatas={grade.datas.length} />
+                                      hoje={hojeSp} totalDatas={grade.datas.length} cultos={cultos} />
           </section>
         </>
       )}

@@ -60,6 +60,7 @@ export const TIPOS: Record<string, string> = {
   consulta: "a consulta de disponibilidade",
   conta: "a conta",
   copia_dados: "a cópia de “Meus dados”",
+  culto: "o culto",
   dados_conta: "os dados pessoais",
   dependencia: "a dependência entre pessoas",
   escala: "a escala",
