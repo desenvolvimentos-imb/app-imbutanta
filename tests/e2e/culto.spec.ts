@@ -100,7 +100,9 @@ test("do culto à escala: acesso, observações e consulta por culto", async ({ 
     await expect(page.getByRole("heading", { name: "Cultos da semana", level: 1 })).toBeVisible();
     await expect(page.getByText(titulo).first()).toBeVisible();
   } finally {
+    // Nada fica para os outros testes: a consulta aberta somaria uma pendência à conta do líder do seed (o contador da navegação cresce).
+    await admin.from("consultas_disponibilidade").delete().eq("ministerio_id", m.id);
     await culto.limpar();
-    await admin.from("ministerios").update({ serve_no_culto: false }).eq("id", m.id);
+    await admin.from("ministerios").update({ serve_no_culto: false, ativo: false }).eq("id", m.id);
   }
 });
