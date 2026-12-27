@@ -32,6 +32,8 @@ type Props = {
   semEditar?: boolean;
   /** Na página de edição o rascunho já tem o botão "Publicar" do formulário. */
   semPublicar?: boolean;
+  /** Numa lista com vários itens, "Publicar" não é o botão cheio: o da tela é "Novo aviso". */
+  naLista?: boolean;
 };
 
 function Excluir({ id, titulo, situacao }: Pick<Props, "id" | "titulo" | "situacao">) {
@@ -43,7 +45,7 @@ function Excluir({ id, titulo, situacao }: Pick<Props, "id" | "titulo" | "situac
     return (
       <div className="flex flex-col gap-2">
         <MensagemErro texto={estadoExcluir.erro} />
-        <button type="button" onClick={() => setConfirmando(true)} aria-label={`Excluir ${titulo}`} className={classesBotao("secundario")}>
+        <button type="button" onClick={() => setConfirmando(true)} aria-label={`Excluir ${titulo}`} className={`${classesBotao("link")} font-bold text-erro! hover:bg-erro-fundo!`}>
           Excluir
         </button>
       </div>
@@ -51,7 +53,7 @@ function Excluir({ id, titulo, situacao }: Pick<Props, "id" | "titulo" | "situac
   }
 
   return (
-    <div role="group" aria-label={`Confirmar exclusão de ${titulo}`} className="flex flex-col gap-3 rounded-cartao border-2 border-erro bg-erro-fundo p-4">
+    <div role="group" aria-label={`Confirmar exclusão de ${titulo}`} className="flex basis-full flex-col gap-3 rounded-cartao border-2 border-erro bg-erro-fundo p-4">
       <p className="text-base text-erro-texto">Excluir é definitivo e apaga também a imagem. Não dá para desfazer.</p>
       <MensagemErro texto={estadoArquivar.erro} />
       {situacao === "publicado" && (
@@ -76,7 +78,7 @@ function Excluir({ id, titulo, situacao }: Pick<Props, "id" | "titulo" | "situac
   );
 }
 
-function Publicar({ id, titulo, volta, vencida }: { id: string; titulo: string; volta: boolean; vencida: boolean }) {
+function Publicar({ id, titulo, volta, vencida, naLista }: { id: string; titulo: string; volta: boolean; vencida: boolean; naLista: boolean }) {
   const [estado, publicar] = useActionState<EstadoAviso, FormData>(publicarAviso, {});
   const rotulo = volta ? "Voltar a publicar" : "Publicar";
   return (
@@ -100,7 +102,7 @@ function Publicar({ id, titulo, volta, vencida }: { id: string; titulo: string; 
           {estado.erros?.nova_validade && <p className={CLASSES_ERRO}>{estado.erros.nova_validade}</p>}
         </div>
       )}
-      <BotaoEnviar aria-label={`${vencida ? `${rotulo} com esta validade` : rotulo}: ${titulo}`}>
+      <BotaoEnviar variante={naLista ? "secundario" : "primario"} aria-label={`${vencida ? `${rotulo} com esta validade` : rotulo}: ${titulo}`}>
         {vencida ? `${rotulo} com esta validade` : rotulo}</BotaoEnviar>
       {vencida && (
         <BotaoEnviar variante="secundario" name="remover_validade" value="1" formNoValidate aria-label={`Remover a validade e ${volta ? "voltar a publicar" : "publicar"}: ${titulo}`}>
@@ -118,18 +120,18 @@ function Arquivar({ id, titulo }: { id: string; titulo: string }) {
       <MensagemErro texto={estado.erro} />
       <MensagemInfo texto={estado.info} />
       <input type="hidden" name="id" value={id} />
-      <BotaoEnviar variante="secundario" aria-label={`Arquivar ${titulo}`}>
+      <BotaoEnviar variante="link" className="font-bold" aria-label={`Arquivar ${titulo}`}>
         Arquivar
       </BotaoEnviar>
     </form>
   );
 }
 
-export function AcoesAviso({ id, titulo, situacao, validadeVencida, ministerioAtivo, semEditar = false, semPublicar = false }: Props) {
+export function AcoesAviso({ id, titulo, situacao, validadeVencida, ministerioAtivo, semEditar = false, semPublicar = false, naLista = false }: Props) {
   const podePublicar = !semPublicar && ministerioAtivo && (situacao === "rascunho" || situacao === "arquivado");
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="flex gap-3 [&>*]:flex-1">
         {!semEditar && (
           <Link href={`/avisos/gerenciar/${id}`} aria-label={`Editar ${titulo}`} className={classesBotao("secundario")}>
             Editar
@@ -140,15 +142,18 @@ export function AcoesAviso({ id, titulo, situacao, validadeVencida, ministerioAt
         </Link>
       </div>
       {podePublicar && (
-        <Publicar id={id} titulo={titulo} volta={situacao === "arquivado"} vencida={situacao === "arquivado" && validadeVencida} />
+        <Publicar id={id} titulo={titulo} volta={situacao === "arquivado"} vencida={situacao === "arquivado" && validadeVencida} naLista={naLista} />
       )}
       {!ministerioAtivo && situacao !== "publicado" && (
         <p className="rounded-controle border border-borda bg-superficie p-3 text-base text-tinta-suave">
           Este ministério está desativado, por isso o aviso não pode ser publicado. Reative o ministério para publicar de novo.
         </p>
       )}
-      {situacao === "publicado" && <Arquivar id={id} titulo={titulo} />}
-      <Excluir id={id} titulo={titulo} situacao={situacao} />
+      {/* O que se usa pouco fica em uma fileira de links; a confirmação da exclusão ocupa a linha inteira. */}
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
+        {situacao === "publicado" && <Arquivar id={id} titulo={titulo} />}
+        <Excluir id={id} titulo={titulo} situacao={situacao} />
+      </div>
     </div>
   );
 }

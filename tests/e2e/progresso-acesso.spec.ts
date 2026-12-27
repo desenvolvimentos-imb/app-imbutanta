@@ -16,12 +16,12 @@ test("estudo arquivado sai do resumo e da lista; ao voltar, a conclusão continu
   await page.goto(`/estudos/${m.estudos.G2}`);
   await page.getByTestId("botao-conclusao").click();
   await expect(page.getByTestId("estado-conclusao")).toBeVisible();
-  await page.goto("/estudos");
+  await page.goto("/estudos/meu-progresso");
   await expect(page.getByTestId("resumo-progresso")).toContainText("1 de");
 
   const admin = clienteAdmin();
   await admin.from("estudos").update({ situacao: "arquivado" }).eq("id", m.estudos.G2);
-  await page.goto("/estudos");
+  await page.goto("/estudos/meu-progresso");
   // Sem nenhum estudo disponível, o app explica em vez de mostrar "0 de 0" (RF-014).
   await expect(page.getByTestId("resumo-progresso")).toContainText("Ainda não há estudos disponíveis");
   await expect(page.getByTestId("resumo-progresso")).not.toContainText("0 de 0");
@@ -29,7 +29,7 @@ test("estudo arquivado sai do resumo e da lista; ao voltar, a conclusão continu
   await expect(page.getByText(m.titulos.G2)).toHaveCount(0);
 
   await admin.from("estudos").update({ situacao: "publicado" }).eq("id", m.estudos.G2);
-  await page.goto("/estudos");
+  await page.goto("/estudos/meu-progresso");
   await expect(page.getByTestId("resumo-progresso")).toContainText("1 de");
 });
 

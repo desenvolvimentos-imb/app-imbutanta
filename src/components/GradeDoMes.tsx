@@ -5,6 +5,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { Icone } from "@/components/base/Icone";
+import { CLASSES_LINHAS } from "@/components/base/Cartao";
 import { CartaoEvento } from "@/components/CartaoEvento";
 import { moverFoco, montarGrade, type TeclaDaGrade } from "@/lib/agenda/grade";
 import { rotuloDoDia, textoDaData } from "@/lib/agenda/formatar";
@@ -100,13 +101,13 @@ export function GradeDoMes({ mes, hoje, itens, filtro }: { mes: string; hoje: st
       </div>
       {aberto && (
         <section aria-labelledby="dia-aberto" className="flex flex-col gap-2" data-testid="dia-aberto">
-          <h2 id="dia-aberto" className="font-titulo text-lg font-extrabold capitalize text-tinta">
+          <h2 id="dia-aberto" className="font-titulo text-lg font-extrabold text-tinta first-letter:uppercase">
             {rotuloDoDia(aberto, hoje)}
           </h2>
           {doDia.length === 0 ? (
             <p className="text-base text-tinta-suave">Nenhum evento neste dia.</p>
           ) : (
-            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <ul className={CLASSES_LINHAS}>
               {doDia.map((o) => (
                 <li key={o.ocorrencia_id}>
                   <CartaoEvento o={o} />

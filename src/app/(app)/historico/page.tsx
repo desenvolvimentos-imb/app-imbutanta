@@ -37,10 +37,6 @@ export default async function PaginaHistorico({ searchParams }: { searchParams: 
   return (
     <>
       <h1 className="text-[28px] leading-tight">Histórico de atividades</h1>
-      <p className="max-w-prose text-base text-tinta-suave" data-testid="periodo-coberto">
-        {desde ? `Histórico desde ${desde}. ` : ""}
-        Os registros ficam guardados por {inicio?.meses_guarda ?? 24} meses; depois disso são apagados automaticamente.
-      </p>
       {!pagina || !opcoes ? (
         <MensagemErro texto="Não foi possível carregar o histórico agora. Tente de novo em instantes." />
       ) : (
@@ -49,8 +45,10 @@ export default async function PaginaHistorico({ searchParams }: { searchParams: 
           <div className="flex min-w-0 flex-col gap-5">
             <nav aria-label="Período" className="flex flex-wrap gap-2">
               {[7, 30, 90].map((d) => (
-                <Link key={d} href={`/historico${paraBusca({ ...filtro, ...periodoDosUltimosDias(d) })}`} className="inline-flex min-h-11 items-center rounded-controle border-2 border-borda-controle bg-superficie px-3.5 text-[15px] font-semibold text-tinta hover:bg-fundo focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca">
-                  Últimos {d} dias
+                <Link key={d} href={`/historico${paraBusca({ ...filtro, ...periodoDosUltimosDias(d) })}`} className="inline-flex min-h-11 items-center justify-center whitespace-pre rounded-controle border-2 max-lg:flex-1 border-borda-controle bg-superficie px-3.5 text-[15px] font-semibold text-tinta hover:bg-fundo focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca">
+                  {/* No celular só "7 dias", para os três caberem numa linha; o leitor de tela ouve o nome completo. */}
+                  <span className="max-lg:sr-only">Últimos </span>
+                  {d} dias
                 </Link>
               ))}
             </nav>
@@ -61,13 +59,6 @@ export default async function PaginaHistorico({ searchParams }: { searchParams: 
                   Ver todas as atividades
                 </Link>
               </p>
-            )}
-            {administrador && (
-              <div>
-                <a href={`/historico/planilha${paraBusca(filtro)}`} className={classesBotao("secundario")} download>
-                  Baixar planilha (CSV)
-                </a>
-              </div>
             )}
             {pagina.linhas.length === 0 ? (
               <EstadoVazio
@@ -92,9 +83,21 @@ export default async function PaginaHistorico({ searchParams }: { searchParams: 
                 </Link>
               </div>
             )}
+            {administrador && (
+              <div>
+                <a href={`/historico/planilha${paraBusca(filtro)}`} className={`${classesBotao("secundario")} sm:!w-auto sm:px-8`} download>
+                  Baixar planilha (CSV)
+                </a>
+              </div>
+            )}
           </div>
         </div>
       )}
+      {/* O período coberto fica no fim: quem chega quer ver as atividades. */}
+      <p className="max-w-prose text-base text-tinta-suave" data-testid="periodo-coberto">
+        {desde ? `Histórico desde ${desde}. ` : ""}
+        Os registros ficam guardados por {inicio?.meses_guarda ?? 24} meses; depois disso são apagados automaticamente.
+      </p>
     </>
   );
 }

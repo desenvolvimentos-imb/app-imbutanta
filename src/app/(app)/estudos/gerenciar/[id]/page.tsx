@@ -52,7 +52,6 @@ export default async function PaginaEditarEstudo({
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-[28px] leading-tight">Editar estudo</h1>
-      <div><BotaoHistoricoDoItem tipo="estudo" id={id} /></div>
       <p className="text-base text-tinta-suave" data-testid="situacao-estudo">
         Situação: <strong>{SITUACOES[estudo.situacao]}</strong>
       </p>
@@ -79,6 +78,7 @@ export default async function PaginaEditarEstudo({
         semEditar
         semPublicar
       />
+      <BotaoHistoricoDoItem tipo="estudo" id={id} />
       <Link href="/estudos/gerenciar" className={`${classesBotao("link")} w-fit font-bold`}>
         Voltar à lista de estudos
       </Link>

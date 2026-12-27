@@ -62,29 +62,17 @@ test("indicador por aba: Minhas escalas mostra a pendência com texto para leito
   await expect(abas(page, /Abas de Escalas/).getByRole("link", { name: /^Disponibilidade/ })).not.toContainText("pendência");
 });
 
-test("quem gerencia vê Novo e Gerenciar dentro de Avisos e Estudos; membro comum não", async ({ page }) => {
+test("quem gerencia vê Gerenciar no fim de Avisos e Estudos, e Novo dentro dele; membro comum não", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
   for (const [area, novo] of [["avisos", "Novo aviso"], ["estudos", "Novo estudo"]] as const) {
     await page.goto(`/${area}`);
-    await expect(page.getByRole("link", { name: novo })).toBeVisible();
+    // No celular não há botão de criar na lista (nem flutuando): ele está na gestão.
+    await expect(page.getByRole("link", { name: novo })).toHaveCount(0);
     // 028: Estudos tem um só "Gerenciar"; as trilhas se alcançam pelo seletor dentro da gestão.
     await expect(page.getByRole("link", { name: /^Gerenciar trilhas/ })).toHaveCount(0);
     await page.getByRole("link", { name: "Gerenciar", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/${area}/gerenciar$`));
-  }
-});
-
-test("no celular, Novo aviso e Novo estudo flutuam no canto, com texto, acima da barra de navegação", async ({ page }) => {
-  await entrarCom(page, "lider@teste.local");
-  for (const [area, novo] of [["avisos", "Novo aviso"], ["estudos", "Novo estudo"]] as const) {
-    await page.goto(`/${area}`);
-    const botao = page.getByRole("link", { name: novo });
-    await expect(botao).toBeVisible();
-    expect(await botao.evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
-    // Não cobre a barra de navegação: termina acima dela.
-    const nav = await page.getByRole("navigation", { name: "Principal" }).boundingBox();
-    const caixa = await botao.boundingBox();
-    expect(caixa!.y + caixa!.height).toBeLessThanOrEqual(nav!.y + 1);
+    await expect(page.getByRole("link", { name: novo })).toBeVisible();
   }
 });
 

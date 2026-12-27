@@ -43,7 +43,8 @@ export default async function PaginaResultado({
       <header className="flex flex-col gap-2">
         <h1 className="text-[28px] leading-tight">Resultado do mês</h1>
         <p><Etiqueta>{ministerio.nome}</Etiqueta></p>
-        {situacao && <p><SeloSituacaoMes situacao={situacao.situacao} /></p>}
+        {/* A conferência mostra o selo do mês que está aberto; repetir aqui em cima era a mesma informação duas vezes. */}
+        {situacao && visao !== "conferencia" && <p><SeloSituacaoMes situacao={situacao.situacao} /></p>}
       </header>
       <Segmentado
         rotuloDoGrupo="Visões do resultado"

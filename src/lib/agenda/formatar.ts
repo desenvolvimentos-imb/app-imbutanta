@@ -28,6 +28,12 @@ export function rotuloDoDia(data: string, hoje: string): string {
   return `${DIAS[diaDaSemana(data)]}, ${textoDaData(data, false)}`;
 }
 
+/** A data em duas partes curtas, para a coluna ao lado das linhas: { semana: "qua", dia: "6 jan" }. */
+export function diaCurto(data: string): { semana: string; dia: string } {
+  const [, m, d] = data.split("-").map(Number);
+  return { semana: DIAS[diaDaSemana(data)].slice(0, 3), dia: `${d} ${MESES[m - 1].slice(0, 3)}` };
+}
+
 /** "18 de dezembro" (com o ano quando `comAno`). */
 export function textoDaData(data: string, comAno = true): string {
   const [a, m, d] = data.split("-").map(Number);

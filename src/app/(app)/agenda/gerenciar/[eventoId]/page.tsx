@@ -20,11 +20,11 @@ export default async function PaginaEditarEvento({ params, searchParams }: { par
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-[28px] leading-tight">Editar evento</h1>
-      <div><BotaoHistoricoDoItem tipo="evento" id={eventoId} /></div>
       {escalas > 0 && (
         <MensagemAtencao texto={`${escalas === 1 ? "Há 1 escala ligada a este culto" : `Há ${escalas} escalas ligadas a este culto`}. Mudar a data ou o horário muda também as escalas e as respostas voltam a pendente; deixar de ser culto as deixa sem culto.`} />
       )}
       <FormularioEvento modo="editar" o={o} />
+      <BotaoHistoricoDoItem tipo="evento" id={eventoId} />
     </section>
   );
 }

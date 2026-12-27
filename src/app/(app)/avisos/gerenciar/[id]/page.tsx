@@ -57,7 +57,6 @@ export default async function PaginaEditarAviso({
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-[28px] leading-tight">Editar aviso</h1>
-      <div><BotaoHistoricoDoItem tipo="aviso" id={id} /></div>
       <p className="text-base text-tinta-suave" data-testid="situacao-aviso">
         Situação: <strong>{SITUACOES[aviso.situacao_efetiva]}</strong>
       </p>
@@ -81,6 +80,7 @@ export default async function PaginaEditarAviso({
         semEditar
         semPublicar={aviso.situacao_efetiva === "rascunho"}
       />
+      <BotaoHistoricoDoItem tipo="aviso" id={id} />
       <Link href="/avisos/gerenciar" className={`${classesBotao("link")} w-fit font-bold`}>
         Voltar à lista de gestão
       </Link>

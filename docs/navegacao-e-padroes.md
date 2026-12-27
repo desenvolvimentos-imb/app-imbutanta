@@ -32,7 +32,7 @@ Tudo que lista destinos, abas, itens do menu, linhas do painel de atenção e a 
 |---|---|
 | Criar uma tela nova na área logada | Acrescento a linha em `ROTAS` (padrão, rótulo, área, tela-pai). O teste `navegacao-rotas` falha se faltar |
 | Criar uma aba | Acrescento em `ABAS` e a linha em `ROTAS` (com `pai: "/inicio"`). **No máximo 3 abas por área** (o controle segmentado divide a linha em partes iguais, sem rolar); cada aba precisa de `rotuloCurto` se o nome inteiro não couber, e o nome completo continua sendo o nome acessível. Uma quarta tela irmã vira **link no fim da lista** (como "Ver avisos arquivados", `LinkArquivados`), com `pai` apontando para a lista |
-| Criar uma ação de criar/gerenciar na área | `ACOES_DA_AREA`. A ação principal de criar (`flutuante`) vira **botão flutuante abaixo de 1024 px** e botão na linha do título a partir daí; "Gerenciar" é link-ação no celular e botão secundário no computador. As telas **não** desenham esses botões: o casco (`AbasDeSecao`) é quem os mostra, só a quem já podia usá-los |
+| Criar uma ação de criar/gerenciar na área | `ACOES_DA_AREA`. A partir de 1024 px todas ficam na linha do título (`AbasDeSecao`). Abaixo disso, o campo `celular` diz onde: `"fim"` é um link no fim da lista (`RodapeDaArea`, que a tela inclui), `"nao"` não aparece (criar fica dentro de "Gerenciar") e, sem o campo, fica abaixo das abas. Não há botão flutuante (ADR 0045). Só aparecem a quem já podia usá-las |
 | Mudar o menu da pessoa | `ITENS_DO_MENU` |
 | Acrescentar algo ao painel de atenção | `Pendencias` (`definicao.ts`), `obterPendencias` (`pendencias.ts`) e `linhasDoPainel` (`painel.ts`) |
 

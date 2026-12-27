@@ -102,7 +102,7 @@ function FormularioVaga({ ministerioId, escalaId, vaga, funcoes, candidatos, dis
 
       <AlertasVaga alertas={alertas} aoDispensar={() => setDispensado(estado)} aoContinuar={continuar} />
       {alertas.length === 0 && (
-        <BotaoEnviar variante={vaga ? "secundario" : "primario"} aria-label={vaga ? `Salvar vaga ${nomeVaga}` : "Adicionar vaga"}>
+        <BotaoEnviar variante="secundario" aria-label={vaga ? `Salvar vaga ${nomeVaga}` : "Adicionar vaga"}>
           {vaga ? "Salvar vaga" : "Adicionar vaga"}
         </BotaoEnviar>
       )}

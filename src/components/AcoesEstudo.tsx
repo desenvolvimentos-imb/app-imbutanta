@@ -23,6 +23,8 @@ type Props = {
   semEditar?: boolean;
   /** Na página de edição o rascunho já tem o "Salvar e publicar" do formulário. */
   semPublicar?: boolean;
+  /** Numa lista com vários itens, "Publicar" não é o botão cheio: o da tela é "Novo estudo". */
+  naLista?: boolean;
 };
 
 const MSG_SEM_CONEXAO = "Sem conexão. Verifique a internet e tente de novo. O estudo não foi alterado.";
@@ -34,7 +36,7 @@ const ALERTA_DA_ACAO: Record<AcaoDeEstado | "excluir", string> = {
   excluir: "excluido",
 };
 
-export function AcoesEstudo({ id, titulo, situacao, ministerioAtivo, semEditar = false, semPublicar = false }: Props) {
+export function AcoesEstudo({ id, titulo, situacao, ministerioAtivo, semEditar = false, semPublicar = false, naLista = false }: Props) {
   const router = useRouter();
   const caminho = usePathname();
   const parametros = useSearchParams();
@@ -67,32 +69,39 @@ export function AcoesEstudo({ id, titulo, situacao, ministerioAtivo, semEditar =
     }
   }
 
-  const botao = (rotulo: string, acao: AcaoDeEstado, variante: "primario" | "secundario" = "secundario") => (
-    <button type="button" className={classesBotao(variante)} disabled={ocupado} aria-label={`${rotulo}: ${titulo}`} onClick={() => executar(acao)}>
+  const acaoDeEstado = (rotulo: string, acao: AcaoDeEstado, classes: string) => (
+    <button type="button" className={classes} disabled={ocupado} aria-label={`${rotulo}: ${titulo}`} onClick={() => executar(acao)}>
       {rotulo}
     </button>
   );
+  const botao = (rotulo: string, acao: AcaoDeEstado) => acaoDeEstado(rotulo, acao, classesBotao(naLista ? "secundario" : "primario"));
+  const link = (rotulo: string, acao: AcaoDeEstado) => acaoDeEstado(rotulo, acao, `${classesBotao("link")} font-bold`);
 
   return (
     <div className="flex flex-col gap-3" data-testid="acoes-estudo">
       <MensagemErro texto={erro} />
-      <div className="flex flex-col gap-2">
-        {!semEditar && (
-          <Link href={`/estudos/gerenciar/${id}`} className={classesBotao("secundario")} aria-label={`Editar: ${titulo}`}>
-            Editar
-          </Link>
-        )}
-        {situacao === "rascunho" && !semPublicar && ministerioAtivo && botao("Publicar", "publicar", "primario")}
-        {situacao === "publicado" && botao("Voltar a rascunho", "despublicar")}
-        {situacao === "publicado" && botao("Arquivar", "arquivar")}
-        {situacao === "arquivado" && ministerioAtivo && botao("Desarquivar", "desarquivar", "primario")}
-        {!ministerioAtivo && situacao !== "publicado" && (
-          <p className="text-base text-tinta-suave">
-            O ministério deste estudo está desativado: não é possível {situacao === "arquivado" ? "desarquivá-lo" : "publicá-lo"}.
-          </p>
-        )}
+      {(!semEditar || (situacao === "rascunho" && !semPublicar && ministerioAtivo) || (situacao === "arquivado" && ministerioAtivo)) && (
+        <div className="flex gap-3 [&>*]:flex-1">
+          {!semEditar && (
+            <Link href={`/estudos/gerenciar/${id}`} className={classesBotao("secundario")} aria-label={`Editar: ${titulo}`}>
+              Editar
+            </Link>
+          )}
+          {situacao === "rascunho" && !semPublicar && ministerioAtivo && botao("Publicar", "publicar")}
+          {situacao === "arquivado" && ministerioAtivo && botao("Desarquivar", "desarquivar")}
+        </div>
+      )}
+      {!ministerioAtivo && situacao !== "publicado" && (
+        <p className="text-base text-tinta-suave">
+          O ministério deste estudo está desativado: não é possível {situacao === "arquivado" ? "desarquivá-lo" : "publicá-lo"}.
+        </p>
+      )}
+      {/* O que se usa pouco fica em uma fileira de links. */}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 empty:hidden">
+        {situacao === "publicado" && link("Voltar a rascunho", "despublicar")}
+        {situacao === "publicado" && link("Arquivar", "arquivar")}
         {!confirmando && (
-          <button type="button" className={classesBotao("secundario")} disabled={ocupado} aria-label={`Excluir: ${titulo}`} onClick={() => setConfirmando(true)}>
+          <button type="button" className={`${classesBotao("link")} font-bold text-erro! hover:bg-erro-fundo!`} disabled={ocupado} aria-label={`Excluir: ${titulo}`} onClick={() => setConfirmando(true)}>
             Excluir
           </button>
         )}

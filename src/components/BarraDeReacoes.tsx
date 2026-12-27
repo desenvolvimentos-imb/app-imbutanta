@@ -41,8 +41,8 @@ export function BarraDeReacoes({ ocorrenciaId, inicial }: { ocorrenciaId: string
       <h2 id="titulo-reacoes" className="font-titulo text-lg font-extrabold text-tinta">
         Reações
       </h2>
-      <p className="text-[13px] text-tinta-suave">Uma reação por pessoa. Todos que veem o evento veem quem reagiu.</p>
-      <ul className="flex flex-wrap gap-2" aria-label="Reagir ao evento">
+      <p className="text-[13px] leading-snug text-tinta-suave">Uma reação por pessoa. Todos que veem o evento veem quem reagiu.</p>
+      <ul className="grid grid-cols-3 gap-1.5 min-[360px]:grid-cols-5 sm:flex sm:flex-wrap sm:gap-2" aria-label="Reagir ao evento">
         {EMOJIS.map((e) => {
           const t = de(e);
           const minha = t?.minha ?? false;
@@ -55,7 +55,7 @@ export function BarraDeReacoes({ ocorrenciaId, inicial }: { ocorrenciaId: string
                 aria-pressed={minha}
                 aria-busy={enviando === e || undefined}
                 data-emoji={e}
-                className={`flex min-h-12 min-w-20 flex-col items-center justify-center rounded-controle border-2 px-3 py-1 text-sm focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:opacity-70 ${
+                className={`flex size-full min-h-12 flex-col items-center justify-center rounded-controle border-2 py-1.5 text-[13px] leading-snug sm:min-w-20 sm:px-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:opacity-70 ${
                   minha ? "border-marca bg-marca-clara font-extrabold text-marca" : "border-borda-controle bg-superficie font-bold text-tinta hover:bg-marca-clara"
                 }`}
               >

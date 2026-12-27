@@ -89,12 +89,15 @@ export const ABAS_DO_MINISTERIO = [
 
 export const enderecoDaAba = (ministerioId: string, sufixo: string) => `/ministerios/${ministerioId}${sufixo}`;
 
-/** `flutuante`: no celular a ação vira o botão flutuante no canto (criar algo); no computador é um botão na linha do título. */
+/**
+ * `celular`: onde a ação aparece abaixo de 1024 px. Sem valor, numa linha abaixo das abas; "fim", como link no fim da lista
+ * (`RodapeDaArea`); "nao", não aparece (criar algo fica dentro de "Gerenciar"). No computador todas ficam na linha do título.
+ */
 export type AcaoDaArea = {
   rotulo: string;
   href: string;
   quem: "decide" | "administra";
-  flutuante?: boolean;
+  celular?: "fim" | "nao";
   /** Em que abas a ação aparece (endereços das abas). Sem o campo, aparece em todas as abas da área (024: Igreja tem duas abas com ações diferentes). */
   abas?: readonly string[];
 };
@@ -102,14 +105,14 @@ export type AcaoDaArea = {
 /** Ações de criar e gerenciar DENTRO da própria área (RF-014). */
 export const ACOES_DA_AREA: Partial<Record<AreaComAbas, readonly AcaoDaArea[]>> = {
   igreja: [
-    { rotulo: "Novo evento", href: "/agenda/gerenciar/novo", quem: "decide", flutuante: true, abas: ["/agenda"] },
-    { rotulo: "Gerenciar agenda", href: "/agenda/gerenciar", quem: "decide", abas: ["/agenda"] },
-    { rotulo: "Novo aviso", href: "/avisos/gerenciar/novo", quem: "decide", flutuante: true, abas: ["/avisos"] },
-    { rotulo: "Gerenciar", href: "/avisos/gerenciar", quem: "decide", abas: ["/avisos"] },
+    { rotulo: "Novo evento", href: "/agenda/gerenciar/novo", quem: "decide", celular: "nao", abas: ["/agenda"] },
+    { rotulo: "Gerenciar agenda", href: "/agenda/gerenciar", quem: "decide", celular: "fim", abas: ["/agenda"] },
+    { rotulo: "Novo aviso", href: "/avisos/gerenciar/novo", quem: "decide", celular: "nao", abas: ["/avisos"] },
+    { rotulo: "Gerenciar", href: "/avisos/gerenciar", quem: "decide", celular: "fim", abas: ["/avisos"] },
   ],
   estudos: [
-    { rotulo: "Novo estudo", href: "/estudos/gerenciar/novo", quem: "decide", flutuante: true },
-    { rotulo: "Gerenciar", href: "/estudos/gerenciar", quem: "decide" },
+    { rotulo: "Novo estudo", href: "/estudos/gerenciar/novo", quem: "decide", celular: "nao" },
+    { rotulo: "Gerenciar", href: "/estudos/gerenciar", quem: "decide", celular: "fim" },
   ],
   ministerios: [{ rotulo: "Novo ministério", href: "/ministerios/novo", quem: "administra" }],
 };

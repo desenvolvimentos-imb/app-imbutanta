@@ -14,6 +14,7 @@ export function ResumoProgresso({
   linkMeuProgresso = false,
   titulo = "Seu progresso nos estudos",
   comNota = true,
+  discreto = false,
   variante = "padrao",
 }: {
   total: number;
@@ -24,6 +25,8 @@ export function ResumoProgresso({
   linkMeuProgresso?: boolean;
   titulo?: string;
   comNota?: boolean;
+  /** No Início: "Continuar" e "Meu progresso" como links (o botão cheio da tela é o do destaque). */
+  discreto?: boolean;
   variante?: "padrao" | "destaque";
 }) {
   const t = textoProgresso({ total, concluidos });
@@ -61,17 +64,17 @@ export function ResumoProgresso({
         {t.resumo}
       </p>
       {barra}
-      {t.acolhimento && <p className={`text-base ${destaque ? "text-sobre-marca" : "text-tinta"}`}>{t.acolhimento}</p>}
+      {t.acolhimento && !discreto && <p className={`text-base ${destaque ? "text-sobre-marca" : "text-tinta"}`}>{t.acolhimento}</p>}
       {comNota && <p className={`text-sm ${destaque ? "text-sobre-marca" : "text-tinta-suave"}`}>{t.nota}</p>}
       {(continuar || linkMeuProgresso) && (
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <div className={discreto ? "flex flex-col items-start gap-1" : "flex flex-col gap-2 sm:flex-row sm:flex-wrap"}>
           {continuar && (
-            <Link href={`/estudos/${continuar.id}`} className={`${classesBotao(destaque ? "sobreMarca" : "primario")} sm:w-auto`} data-testid="continuar-estudo">
+            <Link href={`/estudos/${continuar.id}`} className={discreto ? `${classesBotao("link")} inline-flex items-center !justify-start text-left` : `${classesBotao(destaque ? "sobreMarca" : "primario")} sm:w-auto`} data-testid="continuar-estudo">
               <span className="break-words">Continuar: {continuar.titulo}</span>
             </Link>
           )}
           {linkMeuProgresso && (
-            <Link href="/estudos/meu-progresso" className={`${classesBotao(destaque ? "contornoSobreMarca" : "secundario")} sm:w-auto`}>
+            <Link href="/estudos/meu-progresso" className={discreto ? `${classesBotao("link")} inline-flex items-center` : `${classesBotao(destaque ? "contornoSobreMarca" : "secundario")} sm:w-auto`}>
               Meu progresso
             </Link>
           )}

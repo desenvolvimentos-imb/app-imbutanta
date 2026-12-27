@@ -1,10 +1,10 @@
-// A lista da Agenda: eventos agrupados por dia ("Hoje", "Amanhã", depois a data), com "Carregar mais" e "Anteriores" como links (024, RF-005).
+// A lista da Agenda: eventos agrupados por dia ("Hoje", "Amanhã", depois a data), com "Carregar mais" e "Ver eventos anteriores" no fim (024, RF-005).
 import Link from "next/link";
-import { CartaoEvento } from "@/components/CartaoEvento";
+import { CLASSES_LINHAS } from "@/components/base/Cartao";
+import { CartaoEvento, CLASSES_COLUNA_DO_DIA, DiaDoEvento } from "@/components/CartaoEvento";
 import { classesBotao } from "@/components/estilos-botao";
 import { enderecoDaAgenda } from "@/lib/agenda/url";
 import { DIAS_LISTA } from "@/lib/agenda/limites";
-import { rotuloDoDia } from "@/lib/agenda/formatar";
 import type { Parametros } from "@/lib/agenda/filtros";
 import type { Ocorrencia } from "@/lib/agenda/tipos";
 
@@ -13,38 +13,42 @@ export function ListaDaAgenda({ itens, hoje, parametros }: { itens: Ocorrencia[]
   for (const o of itens) grupos.set(o.data, [...(grupos.get(o.data) ?? []), o]);
   const { anteriores, dias, filtro, mes } = parametros;
   return (
-    <div className="flex flex-col gap-5">
-      {anteriores ? (
+    <div className="flex flex-col gap-4">
+      {anteriores && (
         <Link href={enderecoDaAgenda({ filtro, mes })} scroll={false} className={`${classesBotao("secundario")} sm:!w-auto sm:self-start sm:px-6`}>
           Voltar para os próximos eventos
         </Link>
-      ) : (
-        <Link href={enderecoDaAgenda({ filtro, mes, anteriores: true })} scroll={false} className={`${classesBotao("link")} self-start`}>
-          Anteriores
-        </Link>
       )}
-      {[...grupos.entries()].map(([data, doDia]) => (
-        <section key={data} aria-labelledby={`dia-${data}`} className="flex flex-col gap-2">
-          <h2 id={`dia-${data}`} className="font-titulo text-lg font-extrabold capitalize text-tinta">
-            {rotuloDoDia(data, hoje)}
-          </h2>
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {doDia.map((o) => (
-              <li key={o.ocorrencia_id}>
-                <CartaoEvento o={o} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {/* Um cartão só: cada dia tem a data numa coluna à esquerda e os eventos dele em linhas ao lado. */}
+      <div className={CLASSES_LINHAS}>
+        {[...grupos.entries()].map(([data, doDia]) => (
+          <section key={data} aria-labelledby={`dia-${data}`} className="flex">
+            <h2 id={`dia-${data}`} className={`${CLASSES_COLUNA_DO_DIA} box-content py-3 pl-4`}>
+              <DiaDoEvento data={data} hoje={hoje} />
+            </h2>
+            <ul className="flex min-w-0 flex-1 flex-col divide-y divide-linha-suave">
+              {doDia.map((o) => (
+                <li key={o.ocorrencia_id}>
+                  <CartaoEvento o={o} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
       {!anteriores && (
-        <Link
-          href={enderecoDaAgenda({ filtro, mes, dias: dias + DIAS_LISTA })}
-          scroll={false}
-          className={`${classesBotao("secundario")} sm:!w-auto sm:self-center sm:px-8`}
-        >
-          Carregar mais
-        </Link>
+        <div className="flex flex-col items-center gap-1">
+          <Link
+            href={enderecoDaAgenda({ filtro, mes, dias: dias + DIAS_LISTA })}
+            scroll={false}
+            className={`${classesBotao("secundario")} sm:!w-auto sm:px-8`}
+          >
+            Carregar mais
+          </Link>
+          <Link href={enderecoDaAgenda({ filtro, mes, anteriores: true })} scroll={false} className={`${classesBotao("link")} inline-flex items-center`}>
+            Ver eventos anteriores
+          </Link>
+        </div>
       )}
     </div>
   );

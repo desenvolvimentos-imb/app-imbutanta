@@ -8,7 +8,7 @@ export type Variante = "primario" | "secundario" | "perigo" | "sobreMarca" | "co
 export type TamanhoBotao = "padrao" | "formulario";
 
 const BASE = "inline-flex items-center justify-center text-base font-bold focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-60";
-const CAIXA = "w-full rounded-controle px-5";
+const CAIXA = "w-full rounded-controle px-5 py-2 text-center leading-snug";
 const FOCO_MARCA = "focus-visible:outline-marca";
 const FOCO_BRANCO = "focus-visible:outline-na-marca";
 

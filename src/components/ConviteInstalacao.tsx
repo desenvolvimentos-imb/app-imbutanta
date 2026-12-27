@@ -20,7 +20,7 @@ export function ConviteInstalacao() {
       </h2>
       <p className="text-base text-tinta">{TEXTOS.conviteCorpo}</p>
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        <Link href="/instalar" className={`${classesBotao("primario")} sm:!w-auto`}>
+        <Link href="/instalar" className={`${classesBotao("secundario")} sm:!w-auto`}>
           {TEXTOS.verComoInstalar}
         </Link>
         <button type="button" className={`${classesBotao("secundario")} sm:!w-auto`} onClick={() => gravarEstadoLocal({ dispensadoEm: new Date().toISOString() })}>

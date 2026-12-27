@@ -43,8 +43,9 @@ describe("destinos da navegação principal", () => {
       ["Gerenciar", "/estudos/gerenciar"],
     ]);
   });
-  it("Novo evento, Novo aviso e Novo estudo são as ações que flutuam no celular; as demais não", () => {
-    const flutuantes = Object.values(ACOES_DA_AREA).flatMap((acoes) => (acoes ?? []).filter((a) => a.flutuante).map((a) => a.rotulo));
-    expect(flutuantes.sort()).toEqual(["Novo aviso", "Novo estudo", "Novo evento"]);
+  it("no celular, nada de criar ou gerenciar disputa o topo: 'Novo …' fica na gestão e 'Gerenciar' vai para o fim da lista", () => {
+    const todas = Object.values(ACOES_DA_AREA).flatMap((acoes) => acoes ?? []);
+    expect(todas.filter((a) => a.celular === "nao").map((a) => a.rotulo).sort()).toEqual(["Novo aviso", "Novo estudo", "Novo evento"]);
+    expect(todas.filter((a) => a.celular === "fim").map((a) => a.rotulo).sort()).toEqual(["Gerenciar", "Gerenciar", "Gerenciar agenda"]);
   });
 });

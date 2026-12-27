@@ -91,6 +91,7 @@ export default async function PaginaGerenciarAvisos({
                   </span>
                 </div>
                 <AcoesAviso
+                  naLista
                   id={item.id}
                   titulo={item.titulo}
                   situacao={item.situacao_efetiva}

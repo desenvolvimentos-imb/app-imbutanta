@@ -1,8 +1,8 @@
 // Resumo dos avisos na tela inicial (RF-032): até 5 itens (fixados primeiro, depois os mais recentes) que
 // a pessoa pode ler, e o acesso à lista completa. QUEM pode ler cada um é decidido pelo banco.
-// Visual da 021: o título da seção e o link "Ver todos" na mesma linha; os itens em 1 coluna no celular e 2 a partir de 640 px
-// (aqui não vale a grade de 3 colunas da lista completa: o resumo divide a fileira com o cartão de estudo, por CSS).
+// Visual: o título da seção e o link "Ver todos" na mesma linha; os itens em linhas de um cartão só.
 import Link from "next/link";
+import { CLASSES_LINHAS } from "@/components/base/Cartao";
 import { Icone } from "@/components/base/Icone";
 import { classesBotao } from "@/components/estilos-botao";
 import { ItemAviso } from "@/components/ItemAviso";
@@ -26,7 +26,7 @@ export function SecaoAvisosInicio({ itens }: { itens: ItemDaLista[] }) {
       {itens.length === 0 ? (
         <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Nenhum aviso no momento.</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <ul className={CLASSES_LINHAS}>
           {itens.map((item) => (
             <li key={item.id}>
               <ItemAviso item={item} compacto />

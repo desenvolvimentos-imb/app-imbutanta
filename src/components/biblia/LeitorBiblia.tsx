@@ -52,7 +52,7 @@ export function LeitorBiblia({ versoes, catalogo, versao, livro, capitulo, unida
 
   const lateral = (
     <>
-      <nav aria-label="Versão" className="flex flex-col gap-2">
+      <nav id="biblia-escolha" aria-label="Versão" className="flex scroll-mt-4 flex-col gap-2">
         <p className={CLASSES_ROTULO}>Versão</p>
         <div className="flex flex-wrap gap-2">
           {versoes.map((v) => (
@@ -124,6 +124,10 @@ export function LeitorBiblia({ versoes, catalogo, versao, livro, capitulo, unida
       <h2 className="text-[22px] leading-tight">
         {nomeDoLivro(livro)} {capitulo}
       </h2>
+      {/* No celular a escolha fica depois do capítulo inteiro: este atalho evita rolar até o fim para trocar de livro. */}
+      <a href="#biblia-escolha" className={`${classesBotao("link")} -mt-3 w-fit self-start font-bold lg:hidden`}>
+        Escolher livro e capítulo
+      </a>
       {versiculoEmFoco !== undefined && unidades !== null && <RolarParaTrecho />}
       {unidades === null ? (
         <p role="status" className="text-tinta-suave">

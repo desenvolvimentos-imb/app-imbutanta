@@ -14,7 +14,7 @@ export function AtalhoBiblia() {
       aria-current={naBiblia ? "page" : undefined}
       className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-borda bg-superficie text-tinta hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca"
     >
-      <Icone nome="livro" tamanho={22} />
+      <Icone nome="biblia" tamanho={22} />
       <span className="sr-only">Bíblia</span>
     </Link>
   );

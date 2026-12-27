@@ -75,7 +75,7 @@ As fontes entram pelo `next/font` (baixadas no build e servidas pelo próprio ap
 
 - **Raios:** cartões 20 px (cartão de destaque e blocos grandes 24 px); botões e campos 14 px; etiquetas e contadores em pílula (999 px); opções em cartão 14–16 px.
 - **Espaçamento:** base de 4 px. Entre blocos de uma tela: 14–16 px (celular) e 20–24 px (computador). Margem lateral da tela: 16 px (20 px em formulários e leitura).
-- **Sombra:** quase nenhuma. Só o botão flutuante e o seletor ativo do controle segmentado. O resto usa contorno `borda`.
+- **Sombra:** quase nenhuma. Só folhas e menus sobrepostos e o seletor ativo do controle segmentado. O resto usa contorno `borda`.
 - **Largura no computador:** coluna lateral de 248 px; conteúdo com 40 px de margem; continua valendo o limite de 90 rem e a regra de não escrever larguras de contêiner fora de `padroes/` e `casco/`.
 
 ### 2.4 Ícones
@@ -96,21 +96,19 @@ Cada componente abaixo existe em pelo menos uma tela de referência (indicada). 
 | Secundário | fundo branco, borda 2 px `borda-controle`, texto `tinta`, 700 | `escalas`, `pedidos-e-aprovacoes` |
 | Sobre cartão de destaque | primário vira fundo branco com texto `marca`; secundário vira contorno 2 px `#8DB1BA` com texto branco | `inicio-celular` |
 | Link-ação | sem fundo, texto `marca`, 700, altura mínima 44 | "Esqueci a minha senha", "Ver avisos arquivados" |
-| Botão flutuante (criar) | pílula de 56 px, `marca`, ícone "+" e **texto** ("Novo aviso"), sombra suave, canto inferior direito acima da barra de navegação | `avisos`, `estudos` |
 
 ```
 primário:   min-h-12 rounded-[14px] bg-marca px-5 text-base font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca
 secundário: min-h-12 rounded-[14px] border-2 border-borda-controle bg-superficie px-5 text-base font-bold text-tinta
-flutuante:  fixed bottom-[88px] right-4 flex h-14 items-center gap-2.5 rounded-full bg-marca pl-[18px] pr-[22px] text-base font-extrabold text-white shadow-lg lg:hidden
 ```
 
 - O botão de criar **só aparece para quem pode criar** (regra existente), e fica longe das iniciais da pessoa.
-- **No computador** o mesmo "Novo …" é um botão primário comum, na linha do título, à direita (`avisos-computador`). O flutuante some (`lg:hidden`).
+- **Não há botão flutuante** (ADR 0045). No computador, "Novo …" é um botão primário na linha do título, à direita (`avisos-computador`). No celular ele fica dentro da tela de gestão, que se abre pelo link "Gerenciar" no fim da lista.
 - `BotaoEnviar` continua desativando durante o envio ("Aguarde...").
 
 ### 3.2 Campo de formulário
 
-Rótulo **sempre visível acima**, 15 px, 700. Campo com 52 px de altura, borda 2 px `borda-controle`, raio 14, texto 16 px. Dica abaixo, 13 px `tinta-suave`. Erro: borda 2 px `erro`, ícone de notificação e mensagem 14 px em `erro` (700) abaixo, ligada ao campo por `aria-describedby`. Foco: contorno de 3 px na cor `marca`. Referências: `entrar`, `entrar-com-erro`, `cadastro-passo-1`, `nova-escala`.
+Rótulo **sempre visível acima**, 15 px, 700 (exceção: no celular, a busca por título e o único filtro de uma lista guardam o rótulo só para o leitor de tela; a dica do campo e a opção mostrada dizem o que são). Campo com 52 px de altura, borda 2 px `borda-controle`, raio 14, texto 16 px. Dica abaixo, 13 px `tinta-suave`. Erro: borda 2 px `erro`, ícone de notificação e mensagem 14 px em `erro` (700) abaixo, ligada ao campo por `aria-describedby`. Foco: contorno de 3 px na cor `marca`. Referências: `entrar`, `entrar-com-erro`, `cadastro-passo-1`, `nova-escala`.
 
 ```
 rótulo:  text-[15px] font-bold
@@ -140,7 +138,7 @@ Fundo branco, borda 1 px `borda`, raio 20, padding 16 (22 no computador). Cartã
 
 ### 3.6 Lista com linhas
 
-Dentro de um cartão: linhas de no mínimo 56–64 px separadas por `linha-suave`, com texto à esquerda, contador opcional e seta `›` à direita. Uma linha inteira é um link. Referência: `inicio-celular` ("Precisa de você"), `central-do-ministerio`, `estudos`.
+É a forma padrão de lista no celular (`CLASSES_LINHAS` e `CLASSES_LINHA`, em `base/Cartao`). Cartão por item fica para quando o conteúdo pede (prévia de aviso, ação com botões). Dentro de um cartão: linhas de no mínimo 56–64 px separadas por `linha-suave`, com texto à esquerda, contador opcional e seta `›` à direita. Uma linha inteira é um link. Referência: `inicio-celular` ("Precisa de você"), `central-do-ministerio`, `estudos`.
 
 ### 3.7 Etiqueta, selo e contador
 
@@ -157,7 +155,7 @@ Trilho de 6–8 px, raio total, preenchimento `marca`; ao lado ou abaixo o texto
 - **Celular (< 1024 px): barra inferior** de 72 px, branca, borda superior `borda`. Cinco itens iguais (Início, Escalas, Avisos, Estudos, Ministérios), ícone de 22 px + rótulo de 11 px. **Item atual:** ícone dentro de uma pílula `marca-clara` de 52×30, texto `marca` em 600, `aria-current="page"`. Indicador de pendência no ícone, com texto para leitor de tela.
 - **Computador (≥ 1024 px): coluna lateral** de 248 px, fixa, branca, borda direita `borda`; logo e nome no topo; itens de 48 px com raio 14; atual: fundo `marca-clara`, texto `marca`, 700.
 - **Uma só `<nav>`**, reposicionada por CSS (regra existente: sem trocar componente por JavaScript conforme a largura).
-- **Cabeçalho:** título da tela à esquerda; sino de notificações e iniciais da pessoa à direita (44 px, redondos). Telas internas: botão **Voltar** com seta e o nome da tela-pai, 44 px de altura, `marca`, 700.
+- **Cabeçalho:** título da tela à esquerda; sino de notificações e iniciais da pessoa à direita (44 px, redondos). Telas internas: botão **Voltar** com seta e o nome da tela-pai, 44 px de altura, `marca`, 700. A partir de 1024 px, onde há trilha, ela ocupa o lugar do Voltar (na mesma linha do sino), sem repetir a mesma informação.
 
 ### 3.10 Barra fixa de ação
 
@@ -189,6 +187,8 @@ Logo verde-azulada em um **quadrado branco** de raio 10 com borda `borda` (40 px
 
 - **Filtro de dados = lista de seleção** (`SeletorDeFiltro`, `<select>` nativo, a opção atual sempre à vista, a escolha continua no endereço onde já estava). Aba, alternador de visão (Lista/Mês, Próximas/Passadas) e escolha de formulário não mudam de peça.
 - **Faixa de controles na largura da área**: abas de área, filtro e alternador ocupam a largura do conteúdo, nunca uma faixa estreita à esquerda. Telas com dois filtros usam `grid gap-3 lg:grid-cols-2`.
+- **Primeiro o conteúdo** (constituição, princípio I): no celular, busca e filtros ficam numa linha, com os filtros atrás de "Filtros" (`BuscaComFiltros`); filtro e Lista/Mês dividem uma linha; texto explicativo vem depois da lista; "Gerenciar" e "Ver … arquivados" ficam no fim (`RodapeDaArea`).
+- **Um botão cheio por tela**: numa lista com ações repetidas ("Publicar", "Adicionar vaga"), elas são secundárias.
 - **Navegação de mês** (`NavegacaoDeMes`): no computador anterior, mês e próximo na mesma linha, "Hoje" só fora do mês atual; no celular o mês numa linha e os botões abaixo.
 - **WhatsApp**: ícone discreto ao lado do telefone nas tabelas (`AcaoWhatsApp variante="icone"`, alvo de 44 px, nome acessível completo); botão com texto no celular e nos painéis.
 - **Painel da pessoa**: seções em sanfona (`<details name>`); o nome da pessoa só no título, os nomes acessíveis dos botões levam o nome completo.
@@ -199,6 +199,7 @@ Logo verde-azulada em um **quadrado branco** de raio 10 com borda `borda` (40 px
 
 Escolha em Conta → Aparência: **Claro (padrão)**, Escuro ou Automático (segue o aparelho), guardada só no aparelho (`localStorage["im-butanta:tema"]`). Um script em linha no `<head>` (`src/lib/tema/script.ts`) grava `data-tema` no `<html>` antes da primeira pintura, sem piscar. O escuro é o mesmo conjunto de tokens com outros valores, num bloco `@media screen { html[data-tema="escuro"] { … } }` em `globals.css` (a impressão fica sempre clara). Regras para telas novas:
 
+- o cartão de destaque (`classesCartao("destaque")`) tem os próprios valores de marca no escuro (classe `cartao-destaque`, logo depois do bloco do tema): verde-azulado fechado com texto claro, porque o azul claro da `marca` ofusca num bloco grande. Uma superfície dentro dele (`bg-superficie`, como o formulário de recusa da escala) volta sozinha à marca normal; outro fundo claro ou escuro posto dentro do cartão precisa do mesmo cuidado;
 - só tokens; **proibido** `text-white`, `bg-white`, `text-black`, `bg-black` e hexadecimais soltos (`tests/unit/sem-cores-antigas.test.ts`). Texto sobre fundo `marca` usa `text-na-marca`; fundo de diálogo e campo usa `bg-superficie`; fundo atrás de diálogo usa `bg-veu`;
 - fotos recebem a classe `moldura-de-foto` no `<img>` (fundo `superficie-foto` e leve escurecimento no escuro);
 - exceções fixas de propósito: logo da igreja, botão do Google, impressão, cópia dos dados pessoais, ícone do app e e-mails;
@@ -210,7 +211,7 @@ Os seis padrões que já existem em `src/components/padroes/` (`Pagina`, `GradeD
 
 | Padrão | Como fica | Referência |
 |---|---|---|
-| Início | saudação, cartão de destaque da próxima escala, lista "Precisa de você", cartões de estudo e aviso | `inicio-celular`, `inicio-computador`, `inicio-novo-membro` |
+| Início | saudação; no computador, duas colunas fixas: escala, culto, eventos e avisos (em linhas) à esquerda; "Precisa de você" (uma linha quando não há nada), convites e **um** cartão de estudo à direita | `inicio-celular`, `inicio-computador`, `inicio-novo-membro` |
 | Lista de cartões (`GradeDeCartoes`) | 1 coluna no celular, 2 e 3 colunas nas telas maiores; cartão com etiqueta, título, prévia e data; "Ver … arquivados" como link ao fim | `avisos`, `avisos-computador`, `ministerios` |
 | Formulário (`FormularioEmSecoes`) | campos de 3.2, opções de 3.3, barra fixa de ação; formulário longo pode ser dividido em passos (seção 8) | `nova-escala`, `cadastro-passo-1`, `cadastro-passo-2` |
 | Leitura (`LeituraComLateral`) | voltar, rótulo em maiúsculas, título, meta, texto de 17 px, destaque "Para pensar" em `marca-clara`, barra fixa com a ação | `leitura-estudo` |
@@ -286,7 +287,7 @@ Regras de negócio, permissões, banco de dados, migrações, endereços das tel
 Estas mudanças **vão além de cor e espaço**; cada uma precisa de teste e foi decidida na conversa de design:
 
 1. **Abas viram controle segmentado de largura igual, sem rolagem lateral.** "Arquivados" (avisos e estudos) deixa de ser aba e vira o link "Ver … arquivados" no fim da lista; a rota continua a mesma. A definição de abas em `definicao.ts` e os testes de navegação mudam de acordo.
-2. **Botão de criar** (novo aviso, novo estudo): flutuante com texto no celular, botão comum na linha do título no computador, só para quem já pode criar hoje.
+2. **Botão de criar** (novo evento, aviso e estudo): botão na linha do título no computador; no celular, dentro de "Gerenciar" (ADR 0045), só para quem já pode criar hoje.
 3. **Cartão da próxima escala no Início** traz "Confirmar presença" e "Pedir troca" no próprio cartão (usam as ações que a pessoa já tem, sem regra nova: confirmar responde na hora; "Pedir troca" é um **link para a tela da escala**, onde hoje cada vaga da pessoa tem o pedido de troca, em que ela escolhe quem assume a vaga — o pedido é por vaga e depende da lista de candidatos, que só essa tela consulta). Em Escalas, o botão "Não posso" é a ação "Recusar" de hoje (motivo opcional incluído); o texto visível pode ser mais próximo, mas **o nome acessível continua "Recusar: …"**. Se a escala já foi confirmada, o cartão mostra "Confirmada" no lugar dos botões. Se a pessoa **não participa de nenhum ministério**, aparece o cartão de boas-vindas; se participa mas não tem escala próxima, o cartão diz "Você não tem escala próxima" e leva a Escalas.
 4. **Cadastro em dois passos** (acesso; depois sobre você), com os mesmos campos e validações. Os dados do passo 1 ficam só na própria tela enquanto a pessoa avança e volta (**nada é gravado no aparelho nem no servidor antes do envio final, e a senha nunca é guardada fora do formulário**); quem entra pelo Google continua sem o passo 1. Nada muda no que é gravado.
 5. **"Mostrar" na senha** (entrar e criar conta).
@@ -313,7 +314,7 @@ A ordem reduz retrabalho porque cada camada herda da anterior. Cada camada pode 
 
 1. **Fundação:** tokens de cor, fontes, raios e sombras no `globals.css`; `themeColor`; logo; ADR.
 2. **Componentes básicos:** `Botao`/`estilos-botao`, `Campo`, caixas de opção, selos, contadores, mensagens, barra de progresso, estados vazio e de erro.
-3. **Casco e navegação:** barra inferior, coluna lateral, cabeçalho, voltar, menu da pessoa em folha de baixo, sino, controle segmentado no lugar das abas, botão flutuante.
+3. **Casco e navegação:** barra inferior, coluna lateral, cabeçalho, voltar, menu da pessoa em folha de baixo, sino, controle segmentado no lugar das abas.
 4. **Padrões de tela:** `Pagina`, `GradeDeCartoes`, `FormularioEmSecoes`, `LeituraComLateral`, `CentralDeArea`, `TabelaDeTrabalho`, mais a barra fixa de ação.
 5. **Telas desenhadas, por área, nesta ordem:** Entrar e cadastro; Início; Escalas e disponibilidade; Avisos; Estudos, leitura e quiz; Ministérios e central; Notificações e conta; Pedidos e aprovações e Relatórios.
 6. **Telas sem desenho:** conferir uma a uma que herdaram o visual dos padrões; ajustar o que sobrar (Louvor, editores, gestão, Usuários).

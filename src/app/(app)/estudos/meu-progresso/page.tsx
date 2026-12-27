@@ -7,6 +7,7 @@ import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import { Pagina } from "@/components/padroes/Pagina";
 import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 import { ResumoProgresso } from "@/components/ResumoProgresso";
+import { RodapeDaArea } from "@/components/RodapeDaArea";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { LIMITE_PADRAO } from "@/lib/estudos/validacao";
 import { lerContinuar, lerResumoProgresso, listarMeuProgresso } from "@/lib/progresso/consultas";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Meu progresso" };
 // concluídos (do concluído mais recentemente ao mais antigo), com "Carregar mais". Pessoal: só ela vê. Não é nota, ranking nem cobrança.
 // QUEM pode ler cada estudo é decidido pelo banco; esta tela só lista o que ele devolve.
 export default async function PaginaMeuProgresso({ searchParams }: { searchParams: Promise<{ limite?: string; alerta?: string }> }) {
-  await exigirAcesso("/estudos");
+  const perfil = await exigirAcesso("/estudos");
   const { limite: limiteTexto, alerta } = await searchParams;
   const pedido = Number.parseInt(limiteTexto ?? "", 10);
   const limite = Number.isFinite(pedido) && pedido >= LIMITE_PADRAO ? Math.min(pedido, 500) : LIMITE_PADRAO;
@@ -29,12 +30,6 @@ export default async function PaginaMeuProgresso({ searchParams }: { searchParam
   return (
     <Pagina>
       <h1 className="text-[28px] leading-tight">Meu progresso</h1>
-      <Pagina variante="leitura">
-        <p className="text-base text-tinta-suave">
-          Aqui você acompanha os estudos que já leu e retoma de onde parou. Só você vê isto: a liderança vê apenas totais, sem nomes. Não é nota nem
-          ranking, e o app nunca marca um estudo por você.
-        </p>
-      </Pagina>
       {alerta === "limpo" && <MensagemInfo texto="Pronto: o seu progresso foi limpo." />}
       {alerta === "erro" && <MensagemErro texto="Não foi possível limpar o seu progresso agora. Tente de novo." />}
       {resumo ? (
@@ -56,7 +51,7 @@ export default async function PaginaMeuProgresso({ searchParams }: { searchParam
               <h2 id="titulo-nao-concluidos" className="text-xl text-tinta">
                 Não concluídos
               </h2>
-              <GradeDeCartoes>
+              <GradeDeCartoes linhasNoCelular>
                 {naoConcluidos.map((item) => (
                   <li key={item.id}>
                     <ItemEstudo item={item} />
@@ -70,7 +65,7 @@ export default async function PaginaMeuProgresso({ searchParams }: { searchParam
               <h2 id="titulo-concluidos" className="text-xl text-tinta">
                 Concluídos
               </h2>
-              <GradeDeCartoes>
+              <GradeDeCartoes linhasNoCelular>
                 {concluidos.map((item) => (
                   <li key={item.id}>
                     <ItemEstudo item={item} dataConclusao />
@@ -92,6 +87,11 @@ export default async function PaginaMeuProgresso({ searchParams }: { searchParam
       )}
 
       <Pagina variante="leitura">
+        {/* A explicação vem depois do conteúdo: quem chega quer ver o progresso, não ler sobre ele. */}
+        <p className="text-base text-tinta-suave">
+          Aqui você acompanha os estudos que já leu e retoma de onde parou. Só você vê isto: a liderança vê apenas totais, sem nomes. Não é nota nem
+          ranking, e o app nunca marca um estudo por você.
+        </p>
         <section aria-labelledby="titulo-limpar" className="flex flex-col gap-2 border-t border-borda pt-4">
           <h2 id="titulo-limpar" className="text-[17px] text-tinta">
             Começar de novo
@@ -105,6 +105,7 @@ export default async function PaginaMeuProgresso({ searchParams }: { searchParam
           </Link>
         </section>
       </Pagina>
+      <RodapeDaArea area="estudos" rota="/estudos/meu-progresso" contexto={{ papel: perfil.papel, lidera: perfil.lidera }} />
     </Pagina>
   );
 }

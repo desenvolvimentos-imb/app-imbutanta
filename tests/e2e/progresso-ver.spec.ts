@@ -13,14 +13,15 @@ test.beforeAll(async () => {
 
 test("resumo, filtro, Meu progresso, atalho Continuar e limpar", async ({ page }) => {
   await entrarCom(page, m.atores.ENT.email);
-  await page.goto("/estudos");
+  await page.goto("/estudos/meu-progresso");
   await expect(page.getByTestId("resumo-progresso")).toContainText("0 de");
   await page.goto(`/estudos/${m.estudos.G2}`);
   await page.getByTestId("botao-conclusao").click();
   await expect(page.getByTestId("estado-conclusao")).toBeVisible();
 
-  await page.goto("/estudos");
+  await page.goto("/estudos/meu-progresso");
   await expect(page.getByTestId("resumo-progresso")).toContainText("1 de");
+  await page.goto("/estudos");
   await expect(page.getByTestId("marca-concluido")).toHaveCount(1);
   await escolherFiltro(page, "Filtrar por conclusão", "Concluídos");
   await expect(page).toHaveURL(/c=sim/);
@@ -42,7 +43,7 @@ test("resumo, filtro, Meu progresso, atalho Continuar e limpar", async ({ page }
   await page.getByRole("link", { name: "Limpar meu progresso" }).click();
   await expect(page.getByRole("heading", { name: "Limpar meu progresso?" })).toBeVisible();
   await page.getByRole("button", { name: "Sim, limpar meu progresso" }).click();
-  await page.goto("/estudos");
+  await page.goto("/estudos/meu-progresso");
   await expect(page.getByTestId("resumo-progresso")).toContainText("0 de");
 });
 

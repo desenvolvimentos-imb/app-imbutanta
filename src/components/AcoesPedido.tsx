@@ -12,7 +12,7 @@ export function BotaoPedirEntrada({ ministerioId, nome }: { ministerioId: string
     <form action={acao} className="flex flex-col gap-2">
       <MensagemErro texto={estado.erro} />
       <input type="hidden" name="ministerio" value={ministerioId} />
-      <BotaoEnviar aria-label={`Pedir para entrar em ${nome}`}>Pedir para entrar</BotaoEnviar>
+      <BotaoEnviar variante="secundario" aria-label={`Pedir para entrar em ${nome}`}>Pedir para entrar</BotaoEnviar>
     </form>
   );
 }

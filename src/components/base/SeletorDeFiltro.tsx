@@ -17,6 +17,8 @@ type Comum = {
   /** Nome acessível, se for mais completo que o rótulo (ex.: "Filtrar avisos por ministério"). */
   nomeAcessivel?: string;
   className?: string;
+  /** No celular o rótulo fica só para o leitor de tela: a opção mostrada já diz o que se filtra. */
+  rotuloSoNoComputador?: boolean;
 };
 type PorEndereco = Comum & { opcoes: readonly OpcaoDeFiltro[]; trocar?: "push" | "replace" };
 type Local = Comum & { opcoesLocais: readonly OpcaoLocal[]; valor: string; aoMudar: (valor: string) => void };
@@ -29,7 +31,7 @@ export function SeletorDeFiltro(props: PorEndereco | Local) {
 
   return (
     <div className={`flex min-w-0 flex-col gap-1.5 ${props.className ?? ""}`.trim()}>
-      <label htmlFor={id} className={CLASSES_ROTULO}>
+      <label htmlFor={id} className={`${CLASSES_ROTULO} ${props.rotuloSoNoComputador ? "max-lg:sr-only" : ""}`.trim()}>
         {props.rotulo}
       </label>
       <select

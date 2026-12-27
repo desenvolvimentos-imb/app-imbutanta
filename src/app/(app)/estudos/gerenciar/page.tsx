@@ -84,6 +84,7 @@ export default async function PaginaGerenciarEstudos({
                   </span>
                 </div>
                 <AcoesEstudo
+                  naLista
                   id={item.id}
                   titulo={item.titulo}
                   situacao={item.situacao}

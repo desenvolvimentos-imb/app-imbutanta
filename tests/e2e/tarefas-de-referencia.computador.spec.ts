@@ -5,6 +5,7 @@ import { entrarCom } from "./ajuda/login";
 import { criarPedidoDeEntradaPendente, criarPessoaComEscalaSemResposta } from "./ajuda/navegacao";
 import { criarLouvorDeTeste } from "./ajuda/louvor";
 import { criarAvisoDireto } from "./ajuda/avisos";
+import { criarEstudoDireto } from "./ajuda/estudos";
 import { prepararMinisterio } from "./ajuda/disponibilidade";
 
 async function cliques(page: Page, passos: Array<() => Promise<void>>): Promise<number> {
@@ -24,12 +25,16 @@ test("ler um aviso: 1 clique a partir do início (≤ 3)", async ({ page }) => {
 });
 
 test("abrir um estudo: Estudos → estudo (≤ 3)", async ({ page }) => {
+  // Estudo próprio do teste: "o primeiro link da lista" não serve, porque todo estudo recente leva "Novo" no nome do link.
+  const titulo = `Estudo de referência ${Date.now()}`;
+  await criarEstudoDireto({ escopo: null, titulo });
   await entrarCom(page, "membro@teste.local");
   const n = await cliques(page, [
     async () => { await nav(page, "Estudos").click(); },
-    async () => { await page.getByRole("main").getByRole("link").filter({ hasNotText: /arquivados|Gerenciar|Novo/i }).first().click(); },
+    async () => { await page.getByRole("main").getByRole("link", { name: new RegExp(titulo) }).click(); },
   ]);
   expect(n).toBeLessThanOrEqual(3);
+  await expect(page).toHaveURL(/\/estudos\/[0-9a-f-]+$/);
 });
 
 test("ver a própria escala: Escalas → escala (≤ 3)", async ({ page }) => {

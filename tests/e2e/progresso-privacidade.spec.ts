@@ -24,12 +24,12 @@ test("Meus dados lista o estudo concluído; limpar pede confirmação e cancelar
   await page.goto("/estudos/meu-progresso/limpar");
   await page.getByRole("link", { name: "Cancelar" }).click();
   await expect(page).toHaveURL(/\/estudos\/meu-progresso/);
-  await page.goto("/estudos");
+  await page.goto("/estudos/meu-progresso");
   await expect(page.getByTestId("resumo-progresso")).toContainText("1 de");
 
   await page.goto("/estudos/meu-progresso/limpar");
   await page.getByRole("button", { name: "Sim, limpar meu progresso" }).click();
-  await page.goto("/estudos");
+  await page.goto("/estudos/meu-progresso");
   await expect(page.getByTestId("resumo-progresso")).toContainText("0 de");
 });
 

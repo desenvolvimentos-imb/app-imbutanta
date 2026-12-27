@@ -35,10 +35,10 @@ export function AlternadorDeVisao({ lista, mes, controles }: { lista: ReactNode;
   );
   return (
     <div data-visao={visao} className="flex flex-col gap-4">
-      <div className="grid gap-3 lg:grid-cols-2 lg:items-end">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 lg:grid-cols-2">
         {controles}
         <div className="flex min-w-0 flex-col gap-1.5">
-          <span id={idRotulo} className={CLASSES_ROTULO}>
+          <span id={idRotulo} className={`${CLASSES_ROTULO} max-lg:sr-only`}>
             Ver como
           </span>
           <div role="group" aria-labelledby={idRotulo} className="flex gap-1 rounded-controle bg-trilho p-1">

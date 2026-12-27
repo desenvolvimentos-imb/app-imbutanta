@@ -35,6 +35,19 @@ export default async function PaginaConta() {
       </div>
       <p className="-mt-1 px-1 text-[13px] text-tinta-suave">O e-mail é o login da conta e não pode ser alterado aqui.</p>
 
+      <section className={`${classesCartao()} flex flex-col gap-4`} aria-labelledby="titulo-meus-dados">
+        <h2 id="titulo-meus-dados" className="text-[17px] leading-snug">
+          Editar meus dados
+        </h2>
+        <FormularioDadosPessoais
+          acao={salvarMinhaConta}
+          paises={listarPaises()}
+          comNome
+          iniciais={{ nome: perfil.nome, sexo: dados.sexo ?? undefined, telefone: dados.telefone_e164 ?? undefined, pais: dados.telefone_pais ?? undefined }}
+          textoBotao="Salvar"
+        />
+      </section>
+
       <section className={`${classesCartao()} flex flex-col gap-1.5`} aria-labelledby="titulo-preferencias-notificacoes">
         <h2 id="titulo-preferencias-notificacoes" className="text-[17px] leading-snug">
           Preferências de notificações
@@ -63,19 +76,6 @@ export default async function PaginaConta() {
         <Link href="/meus-dados" className={`${classesBotao("secundario")} mt-2`}>
           Ver e baixar meus dados
         </Link>
-      </section>
-
-      <section className={`${classesCartao()} flex flex-col gap-4`} aria-labelledby="titulo-meus-dados">
-        <h2 id="titulo-meus-dados" className="text-[17px] leading-snug">
-          Editar meus dados
-        </h2>
-        <FormularioDadosPessoais
-          acao={salvarMinhaConta}
-          paises={listarPaises()}
-          comNome
-          iniciais={{ nome: perfil.nome, sexo: dados.sexo ?? undefined, telefone: dados.telefone_e164 ?? undefined, pais: dados.telefone_pais ?? undefined }}
-          textoBotao="Salvar"
-        />
       </section>
 
       <BotaoSair />

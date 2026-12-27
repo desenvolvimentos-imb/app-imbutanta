@@ -9,7 +9,7 @@ export function BarraDeAcao({ children, className = "" }: { children: ReactNode;
     <div
       data-barra-de-acao
       // Celular: a fileira é invertida para o botão principal (primeiro no HTML) ficar à direita e ocupar mais espaço.
-      className={`fixed inset-x-0 bottom-0 z-30 flex flex-row-reverse items-center gap-3 border-t border-borda bg-superficie px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 [&>*]:flex-1 [&>:first-child]:flex-[2] lg:static lg:z-auto lg:flex-row lg:justify-start lg:border-0 lg:bg-transparent lg:p-0 lg:[&>*]:!w-auto lg:[&>*]:flex-none lg:[&>*]:px-8 ${className}`.trim()}
+      className={`fixed inset-x-0 bottom-0 z-30 flex flex-row-reverse items-center gap-3 border-t border-borda bg-superficie px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 [&>*]:flex-1 [&>:first-child]:flex-[2] lg:static lg:z-auto lg:flex-row lg:justify-start lg:border-0 lg:bg-transparent lg:p-0 lg:[&>*]:!w-auto lg:[&>*]:flex-none lg:[&>:first-child]:flex-none lg:[&>*]:px-8 ${className}`.trim()}
     >
       {children}
     </div>
