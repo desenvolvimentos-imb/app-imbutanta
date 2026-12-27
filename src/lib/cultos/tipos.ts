@@ -46,8 +46,6 @@ export type ProximoCulto = {
 export type PendenciaDaEquipe = { ministerio_id: string; nome: string; sem_escala: boolean; vagas_vazias: number; sem_resposta: number };
 export type CultoComPendencias = { ocorrencia_id: string; titulo: string; data: string; hora_inicio: string | null; equipes: PendenciaDaEquipe[]; total_equipes: number; sem_ordem: boolean; sem_pregador: boolean; sem_musicas: boolean };
 
-export type EquipeConfigurada = { id: string; nome: string; serve: boolean; organiza: boolean };
-
 export type CultoParaEscala = { ocorrencia_id: string; titulo: string; data: string; hora_inicio: string | null };
 export type CultoDaEscala = { escala_id: string; ocorrencia_id: string; titulo: string; cancelado: boolean; pode_ver: boolean };
 

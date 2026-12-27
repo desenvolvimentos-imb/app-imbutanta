@@ -38,7 +38,7 @@ export default async function PaginaOrganizarCultos() {
       <h1 className="text-[28px] leading-tight">Organizar cultos</h1>
       <p className="text-base text-tinta-suave">O que falta nos cultos das próximas cinco semanas.</p>
       {cultos.length > 0 && cultos.every((c) => c.total_equipes === 0) && (
-        <MensagemAtencao texto={perfil.papel === "administrador" ? "Nenhum ministério está marcado como equipe do culto, então as escalas não entram nesta conferência. Marque em “Equipes e responsável”, no fim desta tela." : "Nenhum ministério está marcado como equipe do culto. Peça a um administrador para marcar."} />
+        <MensagemAtencao texto={perfil.papel === "administrador" ? "Nenhum ministério está marcado como equipe do culto, então as escalas não entram nesta conferência. Marque em “O que este ministério faz”, nos Ajustes de cada ministério." : "Nenhum ministério está marcado como equipe do culto. Peça a um administrador para marcar."} />
       )}
       {cultos.length === 0 ? (
         <EstadoVazio icone="calendario" titulo="Nenhum culto marcado." texto="Os cultos da agenda aparecem aqui." />
@@ -71,9 +71,6 @@ export default async function PaginaOrganizarCultos() {
       <nav aria-label="Mais sobre os cultos" className="flex flex-wrap items-center justify-center gap-x-6">
         <Link href="/cultos/modelos" className={`${classesBotao("link")} inline-flex items-center`}>Modelos de culto</Link>
         <Link href="/musicas" className={`${classesBotao("link")} inline-flex items-center`}>Músicas</Link>
-        {perfil.papel === "administrador" && (
-          <Link href="/cultos/configuracao" className={`${classesBotao("link")} inline-flex items-center`}>Equipes e responsável</Link>
-        )}
       </nav>
     </>
   );

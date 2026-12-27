@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AbasDoMinisterio } from "@/components/AbasDoMinisterio";
 import { AcaoComConfirmacao } from "@/components/AcaoComConfirmacao";
+import { FuncoesDoMinisterio } from "@/components/FuncoesDoMinisterio";
 import { EditorExcecoesAcumulo } from "@/components/EditorExcecoesAcumulo";
 import { MensagemInfo } from "@/components/MensagemErro";
 import { SeloVersaoRegras } from "@/components/SeloVersaoRegras";
@@ -14,7 +15,7 @@ import { exigirAcesso } from "@/lib/auth/sessao";
 import { contarEscalasFuturas } from "@/lib/escalas/consultas";
 import { ehGestorDoMinisterio } from "@/lib/escalas/gestao";
 import { lerConjuntoRegras, listarDadosApoio, ministerioTemGeracao } from "@/lib/louvor/dados";
-import { listarPessoasAprovadas, obterMinisterio } from "@/lib/ministerios/consultas";
+import { listarMinisterios, listarPessoasAprovadas, obterMinisterio } from "@/lib/ministerios/consultas";
 import { desativarMinisterio } from "../actions";
 import { FormularioEditarMinisterio, FormularioReativarMinisterio } from "../formularios";
 
@@ -30,12 +31,16 @@ export default async function PaginaAjustes({ params }: { params: Promise<{ id: 
 
   const ehAdmin = perfil.papel === "administrador";
   const temGeracao = ministerio.ativo ? await ministerioTemGeracao(ministerio.id) : false;
-  const [conjunto, apoio, pessoas, escalasFuturas] = await Promise.all([
+  const [conjunto, apoio, pessoas, escalasFuturas, todos] = await Promise.all([
     temGeracao ? lerConjuntoRegras(ministerio.id) : Promise.resolve(null),
     temGeracao ? listarDadosApoio(ministerio.id) : Promise.resolve(null),
     ehAdmin && !ministerio.ativo ? listarPessoasAprovadas() : Promise.resolve([]),
     ehAdmin && ministerio.ativo ? contarEscalasFuturas(ministerio.id) : Promise.resolve(0),
+    ehAdmin && ministerio.ativo ? listarMinisterios() : Promise.resolve([]),
   ]);
+  // Funções que só um ministério pode ter: de quem são hoje, se não forem deste.
+  const outros = todos.filter((m) => m.id !== ministerio.id);
+  const donos = { ordem: outros.find((m) => m.organiza_culto)?.nome ?? null, musicas: outros.find((m) => m.cuida_das_musicas)?.nome ?? null };
   // Antes de o administrador confirmar a desativação, o app diz quantas escalas futuras serão canceladas.
   const alertaEscalas =
     escalasFuturas === 0
@@ -53,7 +58,7 @@ export default async function PaginaAjustes({ params }: { params: Promise<{ id: 
         <h1 className="break-words text-[28px] leading-tight">Ajustes</h1>
         <p><Etiqueta>{ministerio.nome}</Etiqueta></p>
       </header>
-      <AbasDoMinisterio ministerioId={ministerio.id} atual="ajustes" gere participa />
+      <AbasDoMinisterio ministerio={ministerio} atual="ajustes" gere participa />
       {!ministerio.ativo && (
         <MensagemInfo texto={`Ministério desativado${dataDesativacao ? ` em ${dataDesativacao}` : ""}. O histórico foi preservado.`} />
       )}
@@ -70,6 +75,16 @@ export default async function PaginaAjustes({ params }: { params: Promise<{ id: 
           </div>
         )}
       </section>
+
+      {ministerio.ativo && (
+        <section aria-labelledby="titulo-funcoes" className="flex flex-col gap-3">
+          <h2 id="titulo-funcoes" className="text-[19px] leading-snug">O que este ministério faz</h2>
+          <FuncoesDoMinisterio
+            key={[ministerio.serve_no_culto, ministerio.organiza_culto, ministerio.so_lideres_organizam, ministerio.cuida_das_musicas].join()}
+            ministerio={ministerio} donos={donos} edita={ehAdmin}
+          />
+        </section>
+      )}
 
       {conjunto && (
         <section aria-labelledby="titulo-regras" className={`${classesCartao("padrao")} flex flex-col gap-3`}>

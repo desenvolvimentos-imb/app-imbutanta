@@ -192,6 +192,12 @@ export default function PaginaPrivacidade() {
         <em>Meus dados</em>.
       </p>
 
+      <h2>Avisos e estudos que você já abriu</h2>
+      <p>
+        O selo &ldquo;Novo&rdquo; some depois que você abre o aviso ou o estudo. Para isso, a lista do que foi aberto nos últimos dias fica{" "}
+        <strong>só no aparelho</strong>: ela não é enviada ao app nem mostrada à liderança.
+      </p>
+
       <h2>Relatórios para a liderança</h2>
       <p>
         Administradores e líderes de ministério veem <strong>relatórios com números do ministério</strong> (escalas

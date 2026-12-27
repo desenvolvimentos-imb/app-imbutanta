@@ -3,9 +3,9 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(27);
 \ir fixtures/culto_massa.inc
--- X vira o Louvor deste teste; o Louvor do seed sai do caminho. PX é escalado como ministro.
-update public.ministerios set nome = 'Antigo ' || left(id::text, 8) where public.normalizar_nome_ministerio(nome) = 'louvor';
-update public.ministerios set nome = 'Louvor' where id = pg_temp.mi('X');
+-- X cuida das músicas neste teste (é a função que vale, não o nome: 035). PX é escalado como ministro.
+update public.ministerios set cuida_das_musicas = false where cuida_das_musicas;
+update public.ministerios set cuida_das_musicas = true where id = pg_temp.mi('X');
 update public.funcoes_ministerio set nome = 'Ministro de Louvor' where id = pg_temp.fx();
 create temp table t_mus (nome text primary key, id uuid);
 grant select, insert on t_mus to public;

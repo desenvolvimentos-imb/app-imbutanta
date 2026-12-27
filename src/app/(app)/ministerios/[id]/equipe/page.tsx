@@ -54,7 +54,7 @@ export default async function PaginaEquipe({
         <h1 className="break-words text-[28px] leading-tight">Equipe</h1>
         <p><Etiqueta>{ministerio.nome}</Etiqueta></p>
       </header>
-      <AbasDoMinisterio ministerioId={ministerio.id} atual="equipe" gere={gere} participa={participa} />
+      <AbasDoMinisterio ministerio={ministerio} atual="equipe" gere={gere} participa={participa} />
       {!ministerio.ativo && <MensagemInfo texto="Ministério desativado: só é possível consultar." />}
       <PedidosDoMinisterio pedidos={pedidos} />
       <MensagemAtencao texto={textoSemSexo(semSexo.length)} />

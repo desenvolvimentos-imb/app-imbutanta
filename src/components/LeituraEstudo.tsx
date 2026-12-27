@@ -75,7 +75,7 @@ export function LeituraEstudo({
     <article>
       <LeituraComLateral>
         <header className="flex flex-col gap-2">
-          <SelosEstudo ministerioNome={estudo.ministerio_nome} novo={estudo.novo} />
+          <SelosEstudo ministerioNome={estudo.ministerio_nome} />
           <h1 className="break-words text-[28px] leading-tight text-tinta"><TextoCampo texto={estudo.titulo} /></h1>
           <p className="text-sm text-tinta-suave">
             {estudo.publicado_em ? `Publicado em ${formatarDataEstudo(estudo.publicado_em)}` : "Ainda não publicado"}

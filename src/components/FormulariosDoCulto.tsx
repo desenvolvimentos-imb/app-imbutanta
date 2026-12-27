@@ -1,13 +1,12 @@
 "use client";
-// Formulários de quem organiza o culto (031): observações, equipe que não serve e configuração dos cultos.
+// Formulários de quem organiza o culto (031): observações e equipe que não serve.
 import { useActionState } from "react";
-import { configurarCultos, marcarEquipe, salvarObservacoes } from "@/app/(app)/cultos/acoes";
-import { Opcao } from "@/components/base/Opcao";
+import { marcarEquipe, salvarObservacoes } from "@/app/(app)/cultos/acoes";
 import { BotaoEnviar } from "@/components/Botao";
 import { CLASSES_CAMPO, CLASSES_DICA, CLASSES_ROTULO } from "@/components/estilos-campo";
 import { MensagemErro, MensagemInfo } from "@/components/MensagemErro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
-import { MAX_OBSERVACOES_CULTO, type EquipeConfigurada } from "@/lib/cultos/tipos";
+import { MAX_OBSERVACOES_CULTO } from "@/lib/cultos/tipos";
 
 export function FormularioObservacoes({ culto, inicial }: { culto: string; inicial: string }) {
   const [estado, executar] = useActionState<EstadoForm, FormData>(salvarObservacoes, {});
@@ -41,35 +40,6 @@ export function BotaoDaEquipe({ culto, ministerio, nome, serve }: { culto: strin
       <BotaoEnviar variante="secundario" textoEnviando="Salvando..." aria-label={serve ? `${nome} volta a servir neste culto` : `${nome} não serve neste culto`}>
         {serve ? "Volta a servir" : "Não serve neste culto"}
       </BotaoEnviar>
-    </form>
-  );
-}
-
-export function FormularioConfiguracaoCultos({ ministerios }: { ministerios: EquipeConfigurada[] }) {
-  const [estado, executar] = useActionState<EstadoForm, FormData>(configurarCultos, {});
-  const atual = ministerios.find((m) => m.organiza)?.id ?? "";
-  const chave = ministerios.map((m) => `${m.id}${m.serve ? 1 : 0}${m.organiza ? 1 : 0}`).join();
-  return (
-    <form action={executar} className="flex flex-col gap-5" key={chave}>
-      <MensagemErro texto={estado.erro} />
-      <MensagemInfo texto={estado.info} />
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 font-bold text-tinta">Ministérios que servem nos cultos</legend>
-        {ministerios.map((m) => (
-          <Opcao key={m.id} tipo="caixa" name="equipe" value={m.id} defaultChecked={m.serve} rotulo={m.nome} />
-        ))}
-      </fieldset>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="responsavel" className={CLASSES_ROTULO}>Ministério responsável pelo culto</label>
-        <select id="responsavel" name="responsavel" defaultValue={atual} aria-describedby="responsavel-dica" className={CLASSES_CAMPO}>
-          <option value="">Nenhum (só os administradores organizam)</option>
-          {ministerios.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
-        </select>
-        <p id="responsavel-dica" className={CLASSES_DICA}>
-          Quem participa dele organiza os cultos junto com os administradores: escreve observações, marca equipes que não servem e vê as pendências.
-        </p>
-      </div>
-      <BotaoEnviar className="lg:w-auto lg:self-start lg:px-8">Salvar configuração</BotaoEnviar>
     </form>
   );
 }

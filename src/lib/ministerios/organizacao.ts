@@ -19,6 +19,10 @@ export function abasVisiveis(c: Pick<ContextoDoMinisterio, "gere" | "participa">
   return c.gere ? ["escalas", "equipe", "ajustes"] : ["escalas", "equipe"];
 }
 
+/** Ministério com ao menos uma função no culto (035): a sua primeira aba é "Cultos", e não "Escalas". */
+export const temFuncaoNoCulto = (m: { ativo: boolean; serve_no_culto: boolean; organiza_culto: boolean; cuida_das_musicas: boolean }): boolean =>
+  m.ativo && (m.serve_no_culto || m.organiza_culto || m.cuida_das_musicas);
+
 export type Atencao = { vagasAbertas: number; pedidos: number; consultasAbertas: number };
 export type ItemDeAtencao = { id: "vagas" | "pedidos" | "consultas"; quantidade: number; texto: string };
 

@@ -8,9 +8,14 @@ export type Ministerio = {
   descricao: string;
   ativo: boolean;
   desativado_em: string | null;
+  /** As funções do ministério (035), ligadas pelo administrador nos Ajustes. */
+  serve_no_culto: boolean;
+  organiza_culto: boolean;
+  so_lideres_organizam: boolean;
+  cuida_das_musicas: boolean;
 };
 
-const COLUNAS = "id, nome, descricao, ativo, desativado_em";
+const COLUNAS = "id, nome, descricao, ativo, desativado_em, serve_no_culto, organiza_culto, so_lideres_organizam, cuida_das_musicas";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Erro com mensagem segura; o detalhe técnico vai só para o log do servidor. */

@@ -24,7 +24,7 @@ repertório. Modo ao vivo com cronômetro, arranjos por instrumento e controle d
 | Roteiro de um domingo | Não há nada escrito. A ordem do culto parte de Adoração, Confissão, Oferta, Palavra e Avisos, tudo editável. |
 | Geração do Louvor | Presume um culto por dia. Tratar só quando houver um segundo culto. Melhorar a geração é assunto à parte. |
 | Quando a folha aparece | Na hora, sem rascunho. "Avisar a equipe" só notifica. |
-| Quem escolhe as músicas | Administradores, líderes do Louvor e quem está escalado no culto como ministro(a). A biblioteca é dos administradores e dos líderes do Louvor. |
+| Quem escolhe as músicas | Administradores, líderes do Louvor e quem está escalado no culto como ministro(a). A biblioteca é dos administradores e dos líderes do Louvor. Desde a 035, "Louvor" aqui é o ministério com a função "Cuida das músicas". |
 | Letras e cifras | Direito autoral: o repertório começa sem elas (título, autor, tom e link). |
 
 ## Plano

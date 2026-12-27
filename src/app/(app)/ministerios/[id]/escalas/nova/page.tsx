@@ -10,7 +10,7 @@ import { criarEscala } from "../acoes";
 
 export const metadata: Metadata = { title: "Nova escala" };
 
-export default async function PaginaNovaEscala({ params }: { params: Promise<{ id: string }> }) {
+export default async function PaginaNovaEscala({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ culto?: string }> }) {
   const { id } = await params;
   const perfil = await exigirAcesso(`/ministerios/${id}/escalas/nova`);
 
@@ -19,6 +19,10 @@ export default async function PaginaNovaEscala({ params }: { params: Promise<{ i
 
   // Culto sem horário (dia inteiro) não pode ser escolhido: a escala precisa de um.
   const cultos = (await cultosParaEscala()).filter((c) => c.hora_inicio !== null);
+
+  // Vindo da aba Cultos (035), o culto já chega escolhido.
+  const pedido = (await searchParams).culto;
+  const cultoInicial = cultos.find((c) => c.ocorrencia_id === pedido)?.ocorrencia_id;
 
   return (
     <>
@@ -29,7 +33,7 @@ export default async function PaginaNovaEscala({ params }: { params: Promise<{ i
       <p className="text-base text-tinta-suave">
         A escala nasce como rascunho: só você e os administradores a veem até você publicá-la.
       </p>
-      <FormularioEscala acao={criarEscala} cultos={cultos} ministerioId={ministerio.id} rotuloBotao="Criar escala" cancelarHref={`/ministerios/${ministerio.id}`} />
+      <FormularioEscala acao={criarEscala} cultos={cultos} cultoInicial={cultoInicial} ministerioId={ministerio.id} rotuloBotao="Criar escala" cancelarHref={`/ministerios/${ministerio.id}`} />
     </>
   );
 }
