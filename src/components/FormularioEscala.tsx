@@ -28,12 +28,14 @@ type Props = {
   cultos?: CultoParaEscala[];
   /** Culto em que a escala está ligada hoje. */
   cultoAtual?: string;
+  /** Ao criar: o culto que já chega escolhido (035). */
+  cultoInicial?: string;
 };
 
-export function FormularioEscala({ acao, ministerioId, escalaId, inicial, rotuloBotao, cancelarHref, alertaRespostas, cultos = [], cultoAtual = "" }: Props) {
+export function FormularioEscala({ acao, ministerioId, escalaId, inicial, rotuloBotao, cancelarHref, alertaRespostas, cultos = [], cultoAtual = "", cultoInicial }: Props) {
   const [estado, executar] = useActionState<EstadoForm, FormData>(acao, {});
   const v = estado.valores ?? inicial;
-  const [culto, setCulto] = useState(cultoAtual);
+  const [culto, setCulto] = useState(cultoInicial ?? cultoAtual);
   const escolhido = cultos.find((c) => c.ocorrencia_id === culto);
   return (
     <form action={executar} noValidate className="flex flex-col gap-4">

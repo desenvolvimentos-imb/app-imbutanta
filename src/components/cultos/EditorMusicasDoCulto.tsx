@@ -18,7 +18,7 @@ import { buscarMusicas, LIMITES_MUSICA, MAX_MUSICAS_NO_CULTO, TONS, type Bibliot
 const MOSTRAR = 8;
 type Item = { chave: string; musicaId: string; titulo: string; autor: string; tomOriginal: string; tom: string; momentoId: string; observacao: string };
 
-export function EditorMusicasDoCulto({ culto, atuais, biblioteca, momentos }: { culto: string; atuais: MusicasDoCulto; biblioteca: Biblioteca; momentos: Pick<Momento, "id" | "titulo">[] }) {
+export function EditorMusicasDoCulto({ culto, atuais, biblioteca, momentos, depois }: { culto: string; /** Para onde ir ao salvar. */ depois: string; atuais: MusicasDoCulto; biblioteca: Biblioteca; momentos: Pick<Momento, "id" | "titulo">[] }) {
   const roteador = useRouter();
   const [itens, setItens] = useState<Item[]>(() =>
     atuais.itens.map((m) => ({ chave: m.id, musicaId: m.musica_id, titulo: m.titulo, autor: m.autor, tomOriginal: m.tom_original, tom: m.tom, momentoId: m.momento_id ?? "", observacao: m.observacao })));
@@ -41,7 +41,7 @@ export function EditorMusicasDoCulto({ culto, atuais, biblioteca, momentos }: { 
         itens: itens.map((i) => ({ musica_id: i.musicaId, momento_id: i.momentoId || null, tom: i.tom, observacao: i.observacao.trim() })),
       });
       if (!r.ok) return setErro(r.erro);
-      roteador.push(`/cultos/${culto}`);
+      roteador.push(depois);
       roteador.refresh();
     } catch {
       setErro("Sem conexão. Verifique a internet e tente de novo. Nada do que você escolheu foi perdido.");

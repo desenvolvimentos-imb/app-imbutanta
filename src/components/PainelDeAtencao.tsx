@@ -6,6 +6,7 @@ import Link from "next/link";
 import { classesCartao } from "@/components/base/Cartao";
 import { Icone } from "@/components/base/Icone";
 import type { Contexto, Pendencias } from "@/lib/navegacao/definicao";
+import { linhasDosLembretes, type LembreteDeCulto } from "@/lib/cultos/lembretes";
 import { linhasDoPainel } from "@/lib/navegacao/painel";
 
 /** "2 escalas esperando sua resposta" → quantidade 2 e "escalas esperando sua resposta". Linha sem número (a consulta) fica sem quantidade. */
@@ -14,8 +15,8 @@ function separarQuantidade(texto: string): { quantidade: string | null; resto: s
   return m ? { quantidade: m[1], resto: m[2] } : { quantidade: null, resto: texto };
 }
 
-export function PainelDeAtencao({ pendencias, contexto }: { pendencias: Pendencias | null; contexto: Contexto }) {
-  const painel = linhasDoPainel(pendencias, contexto);
+export function PainelDeAtencao({ pendencias, contexto, cultos = [] }: { pendencias: Pendencias | null; contexto: Contexto; /** O que falta nos cultos da semana e cabe à pessoa (035). */ cultos?: LembreteDeCulto[] }) {
+  const painel = linhasDoPainel(pendencias, contexto, linhasDosLembretes(cultos));
   const comLinhas = painel.estado === "linhas";
   return (
     <section aria-labelledby="titulo-atencao" className={painel.estado === "vazio" ? "flex flex-col px-1" : `${classesCartao("padrao")} flex flex-col gap-1 p-5!`}>

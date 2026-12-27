@@ -76,13 +76,19 @@ test("folha do culto: ordem, pregação, músicas, aviso e impressão", async ({
     await sairDoApp(page);
     await entrarCom(page, ministro.email);
     expect((await page.goto(`/cultos/${culto.ocorrenciaId}/montar`))?.status()).toBe(404);
-    await page.goto(`/cultos/${culto.ocorrenciaId}`);
-    await page.getByRole("link", { name: "Escolher músicas" }).click();
+    // Do lembrete do Início à aba Cultos do Louvor (035); ao salvar, volta para lá.
+    await page.goto("/inicio");
+    await page.getByRole("link", { name: /Escolher as músicas do culto de/ }).click();
+    const naAba = page.getByTestId("culto-do-ministerio").filter({ hasText: titulo });
+    await expect(naAba.getByTestId("item-musicas")).toContainText(`Quem escolhe: ${ministro.nome}`);
+    await naAba.getByRole("link", { name: /^Músicas/ }).click();
     await page.getByLabel("Buscar por título ou autor").fill(musica);
     await page.getByRole("button", { name: `Adicionar: ${musica}` }).click();
     await page.getByTestId("musica-do-culto").getByLabel("Tom").selectOption("A");
     await page.getByTestId("musica-do-culto").getByLabel("Momento").selectOption({ label: "Adoração" });
     await page.getByRole("button", { name: "Salvar músicas" }).click();
+    await expect(naAba.getByTestId("item-musicas")).toContainText("Escolhidas");
+    await naAba.getByRole("link", { name: "Ver a folha do culto" }).click();
     await expect(page.getByTestId("musicas-do-culto")).toContainText(musica);
     await expect(page.getByTestId("ordem-do-culto")).toContainText(`${musica} (A)`);
 

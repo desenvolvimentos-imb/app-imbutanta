@@ -12,8 +12,8 @@ export const MENSAGEM_PAINEL_FALHA = "Não foi possível verificar agora.";
 
 const plural = (n: number, um: string, varios: string): string => `${n} ${n === 1 ? um : varios}`;
 
-/** Linhas do painel: só as que têm algo a fazer. `null` (falha ao ler) vira aviso curto, sem erro técnico. */
-export function linhasDoPainel(p: Pendencias | null, contexto: Contexto): EstadoDoPainel {
+/** Linhas do painel: só as que têm algo a fazer. As dos cultos (035) já chegam prontas e vêm depois do que é da própria pessoa. `null` (falha ao ler) vira aviso curto, sem erro técnico. */
+export function linhasDoPainel(p: Pendencias | null, contexto: Contexto, dosCultos: readonly LinhaDoPainel[] = []): EstadoDoPainel {
   if (!p) return { estado: "falha", mensagem: MENSAGEM_PAINEL_FALHA };
   const linhas: LinhaDoPainel[] = [];
   if (p.escalasSemResposta > 0) {
@@ -29,6 +29,7 @@ export function linhasDoPainel(p: Pendencias | null, contexto: Contexto): Estado
   if (p.consultasAguardando > 0) {
     linhas.push({ chave: "disponibilidade", texto: "Consulta de disponibilidade aguardando sua resposta", href: "/disponibilidade" });
   }
+  linhas.push(...dosCultos);
   if (decide(contexto) && p.pedidosEntrada > 0) {
     linhas.push({ chave: "pedidos", texto: `${plural(p.pedidosEntrada, "pedido de entrada", "pedidos de entrada")} para decidir`, href: "/aprovacoes" });
   }

@@ -23,7 +23,7 @@ import { lerContinuar, lerResumoProgresso } from "@/lib/progresso/consultas";
 import { lerComecePorAqui } from "@/lib/trilhas/consultas";
 import { CartaoComecePorAqui } from "@/components/CartaoComecePorAqui";
 import { CartaoProximoCulto } from "@/components/CartaoProximoCulto";
-import { cultosDasEscalas, meuProximoCulto } from "@/lib/cultos/consultas";
+import { cultosDasEscalas, lembretesDosCultos, meuProximoCulto } from "@/lib/cultos/consultas";
 import { CartaoProximaEscala } from "./CartaoProximaEscala";
 
 export const metadata: Metadata = { title: "Início" };
@@ -39,7 +39,7 @@ export default async function PaginaInicio() {
   // Conta aprovada sem sexo ou telefone: a tela "Complete seu cadastro" aparece aqui, a menos que a pessoa tenha tocado "Agora não" nesta
   // sessão. Nenhuma outra tela exige isso (RF-020): ler escalas, avisos e estudos nunca é bloqueado.
   if (!perfil.cadastro_completo && !cadastroAdiado((await cookies()).get(COOKIE_ADIAR_CADASTRO)?.value)) redirect(COMPLETAR_CADASTRO);
-  const [pendencias, avisos, notificacoes, progresso, continuar, comecePorAqui, escalas, participacoes, eventos, culto] = await Promise.all([
+  const [pendencias, avisos, notificacoes, progresso, continuar, comecePorAqui, escalas, participacoes, eventos, culto, lembretes] = await Promise.all([
     obterPendencias(perfil.papel, perfil.lidera),
     listarAvisos({ limite: LIMITE_AVISOS_INICIO }),
     // Falha ao ler as preferências nunca derruba a tela inicial: o convite só não aparece.
@@ -56,6 +56,8 @@ export default async function PaginaInicio() {
     proximosEventos(hojeEmBrasilia()).catch(() => []),
     // Cultos (031): o cartão só aparece para quem está escalado; falha vira "sem cartão".
     meuProximoCulto().catch(() => null),
+    // O que falta nos cultos da semana (035): falha vira "sem lembrete".
+    lembretesDosCultos().catch(() => []),
   ]);
   // A próxima escala é a primeira que NÃO foi cancelada, por data e depois por horário (a tela de escalas já vem ordenada, mas não confiamos nisso).
   const proxima =
@@ -82,7 +84,7 @@ export default async function PaginaInicio() {
           <CartaoProximaEscala cultoCancelado={cultoCancelado} escala={proxima} temMinisterio={temMinisterio} />
         </div>
         <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1 lg:row-span-5">
-          <PainelDeAtencao pendencias={pendencias} contexto={{ papel: perfil.papel, lidera: perfil.lidera }} />
+          <PainelDeAtencao pendencias={pendencias} contexto={{ papel: perfil.papel, lidera: perfil.lidera }} cultos={lembretes} />
           {/* Guia de instalação (025): só celular e tablet, no navegador; decide no aparelho, sem consulta. */}
           <ConviteInstalacao />
           {convidar && <ConviteNotificacoes />}

@@ -188,7 +188,6 @@ export const ROTAS: readonly RotaDoMapa[] = [
   { padrao: "/agenda/[ocorrenciaId]", rotulo: "Evento", area: "igreja", pai: "/agenda" },
   // Feature 031: o culto e a sua organização ficam abaixo da Agenda.
   { padrao: "/cultos", rotulo: "Organizar cultos", area: "igreja", pai: "/agenda" },
-  { padrao: "/cultos/configuracao", rotulo: "Configuração dos cultos", area: "igreja", pai: "/cultos" },
   { padrao: "/cultos/[ocorrenciaId]", rotulo: "Culto", area: "igreja", pai: "/agenda" },
   // Folha do culto (032 a 034). A versão para imprimir vive em `(impressao)`, fora do casco.
   { padrao: "/cultos/[ocorrenciaId]/montar", rotulo: "Ordem e pregação", area: "igreja", pai: "/cultos/[ocorrenciaId]" },

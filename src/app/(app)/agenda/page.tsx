@@ -8,7 +8,6 @@ import { FiltroDaAgenda } from "@/components/FiltroDaAgenda";
 import { GradeDoMes } from "@/components/GradeDoMes";
 import { ListaDaAgenda } from "@/components/ListaDaAgenda";
 import { RodapeDaArea } from "@/components/RodapeDaArea";
-import { organizoCultos } from "@/lib/cultos/consultas";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarJanela, listarMes, meusMinisterios, ministeriosDoFiltro } from "@/lib/agenda/consultas";
 import { aplicarFiltro, janelaDaLista, lerParametros } from "@/lib/agenda/filtros";
@@ -27,12 +26,11 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
   const { filtro, mes } = parametros;
   const janela = janelaDaLista(hoje, parametros.dias, parametros.anteriores);
   const faixa = faixaDaGrade(mes);
-  const [naJanela, noMes, meus, ministerios, organizaCultos] = await Promise.all([
+  const [naJanela, noMes, meus, ministerios] = await Promise.all([
     listarJanela(janela.de, janela.ate),
     listarMes(faixa.de, faixa.ate),
     meusMinisterios(),
     ministeriosDoFiltro(),
-    organizoCultos().catch(() => false),
   ]);
   const itensDaLista = aplicarFiltro(naJanela, filtro, meus);
   const itensDoMes = aplicarFiltro(noMes, filtro, meus);
@@ -87,14 +85,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
     <>
       <h1 className="text-[28px] leading-tight">Agenda</h1>
       <AlternadorDeVisao controles={<FiltroDaAgenda parametros={parametros} ministerios={ministerios} />} lista={lista} mes={visaoMes} />
-      <RodapeDaArea area="igreja" rota="/agenda" contexto={{ papel: perfil.papel, lidera: perfil.lidera }}>
-        {/* Quem organiza cultos sem ser líder não entra em "Gerenciar agenda": o atalho fica aqui. Os demais o têm dentro da gestão. */}
-        {organizaCultos && !gerencia && (
-          <Link href="/cultos" className={`${classesBotao("link")} inline-flex items-center`}>
-            Organizar cultos
-          </Link>
-        )}
-      </RodapeDaArea>
+      <RodapeDaArea area="igreja" rota="/agenda" contexto={{ papel: perfil.papel, lidera: perfil.lidera }} />
     </>
   );
 }

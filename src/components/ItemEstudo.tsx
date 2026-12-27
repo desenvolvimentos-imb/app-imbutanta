@@ -21,7 +21,7 @@ export function ItemEstudo({ item, visualizacao = false, dataConclusao = false }
         {/* Texto + símbolo, junto ao título: o leitor de tela lê "Título, Concluído" (feature 017). */}
         {item.concluido_em && <MarcaConcluido data={dataConclusao ? formatarDataEstudo(item.concluido_em) : undefined} />}
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <SelosEstudo ministerioNome={item.ministerio_nome} novo={item.novo} />
+          <SelosEstudo ministerioNome={item.ministerio_nome} novo={item.novo && item.id} />
           {item.publicado_em && (
             <span className="text-[13px] text-tinta-suave">Publicado em {formatarDataEstudo(item.publicado_em)}</span>
           )}

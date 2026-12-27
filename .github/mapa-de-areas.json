@@ -72,7 +72,8 @@
    ],
    "e2e": [
     "tests/e2e/culto.spec.ts",
-    "tests/e2e/culto-folha.spec.ts"
+    "tests/e2e/culto-folha.spec.ts",
+    "tests/e2e/ministerio-funcoes.spec.ts"
    ]
   },
   {

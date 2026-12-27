@@ -39,6 +39,27 @@ export async function editarMinisterio(_anterior: EstadoForm, formData: FormData
   return { info: "Alterações salvas." };
 }
 
+/** Funções do ministério no culto (035). "Montar a ordem" e "Cuidar das músicas" saem do ministério que as tinha. */
+export async function configurarFuncoes(_anterior: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const id = String(formData.get("id") ?? "");
+  if (!UUID.test(id)) return { erro: "Ministério não encontrado." };
+
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("configurar_funcoes_ministerio", {
+    p_ministerio: id,
+    p_serve: formData.get("serve") === "1",
+    p_organiza: formData.get("ordem") === "1",
+    p_so_lideres: formData.get("quem") === "lideres",
+    p_musicas: formData.get("musicas") === "1",
+  });
+  if (error) return { erro: traduzirErro(error) };
+  // Muda também os outros ministérios (de onde a função saiu), a folha e a biblioteca.
+  revalidatePath("/ministerios/[id]", "layout");
+  revalidatePath("/cultos", "layout");
+  revalidatePath("/musicas", "layout");
+  return { info: "Funções salvas." };
+}
+
 export async function desativarMinisterio(_anterior: EstadoForm, formData: FormData): Promise<EstadoForm> {
   const id = String(formData.get("id") ?? "");
   if (!UUID.test(id)) return { erro: "Ministério não encontrado." };

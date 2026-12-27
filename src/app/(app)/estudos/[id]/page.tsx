@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EstudoIndisponivel } from "@/components/EstudoIndisponivel";
 import { AlertaTrilhas } from "@/components/AlertaTrilhas";
+import { MarcarAberto } from "@/components/SeloNovo";
 import { LeituraEstudo } from "@/components/LeituraEstudo";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { lerEstudo, listarBlocos, listarImagens } from "@/lib/estudos/consultas";
@@ -32,6 +33,7 @@ export default async function PaginaEstudo({ params }: { params: Promise<{ id: s
   return (
     <>
       <AlertaTrilhas trilhas={trilhas} />
+      <MarcarAberto id={estudo.id} />
       <LeituraEstudo
         estudo={estudo}
         blocos={blocos}

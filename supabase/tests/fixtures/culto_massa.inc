@@ -9,7 +9,7 @@ insert into public.funcoes_ministerio (id, ministerio_id, nome) values (pg_temp.
 insert into public.aptidoes (funcao_id, perfil_id, tipo)
 select case when pm.ministerio_id = pg_temp.mi('X') then pg_temp.fx() else pg_temp.fy() end, pm.perfil_id, 'principal'
   from public.participacoes_ministerio pm where pm.ministerio_id in (pg_temp.mi('X'), pg_temp.mi('Y'));
-update public.ministerios set serve_no_culto = false, organiza_culto = false;
+update public.ministerios set serve_no_culto = false, organiza_culto = false, so_lideres_organizam = false, cuida_das_musicas = false;
 update public.ministerios set serve_no_culto = true where id in (pg_temp.mi('X'), pg_temp.mi('Y'));
 
 create temp table t_escala (nome text primary key, id uuid);

@@ -13,7 +13,6 @@ import { MensagemInfo } from "@/components/MensagemErro";
 import { EnvelopeDeTabela } from "@/components/padroes/EnvelopeDeTabela";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarGerenciaveis, ministeriosDoFiltro } from "@/lib/agenda/consultas";
-import { organizoCultos } from "@/lib/cultos/consultas";
 import { dataCurta, textoDoHorario } from "@/lib/agenda/formatar";
 import { DADOS_DO_TIPO, type Ocorrencia } from "@/lib/agenda/tipos";
 
@@ -52,7 +51,7 @@ export default async function PaginaGerenciarAgenda({ searchParams }: { searchPa
   const busca = (sp.busca ?? "").slice(0, 80);
   const ministerio = sp.ministerio === "igreja" || (sp.ministerio && UUID.test(sp.ministerio)) ? sp.ministerio : "";
   const limite = Math.min(Math.max(Number(sp.limite) || PASSO, PASSO), 500);
-  const [todos, ministerios, organizaCultos] = await Promise.all([listarGerenciaveis({ busca, ministerio }), ministeriosDoFiltro(), organizoCultos().catch(() => false)]);
+  const [todos, ministerios] = await Promise.all([listarGerenciaveis({ busca, ministerio }), ministeriosDoFiltro()]);
   // Líder só gerencia os do próprio ministério: o botão Editar leva à tela, e o banco recusa o resto. Aqui só se lista o que ele devolveu.
   const itens = todos.slice(0, limite);
   const filtrando = busca || ministerio;
@@ -68,7 +67,7 @@ export default async function PaginaGerenciarAgenda({ searchParams }: { searchPa
         <Link href="/agenda/gerenciar/novo" className={`${classesBotao("primario")} sm:!w-auto sm:px-8`}>
           Novo evento
         </Link>
-        {organizaCultos && (
+        {perfil.papel === "administrador" && (
           <Link href="/cultos" className={`${classesBotao("secundario")} sm:!w-auto sm:px-8`}>
             Organizar cultos
           </Link>

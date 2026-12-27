@@ -22,6 +22,7 @@ A 031 deu ao culto uma página e uma regra de acesso (`pode_ver_culto`). Faltava
 
 ## Consequências
 
-- O Louvor e a função de ministro são reconhecidos pelo nome, como na geração de escalas (005). Renomear qualquer um dos dois tira a permissão.
+- A função de ministro é reconhecida pelo nome, como na geração de escalas (005): renomeá-la tira a permissão. O Louvor também era; desde a 035, o que
+  vale é a função "Cuida das músicas" do ministério ([ADR 0047](0047-ministerio-lugar-de-trabalho.md)).
 - Hora de cada momento é calculada pelas durações e para no primeiro momento sem duração.
 - O link aberto de uma música sai do app; o app não confere o que há nele.

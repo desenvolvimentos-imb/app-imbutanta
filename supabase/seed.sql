@@ -83,6 +83,9 @@ insert into public.ministerios (id, nome, descricao, ativo, desativado_em) value
   ('22222222-2222-2222-2222-222222222202', 'Recepção', 'Acolhe as pessoas na chegada.', true,  null),
   ('22222222-2222-2222-2222-222222222203', 'Teatro',   'Ministério encerrado (histórico).', false, now());
 
+-- 035: o Louvor cuida das músicas (a função é uma configuração; o nome não a dá).
+update public.ministerios set cuida_das_musicas = true where id = '22222222-2222-2222-2222-222222222201';
+
 insert into public.participacoes_ministerio (ministerio_id, perfil_id, papel) values
   ('22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111102', 'lider'),
   ('22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111103', 'participante'),

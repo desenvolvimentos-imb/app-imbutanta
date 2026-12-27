@@ -31,7 +31,7 @@ export function ItemAviso({
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="break-words text-base font-extrabold leading-snug text-tinta">{item.titulo}</span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <SelosAviso ministerioNome={item.ministerio_nome} fixado={item.fixado} novo={item.novo} />
+            <SelosAviso ministerioNome={item.ministerio_nome} fixado={item.fixado} novo={item.novo && item.id} />
             {item.publicado_em && <span className="text-[13px] text-tinta-suave">Publicado em {formatarDataAviso(item.publicado_em)}</span>}
           </span>
         </span>
@@ -42,7 +42,7 @@ export function ItemAviso({
     <>
       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <SelosAviso ministerioNome={item.ministerio_nome} fixado={item.fixado} novo={item.novo} />
+          <SelosAviso ministerioNome={item.ministerio_nome} fixado={item.fixado} novo={item.novo && item.id} />
           {item.publicado_em && (
             <span className="text-[13px] text-tinta-suave">Publicado em {formatarDataAviso(item.publicado_em)}</span>
           )}

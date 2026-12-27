@@ -34,19 +34,3 @@ export async function marcarEquipe(_anterior: EstadoForm, formData: FormData): P
   revalidatePath("/cultos");
   return error ? { erro: traduzirErro(error) } : {};
 }
-
-export async function configurarCultos(_anterior: EstadoForm, formData: FormData): Promise<EstadoForm> {
-  const equipes = formData.getAll("equipe").map((v) => validarId(v));
-  const bruto = String(formData.get("responsavel") ?? "");
-  const responsavel = bruto ? validarId(bruto) : null;
-  if (equipes.some((e) => !e.ok) || (responsavel && !responsavel.ok)) return { erro: "Ministério não encontrado." };
-
-  const supabase = await criarClienteServidor();
-  const { error } = await supabase.rpc("configurar_culto", {
-    p_equipes: equipes.flatMap((e) => (e.ok ? [e.valor] : [])),
-    p_responsavel: responsavel?.ok ? responsavel.valor : null,
-  });
-  if (error) return { erro: traduzirErro(error) };
-  revalidatePath("/cultos", "layout");
-  return { info: "Configuração salva." };
-}

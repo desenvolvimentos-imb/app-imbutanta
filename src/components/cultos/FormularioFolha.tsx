@@ -16,7 +16,7 @@ import { editavelDoItem, editavelDoMomento, lerMomentos, LIMITES_FOLHA, type Apo
 
 const SEM_CONEXAO = "Sem conexão. Verifique a internet e tente de novo. Nada do que você escreveu foi perdido.";
 
-export function FormularioFolha({ culto, folha, apoio }: { culto: string; folha: Folha; apoio: ApoioDaFolha }) {
+export function FormularioFolha({ culto, folha, apoio, depois }: { culto: string; folha: Folha; apoio: ApoioDaFolha; /** Para onde ir ao salvar. */ depois: string }) {
   const roteador = useRouter();
   const [momentos, setMomentos] = useState(() => folha.momentos.map(editavelDoMomento));
   const [pregador, setPregador] = useState({ id: folha.pregacao.pregador_id ?? "", nome: folha.pregacao.pregador_id ? "" : folha.pregacao.pregador });
@@ -52,7 +52,7 @@ export function FormularioFolha({ culto, folha, apoio }: { culto: string; folha:
         pregacao: { pregador_id: pregador.id || null, pregador_nome: pregador.nome.trim(), tema: texto("tema"), texto_base: texto("texto_base"), serie: texto("serie") },
       });
       if (!r.ok) return setErro(r.erro);
-      roteador.push(`/cultos/${culto}`);
+      roteador.push(depois);
       roteador.refresh();
     } catch {
       setErro(SEM_CONEXAO);

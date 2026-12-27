@@ -61,6 +61,11 @@ test('"Novo" aparece em publicado de até 7 dias (4 dias) e não passa disso', a
   await entrarCom(page, m.atores.PY.email);
   await page.goto("/avisos");
   await expect(page.getByRole("link", { name: new RegExp(m.titulos.Y2) })).toContainText("Novo");
+  // Depois de aberto, o selo some neste aparelho (035).
+  await page.getByRole("link", { name: new RegExp(m.titulos.Y2) }).click();
+  await expect(page.getByRole("heading", { level: 1, name: m.titulos.Y2 })).toBeVisible();
+  await page.goto("/avisos");
+  await expect(page.getByRole("link", { name: new RegExp(m.titulos.Y2) })).not.toContainText("Novo");
 });
 
 test("filtros: Todos, Gerais e o ministério da pessoa", async ({ page }) => {

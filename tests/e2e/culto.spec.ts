@@ -37,10 +37,13 @@ test("do culto à escala: acesso, observações e consulta por culto", async ({ 
   const culto = await criarEventoDeTeste({ titulo, tipo: "culto", data, horaInicio: "19:30" });
 
   try {
-    // ===== Líder: cria a escala escolhendo o culto, põe a pessoa e publica =====
+    // ===== Líder: da aba Cultos do ministério (035), cria a escala com o culto já escolhido, põe a pessoa e publica =====
     await entrarCom(page, "lider@teste.local");
-    await page.goto(`/ministerios/${m.id}/escalas/nova`);
-    await page.getByLabel("Culto", { exact: true }).selectOption(culto.ocorrenciaId);
+    await page.goto(`/ministerios/${m.id}?culto=${culto.ocorrenciaId}`);
+    const naAba = page.getByTestId("culto-do-ministerio").filter({ hasText: titulo });
+    await expect(naAba.getByTestId("item-escala")).toContainText("Falta criar");
+    await naAba.getByRole("link", { name: /^Escala/ }).click();
+    await expect(page.getByLabel("Culto", { exact: true })).toHaveValue(culto.ocorrenciaId);
     await expect(page.getByLabel("Horário de início")).toHaveCount(0);
     await page.getByRole("button", { name: "Criar escala" }).click();
     await expect(page.getByRole("heading", { name: titulo, level: 1 })).toBeVisible();
@@ -53,6 +56,9 @@ test("do culto à escala: acesso, observações e consulta por culto", async ({ 
     await expect(page.getByRole("heading", { name: "Vocal", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Publicar escala" }).click();
     await expect(page.getByText("Publicada").first()).toBeVisible();
+
+    await page.goto(`/ministerios/${m.id}?culto=${culto.ocorrenciaId}`);
+    await expect(naAba.getByTestId("item-escala")).toContainText("1 sem resposta");
 
     // ===== Quem está escalada: cartão no Início e página do culto, também pela agenda =====
     await sairDoApp(page);
@@ -85,8 +91,8 @@ test("do culto à escala: acesso, observações e consulta por culto", async ({ 
     await expect(page.getByTestId("observacoes-do-culto")).toHaveText("Chegar 30 minutos antes.");
     await page.goto("/cultos");
     await expect(page.getByTestId("culto-pendencias").filter({ hasText: titulo })).toContainText("1 resposta pendente");
-    await page.goto("/cultos/configuracao");
-    await expect(page.getByRole("checkbox", { name: `Equipe Culto ${sufixo}` })).toBeChecked();
+    await page.goto(`/ministerios/${m.id}/ajustes`);
+    await expect(page.getByRole("checkbox", { name: "Serve nos cultos" })).toBeChecked();
 
     // ===== Líder: consulta de disponibilidade pelos cultos do período =====
     await sairDoApp(page);

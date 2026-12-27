@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AvisoNaoEncontrado } from "@/components/AvisoNaoEncontrado";
 import { LeituraAviso } from "@/components/LeituraAviso";
+import { MarcarAberto } from "@/components/SeloNovo";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { lerAviso } from "@/lib/avisos/consultas";
 import { validarId } from "@/lib/avisos/validacao";
@@ -19,6 +20,8 @@ export default async function PaginaAviso({ params }: { params: Promise<{ id: st
   if (!aviso) return <AvisoNaoEncontrado />;
 
   return (
+    <>
+    <MarcarAberto id={aviso.id} />
     <LeituraAviso
       id={aviso.id}
       titulo={aviso.titulo}
@@ -31,5 +34,6 @@ export default async function PaginaAviso({ params }: { params: Promise<{ id: st
       imagemVersao={aviso.imagem_versao}
       anotacoes={lerAnotacoes(aviso.referencias_biblicas)}
     />
+    </>
   );
 }

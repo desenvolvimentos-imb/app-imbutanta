@@ -1,7 +1,9 @@
 // Leituras dos cultos (031), sempre por funções do banco: QUEM vê o quê é decidido lá. Culto proibido e culto inexistente voltam IGUAIS (nulo).
 import { criarClienteServidor } from "@/lib/supabase/server";
 import type { ApoioDaFolha, Folha, ModeloDeCulto, SituacaoDoAviso } from "./folha";
-import type { CultoComPendencias, CultoDaEscala, CultoParaEscala, EquipeConfigurada, PaginaDoCulto, ProximoCulto } from "./tipos";
+import type { CultoDoMinisterio } from "./aba";
+import type { LembreteDeCulto } from "./lembretes";
+import type { CultoComPendencias, CultoDaEscala, CultoParaEscala, PaginaDoCulto, ProximoCulto } from "./tipos";
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -40,9 +42,14 @@ export async function pendenciasCultos(): Promise<CultoComPendencias[] | null> {
   return await chamarCultos<CultoComPendencias[] | null>("pendencias_cultos");
 }
 
-/** Nulo para quem não é administrador. */
-export async function lerConfiguracaoDosCultos(): Promise<EquipeConfigurada[] | null> {
-  return await chamarCultos<EquipeConfigurada[] | null>("ler_configuracao_culto");
+/** Os próximos cultos com o que cabe ao ministério (035). Vazio para quem não participa dele nem o gere. */
+export async function cultosDoMinisterio(ministerioId: string): Promise<CultoDoMinisterio[]> {
+  return (await chamarCultos<CultoDoMinisterio[] | null>("cultos_do_ministerio", { p_ministerio: ministerioId })) ?? [];
+}
+
+/** O que falta nos cultos dos próximos sete dias e cabe a esta pessoa (035). */
+export async function lembretesDosCultos(): Promise<LembreteDeCulto[]> {
+  return (await chamarCultos<LembreteDeCulto[] | null>("lembretes_dos_cultos")) ?? [];
 }
 
 export async function cultosParaEscala(): Promise<CultoParaEscala[]> {
