@@ -12,7 +12,7 @@ export default function PaginaPrivacidade() {
     <LeituraComLateral lateral={<NavegacaoLegal atual="privacidade" />}>
     <article className="flex flex-col gap-4 [&_h2]:mt-4 [&_h2]:text-[21px] [&_h2]:leading-snug [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1">
       <h1 className="text-[28px] leading-tight sm:text-[32px]">Política de Privacidade</h1>
-      <p className="text-sm text-tinta-suave">Última atualização: 22 de dezembro de 2026.</p>
+      <p className="text-sm text-tinta-suave">Última atualização: 27 de dezembro de 2026.</p>
 
       <p>
         Este app é da <strong>Igreja Metodista no Butantã</strong>, responsável pelos dados tratados
@@ -260,6 +260,10 @@ export default function PaginaPrivacidade() {
           página desse culto para quem também serve nele, para os líderes das equipes, para o ministério que organiza os
           cultos e para os administradores. Quem recusa a escala deixa de aparecer. Recusas, motivos e pedidos de troca
           não são mostrados ali.
+        </li>
+        <li>
+          Quando você <strong>prega ou é responsável por um momento</strong> de um culto, o seu nome aparece na folha desse
+          culto para essas mesmas pessoas, e a folha pode ser impressa por elas.
         </li>
         <li>
           As <strong>observações para a equipe</strong> de um culto são texto livre lido por essas mesmas pessoas. Não

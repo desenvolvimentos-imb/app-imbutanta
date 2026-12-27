@@ -35,6 +35,7 @@ export function respostaFicticia(sobrescrever: Partial<RespostaMeusDados["conta"
       reacoes: [{ evento: "Culto de domingo", data: "2026-12-14", emoji: "amei", criado_em: "2026-12-10T10:00:00+00:00" }],
       presencas: [{ evento: "Ensaio do Louvor", data: "2026-12-16", resposta: "vou", criado_em: "2026-12-10T11:00:00+00:00" }],
       eventos: [],
+      cultos: [{ evento: "Culto de domingo", data: "2026-12-20", participacao: "Pregação" }],
     },
     conteudos: {
       avisos: [{ titulo: "Notificação da semana", criado_em: "2026-11-25T10:00:00+00:00" }],
@@ -87,7 +88,7 @@ export function respostaVazia(): RespostaMeusDados {
     disponibilidade: { respostas: [], observacoes: [] },
     quiz: { tentativas: [] },
     progresso: { conclusoes: [] },
-    agenda: { reacoes: [], presencas: [], eventos: [] },
+    agenda: { reacoes: [], presencas: [], eventos: [], cultos: [] },
     conteudos: { avisos: [], estudos: [], quizzes: [] },
     notificacoes: { notificacoes: [] },
     preferencias_notificacoes: { lembrete_escala: null, convite_recusado: null, convite_dispensado_em: null, preferencias: [] },

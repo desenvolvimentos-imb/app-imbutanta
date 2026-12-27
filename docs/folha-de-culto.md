@@ -4,7 +4,7 @@ Documento vivo da linha de funcionalidades que leva à folha de culto. **Leia an
 das features 031 a 034**, e atualize-o quando uma decisão mudar. Depois que uma feature tiver spec em `specs/`, a spec vale
 para ela; este arquivo continua valendo para o conjunto.
 
-Última atualização: 22/12/2026.
+Última atualização: 27/12/2026.
 
 ## Objetivo
 
@@ -16,13 +16,15 @@ repertório. Modo ao vivo com cronômetro, arranjos por instrumento e controle d
 
 | Tema | Decisão |
 |---|---|
-| Quem vê a folha | **Só quem está escalado naquele culto**, além de líderes das equipes que servem, ministério responsável e administradores. (Substitui a decisão anterior de "todos os membros".) |
+| Quem vê a folha | **Só quem serve naquele culto** (escalado, quem prega ou é responsável por um momento), além de líderes das equipes que servem, ministério responsável e administradores. (Substitui a decisão anterior de "todos os membros".) |
 | Quantos cultos | Um por domingo hoje, mas tudo pronto para mais de um: o culto é identificado por si mesmo, **nunca pela data**. |
 | Quem monta a ordem do culto | O pastor ou o ministério de Liturgia (ainda não criado). O ministério responsável é uma **configuração**, sem nome fixo no código. |
 | Equipes | Louvor, Liturgia, Mesa de Som, Câmera, Projeção, Recepção, Crianças, Escodistas. Todas existem na igreja. |
 | Observações internas | Vistas por quem está escalado no culto e por quem organiza. |
 | Roteiro de um domingo | Não há nada escrito. A ordem do culto parte de Adoração, Confissão, Oferta, Palavra e Avisos, tudo editável. |
 | Geração do Louvor | Presume um culto por dia. Tratar só quando houver um segundo culto. Melhorar a geração é assunto à parte. |
+| Quando a folha aparece | Na hora, sem rascunho. "Avisar a equipe" só notifica. |
+| Quem escolhe as músicas | Administradores, líderes do Louvor e quem está escalado no culto como ministro(a). A biblioteca é dos administradores e dos líderes do Louvor. |
 | Letras e cifras | Direito autoral: o repertório começa sem elas (título, autor, tom e link). |
 
 ## Plano
@@ -30,11 +32,13 @@ repertório. Modo ao vivo com cronômetro, arranjos por instrumento e controle d
 | Feature | Entrega | Situação |
 |---|---|---|
 | 031 O culto como centro | Página do culto, escalas e disponibilidade ligadas ao culto, pendências e conflitos | Implementada (specs/031-culto-como-centro, ADR 0044); falta publicar |
-| 032 Ordem do culto e pregação | Momentos com ordem, duração e responsável; pregador, tema, texto base (Bíblia, 030) e série; modelos por tipo de culto e "copiar o anterior" | A escrever |
-| 033 Repertório de músicas | Biblioteca com tom e link, músicas do culto, histórico | A escrever |
-| 034 Folha do culto | Visão única, impressão/PDF, publicar e notificar mudanças | A escrever |
+| 032 Ordem do culto e pregação | Momentos com ordem, duração e responsável; pregador, tema, texto base (Bíblia, 030) e série; modelos por tipo de culto e "copiar o anterior" | Implementada (ADR 0046); falta publicar |
+| 033 Repertório de músicas | Biblioteca com tom e link, músicas do culto, histórico | Implementada (ADR 0046); falta publicar |
+| 034 Folha do culto | Visão única, impressão/PDF, avisar a equipe | Implementada (ADR 0046); falta publicar |
 
-Antes da 034, vale resolver a notificação de escala cancelada que não chegou a um testador (a investigar presencialmente).
+As 032 a 034 foram feitas juntas, sem Spec Kit: não têm pasta em `specs/`; valem este arquivo e o ADR 0046.
+
+Continua pendente a notificação de escala cancelada que não chegou a um testador (a investigar presencialmente).
 
 ## Ponto de partida no app
 

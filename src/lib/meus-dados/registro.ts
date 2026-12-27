@@ -356,6 +356,24 @@ export const LOCAIS: Record<string, LocalPessoal> = {
     secao: "agenda",
     colunas: { ...tec("ocorrencia_id", "perfil_id"), resposta: E, criado_em: E },
   },
+  folhas_culto: {
+    secao: "agenda",
+    colunas: {
+      ...tec("ocorrencia_id", "tema", "texto_base", "serie", "versao", "versao_musicas", "alterada_em", "avisada_em"),
+      pregador_id: { entra: true, nota: "define em quais cultos a pessoa aparece como quem prega" },
+      pregador_nome: nao("nome escrito por quem organiza, só para quem não tem conta no app; sem vínculo com uma conta"),
+    },
+  },
+  momentos_culto: {
+    secao: "agenda",
+    colunas: {
+      ...tec("id", "ocorrencia_id", "ordem", "duracao_min"),
+      titulo: { entra: true, nota: "só os momentos em que a pessoa é responsável" },
+      responsavel_id: { entra: true, nota: "define de quais momentos a pessoa é responsável" },
+      responsavel_nome: nao("nome escrito por quem organiza, só para quem não tem conta no app; sem vínculo com uma conta"),
+      observacao: nao(TEXTO_DE_GESTAO),
+    },
+  },
   eventos: {
     secao: "agenda",
     colunas: {
@@ -380,6 +398,10 @@ export const SEM_DADOS_PESSOAIS: Record<string, string> = {
   biblia_versiculos: "texto das versões da Bíblia (NVI/NTLH), importado só por rotina autorizada do mantenedor; conteúdo licenciado, não dado de pessoa; fechada à API",
   ministerios: "cadastro dos ministérios (nome, descrição e participação nos cultos); não identifica pessoas",
   detalhes_culto: "observações para a equipe de um culto; texto de gestão, sem vínculo com pessoa (a tela avisa para não registrar dados sensíveis)",
+  modelos_culto: "nomes dos modelos de ordem do culto; não identificam pessoas (032)",
+  itens_modelo_culto: "momentos dos modelos de ordem do culto; sem responsáveis (032)",
+  musicas: "biblioteca de músicas (título, autor da obra, tom e link); sem vínculo com contas (033)",
+  musicas_culto: "músicas de cada culto; não guarda quem escolheu (033)",
   equipes_fora_do_culto: "quais equipes não servem em um culto; não identifica pessoas",
   alternativas_quiz: "alternativas das perguntas dos quizzes; conteúdo da igreja",
   perguntas_quiz: "perguntas dos quizzes; conteúdo da igreja",

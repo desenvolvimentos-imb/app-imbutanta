@@ -23,6 +23,8 @@ const TEXTOS: Record<TipoNotificacao | "teste", string> = {
   evento_cancelado: "Há novidade na agenda da igreja",
   lembrete_evento_vespera: "Lembrete: você tem um evento amanhã",
   culto_cancelado: "Um culto em que você serve foi cancelado",
+  folha_pronta: "A folha de um culto em que você serve está pronta",
+  folha_mudou: "A folha de um culto em que você serve mudou",
   teste: "Aviso de teste: está tudo certo",
 };
 

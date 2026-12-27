@@ -198,6 +198,13 @@ const BLOCOS: Record<IdSecao, DefBloco[]> = {
       vazio: "Você não criou eventos.",
       campos: [c("titulo", "Título"), c("primeira_data", "Primeira data", "data"), c("criado_em", "Criado em", "datahora")],
     },
+    {
+      chave: "cultos",
+      titulo: "Sua participação na ordem dos cultos",
+      tipo: "lista",
+      vazio: "Você não aparece na ordem de nenhum culto.",
+      campos: [c("evento", "Culto"), c("data", "Data", "data"), c("participacao", "Participação")],
+    },
   ],
   notificacoes: [
     {

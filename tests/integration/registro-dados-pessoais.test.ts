@@ -131,6 +131,8 @@ const ONDE_ENTRA: Record<string, [string, string | null]> = {
   reacoes_evento: ["agenda", "reacoes"],
   presencas_evento: ["agenda", "presencas"],
   eventos: ["agenda", "eventos"],
+  folhas_culto: ["agenda", "cultos"],
+  momentos_culto: ["agenda", "cultos"],
   notificacoes: ["notificacoes", "notificacoes"],
   preferencias_notificacao: ["preferencias_notificacoes", "preferencias"],
   configuracoes_notificacao: ["preferencias_notificacoes", null],
@@ -194,6 +196,8 @@ describe("cobertura da cópia", () => {
     const ocr = ok(await admin.from("ocorrencias_evento").insert({ evento_id: evt, data: "2027-03-01", hora_inicio: "19:00" }).select("id").single()).id as string;
     await admin.from("reacoes_evento").insert({ ocorrencia_id: ocr, perfil_id: p.id, emoji: "amei" });
     await admin.from("presencas_evento").insert({ ocorrencia_id: ocr, perfil_id: p.id, resposta: "vou" });
+    ok(await admin.from("folhas_culto").insert({ ocorrencia_id: ocr, pregador_id: p.id }).select("ocorrencia_id").single());
+    ok(await admin.from("momentos_culto").insert({ ocorrencia_id: ocr, ordem: 1, titulo: "Oferta", responsavel_id: p.id }).select("id").single());
     await admin.from("avisos").insert({ titulo: "Notificação cobertura", texto: "t", criado_por: p.id });
     await admin.from("downloads_meus_dados").insert({ perfil_id: p.id, formato: "leitura" });
     await admin.from("notificacoes").insert({ perfil_id: p.id, categoria: "avisos", tipo: "aviso_novo", dados: {}, link: "/avisos", chave: `cob-${tag}` });
