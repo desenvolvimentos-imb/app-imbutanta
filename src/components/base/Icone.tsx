@@ -11,6 +11,12 @@ const DESENHOS = {
       <path d="M10 20v-5.5h4V20" />
     </>
   ),
+  lupa: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m20 20-4.2-4.2" />
+    </>
+  ),
   calendario: (
     <>
       <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
@@ -28,6 +34,13 @@ const DESENHOS = {
     <>
       <path d="M12 6.5C10.4 5.2 8.3 4.5 5.5 4.5H4v13.8h1.5c2.8 0 4.9.6 6.5 1.9 1.6-1.3 3.7-1.9 6.5-1.9H20V4.5h-1.5c-2.8 0-4.9.7-6.5 2Z" />
       <path d="M12 6.5v13.7" />
+    </>
+  ),
+  // Bíblia: livro fechado com cruz, para o atalho do cabeçalho não se confundir com os Estudos (livro aberto).
+  biblia: (
+    <>
+      <path d="M6 3.5h12.5v17H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z" />
+      <path d="M4 18.5a2 2 0 0 1 2-2h12.5M11.5 6.5v7M9 9h5" />
     </>
   ),
   pessoas: (

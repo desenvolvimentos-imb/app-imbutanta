@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { Icone } from "@/components/base/Icone";
 import { classesBotao } from "@/components/estilos-botao";
+import { CLASSES_LINHAS } from "@/components/base/Cartao";
 import { CartaoEvento } from "@/components/CartaoEvento";
 import { DIAS_CARTAO_INICIO } from "@/lib/agenda/limites";
-import { rotuloDoDia } from "@/lib/agenda/formatar";
 import type { Ocorrencia } from "@/lib/agenda/tipos";
 
 export function CartaoProximosEventos({ itens, hoje }: { itens: Ocorrencia[]; hoje: string }) {
@@ -22,11 +22,10 @@ export function CartaoProximosEventos({ itens, hoje }: { itens: Ocorrencia[]; ho
       {itens.length === 0 ? (
         <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Nenhum evento nos próximos {DIAS_CARTAO_INICIO} dias.</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={CLASSES_LINHAS}>
           {itens.map((o) => (
-            <li key={o.ocorrencia_id} className="flex flex-col gap-1">
-              <span className="text-[13px] font-bold capitalize text-tinta-suave">{rotuloDoDia(o.data, hoje)}</span>
-              <CartaoEvento o={o} />
+            <li key={o.ocorrencia_id}>
+              <CartaoEvento o={o} dia={{ hoje }} />
             </li>
           ))}
         </ul>

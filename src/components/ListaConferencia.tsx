@@ -7,6 +7,10 @@ import { SeloSituacaoMes } from "@/components/SeloSituacaoMes";
 import type { Conferencia } from "@/lib/louvor/conferencia";
 import { textoDaVagaEmAberto } from "@/lib/louvor/conferencia";
 
+// Vaga sem rótulo próprio: a frase do motor sai com "()" ou com um buraco. A correção é só na tela, porque o texto do motor é
+// comparado com a fotografia da 005 (tests/unit/louvor/equivalencia.test.ts), que não se altera.
+const semBuracos = (texto: string) => texto.replace(" ()", "").replace("ocupa  ", "ocupa uma vaga ");
+
 export function ListaConferencia({ conferencia, rotuloDoMes }: { conferencia: Conferencia; rotuloDoMes: string }) {
   const { situacao, violacoes, flexibilizacoes, vagasEmAberto } = conferencia;
   return (
@@ -31,7 +35,7 @@ export function ListaConferencia({ conferencia, rotuloDoMes }: { conferencia: Co
             {violacoes.map((v, i) => (
               <li key={i} className={`flex items-start gap-2.5 rounded-controle border-2 p-3 text-base ${v.excecaoDoLider ? "border-atencao-texto bg-atencao-fundo text-atencao-texto" : "border-erro bg-erro-fundo text-erro-texto"}`}>
                 <Icone nome={v.excecaoDoLider ? "alerta" : "fechar"} tamanho={22} className="mt-px" />
-                <span>{v.texto}</span>
+                <span>{semBuracos(v.texto)}</span>
               </li>
             ))}
           </ul>
@@ -55,7 +59,7 @@ export function ListaConferencia({ conferencia, rotuloDoMes }: { conferencia: Co
           <p className="rounded-cartao border border-borda bg-superficie p-4 text-base text-tinta-suave">Nenhuma vaga em aberto.</p>
         ) : (
           <ul className="flex list-disc flex-col gap-1 pl-6 text-base">
-            {vagasEmAberto.map((v, i) => <li key={i}>{textoDaVagaEmAberto(v)}</li>)}
+            {vagasEmAberto.map((v, i) => <li key={i}>{textoDaVagaEmAberto({ data: v.data, rotulo: v.rotulo || "vaga sem rótulo" })}</li>)}
           </ul>
         )}
       </section>

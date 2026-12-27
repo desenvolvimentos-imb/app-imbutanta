@@ -1,6 +1,7 @@
 // A lista no computador (≥ 768 px): tabela agrupada por dia — 029. No celular aparece a lista de cartões (só uma das duas fica visível por vez).
 import Link from "next/link";
 import { CartaoDeAtividade } from "./CartaoDeAtividade";
+import { CLASSES_LINHAS } from "@/components/base/Cartao";
 import { agruparPorDia, fraseDaAtividade, horaDeBrasilia } from "@/lib/historico/frase";
 import { rotuloDaAcao, rotuloDaArea } from "@/lib/historico/rotulos";
 import type { LinhaDoHistorico } from "@/lib/historico/tipos";
@@ -14,7 +15,7 @@ export function ListaDoHistorico({ linhas }: { linhas: LinhaDoHistorico[] }) {
           <h2 id={`dia-${g.dia}`} className="text-[17px] font-bold text-tinta">
             {g.rotulo}
           </h2>
-          <ul className="flex flex-col gap-2 md:hidden">
+          <ul className={`${CLASSES_LINHAS} md:hidden`}>
             {g.linhas.map((l) => (
               <li key={l.id}>
                 <CartaoDeAtividade linha={l} />

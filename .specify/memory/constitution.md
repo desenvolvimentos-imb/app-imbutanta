@@ -1,21 +1,19 @@
 <!--
 Sync Impact Report
-- Version change: 1.4.0 → 1.5.0 (MINOR: expansão material do princípio V)
+- Version change: 1.5.0 → 1.6.0 (MINOR: expansão material do princípio I)
 - Modified principles:
-  - V. "Privacidade e Dados Necessários (LGPD)": o titular passa a poder **baixar uma cópia** dos próprios dados (não só ver e corrigir), e toda
-    funcionalidade que guardar dados de pessoas MUST classificá-los no registro de dados pessoais e, se entram na cópia, na tela "Meus dados", no mesmo PR
+  - I. "Usabilidade Primeiro": quem acrescenta algo a uma tela MUST rever a tela inteira; no celular o primeiro conteúdo aparece na metade de cima,
+    há no máximo um botão cheio por tela e nenhuma informação aparece em dois blocos
 - Added sections: nenhuma
 - Modified sections: nenhuma
 - Removed sections: nenhuma
-- Motivo: a funcionalidade 014 (Baixar meus dados) entrega o direito de acesso e de portabilidade da LGPD; sem uma regra de governança, as próximas
-  funcionalidades poderiam guardar dados de pessoas fora da cópia sem ninguém decidir isso
-- Por que MINOR e não MAJOR: nenhum princípio foi removido nem redefinido de forma incompatível; o princípio V ganha uma obrigação a mais
-- Impacto em especificações, planos e tarefas: toda funcionalidade futura que guarde dados de pessoas MUST incluir, no plano e nas tarefas, a atualização
-  de `src/lib/meus-dados/registro.ts` (verificada por teste automático), de `meus_dados()` e da tela "Meus dados" quando entrarem na cópia, e da página
-  de privacidade; as funcionalidades 001 a 013 já estão entregues e foram classificadas no registro pela 014
-- Follow-up TODOs: os pendentes da versão 1.4.0 continuam (consentimento específico do WhatsApp quando houver mensagens automáticas; revisão jurídica da
-  base legal para dados sensíveis; decidir o tratamento de menores de 18 anos); revisão jurídica também da classificação do que não entra na cópia
-  (classificações operacionais do Louvor, funções e autoria de atos de gestão)
+- Motivo: cada funcionalidade acrescentava um bloco no topo de telas já prontas, e Início, Agenda e Estudos ficaram poluídos sem que nenhuma
+  especificação tivesse decidido isso
+- Por que MINOR e não MAJOR: nenhum princípio foi removido nem redefinido de forma incompatível; o princípio I ganha uma obrigação a mais
+- Impacto em especificações, planos e tarefas: todo plano que mexa em tela MUST conferir a tela inteira em celular e computador; as telas existentes
+  foram ajustadas na mesma mudança (ADR 0045)
+- Follow-up TODOs: continuam os das versões anteriores (consentimento específico do WhatsApp quando houver mensagens automáticas; revisão jurídica da
+  base legal para dados sensíveis e da classificação do que não entra na cópia; decidir o tratamento de menores de 18 anos)
 -->
 # IM Butantã Constitution
 
@@ -38,6 +36,9 @@ App web da Igreja Metodista no Butantã: escalas dos ministérios, informativos 
   de tela.
 - Textos, botões, contraste e uso por teclado MUST seguir boas práticas de acessibilidade
   (WCAG AA), pois o público inclui pessoas de todas as idades.
+- Quando uma funcionalidade acrescenta algo a uma tela, a tela inteira MUST ser revista. No
+  celular, o primeiro item de conteúdo MUST aparecer na metade de cima; MUST haver no máximo
+  um botão cheio por tela; a mesma informação MUST NOT aparecer em dois blocos.
 
 Racional: a adoção pela igreja depende de o app ser mais fácil que um grupo de mensagens, e as
 pessoas que organizam o trabalho costumam usar o computador.
@@ -191,4 +192,4 @@ Racional: o projeto sobreviverá a quem o criou; a memória deve estar no reposi
 - Revisão periódica: a constitution MUST ser revisada a cada novo marco do projeto ou ao
   menos a cada seis meses.
 
-**Version**: 1.5.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-12-08
+**Version**: 1.6.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-12-27

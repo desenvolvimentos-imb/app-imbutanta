@@ -5,6 +5,7 @@ import { classesBotao } from "@/components/estilos-botao";
 import { FiltroAvisos } from "@/components/FiltroAvisos";
 import { ItemAviso } from "@/components/ItemAviso";
 import { LinkArquivados } from "@/components/LinkArquivados";
+import { RodapeDaArea } from "@/components/RodapeDaArea";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarAvisos, listarMinisteriosDoFiltro } from "@/lib/avisos/consultas";
 import { LIMITE_PADRAO, lerFiltrosDaLista } from "@/lib/avisos/validacao";
@@ -19,7 +20,7 @@ export default async function PaginaAvisos({
 }: {
   searchParams: Promise<{ f?: string; limite?: string }>;
 }) {
-  await exigirAcesso("/avisos");
+  const perfil = await exigirAcesso("/avisos");
   const { filtro, limite } = lerFiltrosDaLista(await searchParams);
   const [pagina, ministerios] = await Promise.all([
     listarAvisos({ filtro, limite }),
@@ -68,7 +69,9 @@ export default async function PaginaAvisos({
           Mostrar mais
         </Link>
       )}
-      <LinkArquivados area="avisos" />
+      <RodapeDaArea area="igreja" rota="/avisos" contexto={{ papel: perfil.papel, lidera: perfil.lidera }}>
+        <LinkArquivados area="avisos" />
+      </RodapeDaArea>
     </>
   );
 }

@@ -22,5 +22,5 @@ export function FiltroAvisos({
       atual: filtro.tipo === "ministerio" && filtro.id === m.id,
     })),
   ];
-  return <SeletorDeFiltro rotulo="Ministério" nomeAcessivel="Filtrar avisos por ministério" opcoes={opcoes} />;
+  return <SeletorDeFiltro rotulo="Ministério" rotuloSoNoComputador nomeAcessivel="Filtrar avisos por ministério" opcoes={opcoes} />;
 }

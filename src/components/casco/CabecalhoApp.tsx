@@ -2,7 +2,7 @@
 // Cabeçalho da área logada (021): sem barra colorida. No celular, o título da seção (ou a logo e o nome da igreja no Início) à
 // esquerda, e o sino e as iniciais à direita; nas telas internas o lugar do título é do botão Voltar, que diz para onde volta.
 // No computador a coluna lateral já traz a identidade e o título da tela fica na própria página, então o cabeçalho tem só o sino,
-// as iniciais e, nas telas internas, a trilha. Tudo vem do mapa de rotas (`src/lib/navegacao`): nenhuma página monta o próprio "← voltar".
+// as iniciais e, nas telas internas, a trilha (no lugar do Voltar, que diria a mesma coisa duas vezes). Tudo vem do mapa de rotas (`src/lib/navegacao`): nenhuma página monta o próprio "← voltar".
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icone } from "@/components/base/Icone";
@@ -29,7 +29,7 @@ export function CabecalhoApp({ nome, contexto, pendencias }: { nome: string; con
           {interna ? (
             <Link
               href={pai}
-              className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-controle pr-3 text-base font-bold text-marca hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca"
+              className={`inline-flex min-h-11 max-w-full items-center gap-1 rounded-controle pr-3 text-base font-bold text-marca hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca ${trilha.length > 1 ? "lg:hidden" : ""}`}
             >
               <Icone nome="voltar" tamanho={22} />
               <span className="sr-only">Voltar para </span>
@@ -46,34 +46,34 @@ export function CabecalhoApp({ nome, contexto, pendencias }: { nome: string; con
               {nomeDaSecao(caminho)}
             </p>
           )}
+          {trilha.length > 1 && (
+            <nav aria-label="Trilha" className="hidden text-sm text-tinta-suave lg:block">
+              <ol className="flex flex-wrap items-center gap-1">
+                {trilha.map((passo, i) => {
+                  const ultimo = i === trilha.length - 1;
+                  return (
+                    <li key={passo.href} className="flex items-center gap-1">
+                      {i > 0 && <Icone nome="seta" tamanho={20} className="size-3.5" />}
+                      {ultimo ? (
+                        <span aria-current="page" className="font-bold text-tinta">
+                          {passo.rotulo}
+                        </span>
+                      ) : (
+                        <Link href={passo.href} className="font-semibold text-marca underline hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca">
+                          {passo.rotulo}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+          )}
         </div>
         <AtalhoBiblia />
         <SinoDeNotificacoes pendencias={pendencias} />
         <MenuDaPessoa nome={nome} contexto={contexto} pendencias={pendencias} />
       </div>
-      {trilha.length > 1 && (
-        <nav aria-label="Trilha" className="hidden pt-2 text-sm text-tinta-suave lg:block">
-          <ol className="flex flex-wrap items-center gap-1">
-            {trilha.map((passo, i) => {
-              const ultimo = i === trilha.length - 1;
-              return (
-                <li key={passo.href} className="flex items-center gap-1">
-                  {i > 0 && <Icone nome="seta" tamanho={20} className="size-3.5" />}
-                  {ultimo ? (
-                    <span aria-current="page" className="font-bold text-tinta">
-                      {passo.rotulo}
-                    </span>
-                  ) : (
-                    <Link href={passo.href} className="font-semibold text-marca underline hover:bg-marca-clara focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca">
-                      {passo.rotulo}
-                    </Link>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-      )}
     </header>
   );
 }

@@ -90,6 +90,26 @@ describe.each([
   });
 });
 
+describe("cartão de destaque no tema escuro (globals.css)", () => {
+  const bloco = CSS.slice(CSS.indexOf('html[data-tema="escuro"] .cartao-destaque'));
+  const tokens = { ...tokensEscuro, ...lerTokens(bloco.slice(0, bloco.indexOf("}"))) };
+
+  it.each(PARES.filter(([frente, fundo]) => fundo === "marca" && frente !== "erro"))("%s sobre %s tem pelo menos %s:1 (%s)", (frente, fundo, minimo) => {
+    expect(contraste(tokens[frente], tokens[fundo])).toBeGreaterThanOrEqual(minimo);
+  });
+
+  it("o botão claro dentro do cartão (texto de marca sobre `na-marca` e sobre `sobre-marca`) continua legível", () => {
+    expect(contraste(tokens.marca, tokens["na-marca"])).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(tokens.marca, tokens["sobre-marca"])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("uma superfície dentro do cartão (o formulário de recusa) volta à marca normal do escuro", () => {
+    const volta = CSS.slice(CSS.indexOf(".cartao-destaque .bg-superficie {"));
+    const declaradas = lerTokens(volta.slice(0, volta.indexOf("}")));
+    expect(declaradas).toEqual({ marca: tokensEscuro.marca, "na-marca": tokensEscuro["na-marca"] });
+  });
+});
+
 describe("tema escuro (contrato)", () => {
   it("o bloco escuro existe, entre os marcadores, e só vale na tela (a impressão fica clara)", () => {
     expect(ESCURO.length).toBeGreaterThan(100);

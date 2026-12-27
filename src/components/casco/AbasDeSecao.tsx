@@ -3,13 +3,12 @@
 // mesmas, uma aba; nas telas internas quem orienta é o Voltar do cabeçalho. As abas são um controle segmentado de largura
 // igual (máx. 3, sem rolagem lateral); uma área com UMA aba só não mostra controle algum.
 //
-// Ações (decisão D8): "Novo aviso" e "Novo estudo" flutuam no canto abaixo de 1024 px e viram botão na linha do título a
-// partir daí; "Gerenciar" é link-ação no celular e botão secundário no computador; "Novo ministério" é
-// botão primário em qualquer largura. Quem vê o quê continua sendo decidido por `acoesDaArea` (e, de verdade, pelo banco).
+// Ações: a partir de 1024 px ficam todas na linha do título ("Novo …" primário, "Gerenciar" secundário). No celular, nada disputa o
+// topo com o conteúdo: "Gerenciar" vai para o fim da lista (`RodapeDaArea`) e "Novo …" fica dentro dele; só "Novo ministério", que
+// não tem tela de gestão, segue abaixo das abas. Quem vê o quê continua sendo decidido por `acoesDaArea` (e, de verdade, pelo banco).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, use } from "react";
-import { BotaoFlutuante } from "@/components/base/BotaoFlutuante";
 import { Icone } from "@/components/base/Icone";
 import { Segmentado } from "@/components/base/Segmentado";
 import { classesBotao } from "@/components/estilos-botao";
@@ -26,7 +25,7 @@ function IndicadorDaAba({ aba, pendencias }: { aba: Aba; pendencias: Promise<Pen
 const ROTULO_DA_AREA = { escalas: "Escalas", ministerios: "Ministérios", igreja: "Igreja", estudos: "Estudos" } as const;
 
 /** "Novo …" é a ação principal da área; as demais ("Gerenciar") são secundárias. */
-const ehPrincipal = (a: AcaoDaArea) => a.flutuante === true || a.rotulo.startsWith("Novo");
+const ehPrincipal = (a: AcaoDaArea) => a.rotulo.startsWith("Novo");
 
 export function AbasDeSecao({ contexto, pendencias }: { contexto: Contexto; pendencias: Promise<Pendencias | null> }) {
   const caminho = normalizar(usePathname());
@@ -35,8 +34,7 @@ export function AbasDeSecao({ contexto, pendencias }: { contexto: Contexto; pend
   const rotuloDaArea = ROTULO_DA_AREA[achou.area];
   // 024: nas áreas com ações por aba (Igreja), só as da aba em que a pessoa está.
   const acoes = acoesDaArea(achou.area, contexto).filter((a) => !a.abas || a.abas.includes(caminho));
-  const flutuante = acoes.find((a) => a.flutuante);
-  const noCelular = acoes.filter((a) => !a.flutuante);
+  const noCelular = acoes.filter((a) => !a.celular);
 
   return (
     <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-3 px-4 lg:px-8">
@@ -76,7 +74,7 @@ export function AbasDeSecao({ contexto, pendencias }: { contexto: Contexto; pend
         />
       )}
 
-      {/* Celular: o que não flutua vira uma linha de ações logo abaixo das abas. */}
+      {/* Celular: só o que não tem outro lugar vira uma linha de ações abaixo das abas. */}
       {noCelular.length > 0 && (
         <ul className="flex flex-wrap items-center gap-3 lg:hidden" aria-label={`Ações de ${rotuloDaArea}`}>
           {noCelular.map((a) => (
@@ -89,7 +87,6 @@ export function AbasDeSecao({ contexto, pendencias }: { contexto: Contexto; pend
           ))}
         </ul>
       )}
-      {flutuante && <BotaoFlutuante href={flutuante.href} rotulo={flutuante.rotulo} />}
     </div>
   );
 }

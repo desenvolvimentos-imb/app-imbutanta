@@ -1,6 +1,6 @@
 // "Precisa de você", na tela inicial: só o que espera ação da pessoa, cada linha levando direto à tela da ação. As linhas vêm de
 // `linhasDoPainel` (fonte única, src/lib/navegacao): o texto e o endereço de cada uma NÃO mudam, só a forma (021, RF-016): um
-// círculo com a quantidade, o texto e a seta. Sem pendências, "Tudo em dia" (`role="status"`); se não foi possível ler as
+// círculo com a quantidade, o texto e a seta. Sem pendências, uma linha "Tudo em dia" (`role="status"`), sem cartão; se não foi possível ler as
 // contagens, um aviso curto em âmbar, sem erro técnico.
 import Link from "next/link";
 import { classesCartao } from "@/components/base/Cartao";
@@ -18,7 +18,7 @@ export function PainelDeAtencao({ pendencias, contexto }: { pendencias: Pendenci
   const painel = linhasDoPainel(pendencias, contexto);
   const comLinhas = painel.estado === "linhas";
   return (
-    <section aria-labelledby="titulo-atencao" className={`${classesCartao("padrao")} flex flex-col gap-1 p-5!`}>
+    <section aria-labelledby="titulo-atencao" className={painel.estado === "vazio" ? "flex flex-col px-1" : `${classesCartao("padrao")} flex flex-col gap-1 p-5!`}>
       <h2 id="titulo-atencao" className={comLinhas ? "font-titulo text-xl font-extrabold text-tinta" : "sr-only"}>
         Precisa de você
       </h2>
@@ -44,13 +44,13 @@ export function PainelDeAtencao({ pendencias, contexto }: { pendencias: Pendenci
           })}
         </ul>
       ) : painel.estado === "vazio" ? (
-        <p role="status" className="flex items-center gap-3.5">
-          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-sucesso-fundo text-sucesso-texto">
-            <Icone nome="confirmar" tamanho={24} />
+        <p role="status" className="flex items-center gap-2 text-[15px]">
+          <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-sucesso-fundo text-sucesso-texto">
+            <Icone nome="confirmar" tamanho={20} className="size-4" />
           </span>
-          <span className="flex flex-col">
-            <span className="text-[17px] font-extrabold text-tinta">Tudo em dia</span>
-            <span className="text-[15px] text-tinta-suave">{painel.mensagem}</span>
+          <span className="flex flex-wrap gap-x-2">
+            <span className="font-extrabold text-tinta">Tudo em dia</span>
+            <span className="text-tinta-suave">{painel.mensagem}</span>
           </span>
         </p>
       ) : (

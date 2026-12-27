@@ -40,7 +40,7 @@ export function FiltroGestao({
     ...ministerios.map((m) => ({ rotulo: m.nome, valor: m.id })),
   ];
   return (
-    <div className="grid gap-3 lg:grid-cols-2">
+    <div className="grid grid-cols-2 gap-3">
       <SeletorDeFiltro
         rotulo="Escopo"
         nomeAcessivel="Filtrar por escopo"

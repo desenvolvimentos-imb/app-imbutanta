@@ -3,7 +3,7 @@
 // continuam como estavam. Só dados fictícios.
 import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
-import { escolherFiltro, filtro, opcaoAtual, opcoesDoFiltro } from "./ajuda/filtro";
+import { escolherFiltro, filtro, opcaoAtual, opcoesDoFiltro, mostrarFiltros } from "./ajuda/filtro";
 import { limparAvisos, montarMatriz, type Matriz } from "./ajuda/avisos";
 import { limparEstudos, montarMatrizEstudos, type MatrizEstudos } from "./ajuda/estudos";
 import { criarPessoaSemPendencias } from "./ajuda/navegacao";
@@ -63,6 +63,7 @@ test("Estudos: o combobox 'Ministério' mostra a opção atual; escolher outra m
   const nome = "Filtrar estudos por ministério";
   await entrarCom(page, estudos.atores.PX.email);
   await page.goto("/estudos");
+  await mostrarFiltros(page);
 
   await expect(page.getByRole("combobox", { name: "Ministério" })).toBeVisible();
   expect(await opcaoAtual(page, nome)).toBe("Todos");

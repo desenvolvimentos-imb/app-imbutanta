@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { BuscaComFiltros } from "@/components/BuscaComFiltros";
 import { BuscaEstudos } from "@/components/BuscaEstudos";
+import { RodapeDaArea } from "@/components/RodapeDaArea";
 import { classesBotao } from "@/components/estilos-botao";
 import { FiltroConclusaoEstudos } from "@/components/FiltroConclusao";
 import { FiltroEstudos } from "@/components/FiltroEstudos";
-import { ResumoProgresso } from "@/components/ResumoProgresso";
 import { ItemEstudo } from "@/components/ItemEstudo";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarEstudos, listarMinisteriosDoFiltro } from "@/lib/estudos/consultas";
 import { LIMITE_PADRAO, lerFiltrosDaLista } from "@/lib/estudos/validacao";
 import { lerFiltroConclusao } from "@/lib/progresso/filtro";
-import { lerResumoProgresso } from "@/lib/progresso/consultas";
 import { LinkArquivados } from "@/components/LinkArquivados";
 import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 
@@ -24,15 +24,13 @@ export default async function PaginaEstudos({
 }: {
   searchParams: Promise<{ f?: string; q?: string; limite?: string; c?: string }>;
 }) {
-  await exigirAcesso("/estudos");
+  const perfil = await exigirAcesso("/estudos");
   const parametrosDaUrl = await searchParams;
   const { filtro, busca, limite } = lerFiltrosDaLista(parametrosDaUrl);
   const conclusao = lerFiltroConclusao(parametrosDaUrl.c);
-  const [pagina, ministerios, resumo] = await Promise.all([
+  const [pagina, ministerios] = await Promise.all([
     listarEstudos({ filtro, busca, limite, conclusao }),
     listarMinisteriosDoFiltro(),
-    // Falha ao ler o progresso nunca derruba a lista: o resumo só não aparece.
-    lerResumoProgresso(),
   ]);
 
   const vazio = conclusao === "sim"
@@ -59,12 +57,10 @@ export default async function PaginaEstudos({
   return (
     <>
       <h1 className="text-[28px] leading-tight">Estudos</h1>
-      {resumo && <ResumoProgresso variante="destaque" total={resumo.total} concluidos={resumo.concluidos} linkMeuProgresso />}
-      <BuscaEstudos base="/estudos" filtro={filtro} busca={busca} conclusao={conclusao} />
-      <div className="grid gap-3 lg:grid-cols-2">
+      <BuscaComFiltros busca={<BuscaEstudos base="/estudos" filtro={filtro} busca={busca} conclusao={conclusao} />} ativos={(filtro.tipo !== "todos" ? 1 : 0) + (conclusao !== "todos" ? 1 : 0)}>
         <FiltroEstudos base="/estudos" filtro={filtro} ministerios={ministerios} busca={busca} conclusao={conclusao} />
         <FiltroConclusaoEstudos base="/estudos" atual={conclusao} escopo={escopo} busca={busca} />
-      </div>
+      </BuscaComFiltros>
       {pagina.itens.length === 0 ? (
         <EstadoVazio
           icone="livro"
@@ -79,7 +75,7 @@ export default async function PaginaEstudos({
           }
         />
       ) : (
-        <GradeDeCartoes>
+        <GradeDeCartoes linhasNoCelular>
           {pagina.itens.map((item) => (
             <li key={item.id}>
               <ItemEstudo item={item} />
@@ -96,7 +92,9 @@ export default async function PaginaEstudos({
           Carregar mais
         </Link>
       )}
-      <LinkArquivados area="estudos" />
+      <RodapeDaArea area="estudos" rota="/estudos" contexto={{ papel: perfil.papel, lidera: perfil.lidera }}>
+        <LinkArquivados area="estudos" />
+      </RodapeDaArea>
     </>
   );
 }

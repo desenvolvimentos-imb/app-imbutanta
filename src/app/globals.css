@@ -65,7 +65,7 @@
   --radius-controle: 14px;
   --radius-opcao: 16px;
 
-  /* Quase sem sombra: só o botão flutuante e a opção atual do controle segmentado */
+  /* Quase sem sombra: só folhas e menus flutuantes e a opção atual do controle segmentado */
   --shadow-flutuante: 0 6px 18px rgb(27 27 31 / 0.28);
   --shadow-seletor: 0 1px 3px rgb(27 27 31 / 0.18);
 }
@@ -117,6 +117,29 @@
   }
 }
 /* tema-escuro:fim */
+
+/*
+ * Cartão de destaque no escuro: a `marca` do escuro é um azul claro (para link e botão sobre fundo escuro) e, num bloco do
+ * tamanho do cartão, ofusca. Só DENTRO do cartão a marca volta a ser um verde-azulado fechado, com o texto claro por cima.
+ * Contrastes conferidos em tests/unit/tokens-contraste.test.ts.
+ */
+@media screen {
+  html[data-tema="escuro"] .cartao-destaque {
+    --color-marca: #24505d;
+    --color-na-marca: #ecefef;
+    --color-sobre-marca: #d6e6ea;
+    --color-sobre-marca-rotulo: #b9d3d9;
+    --color-contorno-sobre-marca: #7fa9b5;
+  }
+  /*
+   * Uma superfície DENTRO do cartão (o formulário de recusa da escala) volta à marca normal do escuro. Sem isto o botão
+   * vermelho ficaria com texto claro sobre fundo claro, e o contorno de foco dos campos e botões sumiria.
+   */
+  html[data-tema="escuro"] .cartao-destaque .bg-superficie {
+    --color-marca: #8cc3d1;
+    --color-na-marca: #0b1c22;
+  }
+}
 
 /*
  * Fotos de estudos, avisos e quiz (028): a classe vai no próprio <img>. O fundo aparece atrás de fotos com transparência ou

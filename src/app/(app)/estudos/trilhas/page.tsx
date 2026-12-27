@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { EstadoVazio } from "@/components/base/EstadoVazio";
 import { ItemTrilha } from "@/components/ItemTrilha";
 import { MensagemErro } from "@/components/MensagemErro";
+import { RodapeDaArea } from "@/components/RodapeDaArea";
 import { GradeDeCartoes } from "@/components/padroes/GradeDeCartoes";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { ErroConsultaTrilhas, listarTrilhasDoLeitor, type TrilhaLista } from "@/lib/trilhas/consultas";
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Trilhas" };
 // Trilhas de estudo (feature 019, RF-013): as trilhas PUBLICADAS que a pessoa pode ler, com o progresso dela. QUEM pode ler cada uma é decidido pelo banco;
 // esta tela só lista o que ele devolve. O progresso é só da própria pessoa e vem das conclusões de estudos (017).
 export default async function PaginaTrilhas() {
-  await exigirAcesso("/estudos");
+  const perfil = await exigirAcesso("/estudos");
   let trilhas: TrilhaLista[] = [];
   let falhou = false;
   try {
@@ -23,10 +24,6 @@ export default async function PaginaTrilhas() {
   return (
     <>
       <h1 className="text-[28px] leading-tight">Trilhas</h1>
-      <p className="max-w-prose text-base text-tinta-suave">
-        Uma trilha é um caminho sugerido de estudos: mostra por onde começar e o que vem depois. A ordem é só uma sugestão, nada fica trancado, e o seu progresso é visto
-        só por você.
-      </p>
       <MensagemErro texto={falhou ? "Não foi possível carregar as trilhas agora. Tente de novo em instantes." : undefined} />
       {!falhou &&
         (trilhas.length === 0 ? (
@@ -46,6 +43,11 @@ export default async function PaginaTrilhas() {
             ))}
           </GradeDeCartoes>
         ))}
+      <p className="max-w-prose text-base text-tinta-suave">
+        Uma trilha é um caminho sugerido de estudos: mostra por onde começar e o que vem depois. A ordem é só uma sugestão, nada fica trancado, e o seu progresso é visto
+        só por você.
+      </p>
+      <RodapeDaArea area="estudos" rota="/estudos/trilhas" contexto={{ papel: perfil.papel, lidera: perfil.lidera }} />
     </>
   );
 }

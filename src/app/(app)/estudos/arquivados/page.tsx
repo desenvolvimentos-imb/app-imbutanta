@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { BuscaComFiltros } from "@/components/BuscaComFiltros";
 import { BuscaEstudos } from "@/components/BuscaEstudos";
 import { classesBotao } from "@/components/estilos-botao";
 import { FiltroEstudos } from "@/components/FiltroEstudos";
@@ -43,8 +44,9 @@ export default async function PaginaEstudosArquivados({
   return (
     <>
       <h1 className="text-[28px] leading-tight">Estudos arquivados</h1>
-      <BuscaEstudos base="/estudos/arquivados" filtro={filtro} busca={busca} />
-      <FiltroEstudos base="/estudos/arquivados" filtro={filtro} ministerios={ministerios} busca={busca} />
+      <BuscaComFiltros busca={<BuscaEstudos base="/estudos/arquivados" filtro={filtro} busca={busca} />} ativos={filtro.tipo !== "todos" ? 1 : 0}>
+        <FiltroEstudos base="/estudos/arquivados" filtro={filtro} ministerios={ministerios} busca={busca} />
+      </BuscaComFiltros>
       {pagina.itens.length === 0 ? (
         <EstadoVazio
           icone="livro"
@@ -57,7 +59,7 @@ export default async function PaginaEstudosArquivados({
           }
         />
       ) : (
-        <GradeDeCartoes>
+        <GradeDeCartoes linhasNoCelular>
           {pagina.itens.map((item) => (
             <li key={item.id}>
               <ItemEstudo item={item} />

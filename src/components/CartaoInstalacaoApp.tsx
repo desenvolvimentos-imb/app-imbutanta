@@ -25,7 +25,7 @@ export async function CartaoInstalacaoApp() {
   }
 
   return (
-    <section aria-labelledby="titulo-instalacao-app" className={`${classesCartao()} flex flex-col gap-3 md:order-last print:hidden`} data-testid="cartao-instalacao-app">
+    <section aria-labelledby="titulo-instalacao-app" className={`${classesCartao()} flex flex-col gap-3 print:hidden`} data-testid="cartao-instalacao-app">
       <h2 id="titulo-instalacao-app" className="text-[20px] leading-snug">
         Instalação do app
       </h2>

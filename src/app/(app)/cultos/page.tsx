@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { classesCartao } from "@/components/base/Cartao";
+import { CLASSES_LINHAS } from "@/components/base/Cartao";
 import { EstadoVazio } from "@/components/base/EstadoVazio";
 import { Etiqueta } from "@/components/base/Etiqueta";
 import { classesBotao } from "@/components/estilos-botao";
@@ -31,21 +31,16 @@ export default async function PaginaOrganizarCultos() {
     <>
       <h1 className="text-[28px] leading-tight">Organizar cultos</h1>
       <p className="text-base text-tinta-suave">O que falta nos cultos das próximas cinco semanas.</p>
-      {perfil.papel === "administrador" && (
-        <Link href="/cultos/configuracao" className={`${classesBotao("secundario")} sm:!w-auto sm:self-start sm:px-8`}>
-          Equipes e responsável
-        </Link>
-      )}
       {cultos.length === 0 ? (
         <EstadoVazio icone="calendario" titulo="Nenhum culto marcado." texto="Os cultos da agenda aparecem aqui." />
       ) : (
-        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <ul className={CLASSES_LINHAS}>
           {cultos.map((c) => (
-            <li key={c.ocorrencia_id} className={`${classesCartao("padrao")} flex flex-col gap-2`} data-testid="culto-pendencias">
-              <Link href={`/cultos/${c.ocorrencia_id}`} className="font-titulo text-lg font-extrabold text-marca underline">
+            <li key={c.ocorrencia_id} className="flex flex-col gap-1 px-4 py-3" data-testid="culto-pendencias">
+              <Link href={`/cultos/${c.ocorrencia_id}`} className="inline-flex min-h-11 w-fit items-center text-base font-extrabold text-marca underline focus-visible:outline-3 focus-visible:outline-marca">
                 {c.titulo}
               </Link>
-              <p className="text-[15px] text-tinta-suave">
+              <p className="-mt-2 text-[13px] text-tinta-suave">
                 {textoDaData(c.data)}{c.hora_inicio ? ` · ${formatarHorario(c.hora_inicio)}` : ""}
               </p>
               {c.equipes.length === 0 ? (
@@ -53,7 +48,7 @@ export default async function PaginaOrganizarCultos() {
               ) : (
                 <ul className="flex flex-col gap-1">
                   {c.equipes.map((e) => (
-                    <li key={e.ministerio_id} className="text-base">
+                    <li key={e.ministerio_id} className="text-[15px]">
                       <span className="font-bold">{e.nome}:</span> {textoDaPendencia(e)}
                     </li>
                   ))}
@@ -62,6 +57,11 @@ export default async function PaginaOrganizarCultos() {
             </li>
           ))}
         </ul>
+      )}
+      {perfil.papel === "administrador" && (
+        <Link href="/cultos/configuracao" className={`${classesBotao("link")} inline-flex items-center self-center`}>
+          Equipes e responsável
+        </Link>
       )}
     </>
   );

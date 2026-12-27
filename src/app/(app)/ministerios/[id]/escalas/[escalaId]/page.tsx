@@ -81,7 +81,6 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
     <>
       <div className="flex flex-col gap-2">
         <h1 className="text-[28px] leading-tight">{escala.evento}</h1>
-      <div><BotaoHistoricoDoItem tipo="escala" id={escalaId} /></div>
         <p className="flex flex-wrap items-center gap-2">
           <SeloSituacao situacao={escala.situacao} />
           <span className="text-base text-tinta-suave">{escala.ministerio}</span>
@@ -185,6 +184,8 @@ export default async function PaginaEscala({ params }: { params: Promise<{ id: s
           />
         </section>
       )}
+      {/* Só quem gere a escala tem acesso ao histórico: para os demais o link daria "página não encontrada". */}
+      {gestor && <BotaoHistoricoDoItem tipo="escala" id={escalaId} />}
     </>
   );
 }

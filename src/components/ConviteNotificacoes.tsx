@@ -28,15 +28,17 @@ export function ConviteNotificacoes() {
       </h2>
       <p className="text-base text-tinta">Assim você fica sabendo na hora de uma escala nova ou de um pedido de troca, mesmo com o app fechado.</p>
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        <Link href="/conta/notificacoes" className={`${classesBotao("primario")} sm:!w-auto`}>
+        <Link href="/conta/notificacoes" className={`${classesBotao("secundario")} sm:!w-auto`}>
           Ver como ativar
         </Link>
-        <BotaoDeAcao variante="secundario" ocupado={ocupado && recusou === false} textoOcupado="Guardando..." disabled={ocupado && recusou === true} onClick={() => dispensar(false)} className="sm:!w-auto">
-          Agora não
-        </BotaoDeAcao>
-        <BotaoDeAcao variante="secundario" ocupado={ocupado && recusou === true} textoOcupado="Guardando..." disabled={ocupado && recusou === false} onClick={() => dispensar(true)} className="sm:!w-auto">
-          Não quero
-        </BotaoDeAcao>
+        <div className="grid grid-cols-2 gap-2 sm:flex">
+          <BotaoDeAcao variante="secundario" ocupado={ocupado && recusou === false} textoOcupado="Guardando..." disabled={ocupado && recusou === true} onClick={() => dispensar(false)} className="sm:!w-auto">
+            Agora não
+          </BotaoDeAcao>
+          <BotaoDeAcao variante="secundario" ocupado={ocupado && recusou === true} textoOcupado="Guardando..." disabled={ocupado && recusou === false} onClick={() => dispensar(true)} className="sm:!w-auto">
+            Não quero
+          </BotaoDeAcao>
+        </div>
       </div>
     </section>
   );

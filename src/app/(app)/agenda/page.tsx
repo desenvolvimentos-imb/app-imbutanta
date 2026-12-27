@@ -7,6 +7,7 @@ import { classesBotao } from "@/components/estilos-botao";
 import { FiltroDaAgenda } from "@/components/FiltroDaAgenda";
 import { GradeDoMes } from "@/components/GradeDoMes";
 import { ListaDaAgenda } from "@/components/ListaDaAgenda";
+import { RodapeDaArea } from "@/components/RodapeDaArea";
 import { organizoCultos } from "@/lib/cultos/consultas";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { listarJanela, listarMes, meusMinisterios, ministeriosDoFiltro } from "@/lib/agenda/consultas";
@@ -85,12 +86,15 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
   return (
     <>
       <h1 className="text-[28px] leading-tight">Agenda</h1>
-      {organizaCultos && (
-        <Link href="/cultos" className={`${classesBotao("secundario")} sm:!w-auto sm:self-start sm:px-8`}>
-          Organizar cultos
-        </Link>
-      )}
       <AlternadorDeVisao controles={<FiltroDaAgenda parametros={parametros} ministerios={ministerios} />} lista={lista} mes={visaoMes} />
+      <RodapeDaArea area="igreja" rota="/agenda" contexto={{ papel: perfil.papel, lidera: perfil.lidera }}>
+        {/* Quem organiza cultos sem ser líder não entra em "Gerenciar agenda": o atalho fica aqui. Os demais o têm dentro da gestão. */}
+        {organizaCultos && !gerencia && (
+          <Link href="/cultos" className={`${classesBotao("link")} inline-flex items-center`}>
+            Organizar cultos
+          </Link>
+        )}
+      </RodapeDaArea>
     </>
   );
 }

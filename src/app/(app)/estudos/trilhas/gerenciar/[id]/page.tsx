@@ -47,7 +47,6 @@ export default async function PaginaEditarTrilha({ params, searchParams }: { par
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-[28px] leading-tight">Editar trilha</h1>
-      <div><BotaoHistoricoDoItem tipo="trilha" id={id} /></div>
       <p className="text-base text-tinta-suave" data-testid="situacao-trilha">
         Situação: <strong>{SITUACOES[trilha.situacao]}</strong>
         {trilha.comece_por_aqui && (
@@ -92,6 +91,7 @@ export default async function PaginaEditarTrilha({ params, searchParams }: { par
         comecePorAqui={trilha.comece_por_aqui}
         podeMarcar={perfil.papel === "administrador" && trilha.ministerio_id === null}
       />
+      <BotaoHistoricoDoItem tipo="trilha" id={id} />
       <Link href="/estudos/trilhas/gerenciar" className={`${classesBotao("link")} w-fit font-bold`}>
         Voltar à gestão de trilhas
       </Link>

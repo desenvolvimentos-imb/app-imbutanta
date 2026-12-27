@@ -9,6 +9,7 @@ export function FiltroDaAgenda({ parametros, ministerios }: { parametros: Parame
   return (
     <SeletorDeFiltro
       rotulo="Ministério"
+      rotuloSoNoComputador
       nomeAcessivel="Filtrar a agenda por ministério"
       opcoes={[
         opcao("Todos", { tipo: "todos" }, filtro.tipo === "todos"),
