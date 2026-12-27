@@ -73,6 +73,8 @@ export const TIPOS: Record<string, string> = {
   grupo: "o grupo familiar",
   integrante_grupo: "o integrante do grupo",
   ministerio: "o ministério",
+  modelo_culto: "o modelo de culto",
+  musica: "a música",
   participacao: "a participação no ministério",
   pedido_entrada: "o pedido de entrada",
   pedido_troca: "o pedido de troca",

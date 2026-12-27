@@ -1,8 +1,9 @@
 // Leituras dos cultos (031), sempre por funções do banco: QUEM vê o quê é decidido lá. Culto proibido e culto inexistente voltam IGUAIS (nulo).
 import { criarClienteServidor } from "@/lib/supabase/server";
+import type { ApoioDaFolha, Folha, ModeloDeCulto, SituacaoDoAviso } from "./folha";
 import type { CultoComPendencias, CultoDaEscala, CultoParaEscala, EquipeConfigurada, PaginaDoCulto, ProximoCulto } from "./tipos";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export class ErroConsultaCultos extends Error {
   constructor() {
@@ -11,7 +12,7 @@ export class ErroConsultaCultos extends Error {
   }
 }
 
-async function chamar<T>(nome: string, argumentos: Record<string, unknown> = {}): Promise<T> {
+export async function chamarCultos<T>(nome: string, argumentos: Record<string, unknown> = {}): Promise<T> {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.rpc(nome, argumentos);
   if (error) {
@@ -23,39 +24,55 @@ async function chamar<T>(nome: string, argumentos: Record<string, unknown> = {})
 
 export async function lerCulto(ocorrenciaId: string): Promise<PaginaDoCulto | null> {
   if (!UUID.test(ocorrenciaId)) return null;
-  return await chamar<PaginaDoCulto | null>("ler_culto", { p_ocorrencia: ocorrenciaId });
+  return await chamarCultos<PaginaDoCulto | null>("ler_culto", { p_ocorrencia: ocorrenciaId });
 }
 
 export async function meuProximoCulto(): Promise<ProximoCulto | null> {
-  return await chamar<ProximoCulto | null>("meu_proximo_culto");
+  return await chamarCultos<ProximoCulto | null>("meu_proximo_culto");
 }
 
 export async function organizoCultos(): Promise<boolean> {
-  return (await chamar<boolean | null>("organizo_cultos")) === true;
+  return (await chamarCultos<boolean | null>("organizo_cultos")) === true;
 }
 
 /** Nulo para quem não organiza. */
 export async function pendenciasCultos(): Promise<CultoComPendencias[] | null> {
-  return await chamar<CultoComPendencias[] | null>("pendencias_cultos");
+  return await chamarCultos<CultoComPendencias[] | null>("pendencias_cultos");
 }
 
 /** Nulo para quem não é administrador. */
 export async function lerConfiguracaoDosCultos(): Promise<EquipeConfigurada[] | null> {
-  return await chamar<EquipeConfigurada[] | null>("ler_configuracao_culto");
+  return await chamarCultos<EquipeConfigurada[] | null>("ler_configuracao_culto");
 }
 
 export async function cultosParaEscala(): Promise<CultoParaEscala[]> {
-  return (await chamar<CultoParaEscala[] | null>("cultos_para_escala")) ?? [];
+  return (await chamarCultos<CultoParaEscala[] | null>("cultos_para_escala")) ?? [];
 }
 
 /** Culto ligado a cada escala que a pessoa lê, por id da escala. */
 export async function cultosDasEscalas(escalaIds: string[]): Promise<Map<string, CultoDaEscala>> {
   if (escalaIds.length === 0) return new Map();
-  const linhas = (await chamar<CultoDaEscala[] | null>("cultos_das_escalas", { p_escalas: escalaIds })) ?? [];
+  const linhas = (await chamarCultos<CultoDaEscala[] | null>("cultos_das_escalas", { p_escalas: escalaIds })) ?? [];
   return new Map(linhas.map((l) => [l.escala_id, l]));
 }
 
 export async function contarEscalasDoEvento(eventoId: string): Promise<number> {
   if (!UUID.test(eventoId)) return 0;
-  return (await chamar<number | null>("contar_escalas_do_evento", { p_evento: eventoId })) ?? 0;
+  return (await chamarCultos<number | null>("contar_escalas_do_evento", { p_evento: eventoId })) ?? 0;
 }
+
+// ─── Folha do culto (032 a 034) ───
+export async function lerFolha(ocorrenciaId: string): Promise<Folha | null> {
+  return UUID.test(ocorrenciaId) ? await chamarCultos<Folha | null>("ler_folha_culto", { p_ocorrencia: ocorrenciaId }) : null;
+}
+
+/** Pessoas, modelos e cultos anteriores para montar a folha. Nulo para quem não organiza. */
+export async function lerApoioDaFolha(ocorrenciaId: string): Promise<ApoioDaFolha | null> {
+  return UUID.test(ocorrenciaId) ? await chamarCultos<ApoioDaFolha | null>("apoio_da_folha", { p_ocorrencia: ocorrenciaId }) : null;
+}
+
+/** Nulo para quem não organiza. */
+export const listarModelos = () => chamarCultos<ModeloDeCulto[] | null>("listar_modelos_culto");
+
+/** Nulo para quem não organiza. */
+export const lerSituacaoDoAviso = (ocorrenciaId: string) => chamarCultos<SituacaoDoAviso | null>("situacao_do_aviso", { p_ocorrencia: ocorrenciaId });

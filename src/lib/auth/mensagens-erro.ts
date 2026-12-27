@@ -29,6 +29,17 @@ const POR_CODIGO: Record<string, string> = {
   culto_invalido: "Este culto não está mais disponível. Atualize a tela e escolha outro.",
   culto_ja_tem_escala: "Este ministério já tem uma escala para esse culto.",
   equipe_com_escala: "Esta equipe tem escala publicada para este culto. Cancele a escala antes de marcar que ela não serve.",
+  // Folha do culto (032 a 034)
+  dados_invalidos: "Confira os dados e tente de novo.",
+  folha_mudou: "Outra pessoa salvou esta folha enquanto você editava. Copie o que precisar, atualize a tela e refaça a sua mudança.",
+  modelo_duplicado: "Já existe um modelo com esse nome.",
+  modelo_nao_encontrado: "Este modelo não existe mais.",
+  limite_modelos: "O limite é de 30 modelos. Exclua um antes de criar outro.",
+  musica_duplicada: "Já existe uma música com esse título e autor (confira também as arquivadas).",
+  musica_nao_encontrada: "Uma das músicas não está mais disponível. Atualize a tela.",
+  folha_vazia: "Monte a ordem, a pregação ou as músicas antes de avisar.",
+  equipe_ja_avisada: "A equipe já foi avisada e nada mudou desde então.",
+  culto_encerrado: "Este culto já passou ou foi cancelado.",
   conflito_situacao: "A situação desta pessoa mudou. Atualize a lista.",
   transicao_invalida: "Esta alteração não é permitida.",
   ultimo_administrador:

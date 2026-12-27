@@ -41,6 +41,8 @@ export type RespostaMeusDados = {
     reacoes: { evento: string; data: string; emoji: string; criado_em: string }[];
     presencas: { evento: string; data: string; resposta: string; criado_em: string }[];
     eventos: { titulo: string; primeira_data: string; criado_em: string }[];
+    /** Cultos em que a pessoa prega ou é responsável por um momento (032). */
+    cultos: { evento: string; data: string; participacao: string }[];
   };
   conteudos: {
     avisos: { titulo: string; criado_em: string }[];

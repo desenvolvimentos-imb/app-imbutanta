@@ -20,6 +20,7 @@ import { cultosDasEscalas } from "@/lib/cultos/consultas";
 import { contarEscalasComVagasAbertas, listarEscalasMinisterio } from "@/lib/escalas/consultas";
 import { ehGestorDoMinisterio } from "@/lib/escalas/gestao";
 import { ministerioTemGeracao } from "@/lib/louvor/dados";
+import { normalizarNome } from "@/lib/louvor/modelo-escala";
 import { lerSituacaoDoMes } from "@/lib/louvor/situacao-mes";
 import { listarMeusPedidos, listarMinhasParticipacoes, listarPedidosPendentes, obterMinisterio } from "@/lib/ministerios/consultas";
 import { itensDeAtencao } from "@/lib/ministerios/organizacao";
@@ -63,6 +64,8 @@ export default async function PaginaMinisterio({
     gere ? ministerioTemGeracao(ministerio.id) : Promise.resolve(false),
   ]);
   const situacao = podeGerir && temGeracao ? await lerSituacaoDoMes(ministerio.id) : null;
+  // A biblioteca de músicas (033) é do Louvor, reconhecido pelo nome como na geração de escalas (005).
+  const ehLouvor = ministerio.ativo && normalizarNome(ministerio.nome) === "louvor";
   const base = `/ministerios/${ministerio.id}`;
   const cultos = await cultosDasEscalas(escalas.map((e) => e.id));
   const itens = itensDeAtencao({ vagasAbertas, pedidos: pedidos.length, consultasAbertas: consultas.filter((c) => c.aberta).length }, podeGerir).map((i) => ({
@@ -126,6 +129,12 @@ export default async function PaginaMinisterio({
             <GradeDeCartoes>
               {escalas.map((e) => <CartaoEscala key={e.id} ministerioId={ministerio.id} escala={e} cultoCancelado={cultos.get(e.id)?.cancelado} />)}
             </GradeDeCartoes>
+          )}
+
+          {ehLouvor && (
+            <Link href="/musicas" className="inline-flex min-h-11 items-center gap-2 self-start text-base font-bold text-marca underline underline-offset-4">
+              Biblioteca de músicas
+            </Link>
           )}
 
           {podeGerir && (

@@ -6,6 +6,8 @@ import { BarraDeReacoes } from "@/components/BarraDeReacoes";
 import { classesCartao } from "@/components/base/Cartao";
 import { Etiqueta } from "@/components/base/Etiqueta";
 import { TextoCampo } from "@/components/biblia/TextoCampo";
+import { AvisarEquipe } from "@/components/cultos/AvisarEquipe";
+import { SecaoMusicas, SecaoOrdem, SecaoPregacao } from "@/components/cultos/FolhaDoCulto";
 import { DetalheDoEvento } from "@/components/DetalheDoEvento";
 import { classesBotao } from "@/components/estilos-botao";
 import { BotaoDaEquipe, FormularioObservacoes } from "@/components/FormulariosDoCulto";
@@ -15,8 +17,9 @@ import { PresencaDoEvento } from "@/components/PresencaDoEvento";
 import { buscarOcorrencia, podeGerirEvento, totaisDePresenca, totaisDeReacoes } from "@/lib/agenda/consultas";
 import { hojeEmBrasilia } from "@/lib/agenda/formatar";
 import { exigirAcesso } from "@/lib/auth/sessao";
-import { contarEscalasDoEvento, lerCulto } from "@/lib/cultos/consultas";
+import { contarEscalasDoEvento, lerCulto, lerFolha, lerSituacaoDoAviso } from "@/lib/cultos/consultas";
 import type { EquipeDoCulto } from "@/lib/cultos/tipos";
+import { lerMusicasDoCulto } from "@/lib/musicas/consultas";
 
 export const metadata: Metadata = { title: "Culto" };
 
@@ -52,10 +55,11 @@ function Equipe({ equipe, culto, organizo }: { equipe: EquipeDoCulto; culto: str
 export default async function PaginaCulto({ params }: { params: Promise<{ ocorrenciaId: string }> }) {
   await exigirAcesso("/agenda");
   const { ocorrenciaId } = await params;
-  const [pagina, o] = await Promise.all([lerCulto(ocorrenciaId), buscarOcorrencia(ocorrenciaId)]);
-  if (!pagina) notFound();
+  const [pagina, o, folha, musicas] = await Promise.all([lerCulto(ocorrenciaId), buscarOcorrencia(ocorrenciaId), lerFolha(ocorrenciaId), lerMusicasDoCulto(ocorrenciaId)]);
+  if (!pagina || !folha || !musicas) notFound();
   const { culto, equipes, organizo, observacoes } = pagina;
-  const [gerencia, reacoes, presencas] = await Promise.all([
+  const [aviso, gerencia, reacoes, presencas] = await Promise.all([
+    organizo ? lerSituacaoDoAviso(culto.ocorrencia_id) : Promise.resolve(null),
     o ? podeGerirEvento(o.ministerio_id) : Promise.resolve(false),
     o?.permite_reacoes ? totaisDeReacoes(o.ocorrencia_id) : Promise.resolve([]),
     o?.pede_presenca ? totaisDePresenca(o.ocorrencia_id) : Promise.resolve([]),
@@ -67,6 +71,10 @@ export default async function PaginaCulto({ params }: { params: Promise<{ ocorre
     <LeituraComLateral
       lateral={
         <>
+          {aviso && <AvisarEquipe culto={culto.ocorrencia_id} situacao={aviso.situacao} />}
+          <a href={`/cultos/${culto.ocorrencia_id}/imprimir`} target="_blank" rel="noopener" className={classesBotao("secundario")}>
+            Imprimir ou salvar em PDF
+          </a>
           <a href={`/agenda/${culto.ocorrencia_id}/evento.ics`} className={classesBotao("secundario")} download>
             Adicionar ao meu calendário
           </a>
@@ -76,6 +84,22 @@ export default async function PaginaCulto({ params }: { params: Promise<{ ocorre
     >
       <DetalheDoEvento o={culto} />
       {culto.cancelada && <MensagemAtencao texto="Culto cancelado." />}
+
+      <SecaoPregacao pregacao={folha.pregacao} />
+      <SecaoOrdem momentos={folha.momentos} musicas={musicas.itens} horaInicio={culto.hora_inicio}>
+        {organizo && (
+          <Link href={`/cultos/${culto.ocorrencia_id}/montar`} className={`${classesBotao("secundario")} sm:!w-auto sm:self-start sm:px-8`}>
+            {folha.momentos.length ? "Editar ordem e pregação" : "Montar ordem e pregação"}
+          </Link>
+        )}
+      </SecaoOrdem>
+      <SecaoMusicas musicas={musicas.itens}>
+        {musicas.escolho && (
+          <Link href={`/cultos/${culto.ocorrencia_id}/musicas`} className={`${classesBotao("secundario")} sm:!w-auto sm:self-start sm:px-8`}>
+            {musicas.itens.length ? "Editar músicas" : "Escolher músicas"}
+          </Link>
+        )}
+      </SecaoMusicas>
 
       <section aria-labelledby="titulo-equipes" className="flex flex-col gap-3">
         <h2 id="titulo-equipes" className="font-titulo text-xl font-extrabold text-tinta">Equipes</h2>

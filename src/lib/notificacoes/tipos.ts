@@ -33,6 +33,8 @@ export const TIPOS = [
   "evento_cancelado",
   "lembrete_evento_vespera",
   "culto_cancelado",
+  "folha_pronta",
+  "folha_mudou",
 ] as const;
 export type TipoNotificacao = (typeof TIPOS)[number];
 
@@ -57,6 +59,8 @@ export const CATEGORIA_DO_TIPO: Record<TipoNotificacao, Categoria> = {
   evento_cancelado: "agenda",
   lembrete_evento_vespera: "agenda",
   culto_cancelado: "escalas_trocas",
+  folha_pronta: "escalas_trocas",
+  folha_mudou: "escalas_trocas",
 };
 
 /** A notificação pede uma ação da pessoa? Se sim, vira "resolvido" quando ela age (RF-006). */
@@ -81,6 +85,8 @@ export const PEDE_ACAO: Record<TipoNotificacao, boolean> = {
   evento_cancelado: false,
   lembrete_evento_vespera: false,
   culto_cancelado: false,
+  folha_pronta: false,
+  folha_mudou: false,
 };
 
 export const NOME_DA_CATEGORIA: Record<Categoria, string> = {
@@ -94,7 +100,7 @@ export const NOME_DA_CATEGORIA: Record<Categoria, string> = {
 
 /** Frase curta do que cada categoria traz, mostrada em "Preferências de notificações". */
 export const FRASE_DA_CATEGORIA: Record<Categoria, string> = {
-  escalas_trocas: "Quando você é escalado(a), uma escala sua muda ou alguém pede uma troca, e os lembretes das escalas.",
+  escalas_trocas: "Quando você é escalado(a), uma escala sua muda, alguém pede uma troca ou a folha de um culto em que você serve fica pronta ou muda, e os lembretes das escalas.",
   disponibilidade: "Quando uma consulta de disponibilidade é aberta e o lembrete do prazo.",
   avisos: "Quando um aviso novo é publicado para você.",
   estudos: "Quando um estudo novo é publicado para você.",

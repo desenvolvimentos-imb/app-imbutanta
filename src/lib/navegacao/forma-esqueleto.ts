@@ -28,7 +28,9 @@ const REGRAS: Array<[RegExp, FormaDoEsqueleto]> = [
   [new RegExp(`^/agenda/(?!gerenciar$)${ID}$`), "leitura"],
   // Cultos (031): a página do culto é leitura; a configuração é formulário.
   [/^\/cultos\/configuracao$/, "formulario"],
-  [new RegExp(`^/cultos/(?!configuracao$)${ID}$`), "leitura"],
+  [new RegExp(`^/cultos/(?!configuracao$|modelos$)${ID}$`), "leitura"],
+  [new RegExp(`^/cultos/(modelos/${ID}|${ID}/(montar|musicas))$`), "formulario"],
+  [new RegExp(`^/musicas/${ID}$`), "formulario"],
   [new RegExp(`^/notificacoes/${ID}$`), "leitura"],
   // Guia de instalação (025): passos para ler.
   [/^\/instalar$/, "leitura"],

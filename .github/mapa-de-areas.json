@@ -63,10 +63,16 @@
    "codigo": [
     "src/app/(app)/cultos/",
     "src/lib/cultos/",
+    "src/app/(app)/musicas/",
+    "src/app/(impressao)/cultos/",
+    "src/lib/musicas/",
+    "src/components/cultos/",
+    "src/components/FormulariosDoCulto",
     "src/components/CartaoProximoCulto"
    ],
    "e2e": [
-    "tests/e2e/culto.spec.ts"
+    "tests/e2e/culto.spec.ts",
+    "tests/e2e/culto-folha.spec.ts"
    ]
   },
   {
