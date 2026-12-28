@@ -25,15 +25,16 @@ function secaoDoTipo(d: DescritorDeRegra): string {
     return `    - "${c.nome}": ${descricaoDoCampo(c)}. ${c.ajuda}${quando}`;
   });
   const fixos = Object.entries(d.fixos).map(([k, v]) => `    - "${k}": sempre ${JSON.stringify(v)} (não altere)`);
+  const semEfeito = Object.keys(d.semEfeito ?? {}).map((k) => `    - "${k}": não muda a geração (mantenha o valor que está no arquivo)`);
   const exemplo = { codigo: d.prefixoDeCodigo, tipo: d.tipo, classificacao: d.classificacoesPermitidas[0], parametros: d.exemplo, ordem: 1, ativa: true, observacao: null };
   return [
     `### ${d.titulo}`,
     `- tipo: "${d.tipo}"${d.chave.includes("/") ? ` (identificado pelos parâmetros fixos abaixo)` : ""}`,
     `- O que faz: ${d.explicacao}`,
     `- Classificação permitida: ${d.classificacoesPermitidas.map((c) => `"${c}"`).join(" ou ")}`,
-    `- ${d.essencial ? `Regra ESSENCIAL: nunca a desative nem a remova. ${d.essencial.motivo}` : "Pode ser desativada (\"ativa\": false), nunca apagada."}`,
+    `- ${d.foraDaTela ? "Não muda a geração por si só: mantenha esta regra exatamente como está no arquivo." : d.essencial ? `Regra ESSENCIAL: nunca a desative nem a remova. ${d.essencial.motivo}` : "Pode ser desativada (\"ativa\": false), nunca apagada."}`,
     `- ${d.admiteVarias ? "Pode haver várias regras deste tipo (uma por função)." : "Só pode existir UMA regra ativa deste tipo."}`,
-    ...(campos.length + fixos.length > 0 ? ["- Parâmetros:", ...fixos, ...campos] : ["- Parâmetros: nenhum para ajustar."]),
+    ...(campos.length + fixos.length + semEfeito.length > 0 ? ["- Parâmetros:", ...fixos, ...campos, ...semEfeito] : ["- Parâmetros: nenhum para ajustar."]),
     "- Exemplo:",
     "```json",
     JSON.stringify(exemplo, null, 2),

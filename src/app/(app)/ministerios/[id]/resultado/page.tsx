@@ -34,9 +34,11 @@ export default async function PaginaResultado({
 
   const visao = VISOES.find((v) => v.id === visaoPedida)?.id ?? "conferencia";
   const mes = mesDoPedido(mesPedido);
-  const [situacao, apoio] = await Promise.all([lerSituacaoDoMes(ministerio.id), listarDadosApoio(ministerio.id)]);
+  const [situacao, apoio] = await Promise.all([lerSituacaoDoMes(ministerio.id, mes), listarDadosApoio(ministerio.id)]);
   const semSexo = apoio ? idsSemSexoNaComposicao(apoio.participantes).length : 0;
   const base = `/ministerios/${ministerio.id}/resultado`;
+  // Trocar de visão mantém o mês que está aberto.
+  const noMes = mesPedido ? `&mes=${mes.slice(0, 7)}` : "";
 
   return (
     <>
@@ -48,7 +50,7 @@ export default async function PaginaResultado({
       </header>
       <Segmentado
         rotuloDoGrupo="Visões do resultado"
-        opcoes={VISOES.map((v) => ({ rotulo: v.rotulo, href: `${base}?visao=${v.id}`, atual: v.id === visao }))}
+        opcoes={VISOES.map((v) => ({ rotulo: v.rotulo, href: `${base}?visao=${v.id}${noMes}`, atual: v.id === visao }))}
       />
       <MensagemAtencao texto={textoSemSexo(semSexo)} />
       {semSexo > 0 && (

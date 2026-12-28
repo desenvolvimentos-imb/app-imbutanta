@@ -19,7 +19,9 @@ test("a lista de tipos mostra só o limite por função como disponível; os dem
   await expect(page.getByText(/exige\s+desenvolvimento do aplicativo e não pode ser criado por aqui/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Criar uma regra deste tipo: Limite de participações por função" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Criar uma regra deste tipo:/ })).toHaveCount(1);
-  await expect(page.getByText("Já existe uma regra deste tipo: edite a existente.")).toHaveCount(11);
+  await expect(page.getByText("Já existe uma regra deste tipo: edite a existente.")).toHaveCount(10);
+  // A regra que não muda a geração (036) não é oferecida nem para dizer "edite a existente"
+  await expect(page.getByText("Instrumento antes do Áudio")).toHaveCount(0);
 });
 
 test("criar o limite por função para o Áudio: código gerado, texto em português e o teste mostra o efeito", async ({ page }) => {

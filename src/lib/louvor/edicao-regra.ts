@@ -87,7 +87,7 @@ export type TipoDisponivel = {
 
 /** Os tipos que o líder pode escolher em "nova regra" e se cada um está disponível agora. */
 export function tiposParaNovaRegra(conjunto: RegraDoConjunto[]): TipoDisponivel[] {
-  return CATALOGO.map((d) => {
+  return CATALOGO.filter((d) => !d.foraDaTela).map((d) => {
     const jaTem = conjunto.some((r) => r.ativa && chaveDaRegra(r) === d.chave);
     const disponivel = d.admiteVarias || !jaTem;
     return {
@@ -117,7 +117,10 @@ export function prepararCriacao(entrada: EntradaDeRegraNova, contexto: ContextoD
       mensagem: "Este tipo de regra não é conhecido. Um tipo novo de regra exige desenvolvimento do aplicativo e não pode ser criado por aqui.",
     }] };
   }
-  const disponivel = tiposParaNovaRegra(contexto.conjunto).find((t) => t.chave === d.chave)!;
+  const disponivel = tiposParaNovaRegra(contexto.conjunto).find((t) => t.chave === d.chave);
+  if (!disponivel) {
+    return { ok: false, erros: [{ codigo: null, campo: "Tipo", mensagem: `${d.titulo}: este tipo não muda a geração e não pode ser criado.` }] };
+  }
   if (!disponivel.disponivel) {
     return { ok: false, erros: [{ codigo: null, campo: "Tipo", mensagem: `${d.titulo}: já existe uma regra deste tipo. Edite a existente.` }] };
   }

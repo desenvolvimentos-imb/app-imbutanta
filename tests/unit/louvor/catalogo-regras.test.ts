@@ -1,12 +1,13 @@
 // T018 (006): o catálogo único dos tipos de regra. Para cada tipo, campos, esquema e texto falam dos
 // mesmos parâmetros, as classificações permitidas seguem a matriz da Decisão 3, e o texto das 12 regras
-// padrão é IDÊNTICO ao da 005 (referencia-005/textos-regras.json).
+// padrão é IDÊNTICO ao da 005 (referencia-005/textos-regras.json), menos nas duas que a 036 mudou.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { validarRegra } from "@/lib/louvor/conjunto-regras";
 import { regrasPadraoDoConjunto, REGRAS_PADRAO_LOUVOR } from "@/lib/louvor/regras-padrao";
 import {
-  CATALOGO, chaveDaRegra, descreverRegra, descritorOuNulo, camposVisiveis, normalizarParametros, TERMOS_DA_ORDEM,
+  apareceNaTela, CATALOGO, chaveDaRegra, descreverRegra, descritorOuNulo, camposVisiveis, normalizarParametros, TERMOS_DA_ORDEM,
 } from "@/lib/louvor/tipos-regra";
 import type { RegraDoConjunto } from "@/lib/louvor/tipos";
 
@@ -25,7 +26,7 @@ describe("catálogo de tipos de regra", () => {
 
   it("campos, fixos e esquema falam dos mesmos parâmetros (o exemplo é válido e completo)", () => {
     for (const d of CATALOGO) {
-      const nomes = [...d.campos.map((c) => c.nome), ...Object.keys(d.fixos)].sort();
+      const nomes = [...d.campos.map((c) => c.nome), ...Object.keys(d.fixos), ...Object.keys(d.semEfeito ?? {})].sort();
       expect(Object.keys(d.exemplo).sort(), d.chave).toEqual(nomes);
       expect(d.esquema.safeParse(d.exemplo).success, d.chave).toBe(true);
       // Parâmetro a mais é recusado (esquema estrito)
@@ -60,9 +61,28 @@ describe("catálogo de tipos de regra", () => {
     for (const d of CATALOGO.filter((x) => x.essencial)) expect(d.essencial!.motivo.length).toBeGreaterThan(20);
   });
 
-  it("o texto das 12 regras padrão é idêntico ao da 005", () => {
+  it("o texto das regras padrão é idêntico ao da 005, menos nas duas que a 036 mudou", () => {
     const referencia = JSON.parse(readFileSync(join(process.cwd(), "tests/unit/louvor/referencia-005/textos-regras.json"), "utf8")) as Record<string, string>;
-    for (const r of REGRAS_PADRAO_LOUVOR) expect(descreverRegra(r), r.codigo).toBe(referencia[r.codigo]);
+    const mudadas = ["elegibilidade", "composicao_vocal"];
+    for (const r of REGRAS_PADRAO_LOUVOR.filter((x) => !mudadas.includes(x.codigo))) expect(descreverRegra(r), r.codigo).toBe(referencia[r.codigo]);
+    expect(descreverRegra(doConjunto("elegibilidade"))).toMatch(/principal vem sempre primeiro; quem a tem como secundária só entra quando/);
+    expect(descreverRegra(doConjunto("composicao_vocal"))).not.toMatch(/Vocal 3/);
+  });
+
+  it("o que não muda a geração sai da tela, mas o valor gravado continua válido e preservado (036)", () => {
+    const semEfeito = Object.fromEntries(CATALOGO.filter((d) => d.semEfeito).map((d) => [d.chave, Object.keys(d.semEfeito!)]));
+    expect(semEfeito).toEqual({
+      composicao_sexo: ["funcao_excluida"],
+      "prioridade_preenchimento/audio": ["nao_ultrapassar_limite_para_segunda"],
+      "prioridade_preenchimento/instrumento_antes_audio": ["funcao_audio"],
+      "prioridade_preenchimento/dependente_no_audio": ["funcao"],
+    });
+    expect(REGRAS_PADRAO_LOUVOR.filter((r) => !apareceNaTela(r)).map((r) => r.codigo)).toEqual(["instrumento_antes_audio"]);
+    const audio = comParametros(doConjunto("audio_duas_pessoas"), { nao_ultrapassar_limite_para_segunda: false });
+    const d = descritorOuNulo(audio)!;
+    expect(normalizarParametros(d, audio.parametros, "preferencia").nao_ultrapassar_limite_para_segunda).toBe(false);
+    expect(validarRegra(audio, { funcoes: [{ nome: "Áudio", ativa: true }], nomesDePessoas: [] })).toEqual([]);
+    expect(descreverRegra(audio)).toMatch(/ninguém passa do limite de participações apenas para preencher a segunda vaga/); // o que o motor faz
   });
 
   it("com limite um, o texto diz 'uma participação' (singular), em obrigatória, em preferência e na consequência", () => {

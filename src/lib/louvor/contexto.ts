@@ -26,6 +26,10 @@ export type Contexto = {
   funcaoIdPorNome: Map<string, string>;
   funcaoNomePorId: Map<string, string>;
   aptidoes: Map<string, Set<string>>;
+  /** A pessoa tem a função só como SECUNDÁRIA? (na geração, quem tem como principal vem primeiro) */
+  ehSecundaria: (pessoaId: string, funcaoId: string) => boolean;
+  /** A vaga está com alguém que tem a função como principal, e esta pessoa só a tem como secundária? (explica a ausência) */
+  perdeParaPrincipal: (pessoaId: string, vaga: { funcaoId: string; pessoaId: string | null }) => boolean;
   requeridasDe: Map<string, string[]>;
   grupoDe: Map<string, GrupoFamiliar>;
   /** Par de funções permitido para a pessoa (ordem canônica). */
@@ -78,6 +82,8 @@ export function criarContexto(dados: DadosLouvor): Contexto {
 
   const aptidoes = new Map(dados.pessoas.map((p) => [p.id, new Set(p.aptidoes.map((a) => a.funcaoId))]));
 
+  const secundarias = new Map(dados.pessoas.map((p) => [p.id, new Set(p.aptidoes.filter((a) => a.tipo === "secundaria").map((a) => a.funcaoId))]));
+
   const requeridasDe = new Map<string, string[]>();
   for (const d of dados.dependencias) {
     requeridasDe.set(d.dependenteId, [...(requeridasDe.get(d.dependenteId) ?? []), d.requeridaId].sort());
@@ -112,11 +118,16 @@ export function criarContexto(dados: DadosLouvor): Contexto {
   // Nome da função de cada rótulo do modelo ("Vocal 1" -> "Vocal"), para ligar regras a vagas.
   const funcaoDoRotulo = new Map(MODELO_LOUVOR.map((v) => [normalizarNome(v.rotulo), v.funcao]));
 
+  const ehSecundaria = (p: string, f: string) => secundarias.get(p)?.has(f) ?? false;
+
   return {
     dados, params, pessoaPorId,
     chave: (id) => chaves.get(id) ?? `￿${id}`,
     nome: (id) => pessoaPorId.get(id)?.nome ?? id,
     funcaoIdPorNome, funcaoNomePorId, aptidoes, requeridasDe, grupoDe,
+    ehSecundaria,
+    perdeParaPrincipal: (p, v) => v.pessoaId !== null && ehSecundaria(p, v.funcaoId)
+      && (aptidoes.get(v.pessoaId)?.has(v.funcaoId) ?? false) && !ehSecundaria(v.pessoaId, v.funcaoId),
     temExcecaoDeAcumulo: (p, a, b) => excecoes.has(`${p}|${pares(a, b)}`),
     limitesDaFuncaoDaPessoa: (p) => limitesResolvidos.filter((l) => l.funcaoId !== undefined && (aptidoes.get(p)?.has(l.funcaoId) ?? false)),
     acimaDoLimiteDeFuncaoEmPreferencia: (p, participacao) => limitesResolvidos.some(

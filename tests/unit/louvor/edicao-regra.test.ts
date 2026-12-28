@@ -77,7 +77,8 @@ describe("prepararSalvamento", () => {
 describe("tiposParaNovaRegra e prepararCriacao", () => {
   it("só o limite por função está disponível com o conjunto padrão; os demais dizem 'edite a existente'", () => {
     const tipos = tiposParaNovaRegra(regrasPadraoDoConjunto());
-    expect(tipos).toHaveLength(12);
+    expect(tipos).toHaveLength(11); // sem "Instrumento antes do Áudio", que não muda a geração (036)
+    expect(tipos.some((t) => t.chave === "prioridade_preenchimento/instrumento_antes_audio")).toBe(false);
     expect(tipos.filter((t) => t.disponivel).map((t) => t.chave)).toEqual(["limite_participacoes/funcao"]);
     expect(tipos.find((t) => t.chave === "afinidade_familiar")!.motivo).toBe("Já existe uma regra deste tipo: edite a existente.");
   });

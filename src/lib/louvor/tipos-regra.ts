@@ -166,6 +166,13 @@ export type DescritorDeRegra = {
   campos: CampoDeRegra[];
   /** Parâmetros fixos do tipo (literais do esquema), que o líder não vê. */
   fixos: Record<string, unknown>;
+  /**
+   * Parâmetros gravados nas regras existentes que NÃO mudam a geração (036): saíram da tela, mas continuam
+   * aceitos e preservados como estão, para as versões já publicadas seguirem válidas. O valor é o padrão.
+   */
+  semEfeito?: Record<string, unknown>;
+  /** A regra inteira não muda nada na geração (036): não aparece na tela nem em "Nova regra", só é preservada. */
+  foraDaTela?: true;
   esquema: z.ZodType;
   /** Parâmetros de um exemplo completo (usado no prompt e como valores iniciais). */
   exemplo: Record<string, unknown>;
@@ -233,14 +240,14 @@ export const CATALOGO: readonly DescritorDeRegra[] = [
   {
     chave: "elegibilidade", tipo: "elegibilidade",
     titulo: "Quem pode ser escalada",
-    explicacao: "Só é escalada a pessoa que marcou “disponível”, é participante ativa do ministério e tem aptidão para a função da vaga.",
+    explicacao: "Só é escalada a pessoa que marcou “disponível”, é participante ativa do ministério e tem aptidão para a função da vaga. Quem tem a função como principal vem primeiro.",
     classificacoesPermitidas: ["obrigatoria"],
     essencial: { motivo: "Sem ela a geração não saberia quem pode ser escalada: só entra quem marcou “disponível”, é participante ativa e tem aptidão." },
     admiteVarias: false, prefixoDeCodigo: "elegibilidade", campos: [],
     fixos: { somente_resposta: "disponivel", exigir_participante_ativo: true, exigir_aptidao: true },
     esquema: esquemaElegibilidade,
     exemplo: { somente_resposta: "disponivel", exigir_participante_ativo: true, exigir_aptidao: true },
-    descrever: () => "Só é escalada a pessoa que marcou “disponível” na data, que é participante ativa do ministério e que tem aptidão (principal ou secundária) para a função da vaga. “Sem resposta” e “indisponível” não tornam ninguém elegível.",
+    descrever: () => "Só é escalada a pessoa que marcou “disponível” na data, que é participante ativa do ministério e que tem aptidão para a função da vaga. Quem tem a função como principal vem sempre primeiro; quem a tem como secundária só entra quando ninguém da principal puder ocupar a vaga sem passar do limite de participações. “Sem resposta” e “indisponível” não tornam ninguém elegível.",
     afrouxa: semParametrosFrouxos,
   },
   // ---------- Composição por sexo ----------
@@ -255,14 +262,15 @@ export const CATALOGO: readonly DescritorDeRegra[] = [
       { nome: "vagas", rotulo: "Vagas do grupo vocal", ajuda: "As vagas da escala que formam o grupo vocal (precisam ser pelo menos duas).", tipo: "lista_de_vagas", padrao: ["Ministro de Louvor", "Vocal 1", "Vocal 2"] },
       { nome: "feminino", rotulo: "Vocais femininos", ajuda: "Quantas mulheres o grupo deve ter.", tipo: "inteiro", ...POR_SEXO, padrao: 2 },
       { nome: "masculino", rotulo: "Vocais masculinos", ajuda: "Quantos homens o grupo deve ter. A soma com os femininos deve ser igual ao número de vagas.", tipo: "inteiro", ...POR_SEXO, padrao: 1 },
-      { nome: "funcao_excluida", rotulo: "Função que não completa o grupo", ajuda: "Quem tem esta função como função cadastrada não entra para completar a composição.", tipo: "funcao", padrao: "Vocal 3" },
     ],
+    // Quem não ocupa as vagas do grupo é definido no limite por função ("Vagas que não ocupa").
+    semEfeito: { funcao_excluida: "Vocal 3" },
     fixos: {}, esquema: esquemaComposicao,
     exemplo: { vagas: ["Ministro de Louvor", "Vocal 1", "Vocal 2"], feminino: 2, masculino: 1, funcao_excluida: "Vocal 3" },
     descrever: (p) => {
       const feminino = num(p.feminino);
       const masculino = num(p.masculino);
-      return `${listaEmTexto(lista(p.vagas))} formam sempre ${extenso(feminino, "m")} ${feminino === 1 ? "vocal feminino" : "vocais femininos"} e ${extenso(masculino, "m")} ${masculino === 1 ? "masculino" : "masculinos"}. Quem tem ${textoDe(p.funcao_excluida)} como função não completa essa composição. Se não for possível, a composição não é apresentada como válida e a limitação é registrada.`;
+      return `${listaEmTexto(lista(p.vagas))} formam sempre ${extenso(feminino, "m")} ${feminino === 1 ? "vocal feminino" : "vocais femininos"} e ${extenso(masculino, "m")} ${masculino === 1 ? "masculino" : "masculinos"}. Se não for possível, a composição não é apresentada como válida e a limitação é registrada.`;
     },
     afrouxa: afrouxamento(
       { desativar: () => "Com esta mudança, a geração deixará de exigir a composição vocal.", preferencia: () => "Com esta mudança, a geração poderá montar o grupo vocal sem respeitar a composição por sexo." },
@@ -415,14 +423,15 @@ export const CATALOGO: readonly DescritorDeRegra[] = [
       { nome: "funcao", rotulo: "Função", ajuda: "A função cadastrada que tem mais de uma vaga (normalmente Áudio).", tipo: "funcao", padrao: "Áudio" },
       { nome: "desejado", rotulo: "Pessoas desejadas", ajuda: "Quantas pessoas se busca para essa função em cada escala.", tipo: "inteiro", ...AUDIO_DESEJADO, padrao: 2 },
       { nome: "minimo", rotulo: "Pessoas no mínimo", ajuda: "Quantas pessoas se aceita como mínimo, com a limitação registrada. Não pode ser maior que o desejado.", tipo: "inteiro", ...AUDIO_MINIMO, padrao: 1 },
-      { nome: "nao_ultrapassar_limite_para_segunda", rotulo: "Não passar do limite só para a segunda vaga", ajuda: "Se marcado, ninguém passa do limite de participações apenas para completar a segunda pessoa.", tipo: "sim_nao", padrao: true },
     ],
+    // A geração nunca passa do limite só pela segunda vaga: não é um ajuste.
+    semEfeito: { nao_ultrapassar_limite_para_segunda: true },
     fixos: { variante: "audio" }, esquema: esquemaPrioridade,
     exemplo: { variante: "audio", funcao: "Áudio", desejado: 2, minimo: 1, nao_ultrapassar_limite_para_segunda: true },
     descrever: (p) => {
       const desejado = num(p.desejado, 2);
       const minimo = num(p.minimo, 1);
-      return `Buscar ${extenso(desejado, "f")} pessoas no ${textoDe(p.funcao)}. Admite-se apenas ${extenso(minimo, "f")}, com a limitação registrada; se não houver nenhuma pessoa possível, o problema é apresentado ao líder para decisão.${p.nao_ultrapassar_limite_para_segunda ? " Quando já houver uma pessoa, ninguém passa do limite de participações apenas para preencher a segunda vaga." : ""}`;
+      return `Buscar ${extenso(desejado, "f")} pessoas no ${textoDe(p.funcao)}. Admite-se apenas ${extenso(minimo, "f")}, com a limitação registrada; se não houver nenhuma pessoa possível, o problema é apresentado ao líder para decisão. Quando já houver uma pessoa, ninguém passa do limite de participações apenas para preencher a segunda vaga.`;
     },
     afrouxa: semParametrosFrouxos,
   },
@@ -431,9 +440,8 @@ export const CATALOGO: readonly DescritorDeRegra[] = [
     titulo: "Instrumento antes do Áudio",
     explicacao: "Quando uma pessoa é disputada entre um instrumento e o Áudio, ela vai para o instrumento.",
     classificacoesPermitidas: ["preferencia"], essencial: null, admiteVarias: false, prefixoDeCodigo: "instrumento_antes_audio",
-    campos: [
-      { nome: "funcao_audio", rotulo: "Função de Áudio", ajuda: "A função que perde a disputa para os instrumentos.", tipo: "funcao", padrao: "Áudio" },
-    ],
+    // Já é consequência da ordem de prioridade (as vagas principais vêm antes do Áudio): ligar ou desligar não muda nada.
+    foraDaTela: true, campos: [], semEfeito: { funcao_audio: "Áudio" },
     fixos: { variante: "instrumento_antes_audio" }, esquema: esquemaPrioridade,
     exemplo: { variante: "instrumento_antes_audio", funcao_audio: "Áudio" },
     descrever: (p) => `Se uma pessoa é disputada entre um instrumento e o ${textoDe(p.funcao_audio)}, ela vai para o instrumento.`,
@@ -444,12 +452,10 @@ export const CATALOGO: readonly DescritorDeRegra[] = [
     titulo: "Dependente no Áudio",
     explicacao: "Quando a pessoa da qual outra depende está escalada, a preferência é escalar a dependente no Áudio.",
     classificacoesPermitidas: ["preferencia"], essencial: null, admiteVarias: false, prefixoDeCodigo: "dependente_no_audio",
-    campos: [
-      { nome: "funcao", rotulo: "Função", ajuda: "A função em que a dependente é preferida (normalmente Áudio).", tipo: "funcao", padrao: "Áudio" },
-    ],
+    campos: [], semEfeito: { funcao: "Áudio" },
     fixos: { variante: "dependente_no_audio" }, esquema: esquemaPrioridade,
     exemplo: { variante: "dependente_no_audio", funcao: "Áudio" },
-    descrever: (p) => `Quando a pessoa da qual outra depende estiver escalada e a dependente estiver disponível, a preferência é escalar a dependente no ${textoDe(p.funcao)}, respeitando o equilíbrio. A primeira pode ser escalada sem a dependente quando esta estiver indisponível, quando não houver vaga no ${textoDe(p.funcao)} ou por equilíbrio, e o motivo é registrado.`,
+    descrever: () => "Quando a pessoa da qual outra depende estiver escalada e a dependente estiver disponível, a preferência é escalar a dependente no Áudio, respeitando o equilíbrio. A primeira pode ser escalada sem a dependente quando esta estiver indisponível, quando não houver vaga no Áudio ou por equilíbrio, e o motivo é registrado.",
     afrouxa: semParametrosFrouxos,
   },
   {
@@ -501,6 +507,9 @@ export function descritorOuNulo(regra: { tipo: TipoRegra; parametros: Record<str
   return chave ? descritorDaChave(chave) : null;
 }
 
+/** A regra aparece para o líder? Só fica de fora a que não muda nada na geração (`foraDaTela`). */
+export const apareceNaTela = (regra: { tipo: TipoRegra; parametros: Record<string, unknown> }): boolean => !descritorOuNulo(regra)?.foraDaTela;
+
 /** Campos visíveis para a classificação dada. */
 export function camposVisiveis(d: DescritorDeRegra, classificacao: ClassificacaoRegra): CampoDeRegra[] {
   return d.campos.filter((c) => !c.visivelQuando || c.visivelQuando.includes(classificacao));
@@ -519,6 +528,7 @@ export function normalizarParametros(
     const visivel = !c.visivelQuando || c.visivelQuando.includes(classificacao);
     saida[c.nome] = visivel && parametros[c.nome] !== undefined ? parametros[c.nome] : c.padrao;
   }
+  for (const [nome, padrao] of Object.entries(d.semEfeito ?? {})) saida[nome] = parametros[nome] ?? padrao;
   return saida;
 }
 
