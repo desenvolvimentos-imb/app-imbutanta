@@ -102,6 +102,7 @@ const MOTIVO_DA_AUSENCIA_NO_GRUPO: Record<string, string> = {
   sem_resposta: "não marcou disponibilidade nesta data",
   sem_funcao: "não havia função adequada livre para a pessoa",
   equilibrio: "a inclusão prejudicaria o equilíbrio de participações",
+  funcao_principal: "as vagas ficaram com quem tem a função como principal",
   outro: "por outras regras do mês",
 };
 

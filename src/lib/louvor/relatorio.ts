@@ -38,6 +38,10 @@ function causaNaData(ctx: Contexto, pessoaId: string, escala: EscalaDoMes | unde
   const presentes = new Set(escala.vagas.map((v) => v.pessoaId).filter((x): x is string => x !== null));
   const faltando = (ctx.requeridasDe.get(pessoaId) ?? []).filter((r) => !presentes.has(r));
   if (faltando.length > 0) return `depende de ${listarNomes(faltando.map((r) => ctx.nome(r)))}, que não estava escalada(o)`;
+  if (permitidas.every((v) => ctx.perdeParaPrincipal(pessoaId, v))) return "as vagas das funções em que é apta (secundária) ficaram com quem as tem como principal";
+  if (permitidas.every((v) => v.pessoaId !== null) && permitidas.some((v) => ctx.perdeParaPrincipal(pessoaId, v))) {
+    return "as vagas das funções em que é apta já estavam ocupadas por quem as tem como principal ou tem menos participações";
+  }
   if (permitidas.every((v) => v.pessoaId !== null)) return "as vagas das funções em que é apta já estavam ocupadas por pessoas com menos participações";
   return "outras regras do mês impediram (veja a conferência)";
 }

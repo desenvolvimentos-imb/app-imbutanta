@@ -21,7 +21,8 @@ import { cultosDasEscalas, cultosDoMinisterio, organizoCultos } from "@/lib/cult
 import { contarEscalasComVagasAbertas, listarEscalasMinisterio } from "@/lib/escalas/consultas";
 import { ehGestorDoMinisterio } from "@/lib/escalas/gestao";
 import { ministerioTemGeracao } from "@/lib/louvor/dados";
-import { lerSituacaoDoMes } from "@/lib/louvor/situacao-mes";
+import { rotuloDoMes } from "@/lib/louvor/mes";
+import { lerSituacaoDoMesEmMontagem } from "@/lib/louvor/situacao-mes";
 import { listarMeusPedidos, listarMinhasParticipacoes, listarPedidosPendentes, obterMinisterio } from "@/lib/ministerios/consultas";
 import { itensDeAtencao, temFuncaoNoCulto } from "@/lib/ministerios/organizacao";
 import { comVolta } from "@/lib/navegacao/volta";
@@ -64,7 +65,7 @@ export default async function PaginaMinisterio({
     podeGerir ? listarPedidosPendentes().then((l) => l.filter((p) => p.ministerio_id === ministerio.id)) : Promise.resolve([]),
     gere ? ministerioTemGeracao(ministerio.id) : Promise.resolve(false),
   ]);
-  const situacao = podeGerir && temGeracao ? await lerSituacaoDoMes(ministerio.id) : null;
+  const situacao = podeGerir && temGeracao ? await lerSituacaoDoMesEmMontagem(ministerio.id) : null;
   const temCultos = temFuncaoNoCulto(ministerio);
   const base = `/ministerios/${ministerio.id}`;
   const [cultos, proximosCultos, organizo] = await Promise.all([
@@ -156,9 +157,10 @@ export default async function PaginaMinisterio({
           {podeGerir && (situacao || !temCultos) && (
             <div className="flex flex-col gap-3">
               {situacao && (
-                <Link href={`${base}/resultado`} className={`${classesCartao("padrao")} flex items-center gap-3 hover:bg-fundo focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca`}>
+                <Link href={`${base}/resultado?mes=${situacao.mes.slice(0, 7)}`} className={`${classesCartao("padrao")} flex items-center gap-3 hover:bg-fundo focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca`}>
                   <span className="flex min-w-0 flex-1 flex-col gap-2">
                     <span className="text-lg font-bold">Resultado do mês</span>
+                    <span className="text-base text-tinta-suave first-letter:uppercase">{rotuloDoMes(situacao.mes)}</span>
                     <span><SeloSituacaoMes situacao={situacao.situacao} /></span>
                     {situacao.vagasEmAberto > 0 && (
                       <span className="text-base font-bold text-atencao-texto">

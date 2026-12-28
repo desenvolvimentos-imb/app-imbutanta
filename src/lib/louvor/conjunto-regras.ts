@@ -95,7 +95,7 @@ function problemaDoCampo(c: CampoDeRegra, valor: unknown, contexto: ContextoDeVa
 /** Erros dos parâmetros de uma regra (campos, fixos, campos desconhecidos e regras entre campos). */
 function errosDosParametros(r: RegraDoConjunto, d: DescritorDeRegra, contexto: ContextoDeValidacao): ErroDeRegra[] {
   const erros: ErroDeRegra[] = [];
-  const conhecidos = new Set([...d.campos.map((c) => c.nome), ...Object.keys(d.fixos)]);
+  const conhecidos = new Set([...d.campos.map((c) => c.nome), ...Object.keys(d.fixos), ...Object.keys(d.semEfeito ?? {})]);
   for (const nome of Object.keys(r.parametros)) {
     if (!conhecidos.has(nome)) erros.push(erro(r.codigo, null, `o campo “${nome}” não existe nesta regra.`));
   }

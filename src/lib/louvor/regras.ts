@@ -70,7 +70,7 @@ export type LimiteDaFuncao = {
 
 export type ParametrosMotor = {
   /** Regras obrigatórias (sempre presentes). */
-  composicao: { vagas: string[]; feminino: number; masculino: number; funcaoExcluida: string };
+  composicao: { vagas: string[]; feminino: number; masculino: number };
   umaFuncaoPorCulto: { maximoVagas: number };
   /** Limites por função (Vocal 3 e as que o líder criar), na ordem em que as regras foram dadas. */
   limitesPorFuncao: LimiteDaFuncao[];
@@ -81,11 +81,8 @@ export type ParametrosMotor = {
   limiteMensal: { codigo: string; preferido: number; rigido: boolean; podeUltrapassarPara: string[] } | null;
   /** Preferências: `null` = regra ausente/inativa, o motor não a considera. */
   equilibrio: { funcaoSemIgualar: string } | null;
-  audio: {
-    funcao: string; desejado: number; minimo: number; naoUltrapassarLimiteParaSegunda: boolean;
-  } | null;
-  instrumentoAntesAudio: { funcaoAudio: string } | null;
-  dependenteNoAudio: { funcao: string } | null;
+  audio: { funcao: string; desejado: number; minimo: number } | null;
+  dependenteNoAudio: boolean;
   afinidadeFamiliar: boolean;
   /** Ordem dos termos do custo depois das obrigatórias. */
   ordem: TermoDaOrdem[];
@@ -139,14 +136,11 @@ export function interpretarRegras(regras: Regra[]): ParametrosMotor {
 
   const equilibrio = variante("equilibrio");
   const audio = variante("audio");
-  const instrumento = variante("instrumento_antes_audio");
-  const dependente = variante("dependente_no_audio");
   const ordem = variante("ordem_de_conflito");
 
   return {
     composicao: {
       vagas: composicao.vagas, feminino: composicao.feminino, masculino: composicao.masculino,
-      funcaoExcluida: composicao.funcao_excluida,
     },
     umaFuncaoPorCulto: { maximoVagas: acumulo.maximo_vagas_por_culto },
     limitesPorFuncao,
@@ -157,14 +151,8 @@ export function interpretarRegras(regras: Regra[]): ParametrosMotor {
         }
       : null,
     equilibrio: equilibrio ? { funcaoSemIgualar: equilibrio.funcao_sem_igualar } : null,
-    audio: audio
-      ? {
-          funcao: audio.funcao, desejado: audio.desejado, minimo: audio.minimo,
-          naoUltrapassarLimiteParaSegunda: audio.nao_ultrapassar_limite_para_segunda,
-        }
-      : null,
-    instrumentoAntesAudio: instrumento ? { funcaoAudio: instrumento.funcao_audio } : null,
-    dependenteNoAudio: dependente ? { funcao: dependente.funcao } : null,
+    audio: audio ? { funcao: audio.funcao, desejado: audio.desejado, minimo: audio.minimo } : null,
+    dependenteNoAudio: variante("dependente_no_audio") !== undefined,
     afinidadeFamiliar: achar("afinidade_familiar").length > 0,
     ordem: ordem ? (ordem.ordem.slice(1) as TermoDaOrdem[]) : ORDEM_PADRAO,
   };

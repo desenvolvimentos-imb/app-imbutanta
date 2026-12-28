@@ -35,6 +35,7 @@ test("limitações da última geração e relatório do mês, que reflete as edi
   await expect(page.getByText(/Teclado:.*nenhuma pessoa tem aptidão/).filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/Decisão do líder/).filter({ visible: true }).first()).toBeVisible(); // ninguém no Áudio
   const textoLimitacoes = await page.locator("main").innerText();
+  const enderecoDasLimitacoes = page.url(); // com o mês gerado (036): o selo do topo é o desse mês
 
   // ===== Relatório =====
   const mes = domingos[0].slice(0, 7);
@@ -55,6 +56,6 @@ test("limitações da última geração e relatório do mês, que reflete as edi
   await c.admin.from("vagas_escala").update({ perfil_id: null }).in("escala_id", escalas!.map((e) => e.id)).eq("perfil_id", a.id);
   await page.reload();
   await expect(cartoes.filter({ hasText: a.nome })).toContainText("0 participações");
-  await page.goto(`/ministerios/${c.ministerioId}/louvor/limitacoes`);
+  await page.goto(enderecoDasLimitacoes);
   expect(await page.locator("main").innerText()).toBe(textoLimitacoes);
 });

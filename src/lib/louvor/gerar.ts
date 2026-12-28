@@ -4,7 +4,8 @@
 //   1. As datas são tratadas das mais escassas (menos gente disponível) para as mais folgadas.
 //   2. Para cada data, uma busca testa combinações de "quem ocupa qual vaga" e fica com a de menor
 //      CUSTO. O custo é uma lista de números comparada na ordem de prioridade da spec: primeiro as
-//      vagas principais em aberto, depois o Áudio, depois limite de participações e equilíbrio,
+//      vagas principais em aberto, depois o Áudio, depois limite de participações, função principal
+//      antes da secundária e equilíbrio,
 //      depois a segunda vaga de Áudio e, por último, a afinidade familiar. Regras OBRIGATÓRIAS não
 //      entram no custo: combinações que as violam nem chegam a ser formadas.
 //   3. Depois, o refinamento refaz cada data olhando as contagens finais das outras, até não melhorar.
@@ -56,7 +57,7 @@ type Atribuicao = (string | null)[];
 
 type Termos = {
   vagasPrincipais: number; audioMin: number; audio2: number;
-  over: number; acum: number; bal: number; dep: number; fam: number;
+  over: number; sec: number; acum: number; bal: number; secTarde: number; dep: number; fam: number;
 };
 
 const comparar = (a: number[], b: number[]): number => {
@@ -67,52 +68,55 @@ const comparar = (a: number[], b: number[]): number => {
   return 0;
 };
 
-function montarVetor(t: Termos, ordem: TermoDaOrdem[]): number[] {
-  const porTermo: Record<TermoDaOrdem, number[]> = {
-    vagas_principais: [t.vagasPrincipais],
-    audio_minimo: [t.audioMin],
-    limite_e_equilibrio: [t.over, t.acum, t.bal],
-    audio_segunda_vaga: [t.audio2],
-    afinidade_familiar: [t.dep, t.fam],
-  };
-  return ordem.flatMap((k) => porTermo[k]);
-}
-
-const TAMANHO_DO_TERMO: Record<TermoDaOrdem, number> = {
-  vagas_principais: 1, audio_minimo: 1, limite_e_equilibrio: 3, audio_segunda_vaga: 1, afinidade_familiar: 2,
+/**
+ * Os números do custo dentro de cada termo da ordem de prioridade.
+ *   - `sec`: vagas principais ocupadas por quem tem a função só como SECUNDÁRIA. Vem depois do limite de
+ *     participações (ninguém da principal passa do limite só para evitar uma secundária) e antes do
+ *     equilíbrio (quem tem a função como principal entra primeiro, mesmo com mais participações).
+ *   - `secTarde`: o mesmo para as vagas complementares (Áudio 2 e Vocal 3), contando só quando alguém da
+ *     principal ficou livre: a secundária nunca é motivo para deixar a vaga vazia.
+ */
+const NUMEROS_DO_TERMO: Record<TermoDaOrdem, (keyof Termos)[]> = {
+  vagas_principais: ["vagasPrincipais"],
+  audio_minimo: ["audioMin"],
+  limite_e_equilibrio: ["over", "sec", "acum", "bal"],
+  audio_segunda_vaga: ["audio2", "secTarde"],
+  afinidade_familiar: ["dep", "fam"],
 };
 
+/** A sequência dos números do custo. Preencher a vaga vem sempre antes de evitar a secundária, em qualquer ordem do líder. */
+function sequenciaDoCusto(ordem: TermoDaOrdem[]): (keyof Termos)[] {
+  const sequencia = ordem.flatMap((t) => NUMEROS_DO_TERMO[t]);
+  const preenchimento = Math.max(sequencia.indexOf("vagasPrincipais"), sequencia.indexOf("audioMin"));
+  const sec = sequencia.indexOf("sec");
+  if (sec === -1 || sec > preenchimento) return sequencia;
+  sequencia.splice(preenchimento + 1, 0, "sec");
+  sequencia.splice(sec, 1);
+  return sequencia;
+}
+
+const montarVetor = (t: Termos, sequencia: (keyof Termos)[]): number[] => sequencia.map((k) => t[k]);
+
 /**
- * O custo PARCIAL (só os termos que só crescem: vagas principais vazias, limite, acúmulo e equilíbrio;
- * os demais valem 0 até a atribuição ficar completa) já é maior que o do melhor resultado? Então o
- * resto da busca por esse caminho não pode vencer. Compara sem montar vetores (esta é a conta mais
- * repetida da busca).
+ * O custo PARCIAL (só os números que só crescem: vagas principais vazias, limite, secundárias, acúmulo e
+ * equilíbrio; os demais valem 0 até a atribuição ficar completa) já é maior que o do melhor resultado?
+ * Então o resto da busca por esse caminho não pode vencer. Compara sem montar vetores (esta é a conta
+ * mais repetida da busca).
  */
 function parcialMaiorQueMelhor(
-  ordem: TermoDaOrdem[], melhor: number[], vazias: number, over: number, acum: number, bal: number,
+  sequencia: (keyof Termos)[], melhor: number[], vazias: number, over: number, sec: number, acum: number, bal: number,
 ): boolean {
-  let deslocamento = 0;
-  for (const termo of ordem) {
-    switch (termo) {
-      case "vagas_principais": {
-        const d = vazias - melhor[deslocamento];
-        if (d !== 0) return d > 0;
-        break;
-      }
-      case "limite_e_equilibrio": {
-        let d = over - melhor[deslocamento];
-        if (d !== 0) return d > 0;
-        d = acum - melhor[deslocamento + 1];
-        if (d !== 0) return d > 0;
-        d = bal - melhor[deslocamento + 2];
-        if (d !== 0) return d > 0;
-        break;
-      }
-      default:
-        // Termo que ainda pode diminuir: o parcial vale 0, nunca maior que o melhor (que é >= 0).
-        for (let i = 0; i < TAMANHO_DO_TERMO[termo]; i++) if (melhor[deslocamento + i] !== 0) return false;
+  for (let i = 0; i < sequencia.length; i++) {
+    let parcial = 0;
+    switch (sequencia[i]) {
+      case "vagasPrincipais": parcial = vazias; break;
+      case "over": parcial = over; break;
+      case "sec": parcial = sec; break;
+      case "acum": parcial = acum; break;
+      case "bal": parcial = bal; break;
     }
-    deslocamento += TAMANHO_DO_TERMO[termo];
+    // Número que ainda pode diminuir: o parcial vale 0, nunca maior que o melhor (que é >= 0).
+    if (parcial !== melhor[i]) return parcial > melhor[i];
   }
   return false;
 }
@@ -217,6 +221,7 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
   const { ctx, slots, data } = e;
   const { params } = ctx;
   const n = slots.length;
+  const sequencia = sequenciaDoCusto(params.ordem);
 
   // ----- candidatos por vaga, com a poda de dependências -----
   const candidatos: string[][] = slots.map((s) => candidatosDaVaga(e, s));
@@ -248,8 +253,9 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
   // ordem dos candidatos (menos participações primeiro) escolhe quem entra.
   const segundaVagaDeAudio = (s: Slot) => s.ehAudio && s.audioIdx > 0;
   for (let i = 0; i < n; i++) {
+    const secundaria = (p: string) => Number(ctx.ehSecundaria(p, slots[i].funcaoId));
     candidatos[i].sort((a, b) =>
-      peso(a) - peso(b) || (flexibilidade.get(a) ?? 0) - (flexibilidade.get(b) ?? 0) || (ctx.chave(a) < ctx.chave(b) ? -1 : 1));
+      secundaria(a) - secundaria(b) || peso(a) - peso(b) || (flexibilidade.get(a) ?? 0) - (flexibilidade.get(b) ?? 0) || (ctx.chave(a) < ctx.chave(b) ? -1 : 1));
   }
   const candidatosAudio = new Set(slots.filter((s) => s.ehAudio).flatMap((s) => candidatos[s.idx]));
 
@@ -259,12 +265,23 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
     return s === "disponivel" || s === "nao_avaliada";
   };
 
+  /** Alguém que tem a função da vaga como principal ficou fora deste culto, podendo ocupá-la? */
+  const principalLivre = (p: string, s: Slot, presentes: Map<string, number>) =>
+    !ctx.ehSecundaria(p, s.funcaoId) && !presentes.has(p) && (ctx.requeridasDe.get(p) ?? []).every((r) => presentes.has(r));
+
   function termos(atrib: Atribuicao): Termos {
     const porPessoa = new Map<string, number>();
     for (const p of atrib) if (p) porPessoa.set(p, (porPessoa.get(p) ?? 0) + 1);
     let vagasPrincipais = 0;
     let audioPreenchidas = 0;
+    let sec = 0;
+    let secTarde = 0;
     for (const s of slots) {
+      const ocupante = atrib[s.idx];
+      if (ocupante !== null && ctx.ehSecundaria(ocupante, s.funcaoId)) {
+        if (s.principal) sec++;
+        else if (candidatos[s.idx].some((p) => principalLivre(p, s, porPessoa))) secTarde++;
+      }
       if (s.principalNaoAudio && atrib[s.idx] === null) vagasPrincipais++;
       if (s.ehAudio && atrib[s.idx] !== null) audioPreenchidas++;
     }
@@ -295,7 +312,7 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
         fam += g.integrantes.filter((m) => !porPessoa.has(m) && ctx.pessoaPorId.has(m) && disponivelNaData(m)).length;
       }
     }
-    return { vagasPrincipais, audioMin, audio2, over, acum, bal, dep, fam };
+    return { vagasPrincipais, audioMin, audio2, over, sec, acum, bal, secTarde, dep, fam };
   }
 
   const dependenciasOk = (atrib: Atribuicao) => {
@@ -363,7 +380,7 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
   let melhor: Resultado | null = null;
   if (atual) {
     const base = repararDependencias(atual);
-    melhor = { atrib: base, vetor: montarVetor(termos(base), params.ordem) };
+    melhor = { atrib: base, vetor: montarVetor(termos(base), sequencia) };
   }
 
   // Descida gulosa: dá a primeira solução válida (e o limite para podar a busca completa).
@@ -384,19 +401,19 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
     }
     usadas.clear();
     const reparada = repararDependencias(atrib);
-    const vetor = montarVetor(termos(reparada), params.ordem);
+    const vetor = montarVetor(termos(reparada), sequencia);
     if (!melhor || comparar(vetor, melhor.vetor) < 0) melhor = { atrib: reparada, vetor };
   }
 
   // ----- busca em profundidade com poda por custo parcial e corte por passos -----
   let gastos = 0;
   const atribuicao: Atribuicao = new Array(n).fill(null);
-  const corpo = (k: number, fem: number, masc: number, vazias: number, over: number, acum: number, bal: number) => {
+  const corpo = (k: number, fem: number, masc: number, vazias: number, over: number, sec: number, acum: number, bal: number) => {
     if (gastos++ > passos) return;
-    if (melhor && parcialMaiorQueMelhor(params.ordem, melhor.vetor, vazias, over, acum, bal)) return;
+    if (melhor && parcialMaiorQueMelhor(sequencia, melhor.vetor, vazias, over, sec, acum, bal)) return;
     if (k === n) {
       if (!dependenciasOk(atribuicao)) return;
-      const vetor = montarVetor(termos(atribuicao), params.ordem);
+      const vetor = montarVetor(termos(atribuicao), sequencia);
       if (!melhor || comparar(vetor, melhor.vetor) < 0) melhor = { atrib: [...atribuicao], vetor };
       return;
     }
@@ -412,6 +429,7 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
         masc + (s.ehComposicao && sexoDe(p) === "masculino" ? 1 : 0),
         vazias,
         over + (!jaUsada && acimaDoLimitePreferido(ctx, p, e.outros(p) + 1) ? 1 : 0),
+        sec + (s.principal && ctx.ehSecundaria(p, s.funcaoId) ? 1 : 0),
         acum + (jaUsada ? 1 : 0),
         bal + (jaUsada || segundaVagaDeAudio(s) ? 0 : peso(p)),
       );
@@ -422,9 +440,9 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
       if (gastos > passos) return;
     }
     // Deixar a vaga em aberto é sempre a última alternativa.
-    corpo(k + 1, fem, masc, vazias + (s.principalNaoAudio ? 1 : 0), over, acum, bal);
+    corpo(k + 1, fem, masc, vazias + (s.principalNaoAudio ? 1 : 0), over, sec, acum, bal);
   };
-  corpo(0, 0, 0, 0, 0, 0, 0);
+  corpo(0, 0, 0, 0, 0, 0, 0, 0);
 
   return melhor!;
 }

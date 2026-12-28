@@ -1,7 +1,7 @@
 // T014: utilidades de mês e de data (sem relógio do sistema).
 import { describe, expect, it } from "vitest";
 import {
-  dataCompleta, dataCurta, dataIsoValida, dataNoMes, datasOrdenadas, mesmoMes, primeiroDiaDoMes, rotuloDoMes,
+  dataCompleta, dataCurta, dataIsoValida, dataNoMes, datasOrdenadas, mesEmMontagem, mesmoMes, primeiroDiaDoMes, rotuloDoMes,
 } from "@/lib/louvor/mes";
 
 describe("mes", () => {
@@ -15,6 +15,17 @@ describe("mes", () => {
     expect(mesmoMes(["2026-12-27", "2027-01-03"])).toBe(false);
     expect(mesmoMes(["2026-11-29", "2026-12-06"])).toBe(false);
     expect(mesmoMes([])).toBe(true);
+  });
+
+  it("mês em montagem: rascunho futuro, senão a próxima escala, senão o mês de hoje", () => {
+    const e = (data: string, situacao: string) => ({ data, situacao });
+    const hoje = "2026-12-27";
+    expect(mesEmMontagem(hoje, [])).toBe("2026-12-01");
+    expect(mesEmMontagem(hoje, [e("2026-12-27", "publicada"), e("2027-01-10", "rascunho"), e("2027-01-03", "rascunho")])).toBe("2027-01-01");
+    expect(mesEmMontagem(hoje, [e("2027-01-03", "publicada"), e("2026-12-27", "publicada")])).toBe("2026-12-01");
+    expect(mesEmMontagem(hoje, [e("2027-01-03", "publicada")])).toBe("2027-01-01");
+    // Rascunho esquecido no passado e escala cancelada não contam
+    expect(mesEmMontagem(hoje, [e("2026-11-08", "rascunho"), e("2027-02-07", "cancelada")])).toBe("2026-12-01");
   });
 
   it("data no mês", () => {

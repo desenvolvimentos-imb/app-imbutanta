@@ -34,8 +34,8 @@ describe("compararConjuntos", () => {
   it("listas e sim/não são formatados pelo catálogo (rótulos, não valores internos)", () => {
     const d = achar(compararConjuntos(base(), trocar("limite_mensal", (r) => ({ ...r, parametros: { ...r.parametros, pode_ultrapassar_para: ["vaga_principal"] } }))), "limite_mensal");
     expect(d.mudancas).toEqual(["pode passar do limite para: de Preencher vagas principais, Garantir ao menos uma pessoa no Áudio para Preencher vagas principais"]);
-    const a = achar(compararConjuntos(base(), trocar("audio_duas_pessoas", (r) => ({ ...r, parametros: { ...r.parametros, nao_ultrapassar_limite_para_segunda: false } }))), "audio_duas_pessoas");
-    expect(a.mudancas).toEqual(["não passar do limite só para a segunda vaga: de sim para não"]);
+    const a = achar(compararConjuntos(base(), trocar("vocal3_complementar", (r) => ({ ...r, parametros: { ...r.parametros, vaga_opcional: false } }))), "vocal3_complementar");
+    expect(a.mudancas).toEqual(["vaga vazia não é problema: de sim para não"]);
   });
 
   it("regra criada, ativada e desativada", () => {

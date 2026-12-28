@@ -61,7 +61,7 @@ export function PainelDaPessoa({ ministerioId, pessoa, secoes, funcoes, aptidoes
       )}
       {tem("aptidoes") && (
         <Secao titulo="Aptidões" aberta>
-          <FormularioDeAptidoes ministerioId={ministerioId} pessoa={pessoa} funcoes={funcoes} aptidoes={aptidoes} />
+          <FormularioDeAptidoes ministerioId={ministerioId} pessoa={pessoa} funcoes={funcoes} aptidoes={aptidoes} temGeracao={doApoio !== null} />
         </Secao>
       )}
       {tem("papel") && (

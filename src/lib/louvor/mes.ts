@@ -54,3 +54,14 @@ export function dataCompleta(data: string): string {
 export function datasOrdenadas(datas: string[]): string[] {
   return [...new Set(datas)].sort();
 }
+
+/**
+ * O mês em que o líder está trabalhando (036): o do rascunho futuro mais próximo; sem rascunho, o da próxima
+ * escala; sem nenhuma, o mês de hoje. Escala cancelada ou passada não conta. Devolve o primeiro dia do mês.
+ */
+export function mesEmMontagem(hoje: string, escalas: { data: string; situacao: string }[]): string {
+  const futuras = escalas.filter((e) => e.data >= hoje && e.situacao !== "cancelada");
+  const rascunhos = futuras.filter((e) => e.situacao === "rascunho");
+  const [primeira] = datasOrdenadas((rascunhos.length > 0 ? rascunhos : futuras).map((e) => e.data));
+  return primeiroDiaDoMes(primeira ?? hoje);
+}

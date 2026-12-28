@@ -235,6 +235,7 @@ function flexibilizacoesDasEscalas(ctx: Contexto, escalas: EscalaDoMes[], porPes
       if (aptas.some((v) => v.pessoaId === null)) return "outro";
       const ocupantes = aptas.map((v) => v.pessoaId!);
       if (grupoDaPessoa && ocupantes.every((o) => grupoDaPessoa.has(o))) return "sem_funcao";
+      if (aptas.every((v) => ctx.perdeParaPrincipal(m, v))) return "funcao_principal";
       return "equilibrio";
     };
 

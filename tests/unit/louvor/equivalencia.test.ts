@@ -12,6 +12,9 @@
 //
 // Para (re)gravar a fotografia — só com o motor da 005 intacto:
 //   GRAVAR_REFERENCIA_005=1 npm test -- equivalencia
+// A 036 fez a função PRINCIPAL vir antes da secundária, que a 005 tratava como iguais. Por isso os cenários são comparados com
+// todas as aptidões como principais: é a prova de que só essa preferência mudou (ela é testada em `funcao-principal.test.ts`).
+//
 // Se este teste falhar depois de mexer no motor, o ajuste do motor está errado: corrija o motor,
 // nunca a referência.
 import { createHash } from "node:crypto";
@@ -64,7 +67,13 @@ function comResultado(dados: DadosLouvor, datasDoPedido: string[], resultado: Re
   return { ...dados, escalas: [...mantidas, ...geradas] };
 }
 
-function fotografar(c: Cenario): unknown {
+const todasPrincipais = (c: Cenario): Cenario => ({
+  ...c,
+  dados: { ...c.dados, pessoas: c.dados.pessoas.map((p) => ({ ...p, aptidoes: p.aptidoes.map((a) => ({ ...a, tipo: "principal" as const })) })) },
+});
+
+function fotografar(original: Cenario): unknown {
+  const c = todasPrincipais(original);
   const validacao = validarPedido(c.dados, c.pedido);
   let resultado: ReturnType<typeof gerar>;
   try {
@@ -250,13 +259,16 @@ describe("equivalência com a 005 (regras padrão)", () => {
     expect(divergencias).toEqual([]);
   }, TEMPO_MAXIMO);
 
-  it("o texto em português das 12 regras padrão é idêntico ao da 005", () => {
+  it("o texto em português das regras padrão é idêntico ao da 005, menos nas duas que a 036 mudou", () => {
     const textos = Object.fromEntries(REGRAS_PADRAO_LOUVOR.map((r) => [r.codigo, descreverRegra(r)]));
     if (GRAVAR) {
       mkdirSync(PASTA, { recursive: true });
       writeFileSync(join(PASTA, "textos-regras.json"), `${JSON.stringify(textos, null, 1)}\n`);
       return;
     }
-    expect(textos).toEqual(lerJson<Record<string, string>>("textos-regras.json"));
+    const referencia = lerJson<Record<string, string>>("textos-regras.json");
+    const mudaram = Object.keys(referencia).filter((codigo) => textos[codigo] !== referencia[codigo]);
+    expect(Object.keys(textos).sort()).toEqual(Object.keys(referencia).sort());
+    expect(mudaram).toEqual(["elegibilidade", "composicao_vocal"]);
   });
 });
