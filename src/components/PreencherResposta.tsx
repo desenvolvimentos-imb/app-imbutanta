@@ -1,7 +1,7 @@
 "use client";
 // O líder preenche ou corrige as respostas de um participante, também com a consulta fechada
 // (RF-021). Uma pessoa por bloco; usa as mesmas opções da tela do participante.
-import { useActionState, useEffect, useMemo, useRef } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { FilaDeCartoes } from "@/components/padroes/FilaDeCartoes";
 import { BotaoEnviar } from "@/components/Botao";
 import { classesCartao } from "@/components/base/Cartao";
@@ -22,6 +22,8 @@ type Props = {
 export function PreencherResposta({ acao, ministerioId, consultaId, datas, pessoa }: Props) {
   const [estado, executar] = useActionState<EstadoForm, FormData>(acao, {});
   const detalhes = useRef<HTMLDetailsElement>(null);
+  // Os campos só existem depois de abrir (037): com a equipe inteira, eram mais de cem campos escondidos na página.
+  const [aberto, setAberto] = useState(false);
   // O link "Corrigir" da grade aponta para #corrigir-<pessoa>: abre o bloco e leva até ele.
   useEffect(() => {
     const abrirSeForEste = () => {
@@ -36,9 +38,9 @@ export function PreencherResposta({ acao, ministerioId, consultaId, datas, pesso
   }, [pessoa.perfil_id]);
   const chave = JSON.stringify(Object.entries(pessoa.respostas).map(([id, r]) => [id, r.resposta, r.preenchida_pelo_lider]));
   return (
-    <details ref={detalhes} id={`corrigir-${pessoa.perfil_id}`} className={`${classesCartao("padrao")} p-3!`}>
+    <details ref={detalhes} onToggle={(e) => { if (e.currentTarget.open) setAberto(true); }} id={`corrigir-${pessoa.perfil_id}`} className={`${classesCartao("padrao")} p-3!`}>
       <summary className="min-h-12 cursor-pointer rounded-controle px-1 text-base font-bold leading-12 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca">Preencher ou corrigir: {pessoa.nome}</summary>
-      <form action={executar} className="mt-3 flex flex-col gap-3" key={chave}>
+      {aberto && <form action={executar} className="mt-3 flex flex-col gap-3" key={chave}>
         <MensagemErro texto={estado.erro} />
         <MensagemInfo texto={estado.info} />
         <input type="hidden" name="ministerio" value={ministerioId} />
@@ -54,7 +56,7 @@ export function PreencherResposta({ acao, ministerioId, consultaId, datas, pesso
           </fieldset>
         ))}
         <BotaoEnviar tamanho="formulario">Salvar respostas de {pessoa.nome}</BotaoEnviar>
-      </form>
+      </form>}
     </details>
   );
 }

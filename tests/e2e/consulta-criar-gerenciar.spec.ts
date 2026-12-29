@@ -43,7 +43,8 @@ test("líder cria, edita, fecha e reabre; participante comum não vê a gestão"
 
   // ===== Editar título e prazo =====
   await page.goto(urlConsulta);
-  const editar = page.getByRole("region", { name: "Editar consulta" });
+  const editar = page.locator("details").filter({ hasText: "Mudar título, mensagem ou prazo" });
+  await editar.locator("summary").click();
   await editar.getByLabel("Título").fill(`${titulo} (revisada)`);
   await editar.getByLabel("Prazo para responder (opcional)").fill(diaEm(3));
   await editar.getByRole("button", { name: "Salvar alterações" }).click();
@@ -52,10 +53,10 @@ test("líder cria, edita, fecha e reabre; participante comum não vê a gestão"
   // ===== Fechar e reabrir =====
   await page.getByRole("button", { name: "Fechar consulta" }).click();
   await expect(page.getByText("Fechada").first()).toBeVisible();
-  await expect(page.getByRole("region", { name: "Editar consulta" })).toHaveCount(0);
+  await expect(page.getByText("Mudar título, mensagem ou prazo")).toHaveCount(0);
   await page.getByRole("button", { name: "Reabrir consulta" }).click();
   await expect(page.getByText("Aberta").first()).toBeVisible();
-  await expect(page.getByRole("region", { name: "Editar consulta" })).toBeVisible();
+  await expect(page.getByText("Mudar título, mensagem ou prazo")).toBeVisible();
 
   // ===== Participante comum: sem telas de gestão =====
   await sairDoApp(page);

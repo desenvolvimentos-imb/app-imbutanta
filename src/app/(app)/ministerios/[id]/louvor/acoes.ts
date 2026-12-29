@@ -4,14 +4,16 @@
 // ativas, grupo único por pessoa, dependência mútua); aqui validamos o formato e repassamos,
 // traduzindo os erros.
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { ErroDadosLouvor, lerDadosLouvor, montarResultadoParaSalvar, salvarGeracao, salvarRestricoesMes } from "@/lib/louvor/dados";
-import type { EstadoGeracao, ResultadoParaTela } from "@/lib/louvor/estado";
+import { lerEscala } from "@/lib/escalas/consultas";
+import { quemPodeEntrar, type NaoPodeEntrar, type PodeEntrar } from "@/lib/louvor/candidatos";
+import { ErroDadosLouvor, lerDadosLouvor, montarResultadoParaSalvar, publicarMesNoBanco, salvarGeracao, salvarRestricoesMes } from "@/lib/louvor/dados";
+import type { EstadoMontagem } from "@/lib/louvor/estado";
 import { ErroGeracao, gerar } from "@/lib/louvor/gerar";
-import { primeiroDiaDoMes } from "@/lib/louvor/mes";
-import { textoDaFlexibilizacao } from "@/lib/louvor/textos";
+import { dataIsoValida, primeiroDiaDoMes } from "@/lib/louvor/mes";
 import { validarPedido } from "@/lib/louvor/pedido";
 import { ErroRegra } from "@/lib/louvor/regras";
 import type { Pedido, RestricaoMes } from "@/lib/louvor/tipos";
@@ -112,129 +114,95 @@ export async function removerExcecao(_anterior: EstadoForm, formData: FormData):
   return { info: "Exceção removida." };
 }
 
-// ===== Gerar escalas =====
+// ===== O mês (037) =====
 
-/** Lê um campo escondido com JSON; ausente = `undefined` (não mexer), inválido = `null`. */
-function lerJson(formData: FormData, campo: string): unknown | null | undefined {
-  const bruto = formData.get(campo);
-  if (bruto === null) return undefined;
+export type CandidatosDaVaga = { erro?: string; podem?: PodeEntrar[]; naoPodem?: NaoPodeEntrar[] };
+
+/** Quem pode entrar numa vaga, para a folha de troca. Só leitura; o banco só entrega o retrato a quem gere. */
+export async function lerQuemPodeEntrar(ministerioId: string, escalaId: string, vagaId: string): Promise<CandidatosDaVaga> {
+  const [ministerio, escala, vaga] = [validarId(ministerioId), validarId(escalaId), validarId(vagaId)];
+  if (!ministerio.ok || !escala.ok || !vaga.ok) return { erro: "Vaga não encontrada." };
   try {
-    return JSON.parse(String(bruto) || "[]");
+    const detalhe = await lerEscala(escala.valor);
+    const retrato = detalhe ? await lerDadosLouvor(ministerio.valor, primeiroDiaDoMes(detalhe.escala.data)) : null;
+    const atual = retrato?.dados.escalas.find((e) => e.id === escala.valor)?.vagas.find((v) => v.id === vaga.valor);
+    if (!retrato || !atual) return { erro: "Vaga não encontrada." };
+    return quemPodeEntrar(retrato.dados, { escalaId: escala.valor, vagaId: vaga.valor, funcaoId: atual.funcaoId, rotulo: atual.rotulo, pessoaId: atual.pessoaId });
+  } catch (e) {
+    if (e instanceof ErroRegra || e instanceof ErroDadosLouvor) return { erro: e.message };
+    throw e;
+  }
+}
+
+export async function publicarMes(_anterior: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const ministerio = validarId(formData.get("ministerio"));
+  const mes = texto(formData, "mes");
+  if (!ministerio.ok || !dataIsoValida(mes)) return { erro: "Mês não encontrado." };
+  const { erro } = await publicarMesNoBanco(ministerio.valor, primeiroDiaDoMes(mes));
+  revalidatePath(`/ministerios/${ministerio.valor}`);
+  revalidatePath("/minhas-escalas");
+  if (erro) return { erro: traduzirErro(erro) };
+  redirect(`/ministerios/${ministerio.valor}?mes=${mes.slice(0, 7)}`);
+}
+
+/** Lê um campo escondido com JSON; ausente ou inválido vira lista vazia (a validação recusa o que não for lista). */
+function lerJson(formData: FormData, campo: string): unknown {
+  try {
+    return JSON.parse(texto(formData, campo) || "[]");
   } catch {
     return null;
   }
 }
 
-function datasDoAlerta(alertas: { codigo: string; detalhes?: Record<string, unknown> }[], codigo: string): string[] {
-  const datas = alertas.find((a) => a.codigo === codigo)?.detalhes?.datas;
-  return Array.isArray(datas) ? (datas as string[]) : [];
-}
-
 /**
- * Gera as escalas em dois tempos, pelo mesmo formulário:
- *  - etapa "conferir": roda só a validação do pedido e devolve erros e avisos (nada é gravado);
- *  - etapa "gerar": lê o retrato do mês, roda o motor e aplica o resultado de forma atômica. Se
- *    houver rascunho nas datas, só segue com a confirmação do líder (`confirmar_substituicao`).
- * O motor é puro (src/lib/louvor); o banco confere acesso, versão do retrato e tudo-ou-nada.
+ * Monta as escalas do mês: confere o pedido, roda o motor (puro, em `src/lib/louvor`) e grava tudo ou nada. `rascunhos_vistos` diz quais datas a
+ * tela já avisou que seriam refeitas; se surgiu rascunho em outra data, avisa e espera um novo toque.
  */
-export async function gerarEscalas(_anterior: EstadoGeracao, formData: FormData): Promise<EstadoGeracao> {
-  const etapa = texto(formData, "etapa") === "gerar" ? "gerar" : "conferir";
+export async function montarMes(_anterior: EstadoMontagem, formData: FormData): Promise<EstadoMontagem> {
   const ministerio = validarId(formData.get("ministerio"));
-  const datasBrutas = formData.getAll("datas").map(String);
-  const valoresBrutos = {
-    consulta: texto(formData, "consulta"), datas: datasBrutas,
-    evento: texto(formData, "evento"), horario: texto(formData, "horario"),
-  };
-  if (!ministerio.ok) return { erro: "Ministério não encontrado.", valores: valoresBrutos };
-  const form = validarFormularioGeracao(valoresBrutos);
-  if (!form.ok) return { erro: form.mensagem, valores: valoresBrutos };
-  const ministrosJson = texto(formData, "ministros");
-  const restricoesJson = texto(formData, "restricoes");
-  const valores = { ...form.valor, ministros: ministrosJson, restricoes: restricoesJson };
-  const confirmou = texto(formData, "confirmar_substituicao") === "1";
+  if (!ministerio.ok) return { erro: "Ministério não encontrado." };
+  const form = validarFormularioGeracao({
+    consulta: texto(formData, "consulta"), datas: formData.getAll("datas").map(String), evento: "", horario: texto(formData, "horario"),
+  });
+  if (!form.ok) return { erro: form.mensagem };
+  const ministros = validarMinistros(lerJson(formData, "ministros"));
+  if (!ministros.ok) return { erro: ministros.mensagem };
+  const restricoes = validarRestricoes(lerJson(formData, "restricoes"));
+  if (!restricoes.ok) return { erro: restricoes.mensagem };
+  const vistos = texto(formData, "rascunhos_vistos").split(",").filter(Boolean);
 
-  const ministrosLidos = validarMinistros(lerJson(formData, "ministros") ?? []);
-  if (!ministrosLidos.ok) return { erro: ministrosLidos.mensagem, valores };
-  const restricoesBrutas = lerJson(formData, "restricoes");
-  const restricoesLidas = restricoesBrutas === undefined ? null : validarRestricoes(restricoesBrutas);
-  if (restricoesLidas && !restricoesLidas.ok) return { erro: restricoesLidas.mensagem, valores };
-
+  const mes = primeiroDiaDoMes(form.valor.datas[0]);
   try {
-    const retrato = await lerDadosLouvor(ministerio.valor, primeiroDiaDoMes(valores.datas[0]));
-    if (!retrato) return { erro: "Ministério não encontrado.", valores };
+    const retrato = await lerDadosLouvor(ministerio.valor, mes);
+    if (!retrato) return { erro: "Ministério não encontrado." };
     const pedido: Pedido = {
-      consultaId: valores.consulta, datas: valores.datas, evento: valores.evento, horario: valores.horario,
-      ministros: ministrosLidos.valor.map((m) => ({ pessoaId: m.pessoa, data: m.data })),
+      consultaId: form.valor.consulta, datas: form.valor.datas, evento: form.valor.evento, horario: form.valor.horario,
+      ministros: ministros.valor.map((m) => ({ pessoaId: m.pessoa, data: m.data })),
     };
-    // As restrições do formulário valem já na conferência (sem gravar nada); só são gravadas ao gerar.
-    const restricoesDoMes: RestricaoMes[] | null = restricoesLidas && restricoesLidas.ok
-      ? restricoesLidas.valor.map((r) => r.tipo === "limite_participacoes"
-        ? { tipo: r.tipo, pessoaId: r.pessoa, limitePreferido: r.limitePreferido, limiteMaximo: r.limiteMaximo }
-        : r.tipo === "funcao_proibida"
-          ? { tipo: r.tipo, pessoaId: r.pessoa, funcaoId: r.funcao }
-          : { tipo: r.tipo, pessoaId: r.pessoa, funcaoId: r.funcao, datas: r.datas })
-      : null;
-    const dados = restricoesDoMes ? { ...retrato.dados, restricoesMes: restricoesDoMes } : retrato.dados;
+    const restricoesDoMes: RestricaoMes[] = restricoes.valor.map((r) => r.tipo === "limite_participacoes"
+      ? { tipo: r.tipo, pessoaId: r.pessoa, limitePreferido: r.limitePreferido, limiteMaximo: r.limiteMaximo }
+      : r.tipo === "funcao_proibida"
+        ? { tipo: r.tipo, pessoaId: r.pessoa, funcaoId: r.funcao }
+        : { tipo: r.tipo, pessoaId: r.pessoa, funcaoId: r.funcao, datas: r.datas });
+    const dados = { ...retrato.dados, restricoesMes: restricoesDoMes };
 
     const validacao = validarPedido(dados, pedido);
-    if (validacao.erros.length > 0) return { erros: validacao.erros, alertas: validacao.avisos, valores };
-    const datasComRascunho = datasDoAlerta(validacao.avisos, "datas_com_rascunho");
-    const datasPublicadas = datasDoAlerta(validacao.avisos, "datas_publicadas");
-    const base = { alertas: validacao.avisos, datasComRascunho, datasPublicadas, valores };
+    if (validacao.erros.length > 0) return { erros: validacao.erros.map((e) => e.mensagem) };
+    const comRascunho = dados.escalas.filter((e) => e.situacao === "rascunho" && pedido.datas.includes(e.data)).map((e) => e.data);
+    if (comRascunho.some((d) => !vistos.includes(d))) return { rascunhos: [...new Set(comRascunho)].sort() };
 
-    if (etapa === "conferir") return { etapa: "conferir", ...base };
-    if (datasComRascunho.length > 0 && !confirmou) {
-      return { etapa: "conferir", ...base, erro: "Confirme a substituição dos rascunhos para gerar." };
-    }
-
-    const mes = primeiroDiaDoMes(valores.datas[0]);
-    if (restricoesDoMes) {
-      const gravado = await salvarRestricoesMes(ministerio.valor, mes, restricoesDoMes);
-      if (gravado.erro) return { etapa: "conferir", ...base, erro: traduzirErro(gravado.erro) };
-    }
+    const gravado = await salvarRestricoesMes(ministerio.valor, mes, restricoesDoMes);
+    if (gravado.erro) return { erro: traduzirErro(gravado.erro) };
     const resultado = gerar(dados, pedido);
     const salvo = await salvarGeracao(
-      ministerio.valor, valores.consulta, montarResultadoParaSalvar(resultado, pedido, mes), retrato.versao, retrato.versaoRegras.id, confirmou);
-    if (salvo.erro) return { etapa: "conferir", ...base, erro: traduzirErro(salvo.erro) };
-    const resposta = salvo.resposta;
-    if (!resposta || !resposta.salva) {
-      // Apareceu rascunho depois da conferência (outra pessoa criou): pede a confirmação de novo.
-      return {
-        etapa: "conferir", ...base,
-        datasComRascunho: resposta?.datas_com_rascunho ?? datasComRascunho,
-        datasPublicadas: resposta?.datas_publicadas ?? datasPublicadas,
-        erro: "Surgiu um rascunho nessas datas. Confirme a substituição para gerar.",
-      };
-    }
-
-    const nomes = new Map(dados.pessoas.map((p) => [p.id, p.nome]));
-    const criadas = resultado.escalas.map((e) => e.data).filter((d) => !resposta.datas_puladas.includes(d));
-    const idPorData = new Map(criadas.map((d, i) => [d, resposta.escalas[i] ?? null]));
-    const comParticipacao = new Set<string>();
-    for (const e of dados.escalas) {
-      if (valores.datas.includes(e.data) && e.situacao === "rascunho") continue; // foi substituído
-      for (const v of e.vagas) if (v.pessoaId) comParticipacao.add(v.pessoaId);
-    }
-    for (const e of resultado.escalas) for (const v of e.vagas) if (v.pessoaId) comParticipacao.add(v.pessoaId);
-
-    const tela: ResultadoParaTela = {
-      escalas: resultado.escalas.map((e) => ({
-        data: e.data, escalaId: idPorData.get(e.data) ?? null,
-        vagas: e.vagas.map((v) => ({ rotulo: v.rotulo, nome: v.pessoaId ? (nomes.get(v.pessoaId) ?? null) : null })),
-      })),
-      limitacoes: resultado.limitacoes.map((l) => ({ data: l.data, vaga: l.vaga ?? l.regra, motivo: l.motivo, gravidade: l.gravidade })),
-      datasPuladas: [...new Set([...resultado.resumo.datasPuladas, ...resposta.datas_puladas])].sort(),
-      datasComVariosCultos: resposta.datas_com_varios_cultos ?? [],
-      flexibilizacoes: resultado.flexibilizacoes.map((f) => textoDaFlexibilizacao(f, (id) => nomes.get(id) ?? id)),
-      semParticipacao: dados.pessoas.filter((p) => !comParticipacao.has(p.id)).map((p) => p.nome),
-      versaoRegras: { numero: retrato.versaoRegras.numero, publicadaEm: retrato.versaoRegras.publicadaEm },
-    };
-    revalidatePath(`/ministerios/${ministerio.valor}/resultado`);
-    revalidatePath(`/ministerios/${ministerio.valor}`);
-    return { etapa: "resultado", valores, resultado: tela };
+      ministerio.valor, form.valor.consulta, montarResultadoParaSalvar(resultado, pedido, mes), retrato.versao, retrato.versaoRegras.id, comRascunho.length > 0);
+    if (salvo.erro) return { erro: traduzirErro(salvo.erro) };
+    if (!salvo.resposta?.salva) return { rascunhos: salvo.resposta?.datas_com_rascunho ?? comRascunho };
   } catch (e) {
-    if (e instanceof ErroRegra || e instanceof ErroGeracao) return { erro: e.message, valores };
-    if (e instanceof ErroDadosLouvor) return { erro: e.message, valores };
+    if (e instanceof ErroRegra || e instanceof ErroGeracao || e instanceof ErroDadosLouvor) return { erro: e.message };
     throw e;
   }
+  revalidatePath(`/ministerios/${ministerio.valor}`);
+  revalidatePath(`/ministerios/${ministerio.valor}/resultado`);
+  redirect(`/ministerios/${ministerio.valor}?mes=${mes.slice(0, 7)}`);
 }

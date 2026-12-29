@@ -3,7 +3,7 @@
 //
 // Como se mede: o conteúdo é o `<main>` sem as folgas laterais. Para os controles que devem se espalhar (seletores, buscas, alternador),
 // a faixa é a união das caixas dos controles: a borda esquerda da primeira e a direita da última têm de bater com as do conteúdo (±1 px).
-// No Relatório e no Resultado do mês os controles ficam no tamanho natural (campos de 16 a 20 rem; botões), então ali a faixa medida é a
+// No Relatório e no Participações do mês os controles ficam no tamanho natural (campos de 16 a 20 rem; botões), então ali a faixa medida é a
 // do próprio contêiner, e o primeiro controle tem de começar na borda esquerda do conteúdo.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
@@ -141,11 +141,11 @@ test("Relatórios: filtros e botões ficam numa faixa que começa na borda do co
   expect(Math.abs(primeiro.x - area.esquerda), "o primeiro filtro começa na borda esquerda do conteúdo").toBeLessThanOrEqual(TOLERANCIA);
 });
 
-test("Resultado do mês: a navegação de mês é do tamanho da área e começa na borda do conteúdo", async ({ page }) => {
+test("Participações do mês: a navegação de mês é do tamanho da área e começa na borda do conteúdo", async ({ page }) => {
   await page.goto(`/ministerios/${LOUVOR}/resultado`);
-  const navegacao = page.getByRole("navigation", { name: "Mês do resultado" });
+  const navegacao = page.getByRole("navigation", { name: "Mês das participações" });
   const area = await conteudo(page);
-  esperarIgual(await faixaDe([navegacao]), area, "Resultado do mês: navegação de mês");
+  esperarIgual(await faixaDe([navegacao]), area, "Participações do mês: navegação de mês");
   const anterior = (await navegacao.getByRole("link", { name: "Mês anterior" }).boundingBox())!;
   expect(Math.abs(anterior.x - area.esquerda), "o botão anterior começa na borda esquerda do conteúdo").toBeLessThanOrEqual(TOLERANCIA);
 });

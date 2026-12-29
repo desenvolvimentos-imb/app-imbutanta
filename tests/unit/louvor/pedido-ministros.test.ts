@@ -19,12 +19,14 @@ describe("validarPedido: ministros", () => {
     expect(erros({ pessoas, datas: [D1, D2] }).erros).toEqual([]);
   });
 
-  it("quantidade de nomes diferente da de datas mostra a divergência", () => {
-    const r = erros({ pessoas, datas: [D1, D2], ministros: [{ pessoa: "Pessoa 01" }] });
-    const e = r.erros.find((x) => x.codigo === "ministros_quantidade");
-    expect(e?.mensagem).toBe("1 nome para 2 datas: ajuste a lista de ministros antes de gerar.");
+  it("menos nomes do que datas é válido (o app escolhe o resto); mais nomes do que datas é erro", () => {
+    expect(erros({ pessoas, datas: [D1, D2], ministros: [{ pessoa: "Pessoa 01" }] }).erros).toEqual([]);
     const r2 = erros({ pessoas, datas: [D1], ministros: [{ pessoa: "Pessoa 01" }, { pessoa: "Pessoa 02" }] });
     expect(r2.erros.find((x) => x.codigo === "ministros_quantidade")?.mensagem).toMatch(/^2 nomes para 1 data/);
+  });
+
+  it("a mesma pessoa em duas datas escolhidas pelo líder é válida", () => {
+    expect(erros({ pessoas, datas: [D1, D2], ministros: [{ pessoa: "Pessoa 01", data: D1 }, { pessoa: "Pessoa 01", data: D2 }] }).erros).toEqual([]);
   });
 
   it("quando a quantidade bate, não há erro de quantidade", () => {

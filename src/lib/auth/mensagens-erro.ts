@@ -104,7 +104,7 @@ const POR_CODIGO: Record<string, string> = {
   regra_essencial: "Esta regra é essencial para a geração e não pode ser desativada.",
   codigo_invalido: "Não foi possível criar a regra. Tente de novo.",
   conjunto_cheio: "O conjunto tem regras demais (máximo 60).",
-  versao_editada: "A versão em edição mudou. Confira os erros e tente publicar de novo.",
+  versao_editada: "As regras mudaram enquanto esta tela estava aberta. Recarregue a página e faça a mudança de novo.",
   versao_inexistente: "Essa versão não existe.",
   versao_publicada: "Versões publicadas não podem ser alteradas.",
   nota_invalida: "A nota pode ter no máximo 300 caracteres.",

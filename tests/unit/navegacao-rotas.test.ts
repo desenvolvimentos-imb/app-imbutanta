@@ -43,10 +43,10 @@ describe("mapa de rotas", () => {
       expect(atual.padrao).toBe("/inicio");
     }
   });
-  it("nenhuma tela passa de 2 níveis abaixo da central do Louvor sem voltar (a profundidade máxima do mapa é 3 abaixo do ministério)", () => {
-    const filhas = ROTAS.filter((r) => r.pai === "/ministerios/[id]/louvor/regras");
-    expect(filhas.length).toBeGreaterThan(0);
-    for (const f of filhas) expect(ROTAS.some((r) => r.pai === f.padrao && !r.padrao.includes("historico"))).toBe(false);
+  it("no Louvor, só o histórico das regras tem tela própria abaixo dos Ajustes (037)", () => {
+    expect(ROTAS.filter((r) => r.padrao.includes("/louvor/regras")).map((r) => r.padrao)).toEqual([
+      "/ministerios/[id]/louvor/regras/historico", "/ministerios/[id]/louvor/regras/historico/[numero]",
+    ]);
   });
   it("as áreas com destino existem e abas só apontam para telas do mapa", () => {
     const ids = new Set(DESTINOS.map((d) => d.id));
@@ -85,7 +85,7 @@ describe("área ativa (inclusive para endereços antigos ou salvos)", () => {
 
 describe("voltar, trilha, nome da seção e abas", () => {
   it("voltar leva à tela de nível acima, com o id preenchido", () => {
-    expect(paiDe("/ministerios/abc/louvor/regras/nova")).toBe("/ministerios/abc/louvor/regras");
+    expect(paiDe("/ministerios/abc/louvor/regras/historico")).toBe("/ministerios/abc/ajustes");
     expect(paiDe("/estudos/abc/quiz")).toBe("/estudos/abc");
     // 028: as duas gestões são irmãs (o seletor Estudos | Trilhas alterna entre elas); ambas voltam para /estudos.
     expect(paiDe("/estudos/gerenciar")).toBe("/estudos");
@@ -101,7 +101,7 @@ describe("voltar, trilha, nome da seção e abas", () => {
     expect(trilhaDe("/estudos/arquivados").map((p) => p.href)).toEqual(["/inicio", "/estudos", "/estudos/arquivados"]);
   });
   it("trilha vai do início à tela atual", () => {
-    expect(trilhaDe("/ministerios/abc/resultado").map((p) => p.rotulo)).toEqual(["Início", "Todos os ministérios", "Ministério", "Resultado do mês"]);
+    expect(trilhaDe("/ministerios/abc/resultado").map((p) => p.rotulo)).toEqual(["Início", "Todos os ministérios", "Ministério", "Participações do mês"]);
     expect(trilhaDe("/ministerios/abc/resultado").at(-1)?.href).toBe("/ministerios/abc/resultado");
   });
   it("nome da seção: o do destino, ou o da própria tela quando não há destino", () => {

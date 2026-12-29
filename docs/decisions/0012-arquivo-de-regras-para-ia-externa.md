@@ -1,7 +1,7 @@
 # 0012 — Arquivo de regras para uma IA externa: JSON estrito, sem dados de pessoas, sem o app chamar IA
 
 - **Data**: 2026-12-01
-- **Situação**: Aceita e implementada
+- **Situação**: Encerrada pela [ADR 0049](0049-louvor-o-mes-em-uma-tela.md) (28/12/2026): exportar e importar regras saíram do app
 - **Origem**: plano de `006-regras-editaveis-louvor` ([arquivo-regras.md](../../specs/006-regras-editaveis-louvor/contracts/arquivo-regras.md))
 
 ## Contexto

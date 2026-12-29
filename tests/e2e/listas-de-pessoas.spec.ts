@@ -213,6 +213,7 @@ test("respostas de disponibilidade: a lista de preencher tem busca e 'Mostrar ma
 
   await entrarCom(page, "lider@teste.local");
   await page.goto(`/ministerios/${m.ministerioId}/disponibilidade/${m.consultaId}`);
+  await page.getByText("Preencher ou corrigir respostas", { exact: true }).click();
   const lista = page.getByRole("list", { name: "Preencher ou corrigir respostas" });
   await expect(lista.getByRole("listitem")).toHaveCount(10);
   await page.getByRole("button", { name: "Mostrar mais pessoas" }).click();

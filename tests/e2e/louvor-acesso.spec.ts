@@ -5,8 +5,8 @@ import { entrarCom } from "./ajuda/login";
 import { criarLouvorDeTeste } from "./ajuda/louvor";
 
 const ID_MARTA = "11111111-1111-1111-1111-111111111103"; // membro@teste.local (seed): participante comum
-// 027: "/louvor", "/cadastros", "/limitacoes", "/relatorio" e "/conferencia" viraram redirecionamentos; o destino decide (ver ministerio-redirecionamentos).
-const TELAS = ["/gerar", "/regras"];
+// 037: as regras moram nos Ajustes; só o histórico delas tem tela. 027: "/louvor", "/cadastros", "/limitacoes", "/relatorio" e "/conferencia" viraram redirecionamentos; o destino decide (ver ministerio-redirecionamentos).
+const TELAS = ["/gerar", "/regras/historico"];
 const CAMINHOS = [...TELAS.map((t) => `/louvor${t}`), "/ajustes", "/resultado"];
 
 test("participante comum recebe 404 em todas as telas do Louvor e não vê o atalho", async ({ page }) => {
@@ -47,5 +47,5 @@ test("ministério que não é de geração (sem regras) não tem as telas, nem p
   const { data: outro } = await c.admin.from("ministerios").insert({ nome: `Teste Sem Regras ${c.sufixo}`, descricao: "" }).select("id").single();
   await c.admin.from("participacoes_ministerio").insert({ ministerio_id: outro!.id, perfil_id: "11111111-1111-1111-1111-111111111102", papel: "lider" });
   await entrarCom(page, "lider@teste.local");
-  for (const tela of ["/louvor/gerar", "/louvor/regras", "/resultado"]) expect((await page.goto(`/ministerios/${outro!.id}${tela}`))?.status(), tela).toBe(404);
+  for (const tela of ["/louvor/gerar", "/louvor/regras/historico", "/resultado"]) expect((await page.goto(`/ministerios/${outro!.id}${tela}`))?.status(), tela).toBe(404);
 });

@@ -130,7 +130,6 @@
     "src/components/CartaoMinisterio",
     "src/components/AbasDoMinisterio",
     "src/components/FaixaDeAtencao",
-    "src/components/BotaoNovaEscala",
     "src/components/ListaDaEquipe",
     "src/components/PainelDaPessoa",
     "src/components/CadastrosDaPessoa",
@@ -207,7 +206,7 @@
     "src/components/PreencherResposta",
     "src/components/SeloDisponibilidade",
     "src/components/SeloResposta",
-    "src/components/SeloSituacaoMes"
+    "src/components/SecaoRecolhida"
    ],
    "e2e": [
     "tests/e2e/disponibilidade-*.spec.ts",
@@ -223,7 +222,6 @@
     "src/lib/louvor/dados.ts",
     "src/lib/louvor/contexto.ts",
     "src/lib/louvor/conferencia.ts",
-    "src/lib/louvor/comparar-resultados.ts",
     "src/lib/louvor/diferencas.ts",
     "src/lib/louvor/estado.ts",
     "src/lib/louvor/formato.ts",
@@ -238,20 +236,14 @@
     "src/lib/louvor/verificar.ts",
     "src/lib/louvor/alertas-edicao.ts",
     "src/app/(app)/ministerios/[id]/resultado/",
-    "src/components/resultado/",
     "src/lib/louvor/sem-sexo.ts",
-    "src/lib/louvor/situacao-mes.ts",
-    "src/components/FormularioGeracao",
-    "src/components/ResultadoGeracao",
-    "src/components/ListaConferencia",
     "src/components/ListaDiferencas",
-    "src/components/ListaMinistrosMes",
-    "src/components/TabelaLimitacoes",
     "src/components/TabelaRelatorio",
     "src/components/SeloExcecaoDoLider",
-    "src/components/EditorExcecoesAcumulo",
-    "src/components/EditorRestricoesMes",
-    "src/components/ContagemPorFuncao"
+    "src/components/ContagemPorFuncao",
+    "src/lib/louvor/candidatos.ts",
+    "src/lib/louvor/mes-na-tela.ts",
+    "src/components/louvor/"
    ],
    "e2e": [
     "tests/e2e/louvor-*.spec.ts"
@@ -261,30 +253,12 @@
    "nome": "regras-louvor",
    "obrigatoria": false,
    "codigo": [
-    "src/lib/louvor/arquivo-regras.ts",
     "src/lib/louvor/conjunto-regras.ts",
     "src/lib/louvor/edicao-regra.ts",
-    "src/lib/louvor/prompt-ia.ts",
     "src/lib/louvor/regras-padrao.ts",
     "src/lib/louvor/regras.ts",
-    "src/lib/louvor/teste-regras.ts",
     "src/lib/louvor/tipos-regra.ts",
-    "src/components/CampoRegra",
-    "src/components/ConjuntoDeRegras",
-    "src/components/ExportarRegras",
-    "src/components/FormularioRegra",
-    "src/components/FormularioRegraNova",
-    "src/components/FormularioTesteRegras",
-    "src/components/ImportarRegras",
-    "src/components/ListaErrosRegras",
-    "src/components/ListaVersoes",
-    "src/components/PublicarRegras",
-    "src/components/RestaurarVersao",
-    "src/components/ResultadoTesteRegras",
-    "src/components/SeloVersaoRegras",
-    "src/components/MaisDasRegras",
-    "src/components/TextoRegra",
-    "src/components/CampoOrdemDeTermos"
+    "src/lib/louvor/ajustes.ts"
    ],
    "e2e": [
     "tests/e2e/regras-*.spec.ts"
@@ -348,9 +322,7 @@
     "src/app/(app)/avisos/",
     "src/lib/avisos/",
     "src/components/AcoesAviso",
-    "src/components/AcoesDaEdicao",
     "src/components/AlertaLimiteFixados",
-    "src/components/AlertaAfrouxar",
     "src/components/FiltroAvisos",
     "src/components/FormularioAviso",
     "src/components/AvisoIndisponivel",

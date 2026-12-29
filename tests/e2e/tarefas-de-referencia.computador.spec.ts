@@ -3,7 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { criarPedidoDeEntradaPendente, criarPessoaComEscalaSemResposta } from "./ajuda/navegacao";
-import { criarLouvorDeTeste } from "./ajuda/louvor";
+import { criarConsultaDeTeste, criarLouvorDeTeste, domingosDoProximoMes } from "./ajuda/louvor";
 import { criarAvisoDireto } from "./ajuda/avisos";
 import { criarEstudoDireto } from "./ajuda/estudos";
 import { prepararMinisterio } from "./ajuda/disponibilidade";
@@ -79,26 +79,18 @@ test("responder consulta de disponibilidade: linha do painel → consulta → sa
   await expect(page.getByText("Tudo respondido.")).toBeVisible();
 });
 
-test("quem gerencia: Nova escala e Gerar a partir da disponibilidade em até 4 cliques (≤ 5 com o que salva)", async ({ page }) => {
+test("quem gerencia: montar o mês em até 3 cliques (≤ 4 com o que salva)", async ({ page }) => {
   const c = await criarLouvorDeTeste(2);
+  await criarConsultaDeTeste(c.admin, c.ministerioId, `Consulta ${c.sufixo}`, domingosDoProximoMes().slice(0, 2), {});
   await entrarCom(page, "lider@teste.local");
-  const nova = await cliques(page, [
+  const montar = await cliques(page, [
     async () => { await nav(page, "Ministérios").click(); },
     async () => { await page.getByRole("main").getByRole("link", { name: new RegExp(`Teste Geração ${c.sufixo}`) }).first().click(); },
-    async () => { await page.getByRole("button", { name: "Nova escala" }).click(); },
-    async () => { await page.getByRole("link", { name: /Montar à mão/ }).click(); },
+    async () => { await page.getByRole("main").getByRole("link", { name: /^Montar / }).click(); },
   ]);
-  expect(nova).toBeLessThanOrEqual(4); // 027: a escolha das duas formas é um toque a mais; + o clique que salva = 5
-  await expect(page).toHaveURL(/\/escalas\/nova$/);
-  await page.goto("/inicio");
-  const gerar = await cliques(page, [
-    async () => { await nav(page, "Ministérios").click(); },
-    async () => { await page.getByRole("main").getByRole("link", { name: new RegExp(`Teste Geração ${c.sufixo}`) }).first().click(); },
-    async () => { await page.getByRole("button", { name: "Nova escala" }).click(); },
-    async () => { await page.getByRole("link", { name: /Gerar a partir da disponibilidade/ }).click(); },
-  ]);
-  expect(gerar).toBeLessThanOrEqual(4); // + o clique que gera = 5
-  await expect(page).toHaveURL(/\/louvor\/gerar(\?consulta=.*)?$/);
+  expect(montar).toBeLessThanOrEqual(3);
+  await expect(page).toHaveURL(/\/louvor\/gerar\?mes=\d{4}-\d{2}$/);
+  await expect(page.getByRole("button", { name: "Montar escala" })).toBeVisible();
 });
 
 test("publicar aviso e estudo: Área → Novo (2, ou 3 na Igreja) + publicar (≤ 4)", async ({ page }) => {

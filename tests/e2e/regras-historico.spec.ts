@@ -1,66 +1,86 @@
-// T063 (006, História 4): o histórico das versões publicadas, "o que mudou" em relação à anterior e a
-// restauração de uma versão antiga (cria a edição; a vigente só muda ao publicar). Celular emulado.
-import { expect, test, type Page } from "@playwright/test";
+// 037: as regras em frases, nos Ajustes. Mudar uma vale ao salvar; as mudanças ficam no histórico, de onde dá para voltar. Os combinados com pessoas ficam
+// logo abaixo. Só pessoas fictícias.
+import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
-import { criarLouvorDeTeste } from "./ajuda/louvor";
+import { criarLouvorDeTeste, darAptidoes } from "./ajuda/louvor";
 
-/** Publica uma versão nova com o limite mensal em `valor` e a nota dada (pela tela). */
-async function publicarComLimite(page: Page, ministerioId: string, valor: string, nota: string) {
-  await page.goto(`/ministerios/${ministerioId}/louvor/regras`);
-  await page.getByRole("button", { name: "Começar a editar" }).click();
-  await page.getByRole("link", { name: /Editar regra: Limite de participações por pessoa/ }).click();
-  await page.getByLabel("Limite de participações por pessoa no mês").fill(valor);
-  await page.getByRole("button", { name: "Salvar regra" }).click();
-  await expect(page.getByText("1 regra alterada")).toBeVisible();
-  await page.goto(`/ministerios/${ministerioId}/louvor/regras/publicar`);
-  await page.getByLabel(/Nota da publicação/).fill(nota);
-  await page.getByRole("button", { name: "Publicar", exact: true }).click();
-  await expect(page.getByText(/publicada\./)).toBeVisible();
-}
-
-test("histórico em ordem, 'o que mudou' em texto e restauração da versão 1", async ({ page }) => {
-  test.setTimeout(120_000);
-  const c = await criarLouvorDeTeste(2);
+test("mudar uma regra vale ao salvar, entra no histórico e dá para voltar", async ({ page }) => {
+  const c = await criarLouvorDeTeste(1);
+  const preferido = async () => {
+    const { data: v } = await c.admin.from("versoes_regras").select("id, numero").eq("ministerio_id", c.ministerioId).order("numero", { ascending: false }).limit(1).single();
+    const { data: r } = await c.admin.from("regras_ministerio").select("parametros").eq("versao_id", v!.id).eq("codigo", "limite_mensal").single();
+    return [v!.numero, (r!.parametros as { preferido: number }).preferido];
+  };
   await entrarCom(page, "lider@teste.local");
-  await publicarComLimite(page, c.ministerioId, "3", "Limite três");
-  await publicarComLimite(page, c.ministerioId, "4", "Limite quatro");
+  await page.goto(`/ministerios/${c.ministerioId}/ajustes`);
+  await expect(page.getByRole("heading", { name: "Como a escala é montada" })).toBeVisible();
+  await expect(page.getByText("São as regras com que o app começou.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver mudanças anteriores" })).toHaveCount(0);
 
-  // Histórico: da mais recente para a mais antiga, com a vigente marcada
-  await page.goto(`/ministerios/${c.ministerioId}/louvor/regras/historico`);
-  const itens = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: /Versão \d/ }) });
-  await expect(itens).toHaveCount(3);
-  await expect(itens.nth(0)).toContainText("Versão 3");
-  await expect(itens.nth(0)).toContainText("Vigente");
-  await expect(itens.nth(0)).toContainText("Limite quatro");
-  await expect(itens.nth(1)).toContainText("Versão 2");
-  await expect(itens.nth(2)).toContainText("Versão 1");
+  await page.getByRole("button", { name: /^Cada pessoa serve até/ }).click();
+  const folha = page.getByRole("dialog", { name: "Cada pessoa serve até" });
+  await folha.getByLabel("Vezes no mês").selectOption("3");
+  await folha.getByRole("button", { name: "Salvar" }).click();
+  await expect(folha).toBeHidden();
+  await expect(page.getByRole("button", { name: /^Cada pessoa serve até/ })).toContainText("3 vezes no mês");
+  await expect(page.getByText(/^Última mudança em .*, por /)).toBeVisible();
+  expect(await preferido()).toEqual([2, 3]);
 
-  // O que mudou da versão 2 para a 1, em texto legível
-  await page.getByRole("link", { name: /Versão 2/ }).click();
-  await expect(page.getByRole("heading", { name: "O que mudou em relação à versão 1" })).toBeVisible();
-  await expect(page.getByText("limite de participações por pessoa no mês: de 2 para 3")).toBeVisible();
-  // A versão 1 é a inicial
+  await page.getByRole("link", { name: "Ver mudanças anteriores" }).click();
+  await expect(page.getByRole("heading", { name: "Mudanças nas regras" })).toBeVisible();
+  const mudancas = page.getByRole("main").getByRole("listitem");
+  await expect(mudancas).toHaveCount(2);
+  await expect(mudancas.first()).toContainText("Valendo");
+  await mudancas.first().getByRole("link").click();
+  await expect(page.getByRole("heading", { name: "O que mudou" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Voltar a estas regras" })).toHaveCount(0);
   await page.goto(`/ministerios/${c.ministerioId}/louvor/regras/historico/1`);
-  await expect(page.getByRole("heading", { name: "Versão inicial" })).toBeVisible();
+  await page.getByRole("button", { name: "Voltar a estas regras" }).click();
+  await page.getByRole("button", { name: "Voltar agora" }).click();
+  await expect(page).toHaveURL(/\/ajustes/);
+  await expect(page.getByRole("button", { name: /^Cada pessoa serve até/ })).toContainText("2 vezes no mês");
+  expect(await preferido()).toEqual([3, 2]);
+});
 
-  // Restaurar a versão 1: cria a edição; a vigente continua a 3
-  await page.getByRole("button", { name: "Restaurar a versão 1" }).click();
-  await expect(page.getByRole("heading", { name: "Versão em edição" })).toBeVisible();
-  await expect(page.getByText(/a partir da versão 3/)).toBeVisible();
-  await expect(page.getByText(/Regras: versão 3, de /)).toBeVisible();
-  await expect(page.getByText(/O limite é de duas participações por pessoa no mês/)).toBeVisible(); // as regras da edição = versão 1
+test("limite para uma função: adicionar e tirar", async ({ page }) => {
+  const c = await criarLouvorDeTeste(1);
+  await entrarCom(page, "lider@teste.local");
+  await page.goto(`/ministerios/${c.ministerioId}/ajustes`);
+  await page.getByRole("button", { name: "Adicionar limite para uma função" }).click();
+  await page.getByLabel("Quem tem a função").selectOption("Teclado");
+  await page.getByRole("button", { name: "Salvar" }).click();
+  const linha = page.getByRole("button", { name: /^Teclado serve até/ });
+  await expect(linha).toContainText("1 vez no mês");
+  await linha.click();
+  await page.getByRole("button", { name: "Tirar este limite" }).click();
+  await expect(linha).toHaveCount(0);
+});
 
-  // Com edição aberta, restaurar outra pede confirmação e não substitui antes
-  await page.goto(`/ministerios/${c.ministerioId}/louvor/regras/historico/2`);
-  await page.getByRole("button", { name: "Restaurar a versão 2" }).click();
-  await expect(page.getByText(/A versão em edição será substituída pelas regras da versão 2/)).toBeVisible();
-  await page.getByRole("button", { name: "Substituir a edição pela versão 2" }).click();
-  await expect(page.getByText(/O limite é de três participações por pessoa no mês/)).toBeVisible();
+test("combinados com pessoas: adicionar e tirar nos Ajustes", async ({ page }) => {
+  const c = await criarLouvorDeTeste(2);
+  const [a, b] = c.pessoas;
+  await darAptidoes(c.admin, a.id, [c.funcaoId("Violão"), c.funcaoId("Vocal")]);
+  await entrarCom(page, "lider@teste.local");
+  await page.goto(`/ministerios/${c.ministerioId}/ajustes`);
+  const adicionar = page.getByRole("button", { name: "Adicionar combinado" });
+  const folha = page.getByRole("dialog", { name: "Novo combinado" });
 
-  // Publicar a restaurada cria a versão 4; as antigas continuam intactas
-  await page.goto(`/ministerios/${c.ministerioId}/louvor/regras/publicar`);
-  await page.getByLabel(/Nota da publicação/).fill("Restaura a versão 2");
-  await page.getByRole("button", { name: "Publicar", exact: true }).click();
-  await expect(page.getByText(/Versão 4 publicada/)).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ has: page.getByRole("link", { name: /Versão \d/ }) })).toHaveCount(4);
+  await adicionar.click();
+  await folha.getByLabel("Pessoa").selectOption(a.id);
+  await folha.getByLabel("Uma função").selectOption({ label: "Violão" });
+  await folha.getByLabel("E outra").selectOption({ label: "Vocal" });
+  await folha.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByText(new RegExp(`${a.nome} pode fazer .* no mesmo culto`))).toBeVisible();
+
+  await adicionar.click();
+  await folha.getByLabel("O que foi combinado").selectOption("dependencia");
+  await folha.getByLabel("Pessoa", { exact: true }).selectOption(b.id);
+  await folha.getByLabel("Só serve quando servir").selectOption(a.id);
+  await folha.getByRole("button", { name: "Salvar" }).click();
+  const frase = `${b.nome} só serve quando ${a.nome} servir`;
+  await expect(page.getByText(frase)).toBeVisible();
+
+  await page.getByRole("button", { name: `Tirar: ${frase}` }).click();
+  await page.getByRole("button", { name: "Tirar combinado" }).click();
+  await expect(page.getByText(frase)).toHaveCount(0);
 });

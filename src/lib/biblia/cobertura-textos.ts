@@ -54,7 +54,6 @@ export const COBERTURA_DE_TEXTOS: readonly EntradaDeCobertura[] = [
   { familia: "Escalas e disponibilidade", superficie: "observação e motivo ao responder", arquivo: "src/components/FormularioResposta.tsx", estado: "pendente", bloqueio: "editor", pendencia: "campo de edição: o botão Incluir referência é T035; leitura posterior já está coberta acima" },
   // Ministérios e Louvor
   { familia: "Ministérios e Louvor", superficie: "descrição no cartão do ministério", arquivo: "src/components/CartaoMinisterio.tsx", estado: "pendente", bloqueio: "link", pendencia: "o cartão inteiro é um link para a central do ministério" },
-  { familia: "Ministérios e Louvor", superficie: "notas e descrições das regras", arquivo: "src/components/FormularioRegra.tsx", estado: "pendente", bloqueio: "editor", pendencia: "formulário de regras: T035; renderizadores de regras (TextoRegra, ConjuntoDeRegras) ainda a conferir um a um" },
   // Conta e demais prosa
   { familia: "Conta e demais prosa editável", superficie: "campos livres persistidos", arquivo: "src/components/Campo.tsx", estado: "pendente", bloqueio: "editor", pendencia: "`Campo` já aceita `tipo=\"prosa\"` (T035), mas nenhum uso optou ainda: ver `COBERTURA_DE_CAMPOS` abaixo; nomes e rótulos de aparelhos ainda sem leitura conferida" },
   // Texto estático e gerado
@@ -88,15 +87,9 @@ export const COBERTURA_DE_CAMPOS: readonly EntradaDeCampo[] = [
   { familia: "Escalas e disponibilidade", campo: "mensagem da consulta", arquivo: "src/components/FormularioConsulta.tsx", estado: "pendente", motivo: "textarea própria; trocar por editor de prosa quando a leitura do cartão estiver integrada" },
   { familia: "Escalas e disponibilidade", campo: "evento e observação da escala", arquivo: "src/components/FormularioEscala.tsx", estado: "pendente", motivo: "usa `Campo`; optar por `tipo=\"prosa\"` quando `CartaoEscala` linkar (hoje o cartão é um link inteiro)" },
   { familia: "Escalas e disponibilidade", campo: "título da consulta", arquivo: "src/components/FormularioConsulta.tsx", estado: "pendente", motivo: "usa `Campo`; mesmo motivo do cartão acima" },
-  { familia: "Ministérios e Louvor", campo: "observação das regras", arquivo: "src/components/FormularioRegra.tsx", estado: "pendente", motivo: CONTROLADO },
-  { familia: "Ministérios e Louvor", campo: "observação das regras (nova)", arquivo: "src/components/FormularioRegraNova.tsx", estado: "pendente", motivo: CONTROLADO },
-  { familia: "Ministérios e Louvor", campo: "nota de publicação", arquivo: "src/components/PublicarRegras.tsx", estado: "pendente", motivo: CONTROLADO },
   { familia: "Ministérios e Louvor", campo: "funções", arquivo: "src/components/EditorFuncoes.tsx", estado: "pendente", motivo: "nome curto de função; classificar se é prosa ou rótulo estruturado antes de optar" },
   { familia: "Conta e demais prosa editável", campo: "nome do grupo familiar", arquivo: "src/components/EditorGruposFamiliares.tsx", estado: "pendente", motivo: "nome curto; classificar (rótulo livre) e conferir a leitura antes de optar" },
-  { familia: "Conta e demais prosa editável", campo: "nome do evento de geração", arquivo: "src/components/FormularioGeracao.tsx", estado: "pendente", motivo: "usa `Campo`; conferir a leitura do evento gerado antes de optar" },
   { familia: "Conta e demais prosa editável", campo: "nome da pessoa", arquivo: "src/components/FormularioDadosPessoais.tsx", estado: "estruturado", motivo: "nome de cadastro é dado de identificação, não conteúdo" },
   { familia: "Conta e demais prosa editável", campo: "senha", arquivo: "src/components/CampoSenha.tsx", estado: "estruturado", motivo: "credencial" },
   { familia: "Conta e demais prosa editável", campo: "telefone", arquivo: "src/components/CampoTelefone.tsx", estado: "estruturado", motivo: "dado de contato com máscara e validação" },
-  { familia: "Ministérios e Louvor", campo: "importar regras (JSON)", arquivo: "src/components/ImportarRegras.tsx", estado: "estruturado", motivo: "arquivo JSON de importação" },
-  { familia: "Ministérios e Louvor", campo: "exportar regras (JSON)", arquivo: "src/components/ExportarRegras.tsx", estado: "estruturado", motivo: "cópia em JSON para exportar" },
 ];

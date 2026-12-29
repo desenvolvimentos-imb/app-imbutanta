@@ -32,19 +32,26 @@ export type AlertaLimiteRegra = {
   limite?: number;
 };
 
+/**
+ * A troca desfaz algo que o gerador respeitou (037): a composição de vozes, quem só serve com outra pessoa, ou passa do limite de vezes no mês.
+ * Só avisa: não vira "exceção feita pelo líder".
+ */
+export type AlertaCombinado = { tipo: "combinado"; texto: string };
+
 /** A pessoa já está em uma escala publicada de outra equipe neste culto (031, FR-025). */
 export type AlertaOutraEquipeNoCulto = { tipo: "outra_equipe_no_culto"; ministerio: string; evento: string; horario: string };
 
 /** Serve em outro culto no mesmo dia (031, FR-026): só informa. */
 export type AlertaOutroCultoNoDia = { tipo: "outro_culto_no_dia"; ministerio: string; evento: string; horario: string };
 
-export type Alerta = AlertaOutraEquipeNoCulto | AlertaOutroCultoNoDia | AlertaOutroMinisterio | AlertaSemAptidao | AlertaSemDisponibilidade | AlertaLimiteRegra;
+export type Alerta = AlertaOutraEquipeNoCulto | AlertaOutroCultoNoDia | AlertaOutroMinisterio | AlertaSemAptidao | AlertaSemDisponibilidade | AlertaLimiteRegra | AlertaCombinado;
 
 /** Frase exigida pela especificação para o conflito entre ministérios. */
 export const TEXTO_OUTRO_MINISTERIO = "participante já escalado em outro ministério neste mesmo dia";
 
 /** Texto completo do aviso, em uma frase que o líder entende sem explicação. */
 export function textoDoAlerta(alerta: Alerta): string {
+  if (alerta.tipo === "combinado") return alerta.texto;
   if (alerta.tipo === "outra_equipe_no_culto") {
     return `Esta pessoa já está na escala de outra equipe neste mesmo culto: ${alerta.ministerio}.`;
   }

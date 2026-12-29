@@ -50,8 +50,19 @@ function canonico(valor: unknown): string {
     }
     return v;
   };
-  return JSON.stringify(ordenar(valor));
+  return comTextosAntigos(JSON.stringify(ordenar(valor)));
 }
+
+// O que a 037 mudou de propósito, desfeito só para a comparação: dois textos que não faziam mais sentido (a tela de conferência deixou de existir, e a
+// frase da família saía "porque por outras regras do mês").
+const TEXTOS_DA_037: [novo: string, antigo: string][] = [
+  ["outras regras do mês impediram", "outras regras do mês impediram (veja a conferência)"],
+  ["as outras regras do mês não permitiram", "por outras regras do mês"],
+];
+const comTextosAntigos = (json: string) => TEXTOS_DA_037.reduce((t, [novo, antigo]) => t.replaceAll(novo, antigo), json);
+
+/** A 037 aceita menos ministros que datas: a fotografia destes dois cenários trazia um erro que não existe mais (o resto é comparado inteiro). */
+const COM_MENOS_MINISTROS_QUE_DATAS = ["nomeado-uma-funcao-por-culto-e-excecao-de-acumulo", "nomeado-ministros-definidos"];
 
 const hash = (texto: string) => createHash("sha256").update(texto).digest("hex");
 
@@ -77,7 +88,8 @@ function fotografar(original: Cenario): unknown {
   const validacao = validarPedido(c.dados, c.pedido);
   let resultado: ReturnType<typeof gerar>;
   try {
-    resultado = gerar(c.dados, c.pedido);
+    // Uma tentativa só: a 037 monta o mês várias vezes e fica com o melhor, o que muda o resultado de propósito (`varias-tentativas.test.ts`).
+    resultado = gerar(c.dados, c.pedido, { tentativas: 1 });
   } catch (e) {
     if (e instanceof ErroGeracao) return { validacao, erro: e.message };
     throw e;
@@ -252,6 +264,11 @@ describe("equivalência com a 005 (regras padrão)", () => {
     for (const chave of Object.keys(referencia)) {
       if (hashes[chave] === referencia[chave]) continue;
       const amostra = referenciaAmostras[chave];
+      if (COM_MENOS_MINISTROS_QUE_DATAS.includes(chave)) {
+        const antiga = amostra as { validacao: { erros: { codigo: string }[] } };
+        expect(antiga.validacao.erros.map((e) => e.codigo)).toEqual(["ministros_quantidade"]);
+        if (primeiraDiferenca({ ...antiga, validacao: { ...antiga.validacao, erros: [] } }, amostras[chave]) === null) continue;
+      }
       const detalhe = amostra !== undefined ? ` | primeira diferença: ${primeiraDiferenca(amostra, amostras[chave])}` : "";
       divergencias.push(`${chave}${detalhe}`);
       if (divergencias.length >= 5) break;

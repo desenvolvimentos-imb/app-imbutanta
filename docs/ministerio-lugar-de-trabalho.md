@@ -59,7 +59,7 @@ FERRAMENTAS
    - Todos: consultas de disponibilidade e escala para outro evento.
    - Monta a ordem e a pregação: modelos de culto.
    - Cuida das músicas: biblioteca de músicas.
-   - Com geração de escalas: gerar escalas do mês e resultado do mês.
+   - Com geração de escalas, a aba é o mês inteiro numa tabela (ADR 0049); montar e publicar ficam nela, não nas ferramentas.
 2. Cada ferramenta aparece só para quem já pode usá-la.
 
 TELA INICIAL

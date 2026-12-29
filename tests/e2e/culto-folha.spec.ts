@@ -79,15 +79,16 @@ test("folha do culto: ordem, pregação, músicas, aviso e impressão", async ({
     // Do lembrete do Início à aba Cultos do Louvor (035); ao salvar, volta para lá.
     await page.goto("/inicio");
     await page.getByRole("link", { name: /Escolher as músicas do culto de/ }).click();
-    const naAba = page.getByTestId("culto-do-ministerio").filter({ hasText: titulo });
-    await expect(naAba.getByTestId("item-musicas")).toContainText(`Quem escolhe: ${ministro.nome}`);
+    // 037: no Louvor a aba é o mês; o culto de onde se vem já está aberto, com quem serve e as músicas.
+    const naAba = page.getByTestId("cultos-do-mes").locator("details").filter({ hasText: ministro.nome });
+    await expect(naAba.getByRole("link", { name: /^Músicas de .*: Escolher$/ })).toBeVisible();
     await naAba.getByRole("link", { name: /^Músicas/ }).click();
     await page.getByLabel("Buscar por título ou autor").fill(musica);
     await page.getByRole("button", { name: `Adicionar: ${musica}` }).click();
     await page.getByTestId("musica-do-culto").getByLabel("Tom").selectOption("A");
     await page.getByTestId("musica-do-culto").getByLabel("Momento").selectOption({ label: "Adoração" });
     await page.getByRole("button", { name: "Salvar músicas" }).click();
-    await expect(naAba.getByTestId("item-musicas")).toContainText("Escolhidas");
+    await expect(naAba.getByRole("link", { name: /^Músicas de .*: 1 escolhida$/ })).toBeVisible();
     await naAba.getByRole("link", { name: "Ver a folha do culto" }).click();
     await expect(page.getByTestId("musicas-do-culto")).toContainText(musica);
     await expect(page.getByTestId("ordem-do-culto")).toContainText(`${musica} (A)`);

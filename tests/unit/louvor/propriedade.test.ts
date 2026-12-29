@@ -24,15 +24,26 @@ function comResultado(dados: DadosLouvor, datasDoPedido: string[], resultado: Re
   return { ...dados, escalas: [...mantidas, ...geradas] };
 }
 
-// São 300 cenários por teste: leva ~2 s na máquina local e mais no CI, acima dos 5 s padrão do Vitest.
-const TEMPO_MAXIMO = 60_000;
+// Cada mês é montado várias vezes (037): são ~20 s para os 300 cenários na máquina local e mais no CI.
+const TEMPO_MAXIMO = 120_000;
+
+/** Um resultado por semente, aproveitado pelos dois testes. */
+const resultados = new Map<number, { c: ReturnType<typeof cenarioAleatorio>; r: ReturnType<typeof gerar> }>();
+function daSemente(semente: number) {
+  let guardado = resultados.get(semente);
+  if (!guardado) {
+    const c = cenarioAleatorio(criarSorteio(semente));
+    guardado = { c, r: gerar(c.dados, c.pedido) };
+    resultados.set(semente, guardado);
+  }
+  return guardado;
+}
 
 describe("propriedade: o gerador nunca viola regra obrigatória", () => {
   it(`vale para ${CENARIOS} cenários fictícios de semente fixa`, () => {
     const falhas: string[] = [];
     for (let semente = 1; semente <= CENARIOS; semente++) {
-      const c = cenarioAleatorio(criarSorteio(semente));
-      const resultado = gerar(c.dados, c.pedido);
+      const { c, r: resultado } = daSemente(semente);
       // Escalas já existentes (aleatórias) podem violar regras por conta própria; o que o gerador não
       // pode é CRIAR violação nova. Comparamos as violações de antes (sem os rascunhos que serão
       // substituídos) com as de depois.
@@ -45,8 +56,8 @@ describe("propriedade: o gerador nunca viola regra obrigatória", () => {
       if (novas.length > 0) {
         falhas.push(`semente ${semente}: ${JSON.stringify(novas.slice(0, 3))}`);
       }
-      const de_novo = gerar(c.dados, c.pedido);
-      if (JSON.stringify(de_novo) !== JSON.stringify(resultado)) falhas.push(`semente ${semente}: resultado diferente na 2ª execução`);
+      // Repetir uma em cada cinco basta: `determinismo.test.ts` cobre o resto.
+      if (semente % 5 === 0 && JSON.stringify(gerar(c.dados, c.pedido)) !== JSON.stringify(resultado)) falhas.push(`semente ${semente}: resultado diferente na 2ª execução`);
       if (falhas.length >= 5) break;
     }
     expect(falhas).toEqual([]);
@@ -57,8 +68,7 @@ describe("propriedade: preferências sempre justificadas", () => {
   it(`em ${CENARIOS} cenários, toda participação acima do limite tem justificativa e toda flexibilização tem motivo`, () => {
     const falhas: string[] = [];
     for (let semente = 1; semente <= CENARIOS; semente++) {
-      const c = cenarioAleatorio(criarSorteio(semente));
-      const r = gerar(c.dados, c.pedido);
+      const { c, r } = daSemente(semente);
       for (const f of r.flexibilizacoes) {
         if (f.codigo === "acima_do_limite" && f.dados.motivo === "outra") {
           falhas.push(`semente ${semente}: participação acima do limite sem justificativa (${JSON.stringify(f)})`);

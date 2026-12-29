@@ -68,9 +68,11 @@ test("líder cadastra grupo, dependência e exceção de acúmulo pelo painel, c
   await expect(painel.getByText(/Pode ser .* e .* no mesmo culto/)).toBeVisible();
   await page.keyboard.press("Escape");
 
-  // A lista geral das exceções está em Ajustes
+  // Os mesmos cadastros aparecem em frases, nos Ajustes
   await page.goto(`/ministerios/${c.ministerioId}/ajustes`);
-  await expect(page.getByText(/pode ser .* e .* no mesmo culto/)).toBeVisible();
+  await expect(page.getByText(/pode fazer .* e .* no mesmo culto/)).toBeVisible();
+  await expect(page.getByText(`${d.nome} só serve quando ${e.nome} servir`)).toBeVisible();
+  await expect(page.getByText(/^Família: /)).toBeVisible();
 });
 
 test("participante comum não vê sexo nem os cadastros do Louvor", async ({ page }) => {

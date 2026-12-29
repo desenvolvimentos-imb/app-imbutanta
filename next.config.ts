@@ -21,9 +21,12 @@ const nextConfig: NextConfig = {
       { source: `${m}/funcoes`, destination: `${m}/equipe`, permanent: false },
       { source: `${m}/louvor`, destination: m, permanent: false },
       { source: `${m}/louvor/cadastros`, destination: `${m}/equipe`, permanent: false },
-      { source: `${m}/louvor/conferencia`, destination: `${m}/resultado?visao=conferencia`, permanent: false },
-      { source: `${m}/louvor/relatorio`, destination: `${m}/resultado?visao=relatorio`, permanent: false },
-      { source: `${m}/louvor/limitacoes`, destination: `${m}/resultado?visao=limitacoes`, permanent: false },
+      { source: `${m}/louvor/conferencia`, destination: m, permanent: false },
+      { source: `${m}/louvor/relatorio`, destination: `${m}/resultado`, permanent: false },
+      { source: `${m}/louvor/limitacoes`, destination: m, permanent: false },
+      // 037: as regras viraram frases nos Ajustes, valendo ao salvar; só o histórico continua em tela própria.
+      { source: `${m}/louvor/regras`, destination: `${m}/ajustes`, permanent: false },
+      { source: `${m}/louvor/regras/:tela(editar|nova|testar|publicar|exportar|importar)/:resto*`, destination: `${m}/ajustes`, permanent: false },
     ];
   },
   turbopack: {

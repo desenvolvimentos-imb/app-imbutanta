@@ -1,6 +1,6 @@
-// 028 (História 11), computador: os relatórios e o Resultado do mês seguem o mesmo padrão. Uma faixa única de cartões (colunas por largura, sem cartão sozinho nem
+// 028 (História 11), computador: os relatórios e o Participações do mês seguem o mesmo padrão. Uma faixa única de cartões (colunas por largura, sem cartão sozinho nem
 // buraco), "Como foi calculado" recolhido, todas as tabelas no mesmo envelope, Pendências e Disponibilidade lado a lado, filtros e botões na mesma linha, cartão de
-// instalação por último e o Resultado do mês sem a coluna "Observações" quando ela estaria vazia. O celular e a impressão não mudam (conferidos à parte). Só dados fictícios.
+// instalação por último e o Participações do mês sem a coluna "Observações" quando ela estaria vazia. O celular e a impressão não mudam (conferidos à parte). Só dados fictícios.
 import { expect, test, type Page } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { limparEstudos, montarMatrizEstudos, type MatrizEstudos } from "./ajuda/estudos";
@@ -168,19 +168,19 @@ test("administrador: o cartão de instalação do app vem por último, depois de
   expect(topoDoCartao, "depois dos Estudos").toBeGreaterThan(fimDosEstudos.y + fimDosEstudos.height - 2);
 });
 
-test("Resultado do mês: abas e envelope na largura da área, coluna 'Observações' só quando há observação", async ({ page }) => {
+test("Participações do mês: envelope na largura da área, coluna 'Observações' só quando há observação", async ({ page }) => {
   const c = await criarLouvorDeTeste(2);
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${c.ministerioId}/resultado?visao=relatorio`);
-  await expect(page.getByRole("heading", { name: "Resultado do mês", level: 1 })).toBeVisible();
+  await page.goto(`/ministerios/${c.ministerioId}/resultado`);
+  await expect(page.getByRole("heading", { name: "Participações do mês", level: 1 })).toBeVisible();
 
-  const abas = page.getByRole("navigation", { name: "Visões do resultado" });
+  const navegacao = page.getByRole("navigation", { name: "Mês das participações" });
   const envelope = page.getByRole("region", { name: "Participações por pessoa no mês", exact: true });
   await expect(envelope).toBeVisible();
   await expect(envelope.getByRole("heading", { name: "Participações por pessoa no mês" })).toBeVisible(); // título dentro do envelope
-  const caixaAbas = (await abas.boundingBox())!;
+  const caixaNavegacao = (await navegacao.boundingBox())!;
   const caixaEnvelope = (await envelope.boundingBox())!;
-  expect(Math.abs(caixaAbas.width - caixaEnvelope.width), "abas e envelope com a largura da área").toBeLessThanOrEqual(2);
+  expect(Math.abs(caixaNavegacao.width - caixaEnvelope.width), "navegação e envelope com a largura da área").toBeLessThanOrEqual(2);
 
   // A coluna "Observações" existe se, e só se, alguma pessoa tem observação (o celular mostra a mesma observação como texto no cartão).
   const comObservacao = await page.locator("ul.md\\:hidden > li p.text-sm").count();
@@ -188,11 +188,4 @@ test("Resultado do mês: abas e envelope na largura da área, coluna 'Observaç�
   await expect(envelope.getByRole("columnheader", { name: "Participações" })).toBeVisible();
   const alinhamento = await envelope.locator("tbody td").first().evaluate((e) => getComputedStyle(e).textAlign);
   expect(alinhamento, "participações à direita").toBe("right");
-
-  // A conferência entra numa moldura igual, na largura da área.
-  await page.goto(`/ministerios/${c.ministerioId}/resultado?visao=conferencia`);
-  const moldura = page.getByRole("heading", { name: "Regras obrigatórias descumpridas" }).locator("xpath=../..");
-  await expect(moldura).toBeVisible();
-  const caixaMoldura = (await moldura.boundingBox())!;
-  expect(Math.abs((await abas.boundingBox())!.width - caixaMoldura.width), "conferência na largura da área").toBeLessThanOrEqual(2);
 });
