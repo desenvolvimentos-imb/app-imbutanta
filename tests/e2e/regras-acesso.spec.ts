@@ -8,9 +8,11 @@ import { entrarCom } from "./ajuda/login";
 import { criarLouvorDeTeste } from "./ajuda/louvor";
 
 const ID_MARTA = "11111111-1111-1111-1111-111111111103"; // membro@teste.local (seed): participante comum
-const TELAS = ["", "/editar/limite_mensal", "/nova", "/testar", "/publicar", "/historico", "/historico/1", "/exportar", "/importar"];
+const TELAS = ["/historico", "/historico/1"];
 const FUNCOES_COM_EDICAO = [
   ["criar_edicao", {}], ["descartar_edicao", {}], ["publicar_edicao", { p_revisao_validada: 1, p_nota: null, p_confirmar_base_mudada: true }],
+  ["aplicar_regra", { p_numero: 1, p_codigo: "limite_mensal", p_tipo: "limite_participacoes", p_prefixo_codigo: "limite_mensal", p_classificacao: "preferencia", p_parametros: {}, p_ativa: true }],
+  ["voltar_regras", { p_numero: 1 }], ["publicar_mes", { p_mes: "2030-01-01" }],
   ["restaurar_versao", { p_numero: 1, p_confirmar_substituir: true }], ["substituir_edicao", { p_regras: [], p_confirmar_substituir: true }],
 ] as const;
 
@@ -28,7 +30,7 @@ test("participante comum: 404 em todas as telas das regras, sem atalho e sem nen
 
   await page.goto(`/ministerios/${c.ministerioId}`);
   await expect(page.getByRole("button", { name: "Nova escala" })).toHaveCount(0);
-  await expect(page.getByText(/Regras do Louvor|Exportar|Importar|Histórico das regras/)).toHaveCount(0);
+  await expect(page.getByText(/Como a escala é montada|Combinados com pessoas|Mudanças nas regras/)).toHaveCount(0);
   await irParaTodas(page, c.ministerioId, 404);
   expect((await page.goto(`/ministerios/${c.ministerioId}/ajustes`))?.status()).toBe(404);
 });
@@ -41,13 +43,10 @@ test("líder de outro ministério: 404 em todas as telas das regras", async ({ p
   await irParaTodas(page, c.ministerioId, 404);
 });
 
-test("o líder do Louvor e o administrador abrem todas as telas (a edição existe)", async ({ page, browser }) => {
+test("o líder do Louvor e o administrador abrem todas as telas", async ({ page, browser }) => {
   test.setTimeout(90_000);
   const c = await criarLouvorDeTeste(2);
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${c.ministerioId}/louvor/regras`);
-  await page.getByRole("button", { name: "Começar a editar" }).click();
-  await expect(page.getByRole("heading", { name: "Versão em edição" })).toBeVisible();
   await irParaTodas(page, c.ministerioId, 200);
 
   const contextoDoAdmin = await browser.newContext({ ...test.info().project.use });

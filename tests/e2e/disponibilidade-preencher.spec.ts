@@ -11,7 +11,7 @@ test("líder preenche, grade marca, consulta fechada ainda aceita correção, pe
 
   await entrarCom(page, "lider@teste.local");
   await page.goto(`/ministerios/${c.ministerioId}/disponibilidade/${c.consultaId}`);
-  const bloco = page.locator("details", { hasText: `Preencher ou corrigir: ${c.bia.nome}` });
+  const bloco = page.locator(`#corrigir-${c.bia.id}`);
   // O link "Corrigir" da grade abre o bloco da pessoa.
   await page.getByRole("link", { name: `Corrigir respostas de ${c.bia.nome}` }).first().click();
   await expect(bloco).toHaveAttribute("open", "");
@@ -24,7 +24,8 @@ test("líder preenche, grade marca, consulta fechada ainda aceita correção, pe
   // Consulta fechada: o líder ainda corrige.
   await clienteAdmin().from("consultas_disponibilidade").update({ fechada: true }).eq("id", c.consultaId);
   await page.reload();
-  const bloco2 = page.locator("details", { hasText: `Preencher ou corrigir: ${c.bia.nome}` });
+  const bloco2 = page.locator(`#corrigir-${c.bia.id}`);
+  await page.getByText("Preencher ou corrigir respostas", { exact: true }).click();
   await bloco2.locator("summary").click();
   await bloco2.locator("fieldset").nth(1).getByRole("radio", { name: "Disponível", exact: true }).check();
   await bloco2.getByRole("button", { name: /Salvar respostas de/ }).click();

@@ -171,17 +171,10 @@ export const ROTAS: readonly RotaDoMapa[] = [
   { padrao: `${MIN}/disponibilidade/nova`, rotulo: "Nova consulta", area: "escalas", pai: `${MIN}/disponibilidade` },
   { padrao: `${MIN}/disponibilidade/[consultaId]`, rotulo: "Consulta", area: "escalas", pai: `${MIN}/disponibilidade` },
 
-  { padrao: `${LOUVOR}/gerar`, rotulo: "Gerar a partir da disponibilidade", area: "ministerios", pai: MIN },
-  { padrao: `${MIN}/resultado`, rotulo: "Resultado do mês", area: "ministerios", pai: MIN },
-  { padrao: REGRAS, rotulo: "Regras de geração", area: "ministerios", pai: `${MIN}/ajustes` },
-  { padrao: `${REGRAS}/nova`, rotulo: "Nova regra", area: "ministerios", pai: REGRAS },
-  { padrao: `${REGRAS}/editar/[codigo]`, rotulo: "Editar regra", area: "ministerios", pai: REGRAS },
-  { padrao: `${REGRAS}/historico`, rotulo: "Histórico", area: "ministerios", pai: REGRAS },
-  { padrao: `${REGRAS}/historico/[numero]`, rotulo: "Versão", area: "ministerios", pai: `${REGRAS}/historico` },
-  { padrao: `${REGRAS}/importar`, rotulo: "Importar regras", area: "ministerios", pai: REGRAS },
-  { padrao: `${REGRAS}/exportar`, rotulo: "Exportar regras", area: "ministerios", pai: REGRAS },
-  { padrao: `${REGRAS}/publicar`, rotulo: "Publicar regras", area: "ministerios", pai: REGRAS },
-  { padrao: `${REGRAS}/testar`, rotulo: "Testar regras", area: "ministerios", pai: REGRAS },
+  { padrao: `${LOUVOR}/gerar`, rotulo: "Montar o mês", area: "ministerios", pai: MIN },
+  { padrao: `${MIN}/resultado`, rotulo: "Participações do mês", area: "ministerios", pai: MIN },
+  { padrao: `${REGRAS}/historico`, rotulo: "Mudanças nas regras", area: "ministerios", pai: `${MIN}/ajustes` },
+  { padrao: `${REGRAS}/historico/[numero]`, rotulo: "Mudança", area: "ministerios", pai: `${REGRAS}/historico` },
 
   // Feature 024: a Agenda é a primeira aba do destino "Igreja"; detalhe e gestão ficam abaixo dela.
   { padrao: "/agenda", rotulo: "Agenda", area: "igreja", pai: "/inicio" },

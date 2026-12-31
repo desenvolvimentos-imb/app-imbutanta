@@ -18,7 +18,7 @@ async function criarMinisterioSemGeracao() {
   return { id: data.id as string, admin };
 }
 
-test("líder vê as três abas e um único Nova escala com as duas formas (ministério com geração)", async ({ page }) => {
+test("líder vê as três abas e, com geração, o mês inteiro com um só passo a dar", async ({ page }) => {
   const c = await criarLouvorDeTeste(2);
   await entrarCom(page, "lider@teste.local");
   await page.goto(`/ministerios/${c.ministerioId}`);
@@ -28,17 +28,11 @@ test("líder vê as três abas e um único Nova escala com as duas formas (minis
   await expect(abas.getByRole("link", { name: "Equipe" })).toBeVisible();
   await expect(abas.getByRole("link", { name: "Ajustes" })).toBeVisible();
 
-  // Um só botão, que oferece as duas formas
-  await expect(page.getByRole("button", { name: "Nova escala" })).toHaveCount(1);
-  await page.getByRole("button", { name: "Nova escala" }).click();
-  const folha = page.getByRole("dialog", { name: "Nova escala" });
-  await expect(folha.getByRole("link", { name: /Montar à mão/ })).toBeVisible();
-  await expect(folha.getByRole("link", { name: /Gerar a partir da disponibilidade/ })).toBeVisible();
-
-  // Nenhum dos nomes antigos
-  await page.keyboard.press("Escape");
-  await expect(page.getByText(/escalas automáticas/i)).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Cadastros de apoio|Funções e aptidões|Louvor:/ })).toHaveCount(0);
+  // Sem consulta e sem escala, o passo é perguntar a disponibilidade; a escala avulsa fica nas ferramentas
+  await expect(page.getByRole("navigation", { name: "Mês das escalas" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Perguntar a disponibilidade" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Escala para outro evento/ })).toHaveAttribute("href", `/ministerios/${c.ministerioId}/escalas/nova`);
+  await expect(page.getByText(/escalas automáticas|Resultado do mês/i)).toHaveCount(0);
 });
 
 test("ministério sem geração: Nova escala vai direto à montagem à mão", async ({ page }) => {

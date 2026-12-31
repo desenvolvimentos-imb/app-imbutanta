@@ -9,7 +9,9 @@
 //      depois a segunda vaga de Áudio e, por último, a afinidade familiar. Regras OBRIGATÓRIAS não
 //      entram no custo: combinações que as violam nem chegam a ser formadas.
 //   3. Depois, o refinamento refaz cada data olhando as contagens finais das outras, até não melhorar.
-//   4. Empates são decididos por ordem alfabética (nome normalizado) e, por fim, pelo identificador.
+//   4. Como cada data é decidida por vez, o resultado depende da ordem delas. Por isso o mês é montado
+//      várias vezes, em ordens diferentes (sempre as mesmas), e fica o mês de menor custo (ADR 0049).
+//   5. Empates são decididos por ordem alfabética (nome normalizado) e, por fim, pelo identificador.
 //      A busca é cortada por NÚMERO DE PASSOS, nunca por tempo: o resultado é sempre o mesmo.
 // Nada aqui acessa banco, rede, relógio ou sorteio. Os parâmetros (limite de duas participações,
 // composição vocal, ordem de prioridade...) vêm das regras cadastradas, não de constantes.
@@ -36,6 +38,10 @@ export class ErroGeracao extends Error {
 const PASSOS_PRIMEIRA_RODADA = 60_000;
 const PASSOS_REFINAMENTO = 20_000;
 const RODADAS_DE_REFINAMENTO = 6;
+/** Quantas vezes o mês é montado, em ordens de datas diferentes; fica a melhor. */
+const TENTATIVAS = 24;
+/** Teto de passos somados de todas as tentativas: passou dele, nenhuma tentativa nova começa. */
+const PASSOS_DO_MES = 300_000;
 
 type Slot = VagaResolvida & {
   idx: number;
@@ -153,6 +159,10 @@ type Entrada = {
   outros: (pessoaId: string) => number;
   /** Ministro definido pelo líder para esta data (ou null): só ele pode ocupar a vaga do ministro. */
   ministroFixo: string | null;
+  /** Só na semente de algumas tentativas: monta sem distinguir função principal e secundária (o refinamento seguinte distingue). */
+  ignoraSecundaria?: boolean;
+  /** Passos gastos na geração inteira. */
+  contador?: { passos: number };
 };
 
 /** Um limite que admite ultrapassagem (`lista` = onde pode) pode ser ultrapassado para ocupar esta vaga? */
@@ -217,8 +227,10 @@ function pesoNoEquilibrio(ctx: Contexto, pessoaId: string, outros: number): numb
 
 type Resultado = { atrib: Atribuicao; vetor: number[] };
 
+/** `passos` = 0 só avalia `atual`, sem procurar outra combinação. */
 function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Resultado {
   const { ctx, slots, data } = e;
+  const ehSecundaria = (p: string, funcaoId: string) => !e.ignoraSecundaria && ctx.ehSecundaria(p, funcaoId);
   const { params } = ctx;
   const n = slots.length;
   const sequencia = sequenciaDoCusto(params.ordem);
@@ -253,7 +265,7 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
   // ordem dos candidatos (menos participações primeiro) escolhe quem entra.
   const segundaVagaDeAudio = (s: Slot) => s.ehAudio && s.audioIdx > 0;
   for (let i = 0; i < n; i++) {
-    const secundaria = (p: string) => Number(ctx.ehSecundaria(p, slots[i].funcaoId));
+    const secundaria = (p: string) => Number(ehSecundaria(p, slots[i].funcaoId));
     candidatos[i].sort((a, b) =>
       secundaria(a) - secundaria(b) || peso(a) - peso(b) || (flexibilidade.get(a) ?? 0) - (flexibilidade.get(b) ?? 0) || (ctx.chave(a) < ctx.chave(b) ? -1 : 1));
   }
@@ -267,7 +279,7 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
 
   /** Alguém que tem a função da vaga como principal ficou fora deste culto, podendo ocupá-la? */
   const principalLivre = (p: string, s: Slot, presentes: Map<string, number>) =>
-    !ctx.ehSecundaria(p, s.funcaoId) && !presentes.has(p) && (ctx.requeridasDe.get(p) ?? []).every((r) => presentes.has(r));
+    !ehSecundaria(p, s.funcaoId) && !presentes.has(p) && (ctx.requeridasDe.get(p) ?? []).every((r) => presentes.has(r));
 
   function termos(atrib: Atribuicao): Termos {
     const porPessoa = new Map<string, number>();
@@ -278,7 +290,7 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
     let secTarde = 0;
     for (const s of slots) {
       const ocupante = atrib[s.idx];
-      if (ocupante !== null && ctx.ehSecundaria(ocupante, s.funcaoId)) {
+      if (ocupante !== null && ehSecundaria(ocupante, s.funcaoId)) {
         if (s.principal) sec++;
         else if (candidatos[s.idx].some((p) => principalLivre(p, s, porPessoa))) secTarde++;
       }
@@ -381,6 +393,7 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
   if (atual) {
     const base = repararDependencias(atual);
     melhor = { atrib: base, vetor: montarVetor(termos(base), sequencia) };
+    if (passos === 0) return melhor;
   }
 
   // Descida gulosa: dá a primeira solução válida (e o limite para podar a busca completa).
@@ -429,7 +442,7 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
         masc + (s.ehComposicao && sexoDe(p) === "masculino" ? 1 : 0),
         vazias,
         over + (!jaUsada && acimaDoLimitePreferido(ctx, p, e.outros(p) + 1) ? 1 : 0),
-        sec + (s.principal && ctx.ehSecundaria(p, s.funcaoId) ? 1 : 0),
+        sec + (s.principal && ehSecundaria(p, s.funcaoId) ? 1 : 0),
         acum + (jaUsada ? 1 : 0),
         bal + (jaUsada || segundaVagaDeAudio(s) ? 0 : peso(p)),
       );
@@ -443,6 +456,7 @@ function otimizarData(e: Entrada, atual: Atribuicao | null, passos: number): Res
     corpo(k + 1, fem, masc, vazias + (s.principalNaoAudio ? 1 : 0), over, sec, acum, bal);
   };
   corpo(0, 0, 0, 0, 0, 0, 0, 0);
+  if (e.contador) e.contador.passos += Math.min(gastos, passos);
 
   return melhor!;
 }
@@ -587,27 +601,18 @@ function planejarMinistros(
   return { mapa, trocaveis: [...dono.values()].sort() };
 }
 
-// ===== Função principal =====
+type Mes = { atribuicoes: Map<string, Atribuicao>; contagens: Map<string, number>; ministroPorData: Map<string, string> };
 
-export function gerar(dados: DadosLouvor, pedido: Pedido): ResultadoGeracao {
-  const ctx = criarContexto(dados);
-  const slots = prepararVagas(ctx);
-  const datasDoPedido = datasOrdenadas(pedido.datas);
-  const puladas = datasDoPedido.filter((d) => dados.escalas.some((e) => e.data === d && e.situacao === "publicada"));
-  const datasGerar = datasDoPedido.filter((d) => !puladas.includes(d));
-
-  // Participações que já existem no mês e continuam valendo: tudo, menos os rascunhos das datas
-  // pedidas (serão substituídos). Escala cancelada nem vem no retrato.
-  const base = new Map<string, number>();
-  for (const e of dados.escalas) {
-    if (datasDoPedido.includes(e.data) && e.situacao === "rascunho") continue;
-    for (const p of new Set(e.vagas.map((v) => v.pessoaId).filter((x): x is string => x !== null))) {
-      base.set(p, (base.get(p) ?? 0) + 1);
-    }
-  }
-
-  const { mapa: ministroPorData, trocaveis: datasTrocaveis } = planejarMinistros(ctx, slots, pedido, datasGerar, base);
-
+/**
+ * Monta o mês uma vez, decidindo as datas na `ordem` dada. Com `semente`, a primeira passada não distingue função
+ * principal e secundária: é outro ponto de partida, que o refinamento corrige em seguida.
+ */
+function montarMes(
+  ctx: Contexto, slots: Slot[], datasGerar: string[], ordem: string[], semente: boolean, base: Map<string, number>,
+  ministros: ReturnType<typeof planejarMinistros>, contador: { passos: number },
+): Mes {
+  const ministroPorData = new Map(ministros.mapa);
+  const datasTrocaveis = ministros.trocaveis;
   const atribuicoes = new Map<string, Atribuicao>();
   const contagens = new Map(base);
   const somar = (atrib: Atribuicao, delta: number) => {
@@ -615,18 +620,12 @@ export function gerar(dados: DadosLouvor, pedido: Pedido): ResultadoGeracao {
       contagens.set(p, (contagens.get(p) ?? 0) + delta);
     }
   };
+  let ignoraSecundaria = semente;
   const entradaDe = (data: string): Entrada => ({
-    ctx, slots, data, outros: (p) => contagens.get(p) ?? 0, ministroFixo: ministroPorData.get(data) ?? null,
+    ctx, slots, data, outros: (p) => contagens.get(p) ?? 0, ministroFixo: ministroPorData.get(data) ?? null, ignoraSecundaria, contador,
   });
 
-  // Datas mais escassas primeiro (menos pessoas disponíveis), desempate pela data.
-  const escassez = (data: string) =>
-    dados.pessoas.filter((p) => {
-      const s = ctx.situacao(p.id, data);
-      return s === "disponivel" || s === "nao_avaliada";
-    }).length;
-  const ordemDeEscassez = [...datasGerar].sort((a, b) => escassez(a) - escassez(b) || (a < b ? -1 : 1));
-  for (const data of ordemDeEscassez) {
+  for (const data of ordem) {
     const r = otimizarData(entradaDe(data), null, PASSOS_PRIMEIRA_RODADA);
     atribuicoes.set(data, r.atrib);
     somar(r.atrib, +1);
@@ -650,6 +649,10 @@ export function gerar(dados: DadosLouvor, pedido: Pedido): ResultadoGeracao {
     }
   };
   refinar();
+  if (semente) {
+    ignoraSecundaria = false;
+    refinar();
+  }
 
   // Troca de ministros entre datas: a distribuição inicial dos nomes é só uma entre várias possíveis,
   // e trocar dois nomes de data pode evitar participações acima do limite (por exemplo, quando
@@ -706,6 +709,102 @@ export function gerar(dados: DadosLouvor, pedido: Pedido): ResultadoGeracao {
     if (!trocou) break;
     refinar(); // com os novos ministros, as outras vagas podem se reacomodar
   }
+  return { atribuicoes, contagens, ministroPorData };
+}
+
+/**
+ * O custo do mês inteiro, na ordem de prioridade das regras. As datas entram em sequência e cada uma só conta as
+ * participações anteriores: a soma dá quantas participações passam do limite (e não quantas datas têm alguém acima dele).
+ */
+function custoDoMes(ctx: Contexto, slots: Slot[], datasGerar: string[], base: Map<string, number>, mes: Mes): number[] {
+  const ate = new Map(base);
+  let soma: number[] = [];
+  for (const data of datasGerar) {
+    const atrib = mes.atribuicoes.get(data)!;
+    const { vetor } = otimizarData({ ctx, slots, data, outros: (p) => ate.get(p) ?? 0, ministroFixo: mes.ministroPorData.get(data) ?? null }, atrib, 0);
+    soma = vetor.map((x, i) => x + (soma[i] ?? 0));
+    for (const p of new Set(atrib)) if (p !== null) ate.set(p, (ate.get(p) ?? 0) + 1);
+  }
+  return soma;
+}
+
+/** Outras ordens das datas: embaralhamento de sequência fixa (sem sorteio), para o resultado ser sempre o mesmo. */
+function outraOrdem(datas: string[], tentativa: number): string[] {
+  const lista = [...datas];
+  let n = tentativa * 7919;
+  for (let i = lista.length - 1; i > 0; i--) {
+    n = (n * 1_103_515_245 + 12_345) % 2_147_483_648;
+    const j = Math.floor((n / 2_147_483_648) * (i + 1));
+    [lista[i], lista[j]] = [lista[j], lista[i]];
+  }
+  return lista;
+}
+
+/** Só para os testes: com `tentativas: 1` o mês é montado uma vez, como antes da 037. */
+export type LimitesDaBusca = { tentativas?: number; passos?: number };
+
+/** Monta o mês várias vezes e devolve o melhor; empate fica com a primeira tentativa. */
+function melhorMes(
+  ctx: Contexto, slots: Slot[], datasGerar: string[], ordemDeEscassez: string[], base: Map<string, number>, ministros: ReturnType<typeof planejarMinistros>,
+  limites: LimitesDaBusca,
+): Mes {
+  const contador = { passos: 0 };
+  const tentar = (ordem: string[], semente: boolean) => {
+    const mes = montarMes(ctx, slots, datasGerar, ordem, semente, base, ministros, contador);
+    return { mes, custo: custoDoMes(ctx, slots, datasGerar, base, mes) };
+  };
+  let melhor = tentar(ordemDeEscassez, false);
+  // Com uma data só não há ordem a variar: a busca da data já olha todas as combinações.
+  const tentativas = datasGerar.length > 1 ? limites.tentativas ?? TENTATIVAS : 1;
+  for (let t = 1; t < tentativas && contador.passos < (limites.passos ?? PASSOS_DO_MES); t++) {
+    const outra = tentar(t === 1 ? ordemDeEscassez : outraOrdem(ordemDeEscassez, t), t % 2 === 1);
+    if (comparar(outra.custo, melhor.custo) < 0) melhor = outra;
+  }
+  if (limites.tentativas !== 1) for (const atrib of melhor.mes.atribuicoes.values()) subirParaAPrimeiraVaga(slots, atrib);
+  return melhor.mes;
+}
+
+/** Quem ficou sozinho no Áudio aparece no Áudio 1: nunca a segunda vaga preenchida com a primeira vazia. */
+function subirParaAPrimeiraVaga(slots: Slot[], atrib: Atribuicao): void {
+  const audios = slots.filter((s) => s.ehAudio);
+  const pessoas = audios.map((s) => atrib[s.idx]).filter((p) => p !== null);
+  audios.forEach((s, i) => { atrib[s.idx] = pessoas[i] ?? null; });
+}
+
+// ===== Função principal =====
+
+export function gerar(dados: DadosLouvor, pedido: Pedido, limites: LimitesDaBusca = {}): ResultadoGeracao {
+  const ctx = criarContexto(dados);
+  const slots = prepararVagas(ctx);
+  const datasDoPedido = datasOrdenadas(pedido.datas);
+  const puladas = datasDoPedido.filter((d) => dados.escalas.some((e) => e.data === d && e.situacao === "publicada"));
+  const datasGerar = datasDoPedido.filter((d) => !puladas.includes(d));
+
+  // Participações que já existem no mês e continuam valendo: tudo, menos os rascunhos das datas
+  // pedidas (serão substituídos). Escala cancelada nem vem no retrato.
+  const base = new Map<string, number>();
+  for (const e of dados.escalas) {
+    if (datasDoPedido.includes(e.data) && e.situacao === "rascunho") continue;
+    for (const p of new Set(e.vagas.map((v) => v.pessoaId).filter((x): x is string => x !== null))) {
+      base.set(p, (base.get(p) ?? 0) + 1);
+    }
+  }
+
+  // Datas mais escassas primeiro (menos pessoas disponíveis), desempate pela data.
+  const escassez = (data: string) =>
+    dados.pessoas.filter((p) => {
+      const s = ctx.situacao(p.id, data);
+      return s === "disponivel" || s === "nao_avaliada";
+    }).length;
+  const ordemDeEscassez = [...datasGerar].sort((a, b) => escassez(a) - escassez(b) || (a < b ? -1 : 1));
+  const { atribuicoes, contagens, ministroPorData } = melhorMes(
+    ctx, slots, datasGerar, ordemDeEscassez, base, planejarMinistros(ctx, slots, pedido, datasGerar, base), limites);
+  const somar = (atrib: Atribuicao, delta: number) => {
+    for (const p of new Set(atrib)) if (p !== null) contagens.set(p, (contagens.get(p) ?? 0) + delta);
+  };
+  const entradaDe = (data: string): Entrada => ({
+    ctx, slots, data, outros: (p) => contagens.get(p) ?? 0, ministroFixo: ministroPorData.get(data) ?? null,
+  });
 
   // ----- montar o resultado -----
   const escalas: EscalaGerada[] = datasGerar.map((data) => ({

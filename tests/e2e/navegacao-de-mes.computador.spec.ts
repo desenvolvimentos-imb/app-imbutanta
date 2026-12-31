@@ -1,5 +1,5 @@
 // 028 (história 3, RF-007 e RF-008), computador (1280 px): "anterior", o nome do mês e "próximo" na mesma linha, com "Hoje" junto quando o
-// mês exibido não é o atual. Agenda e Resultado do mês. Dados do seed e pessoas fictícias.
+// mês exibido não é o atual. Agenda e Participações do mês. Dados do seed e pessoas fictícias.
 import { expect, test } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { conferirUmaLinha } from "./ajuda/navegacao-de-mes";
@@ -42,10 +42,10 @@ test("Agenda: o filtro escolhido continua ao trocar de mês", async ({ page }) =
   await expect(nav.getByRole("link", { name: "Hoje" })).toHaveAttribute("href", /filtro=igreja/);
 });
 
-test("Resultado do mês: tudo numa linha, 'Hoje' fora do mês atual e salto para um mês distante", async ({ page }) => {
+test("Participações do mês: tudo numa linha e 'Hoje' fora do mês atual", async ({ page }) => {
   await entrarCom(page, "admin@teste.local");
   await page.goto(`/ministerios/${LOUVOR}/resultado`);
-  const nav = page.getByRole("navigation", { name: "Mês do resultado" });
+  const nav = page.getByRole("navigation", { name: "Mês das participações" });
   const nome = nav.getByRole("heading", { level: 2 });
 
   await expect(nav.getByRole("link", { name: "Hoje" })).toHaveCount(0);
@@ -56,11 +56,6 @@ test("Resultado do mês: tudo numa linha, 'Hoje' fora do mês atual e salto para
   await expect(page).toHaveURL(/mes=\d{4}-\d{2}/);
   await expect(nav.getByRole("link", { name: "Hoje" })).toBeVisible();
   await conferirUmaLinha(nav);
-
-  await page.getByLabel("Mês", { exact: true }).fill("2031-03");
-  await page.getByRole("button", { name: "Ver o mês" }).click();
-  await expect(page).toHaveURL(/mes=2031-03/);
-  await expect(nome).toHaveText(/março de 2031/i);
 
   await nav.getByRole("link", { name: "Hoje" }).click();
   await expect(nome).toHaveText(mesAtual);

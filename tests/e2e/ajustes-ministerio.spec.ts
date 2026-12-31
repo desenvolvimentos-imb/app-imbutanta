@@ -1,4 +1,4 @@
-// 027 (história 5): Ajustes reúne nome e descrição, regras de geração (com "Mais"), exceções de acúmulo e desativar. Só pessoas fictícias.
+// 027 (história 5): Ajustes reúne nome e descrição, as regras em frases e os combinados com pessoas (037) e desativar. Só pessoas fictícias.
 import { expect, test } from "@playwright/test";
 import { clienteAdmin } from "./ajuda/admin";
 import { ID_LUCAS } from "./ajuda/disponibilidade";
@@ -24,6 +24,7 @@ test("administrador renomeia, desativa e reativa pelos Ajustes", async ({ page }
 
   await page.getByRole("button", { name: "Desativar ministério" }).click();
   await page.getByRole("button", { name: "Confirmar desativação" }).click();
+  await expect(page.getByText(/Ministério desativado/)).toBeVisible(); // espera a ação terminar antes de sair da tela
   await page.goto(`/ministerios/${m.id}/ajustes`);
   await expect(page.getByText(/Ministério desativado/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Reativar ministério" })).toBeVisible();
@@ -37,19 +38,18 @@ test("líder vê nome e descrição só para leitura e não vê Desativar", asyn
   await expect(page.getByLabel("Nome do ministério")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Desativar ministério" })).toHaveCount(0);
   // Ministério sem geração: nada de regras
-  await expect(page.getByRole("heading", { name: "Regras de geração" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Como a escala é montada" })).toHaveCount(0);
 });
 
-test("ministério com geração: regras de geração e exceções de acúmulo; Mais agrupa histórico, exportar e importar", async ({ page }) => {
+test("ministério com geração: as regras em frases e os combinados na própria tela, sem exportar nem importar", async ({ page }) => {
   const c = await criarLouvorDeTeste(2);
   await entrarCom(page, "lider@teste.local");
   await page.goto(`/ministerios/${c.ministerioId}/ajustes`);
-  await expect(page.getByRole("heading", { name: "Regras de geração" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Exceções de acúmulo" })).toBeVisible();
-  await page.getByRole("link", { name: "Ver e editar as regras" }).click();
-  await expect(page.getByRole("heading", { name: "Regras do Louvor" })).toBeVisible();
-  await page.getByText("Mais", { exact: true }).click();
-  await expect(page.getByRole("link", { name: "Ver o histórico das versões" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Exportar as regras para uma IA" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Importar regras de uma IA" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Como a escala é montada" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Cada pessoa serve até/ })).toContainText("2 vezes no mês");
+  await expect(page.getByRole("button", { name: /^Ministro e vocais/ })).toContainText("2 mulheres e 1 homem");
+  await page.getByText("O que sempre vale").click();
+  await expect(page.getByText(/Quem tem a função como principal vem primeiro/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Combinados com pessoas" })).toBeVisible();
+  await expect(page.getByRole("main").getByText(/Exportar|Importar|JSON/)).toHaveCount(0);
 });

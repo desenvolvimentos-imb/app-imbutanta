@@ -5,15 +5,17 @@ import { notFound } from "next/navigation";
 import { AbasDoMinisterio } from "@/components/AbasDoMinisterio";
 import { AcaoComConfirmacao } from "@/components/AcaoComConfirmacao";
 import { FuncoesDoMinisterio } from "@/components/FuncoesDoMinisterio";
-import { EditorExcecoesAcumulo } from "@/components/EditorExcecoesAcumulo";
+import { CombinadosComPessoas } from "@/components/louvor/CombinadosComPessoas";
+import { RegrasDaEscala } from "@/components/louvor/RegrasDaEscala";
+import { OQueSempreVale } from "@/components/louvor/ResumoDasRegras";
 import { MensagemInfo } from "@/components/MensagemErro";
-import { SeloVersaoRegras } from "@/components/SeloVersaoRegras";
 import { Etiqueta } from "@/components/base/Etiqueta";
 import { classesCartao } from "@/components/base/Cartao";
-import { classesBotao } from "@/components/estilos-botao";
 import { exigirAcesso } from "@/lib/auth/sessao";
 import { contarEscalasFuturas } from "@/lib/escalas/consultas";
 import { ehGestorDoMinisterio } from "@/lib/escalas/gestao";
+import { linhasDeAjuste } from "@/lib/louvor/ajustes";
+import { dataHoraBrasileira } from "@/lib/louvor/formato";
 import { lerConjuntoRegras, listarDadosApoio, ministerioTemGeracao } from "@/lib/louvor/dados";
 import { listarMinisterios, listarPessoasAprovadas, obterMinisterio } from "@/lib/ministerios/consultas";
 import { desativarMinisterio } from "../actions";
@@ -21,8 +23,8 @@ import { FormularioEditarMinisterio, FormularioReativarMinisterio } from "../for
 
 export const metadata: Metadata = { title: "Ajustes do ministério" };
 
-// Ajustes (027): como o ministério funciona. Só para quem gere; os demais recebem "não encontrado". Nome e descrição; com geração, as
-// regras e as exceções de acúmulo; e, só para o administrador, desativar ou reativar. O banco confere de novo em cada ação.
+// Ajustes (027): como o ministério funciona. Só para quem gere; os demais recebem "não encontrado". Nome e descrição; com regras,
+// como a escala é montada e os combinados com pessoas (037); e, só para o administrador, desativar ou reativar. O banco confere de novo em cada ação.
 export default async function PaginaAjustes({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const perfil = await exigirAcesso(`/ministerios/${id}/ajustes`);
@@ -38,6 +40,7 @@ export default async function PaginaAjustes({ params }: { params: Promise<{ id: 
     ehAdmin && ministerio.ativo ? contarEscalasFuturas(ministerio.id) : Promise.resolve(0),
     ehAdmin && ministerio.ativo ? listarMinisterios() : Promise.resolve([]),
   ]);
+  const linhas = conjunto ? linhasDeAjuste(conjunto.vigente.regras) : [];
   // Funções que só um ministério pode ter: de quem são hoje, se não forem deste.
   const outros = todos.filter((m) => m.id !== ministerio.id);
   const donos = { ordem: outros.find((m) => m.organiza_culto)?.nome ?? null, musicas: outros.find((m) => m.cuida_das_musicas)?.nome ?? null };
@@ -86,26 +89,25 @@ export default async function PaginaAjustes({ params }: { params: Promise<{ id: 
         </section>
       )}
 
-      {conjunto && (
-        <section aria-labelledby="titulo-regras" className={`${classesCartao("padrao")} flex flex-col gap-3`}>
-          <h2 id="titulo-regras" className="text-[19px] leading-snug">Regras de geração</h2>
-          <p className="text-base text-tinta-suave">As regras que o gerador segue ao montar escalas a partir da disponibilidade.</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <SeloVersaoRegras numero={conjunto.vigente.numero} publicadaEm={conjunto.vigente.publicadaEm} />
-            {conjunto.edicao && <Etiqueta tom="atencao">Em edição</Etiqueta>}
-          </div>
-          <Link href={`/ministerios/${ministerio.id}/louvor/regras`} className={`${classesBotao("secundario")} lg:w-auto lg:self-start lg:px-8`}>
-            Ver e editar as regras
-          </Link>
-        </section>
-      )}
-
-      {apoio && ministerio.ativo && (
-        <section aria-labelledby="titulo-excecoes" className="flex flex-col gap-3">
-          <h2 id="titulo-excecoes" className="text-[19px] leading-snug">Exceções de acúmulo</h2>
-          <p className="text-base text-tinta-suave">Quem pode ocupar duas funções no mesmo culto. Para cuidar de uma pessoa só, abra o painel dela na Equipe.</p>
-          <EditorExcecoesAcumulo ministerioId={ministerio.id} excecoes={apoio.excecoes} participantes={apoio.participantes} funcoes={apoio.funcoes} />
-        </section>
+      {conjunto && apoio && (
+        <>
+          <section aria-labelledby="titulo-regras" className={`${classesCartao("padrao")} flex flex-col gap-3`}>
+            <h2 id="titulo-regras" className="text-[19px] leading-snug">Como a escala é montada</h2>
+            <RegrasDaEscala ministerioId={ministerio.id} numero={conjunto.vigente.numero} linhas={linhas}
+                            funcoesSemLimite={apoio.funcoes.map((f) => f.nome).filter((f) => !linhas.some((l) => l.podeTirar && l.titulo === `${f} serve até`))} />
+            <OQueSempreVale regras={conjunto.vigente.regras} />
+            <p className="border-t border-linha-suave pt-3 text-base text-tinta-suave">
+              {conjunto.vigente.publicadaPorNome ? `Última mudança em ${dataHoraBrasileira(conjunto.vigente.publicadaEm)}, por ${conjunto.vigente.publicadaPorNome}. ` : "São as regras com que o app começou. "}
+              {conjunto.vigente.numero > 1 && (
+                <Link href={`/ministerios/${ministerio.id}/louvor/regras/historico`} className="font-bold text-marca underline underline-offset-4">Ver mudanças anteriores</Link>
+              )}
+            </p>
+          </section>
+          <section aria-labelledby="titulo-combinados" className={`${classesCartao("padrao")} flex flex-col gap-3`}>
+            <h2 id="titulo-combinados" className="text-[19px] leading-snug">Combinados com pessoas</h2>
+            <CombinadosComPessoas ministerioId={ministerio.id} apoio={apoio} />
+          </section>
+        </>
       )}
 
       {ehAdmin && (

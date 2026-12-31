@@ -29,8 +29,8 @@ insert into public.datas_consulta (consulta_id, ministerio_id, data) values
 
 -- Escalas já existentes: 15/11 rascunho, 22/11 publicada, 29/11 cancelada
 insert into public.escalas (id, ministerio_id, evento, data, horario, situacao) values
-  ('00000000-0000-0000-0000-00000062e001', '00000000-0000-0000-0000-00000062000a', 'Antigo', '2026-11-15', '09:00', 'rascunho'),
-  ('00000000-0000-0000-0000-00000062e002', '00000000-0000-0000-0000-00000062000a', 'Publicado', '2026-11-22', '09:00', 'publicada'),
+  ('00000000-0000-0000-0000-00000062e001', '00000000-0000-0000-0000-00000062000a', 'Culto antigo', '2026-11-15', '09:00', 'rascunho'),
+  ('00000000-0000-0000-0000-00000062e002', '00000000-0000-0000-0000-00000062000a', 'Culto publicado', '2026-11-22', '09:00', 'publicada'),
   ('00000000-0000-0000-0000-00000062e003', '00000000-0000-0000-0000-00000062000a', 'Cancelado', '2026-11-29', '09:00', 'cancelada');
 insert into public.vagas_escala (id, escala_id, funcao_id, rotulo, perfil_id, ordem) values
   ('00000000-0000-0000-0000-00000062b001', '00000000-0000-0000-0000-00000062e001', '00000000-0000-0000-0000-00000062f001', 'Rascunho antigo', '00000000-0000-0000-0000-000000006202', 1),
@@ -75,7 +75,7 @@ select is((select v ->> 'confirmacao_necessaria' from retorno where nome = 'sem_
 select is((select v -> 'datas_com_rascunho' from retorno where nome = 'sem_confirmar'), '["2026-11-15"]'::jsonb, 'diz quais datas têm rascunho');
 select is((select v -> 'datas_publicadas' from retorno where nome = 'sem_confirmar'), '["2026-11-22"]'::jsonb, 'e quais têm escala publicada (serão puladas)');
 reset role;
-select is((select count(*)::int from public.escalas where id = '00000000-0000-0000-0000-00000062e001' and evento = 'Antigo'), 1, 'o rascunho antigo continua intacto');
+select is((select count(*)::int from public.escalas where id = '00000000-0000-0000-0000-00000062e001' and evento = 'Culto antigo'), 1, 'o rascunho antigo continua intacto');
 select is((select count(*)::int from public.geracoes_escala where ministerio_id = '00000000-0000-0000-0000-00000062000a'), 0, 'nenhuma geração foi gravada');
 
 -- 2) Com confirmação: o rascunho é apagado e recriado; a publicada não muda; a cancelada é ignorada ---------
@@ -91,7 +91,7 @@ select is((select count(*)::int from public.escalas where id = '00000000-0000-00
 select is((select evento from public.escalas where ministerio_id = '00000000-0000-0000-0000-00000062000a' and data = '2026-11-15' and situacao = 'rascunho'),
           'Culto novo', 'há um rascunho novo em 15/11');
 select is((select count(*)::int from public.vagas_escala where id = '00000000-0000-0000-0000-00000062b001'), 0, 'as vagas do rascunho antigo foram junto');
-select is((select count(*)::int from public.escalas where id = '00000000-0000-0000-0000-00000062e002' and evento = 'Publicado' and situacao = 'publicada'), 1,
+select is((select count(*)::int from public.escalas where id = '00000000-0000-0000-0000-00000062e002' and evento = 'Culto publicado' and situacao = 'publicada'), 1,
           'a escala PUBLICADA nunca é alterada');
 select is((select count(*)::int from public.vagas_escala where id = '00000000-0000-0000-0000-00000062b002'), 1, 'e as vagas dela continuam');
 select is((select count(*)::int from public.escalas where ministerio_id = '00000000-0000-0000-0000-00000062000a' and data = '2026-11-29' and situacao = 'cancelada'), 1,

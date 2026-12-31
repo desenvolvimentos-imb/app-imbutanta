@@ -43,7 +43,7 @@ function causaNaData(ctx: Contexto, pessoaId: string, escala: EscalaDoMes | unde
     return "as vagas das funções em que é apta já estavam ocupadas por quem as tem como principal ou tem menos participações";
   }
   if (permitidas.every((v) => v.pessoaId !== null)) return "as vagas das funções em que é apta já estavam ocupadas por pessoas com menos participações";
-  return "outras regras do mês impediram (veja a conferência)";
+  return "outras regras do mês impediram";
 }
 
 /**

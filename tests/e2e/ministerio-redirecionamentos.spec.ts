@@ -12,9 +12,11 @@ const DESTINOS: [string, RegExp][] = [
   ["funcoes", /\/equipe$/],
   ["louvor", /\/ministerios\/[^/]+$/],
   ["louvor/cadastros", /\/equipe$/],
-  ["louvor/conferencia", /\/resultado\?visao=conferencia$/],
-  ["louvor/relatorio", /\/resultado\?visao=relatorio$/],
-  ["louvor/limitacoes", /\/resultado\?visao=limitacoes$/],
+  ["louvor/conferencia", /\/ministerios\/[^/]+$/],
+  ["louvor/relatorio", /\/resultado$/],
+  ["louvor/limitacoes", /\/ministerios\/[^/]+$/],
+  // 037: as telas das regras viraram frases nos Ajustes
+  ...["", "/nova", "/testar", "/publicar", "/exportar", "/importar", "/editar/limite_mensal"].map((r): [string, RegExp] => [`louvor/regras${r}`, /\/ajustes$/]),
 ];
 
 test("líder: cada endereço antigo chega à tela nova, sem erro", async ({ page }) => {
@@ -32,7 +34,7 @@ test("líder: cada endereço antigo chega à tela nova, sem erro", async ({ page
   expect(page.url()).toContain("mes=2026-01");
 });
 
-test("participante: endereços de gestão respondem não encontrado depois do redirecionamento", async ({ page }) => {
+test("participante: endereço antigo de gestão responde não encontrado; os outros levam ao que ele pode ler", async ({ page }) => {
   const admin = clienteAdmin();
   const { data: m } = await admin.from("ministerios").insert({ nome: `Teste Redir ${Date.now()}`, descricao: "" }).select("id").single();
   await admin.from("participacoes_ministerio").insert([
@@ -42,7 +44,7 @@ test("participante: endereços de gestão respondem não encontrado depois do re
   await entrarCom(page, "membro@teste.local");
   for (const antigo of ["louvor/cadastros", "louvor/conferencia", "louvor/relatorio", "louvor/limitacoes"]) {
     const status = (await page.goto(`/ministerios/${m!.id}/${antigo}`))?.status();
-    // cadastros vai para a Equipe (que o participante pode ler); os demais, para o Resultado (só gestão)
-    expect(antigo === "louvor/cadastros" ? [200] : [404], antigo).toContain(status);
+    // o relatório vai para as Participações (só gestão); os demais, para telas que o participante pode ler
+    expect(antigo === "louvor/relatorio" ? [404] : [200], antigo).toContain(status);
   }
 });

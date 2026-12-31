@@ -34,14 +34,8 @@ describe("telefone e sexo não vazam", () => {
   });
 
   it("os arquivos que viram texto para outras ferramentas e os relatórios nunca citam telefone ou WhatsApp", () => {
-    for (const f of ["prompt-ia.ts", "arquivo-regras.ts", "relatorio.ts", "conferencia.ts", "formato.ts"]) {
+    for (const f of ["relatorio.ts", "conferencia.ts", "formato.ts", "mes-na-tela.ts", "candidatos.ts"]) {
       expect(lido(join("src", "lib", "louvor", f)), f).not.toMatch(/telefone|whatsapp|telefone_e164/i);
-    }
-  });
-
-  it("o arquivo para IA e o das regras não trazem sexo junto de pessoas", () => {
-    for (const f of ["prompt-ia.ts", "arquivo-regras.ts"]) {
-      expect(lido(join("src", "lib", "louvor", f)).replace(/Não inclua nomes[^\n]*/g, ""), f).not.toMatch(/\.sexo|sexo:/);
     }
   });
 

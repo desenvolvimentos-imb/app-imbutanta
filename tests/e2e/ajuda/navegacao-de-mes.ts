@@ -1,4 +1,4 @@
-// Ajuda para os testes da navegação de mês (028): Agenda e Resultado do mês usam a mesma peça (`NavegacaoDeMes`). Estas funções medem
+// Ajuda para os testes da navegação de mês (028): Agenda e Participações do mês usam a mesma peça (`NavegacaoDeMes`). Estas funções medem
 // onde ficam o nome do mês, os botões anterior e próximo e o "Hoje", para conferir a disposição do celular e a do computador.
 import { expect, type Locator } from "@playwright/test";
 

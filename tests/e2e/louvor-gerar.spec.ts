@@ -1,106 +1,110 @@
-// T044 (História 2 da 005): o líder escolhe a consulta e as datas, confere os avisos, gera as escalas
-// em rascunho, vê as vagas em aberto e as limitações; com rascunho existente pede confirmação; com
-// escala publicada, a data é pulada; datas de meses diferentes são recusadas. Só pessoas fictícias.
-import { expect, test } from "@playwright/test";
+// 037: montar o mês. As datas vêm da consulta; o líder diz (se quiser) quem ministra em cada data e o que vale só neste mês; o resultado é a tabela
+// do mês, com o que falta resolver. Montar de novo avisa antes de refazer e nunca mexe na publicada. Só pessoas fictícias.
+import { expect, test, type Page } from "@playwright/test";
 import { entrarCom } from "./ajuda/login";
 import { criarConsultaDeTeste, criarLouvorDeTeste, darAptidoes, domingosDoProximoMes } from "./ajuda/louvor";
 
+const diaMes = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`;
+
 async function prepararLouvor() {
-  const c = await criarLouvorDeTeste(5);
+  const c = await criarLouvorDeTeste(6);
   const [a, b, d, e, f] = c.pessoas;
-  await c.admin.from("dados_pessoais").upsert([
-    { perfil_id: a.id, sexo: "feminino" },
-    { perfil_id: b.id, sexo: "feminino" },
-    { perfil_id: d.id, sexo: "masculino" },
-    { perfil_id: e.id, sexo: "masculino" },
-  ]);
-  await darAptidoes(c.admin, a.id, [c.funcaoId("Ministro de Louvor"), c.funcaoId("Vocal")]);
-  await darAptidoes(c.admin, b.id, [c.funcaoId("Vocal")]);
+  await c.admin.from("dados_pessoais").upsert([a, b, f].map((p) => ({ perfil_id: p.id, sexo: "feminino" })).concat([{ perfil_id: d.id, sexo: "masculino" }]));
+  await darAptidoes(c.admin, a.id, [c.funcaoId("Ministro de Louvor")]);
+  await darAptidoes(c.admin, b.id, [c.funcaoId("Ministro de Louvor")]);
   await darAptidoes(c.admin, d.id, [c.funcaoId("Vocal")]);
   await darAptidoes(c.admin, e.id, [c.funcaoId("Bateria")]);
-  void f;
+  const { error } = await c.admin.from("aptidoes").insert({ funcao_id: c.funcaoId("Bateria"), perfil_id: f.id, tipo: "secundaria" });
+  if (error) throw error;
   const domingos = domingosDoProximoMes().slice(0, 3);
+  // A pessoa E (Bateria) não pode no 2º domingo; a última não respondeu.
   const consulta = await criarConsultaDeTeste(c.admin, c.ministerioId, `Consulta ${c.sufixo}`, domingos, {
-    [a.id]: "DDD", [b.id]: "DDD", [d.id]: "DDD", [e.id]: "DID", // a pessoa E (Bateria) não pode no 2º domingo; a F não respondeu
+    [a.id]: "DDD", [b.id]: "DDD", [d.id]: "DDD", [e.id]: "DID", [f.id]: "DDD",
   });
-  return { ...c, domingos, consulta };
+  const naVaga = async (data: string, rotulo: string) => {
+    const { data: v } = await c.admin.from("vagas_escala").select("perfil_id, escalas!inner(ministerio_id, data)")
+      .eq("escalas.ministerio_id", c.ministerioId).eq("escalas.data", data).eq("rotulo", rotulo).single();
+    return v!.perfil_id as string | null;
+  };
+  return { ...c, domingos, consulta, naVaga };
 }
+const montar = (page: Page, nome = "Montar escala") => page.getByRole("button", { name: nome }).click();
 
-test("gera as escalas em rascunho, mostra vagas em aberto e limitações; pede confirmação para substituir; pula a publicada", async ({ page }) => {
+test("monta o mês com ministro por data e combinado do mês; refazer avisa; a publicada não muda", async ({ page }) => {
+  test.setTimeout(90_000);
   const c = await prepararLouvor();
+  const [a, b, , e] = c.pessoas;
   await entrarCom(page, "lider@teste.local");
+  // Sem escala, a aba abre no mês da consulta e diz quem respondeu.
   await page.goto(`/ministerios/${c.ministerioId}`);
-  await page.getByRole("button", { name: "Nova escala" }).click();
-  await page.getByRole("link", { name: /Gerar a partir da disponibilidade/ }).click();
-  // 027: a consulta aberta mais recente já vem escolhida
-  await expect(page).toHaveURL(new RegExp(`consulta=${c.consulta.consultaId}`));
+  await expect(page.getByText(/ainda não foi montado/)).toBeVisible();
+  await expect(page.getByText(/5 de 7 pessoas responderam/)).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: /^Montar / }).click();
+  await expect(page.getByRole("heading", { name: /^Montar /, level: 1 })).toBeVisible();
 
-  // Passo 1 e 2: as 3 datas vêm marcadas; evento e horário com os padrões
-  for (const d of c.domingos) await expect(page.locator(`#data-${d}`)).toBeChecked();
-  await expect(page.locator("#evento")).toHaveValue("Culto");
-  await expect(page.locator("#horario")).toHaveValue("19:00");
+  // Quem ministra: uma data escolhida, o resto fica com o app
+  await page.locator(`#ministro-${c.domingos[0]}`).selectOption(b.id);
+  await expect(page.locator(`#ministro-${c.domingos[1]}`)).toHaveValue("");
+  // Só neste mês: o baterista serve uma vez
+  await page.getByRole("button", { name: "Adicionar combinado" }).click();
+  const folha = page.getByRole("dialog", { name: "Combinado só deste mês" });
+  await folha.getByLabel("Pessoa").selectOption(e.id);
+  await folha.getByRole("button", { name: "Adicionar", exact: true }).click();
+  await expect(page.getByText(`${e.nome} serve 1 vez`)).toBeVisible();
+  await montar(page);
 
-  // Conferir: avisos sem bloquear
-  await page.getByRole("button", { name: "Conferir antes de gerar" }).click();
-  await expect(page.getByRole("heading", { name: /Conferir antes de gerar/ })).toBeVisible();
-  // (a pessoa F e o próprio líder, que também participa, não responderam)
-  await expect(page.getByText(/2 pessoas ainda não responderam/)).toBeVisible();
-  await expect(page.getByText(/consulta ainda está aberta/)).toBeVisible();
+  // O resultado é o próprio mês
+  await expect(page).toHaveURL(new RegExp(`/ministerios/${c.ministerioId}\\?mes=${c.domingos[0].slice(0, 7)}$`));
+  await expect(page.getByTestId("cultos-do-mes").getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: "Para você resolver" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Participações no mês" })).toBeVisible();
+  expect(await c.naVaga(c.domingos[0], "Ministro de Louvor")).toBe(b.id);
+  // Bateria: a principal no 1º domingo; a secundária cobre quando ela não pode ou já serviu o combinado
+  expect(await c.naVaga(c.domingos[1], "Bateria")).toBe(c.pessoas[4].id);
+  const { data: doBaterista } = await c.admin.from("vagas_escala").select("id, escalas!inner(ministerio_id)").eq("escalas.ministerio_id", c.ministerioId).eq("perfil_id", e.id);
+  expect(doBaterista).toHaveLength(1);
 
-  // Gerar
-  await page.getByRole("button", { name: "Gerar escalas" }).click();
-  await expect(page.getByText("3 escalas criadas em rascunho.")).toBeVisible();
-  await expect(page.getByLabel("vaga em aberto").first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Revisar e editar esta escala" })).toHaveCount(3);
-  // Bateria: a única pessoa apta está indisponível no 2º domingo (e não é chamada de "indisponível")
-  await expect(page.getByText(/Bateria:.*nenhuma pessoa apta e disponível/)).toBeVisible();
-  const { data: rascunhos } = await c.admin.from("escalas").select("id, vagas_escala(id)")
-    .eq("ministerio_id", c.ministerioId).eq("situacao", "rascunho");
-  expect(rascunhos).toHaveLength(3);
-  expect((rascunhos![0].vagas_escala as unknown[]).length).toBe(11);
-  const idsAntigos = rascunhos!.map((r) => r.id).sort();
+  // Montar de novo: tudo volta preenchido e a tela avisa que refaz
+  await page.getByRole("link", { name: "Montar de novo" }).click();
+  await expect(page.locator(`#ministro-${c.domingos[0]}`)).toHaveValue(b.id);
+  await expect(page.getByText(`${e.nome} serve 1 vez`)).toBeVisible();
+  await expect(page.getByText(/já há rascunho. Montar de novo refaz/)).toBeVisible();
 
-  // Gerar de novo: pede confirmação antes de substituir os rascunhos
-  await page.goto(`/ministerios/${c.ministerioId}/louvor/gerar?consulta=${c.consulta.consultaId}`);
-  await page.getByRole("button", { name: "Conferir antes de gerar" }).click();
-  await expect(page.getByText(/já têm escala em rascunho/)).toBeVisible();
-  await page.getByRole("button", { name: "Gerar escalas" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Confirme a substituição" })).toBeVisible();
-  await page.getByLabel(/Substituir os rascunhos existentes/).check();
-  await page.getByRole("button", { name: "Gerar escalas" }).click();
-  await expect(page.getByText("3 escalas criadas em rascunho.")).toBeVisible();
-  const { data: novos } = await c.admin.from("escalas").select("id").eq("ministerio_id", c.ministerioId).eq("situacao", "rascunho");
-  expect(novos).toHaveLength(3);
-  expect(novos!.map((r) => r.id).sort()).not.toEqual(idsAntigos);
-
-  // Escala publicada numa das datas: é pulada e nunca muda
+  // Publicada numa das datas: sai da montagem e não muda
   const { data: publicada } = await c.admin.from("escalas").update({ situacao: "publicada" })
-    .eq("ministerio_id", c.ministerioId).eq("data", c.domingos[0]).select("id, evento").single();
-  await page.goto(`/ministerios/${c.ministerioId}/louvor/gerar?consulta=${c.consulta.consultaId}`);
-  await page.getByRole("button", { name: "Conferir antes de gerar" }).click();
-  await expect(page.getByText(/já tem escala publicada e será pulada/)).toBeVisible();
-  await page.getByLabel(/Substituir os rascunhos existentes/).check();
-  await page.getByRole("button", { name: "Gerar escalas" }).click();
-  await expect(page.getByText("2 escalas criadas em rascunho.")).toBeVisible();
-  await expect(page.getByText(/já tem escala publicada e foi pulada/)).toBeVisible();
-  const { data: depois } = await c.admin.from("escalas").select("situacao").eq("id", publicada!.id).single();
-  expect(depois!.situacao).toBe("publicada");
+    .eq("ministerio_id", c.ministerioId).eq("data", c.domingos[0]).select("id").single();
+  await page.reload();
+  await expect(page.getByText(new RegExp(`${diaMes(c.domingos[0])}: já publicada, fica como está`))).toBeVisible();
+  await page.locator(`#ministro-${c.domingos[1]}`).selectOption(a.id);
+  await montar(page, "Montar de novo");
+  await expect(page).toHaveURL(/\?mes=/);
+  expect(await c.naVaga(c.domingos[1], "Ministro de Louvor")).toBe(a.id);
+  const { data: depois } = await c.admin.from("escalas").select("id, situacao").eq("ministerio_id", c.ministerioId).order("data");
+  expect(depois).toHaveLength(3);
+  expect(depois![0]).toEqual({ id: publicada!.id, situacao: "publicada" });
 });
 
-test("datas de meses diferentes são recusadas", async ({ page }) => {
-  const c = await criarLouvorDeTeste(2);
-  const domingos = domingosDoProximoMes();
-  const ultimo = domingos[domingos.length - 1];
-  const primeiroDoOutroMes = new Date(`${ultimo}T12:00:00Z`);
-  primeiroDoOutroMes.setUTCDate(primeiroDoOutroMes.getUTCDate() + 7);
-  const outraData = primeiroDoOutroMes.toISOString().slice(0, 10);
-  const consulta = await criarConsultaDeTeste(c.admin, c.ministerioId, `Dois meses ${c.sufixo}`, [ultimo, outraData], {});
-
+test("só os nomes de quem ministra, sem as datas: o app distribui; e uma data pode ficar de fora", async ({ page }) => {
+  const c = await prepararLouvor();
+  const [a, b] = c.pessoas;
   await entrarCom(page, "lider@teste.local");
-  await page.goto(`/ministerios/${c.ministerioId}/louvor/gerar?consulta=${consulta.consultaId}`);
-  await page.getByRole("button", { name: "Conferir antes de gerar" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "mesmo mês" })).toBeVisible();
-  await page.locator(`#data-${outraData}`).uncheck();
-  await page.getByRole("button", { name: "Conferir antes de gerar" }).click();
-  await expect(page.getByRole("heading", { name: /Conferir antes de gerar/ })).toBeVisible();
+  await page.goto(`/ministerios/${c.ministerioId}/louvor/gerar?consulta=${c.consulta.consultaId}`);
+  await page.getByRole("button", { name: "Tenho só os nomes, sem as datas" }).click();
+  await page.locator(`#ministro-${a.id}`).check();
+  await page.locator(`#ministro-${b.id}`).check();
+  await page.getByText(/^3 datas:/).click();
+  await page.locator(`#data-${c.domingos[2]}`).uncheck();
+  await montar(page);
+  await expect(page).toHaveURL(/\?mes=/);
+  const ministros = [await c.naVaga(c.domingos[0], "Ministro de Louvor"), await c.naVaga(c.domingos[1], "Ministro de Louvor")];
+  expect(new Set(ministros)).toEqual(new Set([a.id, b.id]));
+  const { count } = await c.admin.from("escalas").select("*", { count: "exact", head: true }).eq("ministerio_id", c.ministerioId);
+  expect(count).toBe(2);
+});
+
+test("sem consulta no mês, a tela leva a perguntar a disponibilidade", async ({ page }) => {
+  const c = await criarLouvorDeTeste(1);
+  await entrarCom(page, "lider@teste.local");
+  await page.goto(`/ministerios/${c.ministerioId}`);
+  await expect(page.getByRole("main").getByRole("link", { name: "Perguntar a disponibilidade" })).toHaveAttribute("href", `/ministerios/${c.ministerioId}/disponibilidade/nova`);
 });

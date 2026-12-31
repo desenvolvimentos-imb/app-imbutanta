@@ -1,4 +1,4 @@
-// 028 (história 3, RF-007 e RF-008), celular: a Agenda e o Resultado do mês têm a mesma navegação de mês. O nome do mês fica numa linha
+// 028 (história 3, RF-007 e RF-008), celular: a Agenda e o Participações do mês têm a mesma navegação de mês. O nome do mês fica numa linha
 // e, abaixo, os botões "Mês anterior" e "Próximo mês" (e o "Hoje", só quando o mês exibido não é o atual). Dados do seed e pessoas fictícias.
 import { expect, test } from "@playwright/test";
 import { opcaoAtual } from "./ajuda/filtro";
@@ -51,10 +51,10 @@ test("Agenda: o filtro escolhido vale nos três endereços (anterior, próximo e
   expect(await opcaoAtual(page, "Filtrar a agenda por ministério")).toBe("Igreja toda");
 });
 
-test("Resultado do mês: mesma navegação, com 'Hoje' fora do mês atual e o campo de mês para saltar para um mês distante", async ({ page }) => {
+test("Participações do mês: mesma navegação, com 'Hoje' fora do mês atual", async ({ page }) => {
   await entrarCom(page, "admin@teste.local");
-  await page.goto(`/ministerios/${LOUVOR}/resultado?visao=relatorio`);
-  const nav = page.getByRole("navigation", { name: "Mês do resultado" });
+  await page.goto(`/ministerios/${LOUVOR}/resultado`);
+  const nav = page.getByRole("navigation", { name: "Mês das participações" });
   const nome = nav.getByRole("heading", { level: 2 });
 
   await expect(nav.getByRole("link", { name: "Mês anterior" })).toBeVisible();
@@ -63,21 +63,10 @@ test("Resultado do mês: mesma navegação, com 'Hoje' fora do mês atual e o ca
   const mesAtual = (await nome.textContent())!.trim();
 
   await nav.getByRole("link", { name: "Próximo mês" }).click();
-  await expect(page).toHaveURL(/visao=relatorio.*mes=\d{4}-\d{2}|mes=\d{4}-\d{2}.*visao=relatorio/); // a visão escolhida continua
-  await expect(nav.getByRole("link", { name: "Hoje" })).toBeVisible();
+  await expect(page).toHaveURL(/mes=\d{4}-\d{2}/);
   await expect(nome).not.toHaveText(mesAtual);
   await conferirNomeAcimaDosBotoes(nav);
-
-  // O campo "Mês" é o atalho para um mês distante.
-  await page.getByLabel("Mês", { exact: true }).fill("2031-03");
-  await page.getByRole("button", { name: "Ver o mês" }).click();
-  await expect(page).toHaveURL(/mes=2031-03/);
-  await expect(page).toHaveURL(/visao=relatorio/);
-  await expect(nome).toHaveText(/março de 2031/i);
-  await expect(nav.getByRole("link", { name: "Hoje" })).toBeVisible();
-
   await nav.getByRole("link", { name: "Hoje" }).click();
   await expect(nome).toHaveText(mesAtual);
-  await expect(nav.getByRole("link", { name: "Hoje" })).toHaveCount(0);
-  await semRolagemHorizontal(page, "resultado do mês (celular)");
+  await semRolagemHorizontal(page, "participações do mês (celular)");
 });

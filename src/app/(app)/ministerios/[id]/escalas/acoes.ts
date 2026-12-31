@@ -7,9 +7,9 @@ import { redirect } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { traduzirErro } from "@/lib/auth/mensagens-erro";
 import type { EstadoForm } from "@/lib/auth/estado-form";
-import { lerAlertas, textoDoAlerta } from "@/lib/escalas/alertas";
+import { lerAlertas, textoDoAlerta, type AlertaCombinado } from "@/lib/escalas/alertas";
 import { lerEscala } from "@/lib/escalas/consultas";
-import { alertasDeEdicao, type AlertaLimiteRegra } from "@/lib/louvor/alertas-edicao";
+import { alertasDeEdicao, combinadosDesfeitos, type AlertaLimiteRegra } from "@/lib/louvor/alertas-edicao";
 import { lerDadosLouvor, ministerioTemGeracao } from "@/lib/louvor/dados";
 import { primeiroDiaDoMes } from "@/lib/louvor/mes";
 import type { EstadoVaga } from "@/lib/escalas/estado";
@@ -142,28 +142,32 @@ export async function salvarVaga(_anterior: EstadoVaga, formData: FormData): Pro
   // exceção), avisa e só grava com a ciência do líder; ao gravar, registra a exceção feita por ele. O
   // cálculo é do motor do Louvor (uma regra, um lugar); o banco só guarda a marca.
   let limite: AlertaLimiteRegra[] = [];
-  if (pessoa?.ok && (await ministerioTemGeracao(ministerio.valor))) {
+  // O que a troca desfaz sem ser limite (037): só avisa. A folha de troca do mês já mostrou esses avisos antes do toque.
+  let combinados: AlertaCombinado[] = [];
+  if ((pessoa?.ok || vaga?.ok) && (await ministerioTemGeracao(ministerio.valor))) {
     try {
       const detalhe = await lerEscala(escala.valor);
       const retrato = detalhe ? await lerDadosLouvor(ministerio.valor, primeiroDiaDoMes(detalhe.escala.data)) : null;
       if (retrato) {
-        limite = alertasDeEdicao(retrato.dados, {
+        const edicao = {
           escalaId: escala.valor, vagaId: vaga?.ok ? vaga.valor : null, funcaoId: funcao.valor,
-          rotulo: rotulo.valor, pessoaId: pessoa.valor,
-        });
+          rotulo: rotulo.valor, pessoaId: pessoa?.ok ? pessoa.valor : null,
+        };
+        limite = pessoa?.ok ? alertasDeEdicao(retrato.dados, edicao) : [];
+        combinados = formData.get("ciente_combinados") === "1" ? [] : combinadosDesfeitos(retrato.dados, edicao);
       }
     } catch (e) {
       // Sem o retrato do Louvor a edição segue pelo caminho normal da 003 (o banco confere o resto).
       console.error("[louvor] alerta de edição indisponível", e instanceof Error ? e.message : e);
     }
   }
-  if (limite.length > 0 && !ciente) {
+  if (limite.length + combinados.length > 0 && !ciente) {
     // Mostra, JUNTO com o aviso de limite, os avisos do servidor (aptidão, disponibilidade, outro ministério).
-    const { data: doServidor } = await supabase.rpc("alertas_da_vaga", {
-      p_escala: escala.valor, p_perfil: pessoa!.ok ? pessoa!.valor : null, p_funcao: funcao.valor,
-    });
+    const { data: doServidor } = pessoa?.ok
+      ? await supabase.rpc("alertas_da_vaga", { p_escala: escala.valor, p_perfil: pessoa.valor, p_funcao: funcao.valor })
+      : { data: [] };
     return {
-      alertas: [...lerAlertas(doServidor), ...limite],
+      alertas: [...lerAlertas(doServidor), ...limite, ...combinados],
       valores: { funcao: funcao.valor, rotulo: rotulo.valor, pessoa: pessoa?.ok ? pessoa.valor : "" },
     };
   }

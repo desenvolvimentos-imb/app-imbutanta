@@ -168,94 +168,37 @@ test("telas do Louvor (líder), em 360 px", async ({ page }) => {
   await entrarCom(page, "lider@teste.local");
   const raiz = `/ministerios/${c.ministerioId}`;
   const base = `${raiz}/louvor`;
-  for (const rota of [raiz, `${raiz}/equipe`, `${raiz}/ajustes`, `${base}/regras`, `${raiz}/resultado?visao=relatorio`, `${raiz}/resultado?visao=conferencia`, `${raiz}/resultado?visao=limitacoes`]) {
+  for (const rota of [raiz, `${raiz}/equipe`, `${raiz}/ajustes`, `${base}/regras/historico`, `${base}/regras/historico/1`, `${raiz}/resultado`]) {
     await page.goto(rota);
     await verificar(page, rota);
   }
 
-  // Gerar: passo 1, passo 2, conferir e resultado
-  await page.goto(`${base}/gerar`);
-  await verificar(page, "gerar (passo 1)");
+  // Montar, com a folha do combinado aberta e fechada
   await page.goto(`${base}/gerar?consulta=${consulta.consultaId}`);
-  await verificar(page, "gerar (passo 2)");
-  await page.getByRole("button", { name: "Conferir antes de gerar" }).click();
-  await expect(page.getByRole("heading", { name: /Conferir antes de gerar/ })).toBeVisible();
-  await verificar(page, "gerar (conferir)");
-  await page.getByRole("button", { name: "Gerar escalas" }).click();
-  await expect(page.getByText(/escalas? criadas? em rascunho/)).toBeVisible();
-  await verificar(page, "gerar (resultado)");
+  await verificar(page, "montar");
+  await page.getByRole("button", { name: "Adicionar combinado" }).click();
+  await verificar(page, "montar (combinado)");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Montar escala" }).click();
+  await expect(page.getByRole("heading", { name: "Para você resolver" })).toBeVisible();
 
-  // Telas que dependem de geração feita
-  for (const rota of [`${raiz}/resultado?visao=limitacoes`, `${raiz}/resultado?visao=relatorio`, `${raiz}/resultado?visao=conferencia`]) {
-    await page.goto(rota);
-    await verificar(page, `${rota} (com geração)`);
-  }
-});
+  // O mês montado: um culto aberto, a troca de pessoa e a publicação
+  await page.getByTestId("cultos-do-mes").locator("summary").first().click();
+  await verificar(page, "mês montado");
+  await page.getByRole("button", { name: /^Bateria, .* Trocar$/ }).first().click();
+  await expect(page.getByRole("heading", { name: "Pode entrar" })).toBeVisible();
+  await verificar(page, "mês (trocar)");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Publicar o mês" }).click();
+  await verificar(page, "mês (publicar)");
 
-// Funcionalidade 006 (regras editáveis do Louvor): telas novas em 360 px, com dados fictícios.
-test("telas das regras do Louvor (líder), em 360 px", async ({ page }) => {
-  test.setTimeout(150_000);
-  const { criarConsultaDeTeste, criarLouvorDeTeste, darAptidoes, domingosDoProximoMes } = await import("./ajuda/louvor");
-  const c = await criarLouvorDeTeste(3);
-  const [a, b, d] = c.pessoas;
-  await c.admin.from("dados_pessoais").upsert([
-    { perfil_id: a.id, sexo: "feminino" },
-    { perfil_id: b.id, sexo: "feminino" },
-    { perfil_id: d.id, sexo: "masculino" },
-  ]);
-  await darAptidoes(c.admin, a.id, [c.funcaoId("Vocal"), c.funcaoId("Áudio")]);
-  await darAptidoes(c.admin, b.id, [c.funcaoId("Vocal")]);
-  await darAptidoes(c.admin, d.id, [c.funcaoId("Bateria")]);
-  const domingos = domingosDoProximoMes().slice(0, 2);
-  const consulta = await criarConsultaDeTeste(c.admin, c.ministerioId, `Consulta ${c.sufixo}`, domingos, { [a.id]: "DD", [b.id]: "DD", [d.id]: "DD" });
-
-  await page.setViewportSize({ width: 360, height: 740 });
-  await entrarCom(page, "lider@teste.local");
-  const base = `/ministerios/${c.ministerioId}/louvor/regras`;
-  await page.goto(base);
-  await verificar(page, "regras (sem edição)");
-  await page.getByRole("button", { name: "Começar a editar" }).click();
-  await expect(page.getByRole("heading", { name: "Versão em edição" })).toBeVisible();
-  // Uma alteração para que a publicação e as diferenças tenham o que mostrar
-  await page.goto(`${base}/editar/limite_mensal`);
-  await page.getByLabel("Limite de participações por pessoa no mês").fill("3");
-  await page.getByRole("button", { name: "Salvar regra" }).click();
-  await expect(page.getByText("1 regra alterada")).toBeVisible();
-
-  for (const rota of [base, `${base}/editar/limite_mensal`, `${base}/editar/ordem_de_conflito`, `${base}/editar/elegibilidade`, `${base}/editar/vocal3_complementar`,
-    `${base}/nova`, `${base}/nova?tipo=limite_participacoes%2Ffuncao`, `${base}/testar`, `${base}/testar?consulta=${consulta.consultaId}`,
-    `${base}/publicar`, `${base}/historico`, `${base}/historico/1`, `${base}/exportar`, `${base}/importar`]) {
-    await page.goto(rota);
-    await verificar(page, rota);
-  }
-
-  // Resultado do teste e validação da importação (telas com conteúdo gerado)
-  await page.goto(`${base}/testar?consulta=${consulta.consultaId}`);
-  await expect(page.getByRole("checkbox").first()).toBeVisible();
-  for (const caixa of await page.getByRole("checkbox").all()) await caixa.check();
-  await page.getByRole("button", { name: "Testar as regras" }).click();
-  await expect(page.getByText(/Este teste não criou escalas nem mudou nada/)).toBeVisible();
-  await verificar(page, "testar (resultado)");
-
-  await page.goto(`${base}/importar`);
-  await page.getByLabel("Cole aqui o arquivo de regras devolvido pela IA").fill("{\"formato\": \"outro\"}");
-  await page.getByRole("button", { name: "Validar" }).click();
-  await expect(page.getByText("O arquivo tem problemas e não foi importado:")).toBeVisible();
-  await verificar(page, "importar (erros)");
-
-  // Erro de validação no formulário de regra
-  await page.goto(`${base}/editar/limite_mensal`);
-  await page.getByLabel("Limite de participações por pessoa no mês").fill("-1");
-  await page.getByRole("button", { name: "Salvar regra" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Corrija estes pontos" })).toBeVisible();
-  await verificar(page, "editar regra (com erro)");
-
-  // Aviso de consequência
-  await page.goto(`${base}/editar/vocal3_complementar`);
-  await page.getByLabel(/Regra ativa/).uncheck();
-  await page.getByRole("button", { name: "Salvar regra" }).click();
-  await expect(page.getByText("Esta mudança afrouxa uma regra obrigatória")).toBeVisible();
-  await verificar(page, "editar regra (aviso de consequência)");
+  // Ajustes: a folha de uma regra e a de um combinado novo
+  await page.goto(`${raiz}/ajustes`);
+  await page.getByRole("button", { name: /^Cada pessoa serve até/ }).click();
+  await verificar(page, "ajustes (regra)");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Adicionar combinado" }).click();
+  await verificar(page, "ajustes (combinado)");
 });
 
 // Funcionalidade 007 (avisos): leitura, arquivados, gestão, formulário, visualização e os diálogos, em

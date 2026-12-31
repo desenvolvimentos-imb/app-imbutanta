@@ -99,7 +99,7 @@ export function validarPedido(dados: DadosLouvor, pedido: Pedido): ResultadoVali
   if (comRascunho.length > 0) {
     avisos.push({
       codigo: "datas_com_rascunho",
-      mensagem: `${plural(comRascunho.length, "A data", "As datas")} ${listaDeDatas(comRascunho)} ${plural(comRascunho.length, "já tem escala em rascunho", "já têm escala em rascunho")}, que será substituída se você confirmar.`,
+      mensagem: `${plural(comRascunho.length, "A data", "As datas")} ${listaDeDatas(comRascunho)} ${plural(comRascunho.length, "já tem escala em rascunho", "já têm escala em rascunho")}, que ${plural(comRascunho.length, "será substituída", "serão substituídas")} se você confirmar.`,
       detalhes: { datas: comRascunho },
     });
   }
@@ -119,10 +119,11 @@ function validarMinistros(
 
   const n = ministros.length;
   const d = datas.length;
-  if (n !== d) {
+  // Menos nomes do que datas é válido: o app escolhe quem ministra nas outras (ADR 0049).
+  if (n > d) {
     erros.push({
       codigo: "ministros_quantidade",
-      mensagem: `${n} ${plural(n, "nome", "nomes")} para ${d} ${plural(d, "data", "datas")}: ajuste a lista de ministros antes de gerar.`,
+      mensagem: `${n} ${plural(n, "nome", "nomes")} para ${d} ${plural(d, "data", "datas")}: tire da lista quem não vai ministrar.`,
       detalhes: { nomes: n, datas: d },
     });
   }
@@ -146,8 +147,9 @@ function validarMinistros(
       });
       continue;
     }
-    if (vistos.has(m.pessoaId)) {
-      erros.push({ codigo: "ministro_repetido", mensagem: `${nomeDe(m.pessoaId)} aparece mais de uma vez: é uma ministração por pessoa.` });
+    // Quem o líder pôs em duas datas ministra nas duas; repetir um nome sem data não diz onde.
+    if (vistos.has(m.pessoaId) && ministros.some((x) => x.pessoaId === m.pessoaId && x.data === null)) {
+      erros.push({ codigo: "ministro_repetido", mensagem: `${nomeDe(m.pessoaId)} aparece mais de uma vez: escolha as datas em que ministra.` });
     }
     vistos.add(m.pessoaId);
     if (m.data !== null) {
